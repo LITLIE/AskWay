@@ -1,0 +1,27 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+        // 高德官方仓库（T01 将验证连通性）
+        maven { url 'https://maven.amap.com/repository/maven-public/' }
+        maven { url 'https://maven.aliyun.com/repository/public' }
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+    repositories {
+        google()
+        mavenCentral()
+        // 高德 SDK 仓库
+        maven { url 'https://maven.amap.com/repository/maven-public/' }
+        // 阿里云镜像（含高德坐标镜像，提升国内可达性）
+        maven { url 'https://maven.aliyun.com/repository/public' }
+        maven { url 'https://maven.aliyun.com/repository/google' }
+        maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }
+    }
+}
+
+rootProject.name = "askway-android"
+include ':app'

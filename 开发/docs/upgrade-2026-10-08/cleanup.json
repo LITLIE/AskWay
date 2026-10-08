@@ -1,0 +1,72 @@
+{
+  "CheckedAt": "2026-10-08T09:14:44.4224149Z",
+  "Workspace": "D:\\AAA大三上\\软件工程",
+  "RemovedBytes": 1430329591.0,
+  "ReleasedLocalPorts": [
+    3000,
+    5173
+  ],
+  "Targets": [
+    {
+      "Path": ".agent_cache\\askway-gradle",
+      "Bytes": 1417398315,
+      "Removed": true
+    },
+    {
+      "Path": ".agent_cache\\askway-android-user",
+      "Bytes": 2745,
+      "Removed": true
+    },
+    {
+      "Path": ".agent_tmp\\askway-upgrade\\android-build",
+      "Bytes": 953117,
+      "Removed": true
+    },
+    {
+      "Path": ".agent_tmp\\askway-upgrade\\node-compile-cache",
+      "Bytes": 1322076,
+      "Removed": true
+    },
+    {
+      "Path": ".agent_tmp\\askway-upgrade\\integration",
+      "Bytes": 0,
+      "Removed": true
+    },
+    {
+      "Path": ".agent_tmp\\askway-upgrade\\resources",
+      "Bytes": 0,
+      "Removed": true
+    },
+    {
+      "Path": ".agent_tmp\\askway-upgrade\\planner",
+      "Bytes": 0,
+      "Removed": true
+    },
+    {
+      "Path": ".agent_tmp\\askway-resume\\local-workflow",
+      "Bytes": 0,
+      "Removed": true
+    },
+    {
+      "Path": ".agent_tmp\\askway-resume\\package",
+      "Bytes": 0,
+      "Removed": true
+    },
+    {
+      "Path": ".agent_tmp\\askway-resume\\save-route-fix",
+      "Bytes": 0,
+      "Removed": true
+    },
+    {
+      "Path": "问途立项\\开发\\askway-android\\.agent_tmp\\pure-jvm-tests",
+      "Bytes": 5447576,
+      "Removed": true
+    },
+    {
+      "Path": "问途立项\\开发\\askway-android\\.agent_cache\\gradle-project",
+      "Bytes": 5205762,
+      "Removed": true
+    }
+  ],
+  "Preserved": "Source files, APKs, verification evidence, and before snapshots"
+}

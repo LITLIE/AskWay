@@ -1,0 +1,68 @@
+{
+  "id": "trip_navigation_2026",
+  "requested_url": "https://www.trip.com/newsroom/how-trip-com-helps-you-navigate-any-destination/",
+  "access_date": "2026-10-07",
+  "status": 200,
+  "final_url": "https://www.trip.com/newsroom/how-trip-com-helps-you-navigate-any-destination/",
+  "headers": {
+    "Content-Type": "text/html; charset=utf-8",
+    "Content-Length": "21695",
+    "X-Powered-By": "Express",
+    "rootmessageid": "100015371-0a8eb48b-497595-1288492911",
+    "Reporting-Endpoints": "default=\"https://crash.trip.com/mcd_crash_server/spring/web/collect?cid=09034131115561465481&vid=unknown&page=unknown&appid=100015371&env=pro&version=2.3.0\"",
+    "ETag": "W/\"54bf-mhgJCCJDh8acQQ7r7hNbLoF+Kcs\"",
+    "Vary": "Accept-Encoding",
+    "X-Backend-Latency": "0.106",
+    "Date": "Wed, 07 Oct 2026 03:38:51 GMT",
+    "Connection": "close",
+    "Set-Cookie": "GUID=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+    "Alt-Svc": "h3=\":443\"; ma=93600",
+    "X-ZZZ-Cache-Status": "Miss",
+    "x-cdn-pop": "TW",
+    "c-via": "akamai",
+    "x-cdn-cache": "Miss",
+    "unique-request-id": "35de5bd2"
+  },
+  "title": "Trip.com Official Site‎‎ | News",
+  "sha256": "a16f1fe80b3a31b3b3d8169ed552691540df2d660c61a6514d02d4230319179d",
+  "bytes": 21695,
+  "text_chars": 5179,
+  "files": [
+    "trip_navigation_2026.html",
+    "trip_navigation_2026.txt"
+  ],
+  "links": [
+    {
+      "href": "/",
+      "text": ""
+    },
+    {
+      "href": "/newsroom",
+      "text": ""
+    },
+    {
+      "href": "https://www.facebook.com/Trip/",
+      "text": ""
+    },
+    {
+      "href": "https://twitter.com/Trip/",
+      "text": ""
+    },
+    {
+      "href": "https://www.youtube.com/c/TripOfficial/",
+      "text": ""
+    },
+    {
+      "href": "http://trip.com/",
+      "text": ""
+    },
+    {
+      "href": "mailto:?subject=undefined&body=undefined%0D%0Aundefined",
+      "text": ""
+    },
+    {
+      "href": "mailto:?subject=undefined&body=undefined%0D%0Aundefined",
+      "text": ""
+    }
+  ]
+}

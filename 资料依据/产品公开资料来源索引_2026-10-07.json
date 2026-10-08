@@ -1,0 +1,164 @@
+{
+  "access_date": "2026-10-07",
+  "method": "Direct HTTP retrieval of official public HTML; no logged-in product experience and no business API tests.",
+  "sources": [
+    {
+      "id": "P01",
+      "title": "搜索 POI—Web 服务 API",
+      "publisher": "高德开放平台",
+      "date_shown": "2026-07-15",
+      "date_type": "updated",
+      "access_date": "2026-10-07",
+      "url": "https://lbs.amap.com/api/webservice/guide/api-advanced/search",
+      "status": 200,
+      "response_sha256": "61da752326bf2aee213146a7bdf6091a53a2e4fe1d8d55f6ad60e39936b32708",
+      "snapshot_html": "网页快照/amap_search.html",
+      "extracted_text": "网页快照/amap_search.txt",
+      "metadata": "网页快照/amap_search.metadata.json"
+    },
+    {
+      "id": "P02",
+      "title": "路径规划—Web 服务 API",
+      "publisher": "高德开放平台",
+      "date_shown": "2026-02-02",
+      "date_type": "updated",
+      "access_date": "2026-10-07",
+      "url": "https://lbs.amap.com/api/webservice/guide/api/direction",
+      "status": 200,
+      "response_sha256": "ea826764c9c349aa10f6f0f12ba02ecfd5f5293c46daa70031fc2593d3b0315f",
+      "snapshot_html": "网页快照/amap_direction.html",
+      "extracted_text": "网页快照/amap_direction.txt",
+      "metadata": "网页快照/amap_direction.metadata.json"
+    },
+    {
+      "id": "P03",
+      "title": "概述—Android 导航 SDK",
+      "publisher": "高德开放平台",
+      "date_shown": "2025-12-03",
+      "date_type": "updated",
+      "access_date": "2026-10-07",
+      "url": "https://lbs.amap.com/api/android-navi-sdk/summary",
+      "status": 200,
+      "response_sha256": "ca364365b57b8d7a51a42d981c241a0df5086ef9e410bb1f534855f3329e67f3",
+      "snapshot_html": "网页快照/amap_android_navi.html",
+      "extracted_text": "网页快照/amap_android_navi.txt",
+      "metadata": "网页快照/amap_android_navi.metadata.json"
+    },
+    {
+      "id": "P04",
+      "title": "骑行 / 步行路线规划—Android 导航 SDK",
+      "publisher": "高德开放平台",
+      "date_shown": "2024-03-20",
+      "date_type": "updated",
+      "access_date": "2026-10-07",
+      "url": "https://lbs.amap.com/api/android-navi-sdk/guide/route-plan/ride-route-plan",
+      "status": 200,
+      "response_sha256": "9798678c95f44c9b9640b886aeeb89ee41aa6ad9423b1cabbb55c9a2edec1586",
+      "snapshot_html": "网页快照/amap_android_walk.html",
+      "extracted_text": "网页快照/amap_android_walk.txt",
+      "metadata": "网页快照/amap_android_walk.metadata.json"
+    },
+    {
+      "id": "P05",
+      "title": "流量限制说明—Web 服务 API",
+      "publisher": "高德开放平台",
+      "date_shown": "2024-07-15",
+      "date_type": "updated",
+      "access_date": "2026-10-07",
+      "url": "https://lbs.amap.com/api/webservice/guide/tools/flowlevel",
+      "status": 200,
+      "response_sha256": "1fa56f1ae6e764acc33ad8cdf94780b212d98477ab2889653115915afe98860d",
+      "snapshot_html": "网页快照/amap_flowlevel.html",
+      "extracted_text": "网页快照/amap_flowlevel.txt",
+      "metadata": "网页快照/amap_flowlevel.metadata.json"
+    },
+    {
+      "id": "P06",
+      "title": "Lost in Translation, Overwhelmed by Choice? How Trip.com Helps You Navigate Any Destination",
+      "publisher": "Trip.com",
+      "date_shown": "2026-07-21",
+      "date_type": "published_or_unspecified",
+      "access_date": "2026-10-07",
+      "url": "https://www.trip.com/newsroom/how-trip-com-helps-you-navigate-any-destination/",
+      "status": 200,
+      "response_sha256": "a16f1fe80b3a31b3b3d8169ed552691540df2d660c61a6514d02d4230319179d",
+      "snapshot_html": "网页快照/trip_navigation_2026.html",
+      "extracted_text": "网页快照/trip_navigation_2026.txt",
+      "metadata": "网页快照/trip_navigation_2026.metadata.json"
+    },
+    {
+      "id": "P07",
+      "title": "Three Years of TripGenie: How Travellers Around the World are Using AI Differently",
+      "publisher": "Trip.com",
+      "date_shown": "2026-02-24",
+      "date_type": "published_or_unspecified",
+      "access_date": "2026-10-07",
+      "url": "https://www.trip.com/newsroom/tripgenie-how-travellers-are-using-ai-differently/",
+      "status": 200,
+      "response_sha256": "13581bd486a47f72e909a334df7b53eb2392d7eba9503a7ce332860dcb6e83bb",
+      "snapshot_html": "网页快照/tripgenie_2026.html",
+      "extracted_text": "网页快照/tripgenie_2026.txt",
+      "metadata": "网页快照/tripgenie_2026.metadata.json"
+    },
+    {
+      "id": "P08",
+      "title": "自助导览",
+      "publisher": "三毛游 / 广州三毛信息科技有限公司",
+      "date_shown": null,
+      "date_type": "published_or_unspecified",
+      "access_date": "2026-10-07",
+      "url": "https://www.sanmaoyou.com/index.php/Home2/index/scenicindex.html",
+      "status": 200,
+      "response_sha256": "bf4a3cd3f2766f187cd4a4b2c1bb9796986eab464e51287338b99ac22074c459",
+      "snapshot_html": "网页快照/sanmaoyou_scenic.html",
+      "extracted_text": "网页快照/sanmaoyou_scenic.txt",
+      "metadata": "网页快照/sanmaoyou_scenic.metadata.json"
+    },
+    {
+      "id": "P09",
+      "title": "关于三毛游—公司简介",
+      "publisher": "三毛游 / 广州三毛信息科技有限公司",
+      "date_shown": null,
+      "date_type": "published_or_unspecified",
+      "access_date": "2026-10-07",
+      "url": "https://www.sanmaoyou.com/index.php/Home2/index/aboutus.html",
+      "status": 200,
+      "response_sha256": "8c1acb9159358742e5372d9fe48c935b83a891d9884de45f84263041be754ba7",
+      "snapshot_html": "网页快照/sanmaoyou_about.html",
+      "extracted_text": "网页快照/sanmaoyou_about.txt",
+      "metadata": "网页快照/sanmaoyou_about.metadata.json"
+    },
+    {
+      "id": "P10",
+      "title": "高德开放平台技术服务许可证书查询",
+      "publisher": "高德开放平台",
+      "date_shown": null,
+      "date_type": "published_or_unspecified",
+      "access_date": "2026-10-07",
+      "url": "https://lbs.amap.com/commercial",
+      "status": 200,
+      "response_sha256": "ea1dec18d95e1a890a36d67f705c3a3a7a275870ebe2a6d96ad3ec125987f839",
+      "snapshot_html": "网页快照/amap_commercial.html",
+      "extracted_text": "网页快照/amap_commercial.txt",
+      "metadata": "网页快照/amap_commercial.metadata.json"
+    }
+  ],
+  "failed_pages": [
+    {
+      "id": "amap_js_summary",
+      "url": "https://lbs.amap.com/api/javascript-api-v2/summary",
+      "error": "URLError(TimeoutError('_ssl.c:993: The handshake operation timed out'))",
+      "metadata": "网页快照/amap_js_summary.metadata.json"
+    },
+    {
+      "id": "amap_pricing",
+      "url": "https://lbs.amap.com/upgrade",
+      "error": "URLError(TimeoutError('_ssl.c:993: The handshake operation timed out'))",
+      "metadata": "网页快照/amap_pricing.metadata.json"
+    }
+  ],
+  "excluded_discovery_pages": [
+    "search_tripgenie"
+  ],
+  "evidence_quote_checks": 25
+}

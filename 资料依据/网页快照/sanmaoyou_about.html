@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <meta name="description"
+        content="三毛游是广州三毛信息科技有限公司全力打造的全球旅行文化内容知识平台,覆盖全球100+国家1000+城市15000+景区和博物馆的线上自助讲解,及提供人工导游预约景/博精讲服务。" />
+    <meta name="keywords" content="三毛 三毛游旅行网 金牌说 景区 景区讲解 电子导游 语音导游 自助游 度假 出境游 旅游问答 " />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="HandheldFriendly" content="True" />
+    <meta name="apple-mobile-web-app-title" content="三毛游官网" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="msapplication-TileColor" content="#02CB73" />
+    <meta name="theme-color" content="#02CB73" />
+    <title>【三毛游官网】全球旅行文化内容知识平台|智慧导览|金牌说-人工导游预约|电子导游|全域旅游|智慧景区|智慧博物馆解决方案|自助导游|大咖说博物馆|秀才说北京</title>
+    <!--    <script src="https://www.sanmaoyou.com/Public/Home2/js/browser.min.js?random=456"></script>-->
+    <!-- <link href="https://cdn.bootcdn.net/ajax/libs/object-fit/0.4.3/polyfill.object-fit.min.css" rel="stylesheet"> -->
+    <link href="https://www.sanmaoyou.com/Public/Home2/css/common/polyfill.object-fit.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://at.alicdn.com/t/font_1957695_oxiptyew6ml.css" />
+    <link rel="stylesheet" href="https://www.sanmaoyou.com/Public/Home2/css/common/app.css?random=470" />
+
+
+    <!--    <script type="text/babel" src="https://blog-static.cnblogs.com/files/gxsyj/polyfill.min.js"></script>-->
+    <!--        <script type="text/javascript">-->
+    <!--            document.write("<script type='text/javascript' src='https://blog-static.cnblogs.com/files/gxsyj/browser.min.js'></s" + "cript>");-->
+    <!--        </script>-->
+    <!--    <script type="text/javascript">-->
+    <!--        document.write("<script type='text/javascript' src='https://blog-static.cnblogs.com/files/gxsyj/polyfill.min.js?random'></s" + "cript>");-->
+    <!--    </script>-->
+
+    <!--   生产环境版本-->
+    <!--        <script src="https://cdn.jsdelivr.net/npm/vue"></script>-->
+    <script src="https://www.sanmaoyou.com/Public/Home3/js/vue.js"></script>
+    <script src="https://www.sanmaoyou.com/Public/Home3/js/polyfill.js"
+        integrity="sha512-ruMW2oYAYNXPex+BJPTvN7A6I/frtCJiPS/eMrg0JCJK09yHiWVpL5FWO8ElwvlKNKXBLY4Fx6aj6K17pH/DCQ=="
+        crossorigin="anonymous"></script>
+    <!-- <script src="https://cdn.bootcdn.net/ajax/libs/url-search-params/0.0.1/url-search-params.js"></script> -->
+    <script src="https://www.sanmaoyou.com/Public/Home2/js/url-search-params.js"></script>
+    <!-- <script src="https://cdn.bootcdn.net/ajax/libs/object-fit/0.4.3/polyfill.object-fit.min.js"></script> -->
+    <script src="https://www.sanmaoyou.com/Public/Home2/js/polyfill.object-fit.min.js"></script>
+    <script src="https://www.sanmaoyou.com/Public/Home2/js/axios.min.js"></script>
+</head>
+
+<!-- <style>
+    html,
+    body,
+    div,
+    img {
+        -webkit-filter: grayscale(100%);
+        -moz-filter: grayscale(100%);
+        -ms-filter: grayscale(100%);
+        -o-filter: grayscale(100%);
+        filter: grayscale(100%);
+
+        filter: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'><filter id='grayscale'><feColorMatrix type='matrix' values='0.3333 0.3333 0.3333 0 0 0.3333 0.3333 0.3333 0 0 0.3333 0.3333 0.3333 0 0 0 0 0 1 0'/></filter></svg>#grayscale");
+        filter: progid: DXImageTransform.Microsoft.BasicImage(grayscale=1);
+        filter: gray;
+    }
+</style> -->
+
+<body>
+    <!--导航栏，非导航栏页面增加is-light class -->
+        <!--login-->
+    <!--:class="`is-${theme}`"-->
+    <!-- <img class="smy-side-bar-popover-card-image" src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-wx-subscribe.png" alt=""> 首页爬虫图片 -->
+    <div class="smy-navigator-bar is-light"
+        :class="'is-'+theme">
+        <div class="smy-navigator-bar-container">
+            <a class="smy-navigator-bar-logo" href="/index.php/Home2/index/homeindex.html"></a>
+            <div class="smy-navigator-bar-list">
+                <a class="smy-navigator-bar-link "
+                    href="/index.php/Home2/index/homeindex.html">主页</a>
+
+                <a class="smy-navigator-bar-link "
+                    href="/index.php/Home2/index/smarttravel.html">智慧文旅</a>
+
+                <a class="smy-navigator-bar-link "
+                    href="/index.php/Home2/index/scenicindex.html">自助导览</a>
+
+                <a class="smy-navigator-bar-link "
+                    href="/index.php/Home2/index/goldindex.html">金牌说</a>
+
+                <a class="smy-navigator-bar-link "
+                    href="/index.php/Home2/index/museumindex.html">AI博物馆</a>
+
+<!--                <a class="smy-navigator-bar-link "-->
+<!--                    href="/index.php/Home2/index/hdvr.html">高清VR</a>-->
+
+                <a class="smy-navigator-bar-link "
+                    href="/index.php/Home2/index/commentator.html">讲解员派单系统</a>
+
+                <span style="cursor: pointer;display: flex;align-items: center;" class="smy-navigator-bar-link">
+                    更多
+                    <img style="width: 12px;height: 6px;margin-left: 6px;"
+                        src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-more-down.png">
+                    <div class="smy-navigator-bar-more">
+                        <img class="smy-navigator-bar-more-icon" src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-more-icon.png">
+                        <a class="smy-navigator-bar-more-link" href="/index.php/Home2/index/fmindex.html">FM/视频</a>
+                        <div class="more-h"></div>
+                        <a class="smy-navigator-bar-more-link" href="/index.php/Home2/index/courseindex.html">课程</a>
+                        <div class="more-h"></div>
+                        <a class="smy-navigator-bar-more-link" href="/index.php/Home2/index/businesscooperation.html">商务合作</a>
+                    </div>
+                </span>
+
+                <!-- <a class=" smy-navigator-bar-link                     "
+                    href="/index.php/Home2/index/fmindex.html">FM/视频</a> -->
+
+                <!-- <a class="smy-navigator-bar-link "
+                    href="/index.php/Home2/index/courseindex.html">课程</a> -->
+
+                <!-- <a class="smy-navigator-bar-link "
+                    href="/index.php/Home2/index/businesscooperation.html">商务合作</a> -->
+                <a class=" smy-navigator-bar-link smy-navigator-bar-login "
+                    href="/index.php/Home2/index/login.html">登录</a>
+            </div>
+        </div>
+    </div>
+    <!--关于三毛游-->
+<link rel="stylesheet" href="https://www.sanmaoyou.com/Public/Home2/css/aboutus.css?random=458" />
+<!--<script type="text/javascript">-->
+<!--    document.write("<link rel='stylesheet' type='text/css' href='https://www.sanmaoyou.com/Public/Home2/css/aboutus.css?random=" + Math.random() + "' />");-->
+<!--</script>-->
+<div class="smy-about-us-navigator">
+    <a class="smy-about-us-navigator-link" :class="{ 'is-active': activeIndex === 0 }" href="#introduce">公司简介</a>
+
+    <a class="smy-about-us-navigator-link" :class="{ 'is-active': activeIndex === 1 }" href="#brand">品牌故事</a>
+
+    <a class="smy-about-us-navigator-link" :class="{ 'is-active': activeIndex === 2 }" href="#strategy">公司愿景</a>
+
+    <a class="smy-about-us-navigator-link" :class="{ 'is-active': activeIndex === 3 }" href="#mission">公司使命</a>
+
+    <a class="smy-about-us-navigator-link" :class="{ 'is-active': activeIndex === 4 }" href="#position">公司定位</a>
+
+    <a class="smy-about-us-navigator-link" :class="{ 'is-active': activeIndex === 5 }" href="#core">核心价值观</a>
+    <a @click="play" class="smy-about-us-navigator-link" :class="{ 'is-active': activeIndex === 6 }"
+        href="#promo">企业宣传片</a>
+</div>
+
+<div class="smy-about-us-content">
+    <div class="smy-about-us-introduce smy-about-us-card">
+        <div class="smy-about-us-anchor-point" id="introduce"></div>
+
+        <div class="smy-about-us-title">公司简介</div>
+
+        <div class="smy-about-us-introduce-image">
+            <div class="smy-about-us-introduce-image-content smy-about-us-desc">
+                <span class="green-color">
+                    广州三毛信息科技有限公司
+                </span>
+                成立于2015年，是一家专注为景区/博物馆提供智慧旅游解决方案、输出文旅知识内容的高新互联网企业，同时也是全域智慧化旅游的推动者。旗下产品“三毛游”APP是公司倾力打造的全球首家旅行文化内容知识服务平台。目前已覆盖全球15000+景区和博物馆的智能中文自助导览解说。2021年推出景区/博物馆线下精讲产品-「金牌说」，签约全球1000+金牌高级导游、服务覆盖全球一线博物馆/文化景区，为用户提供有趣，有料，有温度的线下高端精讲服务，从而实现为讲好中国故事，传播世界文化提供了完整的线上线下内容服务。
+            </div>
+        </div>
+
+        <div class="smy-about-us-desc" style="margin-top: 30px;">
+            公司秉承着“让文化成为旅行的主角”这一愿景，倾力打造的「三毛游」APP除了核心提供的景点和博物馆线上自助讲解与线下人工预约现场讲解外，还结合“旅行FM““美育学堂”“每日一宝”“今日说画”“VR云游”“在线看展“等栏目，构建了三毛游丰富的文化内容矩阵。已向全球5000万文旅爱好者提供了景区自助导览和博物馆文化等文旅知识服务，成为出游及文化爱好者人群必备的手机APP。三毛游打造了全新的垂直旅行文化内容服务领域，同时已经成为该领域的行业领跑者。<br><br>
+            公司主营业务同时也涉及智慧文旅信息系统建设，软件研发，提供智慧旅游整体解决方案，业务已拓展至景区、博物馆、旅行社、旅游局等文旅相关行业单位，服务上千家文旅企事业单位。公司自主研发的GPS微定位纠偏自动导览、文物AI识别导览、720°VR全景自动导览等多项世界领先的智慧导览专利技术，为传播中国文化做出了自己不懈的努力。<br><br>
+            三毛游商业模式ToC主打知识付费，形成了PGC+UPGC+UGC的内容建设运营模式，已初具备平台属性。公司内容渠道开发团队积极开拓更多元化的文化内容。此外，三毛游开放知识共享平台，支持用户上传内容，构建专业用户和普通用户共同创建内容的生态，增加内容多样性和提升用户参与度，并赋予平台更多的社交价值和自传播性。<br><br>
+            公司先后获得腾讯搜狗、新东方教育集团数千万级战略投资。通过与华为、VIVO、携程、高德、百度、腾讯.美团等知名平台的战略合作，已在业内及广大用户心中建立了良好的品牌认知。
+        </div>
+    </div>
+
+    <div class="smy-about-us-brand smy-about-us-card">
+        <div class="smy-about-us-anchor-point" id="brand"></div>
+
+        <div class="smy-about-us-title">品牌故事</div>
+
+        <div class="smy-about-us-desc">
+            随着旅游消费升级，一次旅行往往不再只有吃住行游购娱，更多人会关注从旅途中获取到的有价值的知识，“境外绝大部分的景区和博物馆都没有中文讲解服务，走马观花一带而过是常有的事，没有内涵的旅行不是真正的旅行”三毛游的创始人丁健雄有着亲身经历。丁先生后来了解到，出国游玩回来对景区情况依然一知半解的不止他一个人。很多跟团游的人，即使有导游，但是一个导游带领的人数太多，加上景区吵吵闹闹，还是没弄明白自己参观的景点背后的故事。
+        </div>
+
+        <div class="smy-about-us-brand-content">
+            <img class="smy-about-us-brand-image" src="https://www.sanmaoyou.com/Public/Home2/img/aboutus/icon-brand1.png" alt="">
+
+            <img class="smy-about-us-brand-image" src="https://www.sanmaoyou.com/Public/Home2/img/aboutus/icon-brand2.png" alt="">
+        </div>
+
+        <div class="smy-about-us-desc">
+            来自行业发展与个人经历的双重需求，丁健雄萌生了一个想法，决定要自己做一款让大家不再受制于语言、环境、地理位置等因素，可以轻松了解到景点历史背景、文化内容的产品——“三毛游”诞生了，由于丁健雄从小看着三毛流浪记长大，同时也是女作家三毛的拥趸，朗朗上口的三毛游从他心中油然而生，而三毛的自由和女作家三毛的文化内涵，同样引导并赋予了三毛游作为一个文化服务产品的那份气质。<br><br>
+            三毛游的品牌logo则以绿色为主色调，寓意和谐包容世界各地文化；一个戴着耳麦和墨镜的简化小人形象，构成了品牌标识的主体，表现的是在人旅途中所呈现的状态：“用眼睛去看、去观察，用耳朵去听、去思考”，将三毛游以“让文化成为旅行的主角”的品牌使命体现无余。此外，设计上还将“三毛”二字完美地融合在了品牌logo中。
+        </div>
+    </div>
+
+    <div class="smy-about-us-strategy smy-about-us-card">
+        <div class="smy-about-us-anchor-point" id="strategy"></div>
+
+        <div class="smy-about-us-title">公司愿景</div>
+
+        <div class="smy-about-us-sub-title">让文化成为旅行的主角<br>Let culture be the protagonist of travel</div>
+
+        <div class="smy-about-us-strategy-content smy-about-us-desc">
+            从古至今，“出行”便与“学识”有着紧密联系，“读万卷书，行千里路”也印证这二者相辅相成的关系，因此旅游活动本质上就是一种文化活动，脚踏大地的同时就是阅读这里的一切，是对文化的探寻，从而消费文化、体验文化和享受文化。三毛游致力于让用户不管置身何处，都如同经历一场丰富的知识旅途，获得文化浸润的体验和精神的满足。文化不再可有可无，我们希望能让用户感受文化带来的灿烂光环。
+        </div>
+    </div>
+
+    <div class="smy-about-us-mission smy-about-us-card">
+        <div class="smy-about-us-anchor-point" id="mission"></div>
+
+        <div class="smy-about-us-title">公司使命</div>
+
+        <div class="smy-about-us-sub-title">成为世界文化传播的使者<br>Become a messenger of the spread of world culture</div>
+
+        <div class="smy-about-us-mission-content smy-about-us-desc">
+            三毛游对传播文化有着一种强烈的使命感，我们希望让更多的人认识这个世界。文化不是一成不变的，是动态发展的，而文化传播需要借助适当的载体，三毛游诞生之初便是为了给用户提供目的地的资讯与更深层次的历史文化知识，我们谋求以不同的方式将世界各地的知识传达给用户，适配更多的使用场景，让用户能更便捷地获取和学习，也正是这一份使命感让三毛游在发展中精益求精。
+        </div>
+    </div>
+
+    <div class="smy-about-us-position smy-about-us-card">
+        <div class="smy-about-us-anchor-point" id="position"></div>
+
+        <div class="smy-about-us-title">公司定位</div>
+
+        <div class="smy-about-us-position-content">
+            <div class="smy-about-us-position-card">
+                <img class="smy-about-us-position-image" src="https://www.sanmaoyou.com/Public/Home2/img/aboutus/icon-position1.png" alt="">
+
+                <div class="smy-about-us-line-title">带上一部手机就能“听”游世界</div>
+
+                <div class="smy-about-us-desc">
+                    我们的阶段性目标是：无论您走到世界哪个景区、历史遗迹，打开三毛游，它都能为您娓娓道来当地的历史背景、文化、所发生过的故事。不让您来过，又仿佛不曾来过。哪怕离开了目的地，它的故事还能留在了您脑海里。
+                </div>
+            </div>
+
+            <div class="smy-about-us-position-card">
+                <img class="smy-about-us-position-image" src="https://www.sanmaoyou.com/Public/Home2/img/aboutus/icon-position2.png" alt="">
+
+                <div class="smy-about-us-line-title">青少年的美育通识学</div>
+
+                <div class="smy-about-us-desc">
+                    在国外，我们总能看到孩子在博物馆里进行写生或者探索。博物馆已成为大学之外的最重要的知识生产空间之一，它展示世界各地的艺术历史遗存，在艺术参观与实践中潜移默化地带给人们启迪。<br>
+                    见过天空的孩子，才可能想要飞越太空；看过世界的孩子，才可能爱上甚至改变世界。然而，并不是每个孩子都有条件去到太空、游遍大千世界。三毛游学堂，旨在打破时间、空间、阶层的壁垒，通过多场景多维度的线上课程，帮所有孩子们打开科学艺术的大门，成为青少年美育通识教育的第二学堂。
+                </div>
+            </div>
+
+            <div class="smy-about-us-position-card">
+                <img class="smy-about-us-position-image" src="https://www.sanmaoyou.com/Public/Home2/img/aboutus/icon-position3.png" alt="">
+
+                <div class="smy-about-us-line-title">世界宝藏的“聚集地”</div>
+
+                <div class="smy-about-us-desc">
+                    有人说，历史的沉淀太厚重了，不知从何了解起，觉得文物离自己太远，只存在于博物馆……不，我们要打破这个鸿沟。上至石器时代人类的初代工具“奥杜威手斧”，下到乾隆爷收藏的珍贵书画……我们梳理脉络与时间线，精心筛选出具有代表性的“世界宝藏”，旨在为您筑建起恢弘灿烂的人类文明宝库。每日通勤时、睡觉前、任何您泛起好奇心的时刻，打开三毛游，发现宝藏背后不一样的世界历史。
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="smy-about-us-core smy-about-us-card">
+        <div class="smy-about-us-anchor-point" id="core"></div>
+
+        <div class="smy-about-us-title">核心价值观</div>
+
+        <div class="smy-about-us-core-content">
+            <div class="smy-about-us-core-card">
+                <img class="smy-about-us-core-image" src="https://www.sanmaoyou.com/Public/Home2/img/aboutus/icon-core1.png" alt="">
+
+                <div class="smy-about-us-line-title">为用户创造知识</div>
+
+                <div class="smy-about-us-desc">
+                    文化是旅行的灵魂，旅行是文化的载体，三毛游致力于将浅层次的观光游览提升为与文化相融为一体的深层次精神享受，从最基础的攻略信息、景区博物馆介绍到多元化的导览讲解，到利用碎片化时间获取知识的各类文物画作鉴赏，更进一步延伸到名人专家学者的精选课程，让旅游成为您知识累积的途径，三毛游将在这段知识旅途中给予最大的支持。
+                </div>
+            </div>
+
+            <div class="smy-about-us-core-card">
+                <img class="smy-about-us-core-image" src="https://www.sanmaoyou.com/Public/Home2/img/aboutus/icon-core2.png" alt="">
+
+                <div class="smy-about-us-line-title">为员工创造机会</div>
+
+                <div class="smy-about-us-desc">
+                    员工，是企业主体的基础而重要的框架，每家企业都是全体员工的智慧结晶，企业最大的增值空间是人力资本增值。三毛游制定有效的人才发展计划，注重培养他们的能力、优势与主观能动性，实现他们的职业理想，令员工能够在这个瞬息万变的时代中发挥关键作用，迎接未来的挑战。
+                </div>
+            </div>
+
+            <div class="smy-about-us-core-card">
+                <img class="smy-about-us-core-image" src="https://www.sanmaoyou.com/Public/Home2/img/aboutus/icon-core3.png" alt="">
+
+                <div class="smy-about-us-line-title">为社会创造价值</div>
+
+                <div class="smy-about-us-desc">
+                    三毛游身处文旅服务行业，作为一个精神传播媒介，深知文化对于社会的巨大影响，在传播和推广文化的过程中，理应承担起文化产业特殊的社会责任，积极推动文化和旅游产业转型升级和促进经济增长，履行好社会主义核心价值观引导和社会主义先进文化传播的重要使命。
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="smy-about-us-promo smy-about-us-card">
+        <div class="smy-about-us-anchor-point" id="promo"></div>
+
+        <div class="smy-about-us-title">企业宣传片</div>
+        <div class="smy-about-us-core-content">
+            <div class="smy-about-us-core-card" style="width: 920px;height:600px;background-color: #ffffff;">
+                <video autoplay muted loop controls="true" style="object-fit: unset;width: 920px; "
+                    src="https://images.sanmaoyou.com/video/promo.mp4"></video>
+
+            </div>
+
+
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        // window.console.log('测试');
+        window.onload = function () {
+            new Vue({
+                el: '.smy-about-us-navigator',
+                data: function () {
+                    return {
+                        scrollTop: 0
+                    }
+                },
+                created: function () {
+                    // window.console.log('测试');
+                    //    alert('scrollTop');
+                    // console.log('scrollTop');
+                },
+                computed: {
+                    activeIndex: function () {
+                        var scrollTop = this.scrollTop;
+                        // console.log('scrollTop');
+                        var margin = 50;
+                        var topList = [741 - margin, 1482 - margin, 1783 - margin, 2084 - margin, 2665 - margin, 3000 - margin];
+                        // const index = topList.findIndex(i => scrollTop < i);
+                        var index = topList.findIndex(function (i) {
+                            scrollTop < i
+                        });
+                        // function (res)
+                        console.log('index === -1 ? 6: index');
+                        return index === -1 ? 6 : index
+
+                    }
+                },
+                mounted: function () {
+                    // console.log('scrollTop');
+                    /**
+                     * 监听页面滚动，设置导航
+                     */
+                    utils.onScroll(function (scrollTop) {
+                        console.log('scrollTop');
+                        // console.log('scrollTop',scrollTop);
+                        this.scrollTop = scrollTop
+                    }.bind(this));
+                },
+                methods: {
+                    play() {
+                        console.log('1245');
+                    }
+                }
+            });
+        };
+    })()
+
+</script>
+
+    <!--底部导航，首页和登录增加is-dark样式-->
+    <div class="smy-footer-bar ">
+        <div class="smy-footer-bar-list">
+            <a class="smy-footer-bar-link" href="/index.php/Home2/index/aboutus.html">关于三毛游</a>
+
+            <a class="smy-footer-bar-link" href="/index.php/Home2/index/newsindex.html">新闻中心</a>
+
+            <a class="smy-footer-bar-link" href="https://www.zhipin.com/gongsir/5dd9f11213f485fa1nV63dq1.html"
+                target="_blank">招兵买马</a>
+
+            <a class="smy-footer-bar-link" href="/index.php/Home2/index/businesscooperation.html">商务合作</a>
+
+            <a class="smy-footer-bar-link" href="/index.php/Home2/index/contactus.html">联系我们</a>
+            <a class="smy-footer-bar-link" target="_blank" href="https://sanmaoyou.com/guider.html">全球导游之家</a>
+
+        </div>
+
+        <div class="smy-footer-bar-statement">
+            <div class="smy-footer-bar-statement-content">
+                <span>广州三毛信息科技有限公司</span>
+
+                <span>版权所有</span>
+
+                <a href="/index.php/Home2/index/privacypolicy.html">隐私政策</a>
+
+                <span style="display: flex;align-items: center;">
+                    Copyright © 2016-2024 sanmaoyou.com Inc. All Rights Reserved.
+                </span>
+            </div>
+
+            <div class="smy-footer-bar-statement-content">
+                <span style="display: flex;align-items: center;">
+                    <a target="_blank"
+                        href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=44010402002447"
+                        style="color: #999999;display: flex;align-items: center;margin: 0 10px;">
+                        <img src="https://www.sanmaoyou.com/Public/Home2/img/common/keep-on-record-icon.png" />
+                        粤公网安备44010402002447号
+                    </a>
+
+                    <a href="https://beian.miit.gov.cn/" style="color: #999999;">
+                        粤ICP备16047144号
+                        <script type="text/javascript">
+                            //document.write(unescape("%3Cspan id='cnzz_stat_icon_1259929307'%3E%3C/span%3E%3Cscript src='https://s95.cnzz.com/z_stat.php%3Fid%3D1259929307%26show%3Dpic1' type='text/javascript'%3E%3C/script%3E"));
+                        </script>
+                        <script>
+                            // var _hmt = _hmt || [];
+                            // (function () {
+                            //     var hm = document.createElement("script");
+                            //     hm.src = "https://hm.baidu.com/hm.js?347278723fe0e6c3beef2e4849401c2b";
+                            //     var s = document.getElementsByTagName("script")[0];
+                            //     s.parentNode.insertBefore(hm, s);
+                            // })();
+
+                            var _hmt = _hmt || [];
+                            (function() {
+                            var hm = document.createElement("script");
+                            hm.src = "https://hm.baidu.com/hm.js?8da8fde68e86e8e13019af52c98104aa";
+                            var s = document.getElementsByTagName("script")[0]; 
+                            s.parentNode.insertBefore(hm, s);
+                            })();
+
+                        </script>
+                    </a>
+
+<!--                    <a target="_blank" href="https://zwfw.mct.gov.cn/whscjydw"-->
+<!--                        style="color: #999999;display: flex;align-items: center;margin: 0 10px;">-->
+<!--                        网络文化经营许可证：粤网文[2022]2616-205号-->
+<!--                    </a>-->
+                </span>
+            </div>
+
+
+        </div>
+    </div>
+
+    <!--侧边栏，首页和登录隐藏侧边栏-->
+    <div class="smy-side-bar is-hidden"
+        style="bottom: 84px;">
+        <div class="smy-side-bar-list">
+            <div class="smy-side-bar-card">
+                <i class="smy-side-bar-icon smy-icongongzhonghao1"></i>
+                <div class="smy-side-bar-name">公众号</div>
+                <div class="smy-side-bar-popover">
+                    <div class="smy-side-bar-popover-content">
+                        <div class="smy-side-bar-popover-card">
+                            <div class="smy-side-bar-popover-card-name">订阅号</div>
+                            <img class="smy-side-bar-popover-card-image"
+                                src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-wx-subscribe.png" alt="">
+                        </div>
+                        <div class="smy-side-bar-popover-card">
+                            <div class="smy-side-bar-popover-card-name">服务号</div>
+
+                            <img class="smy-side-bar-popover-card-image"
+                                src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-wx-service.png" alt="">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="smy-side-bar-card">
+                <i class="smy-side-bar-icon smy-iconxiaochengxu"></i>
+                <div class="smy-side-bar-name">小程序</div>
+                <div class="smy-side-bar-popover">
+                    <div class="smy-side-bar-popover-content" style="padding: 24px;">
+                        <img class="smy-side-bar-popover-card-image" src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-wx-mini.png">
+                    </div>
+                </div>
+            </div>
+
+            <div class="smy-side-bar-card">
+                <i class="smy-side-bar-icon smy-iconapp1"></i>
+                <div class="smy-side-bar-name">APP</div>
+                <div class="smy-side-bar-popover">
+                    <div class="smy-side-bar-popover-content">
+                        <!--                class="smy-side-bar-popover-card"-->
+                        <div
+                            style="width: 171px;height: 191px;display: flex;flex-direction: column;justify-content: center;align-items: center;">
+                            <div class="smy-side-bar-popover-card-name">
+                                iOS下载APP
+                                <!--                            <i class="smy-side-bar-popover-card-icon smy-iconiOS"></i>-->
+                                <!--                            下载app体验完整服务-->
+                            </div>
+
+                            <img class="smy-side-bar-popover-card-image"
+                                src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-download-appIos2.png"
+                                style="width: 164px;height: 162px;" alt="">
+                        </div>
+
+                        <div class="smy-side-bar-popover-card">
+                            <div class="smy-side-bar-popover-card-name">
+                                <!--                            <i class="smy-side-bar-popover-card-icon smy-iconandroid"></i>-->
+                                Android下载APP
+                            </div>
+
+                            <img class="smy-side-bar-popover-card-image"
+                                src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-download-appAndroid2.png" alt="">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="smy-side-bar-card">
+                <i class="smy-side-bar-icon smy-iconkefu"></i>
+
+                <div class="smy-side-bar-name">客服</div>
+
+                <div class="smy-side-bar-popover">
+                    <div class="smy-side-bar-popover-content">热线电话 13660009975</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="smy-side-bar-back-top " v-show="backTopVisible" @click="handleBackTopClick">
+            <i class="smy-side-bar-back-top-icon smy-iconzhiding"></i>
+        </div>
+    </div>
+
+    <script src="https://www.sanmaoyou.com/Public/Home2/js/app.js?random=457"></script>
+</body>
+
+</html>

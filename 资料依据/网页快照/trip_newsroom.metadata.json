@@ -1,0 +1,56 @@
+{
+  "id": "trip_newsroom",
+  "requested_url": "https://www.trip.com/newsroom/",
+  "access_date": "2026-10-07",
+  "status": 200,
+  "final_url": "https://www.trip.com/newsroom/",
+  "headers": {
+    "Content-Type": "text/html; charset=utf-8",
+    "Content-Length": "96709",
+    "X-Powered-By": "Express",
+    "rootmessageid": "100015371-0a8ee8ec-497595-40254",
+    "Reporting-Endpoints": "default=\"https://crash.trip.com/mcd_crash_server/spring/web/collect?cid=09034154115561284129&vid=unknown&page=unknown&appid=100015371&env=pro&version=2.3.0\"",
+    "ETag": "W/\"179c5-HrTGc4nBUw7Q8w4Hu01Y/m/wFCI\"",
+    "Vary": "Accept-Encoding",
+    "X-Backend-Latency": "0.102",
+    "Date": "Wed, 07 Oct 2026 03:36:55 GMT",
+    "Connection": "close",
+    "Set-Cookie": "GUID=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+    "Alt-Svc": "h3=\":443\"; ma=93600",
+    "X-ZZZ-Cache-Status": "Miss",
+    "x-cdn-pop": "TW",
+    "c-via": "akamai",
+    "x-cdn-cache": "Miss",
+    "unique-request-id": "6b0577d3"
+  },
+  "title": "Trip.com Official Site‎‎ | News",
+  "sha256": "91534c0c9d7dd6af735449724025f62d2406a005c4ef69f5b8460053e104c7e0",
+  "bytes": 96709,
+  "text_chars": 28485,
+  "files": [
+    "trip_newsroom.html",
+    "trip_newsroom.txt"
+  ],
+  "links": [
+    {
+      "href": "/",
+      "text": ""
+    },
+    {
+      "href": "/newsroom",
+      "text": ""
+    },
+    {
+      "href": "https://www.facebook.com/Trip/",
+      "text": ""
+    },
+    {
+      "href": "https://twitter.com/Trip/",
+      "text": ""
+    },
+    {
+      "href": "https://www.youtube.com/c/TripOfficial/",
+      "text": ""
+    }
+  ]
+}

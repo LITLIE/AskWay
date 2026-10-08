@@ -1,0 +1,240 @@
+{
+  "id": "search_tripgenie",
+  "requested_url": "https://www.bing.com/search?q=site%3Atrip.com%2Fnewsroom+TripGenie+2023",
+  "access_date": "2026-10-07",
+  "status": 200,
+  "final_url": "https://www.bing.com/search?q=site%3Atrip.com%2Fnewsroom+TripGenie+2023",
+  "headers": {
+    "Content-Type": "text/html; charset=utf-8",
+    "Cache-Control": "private, max-age=0",
+    "Expires": "Wed, 07 Oct 2026 03:35:54 GMT",
+    "Vary": "User-Agent",
+    "X-EventID": "6ac5be567fa943c084b9b8afac61a6c1",
+    "UserAgentReductionOptOut": "A7kgTC5xdZ2WIVGZEfb1hUoNuvjzOZX3VIV/BA6C18kQOOF50Q0D3oWoAm49k3BQImkujKILc7JmPysWk3CSjwUAAACMeyJvcmlnaW4iOiJodHRwczovL3d3dy5iaW5nLmNvbTo0NDMiLCJmZWF0dXJlIjoiU2VuZEZ1bGxVc2VyQWdlbnRBZnRlclJlZHVjdGlvbiIsImV4cGlyeSI6MTY4NDg4NjM5OSwiaXNTdWJkb21haW4iOnRydWUsImlzVGhpcmRQYXJ0eSI6dHJ1ZX0=",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+    "Permissions-Policy": "unload=()",
+    "Content-Security-Policy": "script-src https: 'strict-dynamic' 'report-sample' 'wasm-unsafe-eval' 'nonce-4loy0unU67h5xmznOuCdWbEsZoUp34+4Ke6+GoTHVCg='; base-uri 'self';",
+    "P3P": "CP=\"NON UNI COM NAV STA LOC CURa DEVa PSAa PSDa OUR IND\"",
+    "X-Display-Context": "full",
+    "Date": "Wed, 07 Oct 2026 03:36:54 GMT",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "Set-Cookie": "MUID=1A667FC1357E6C62132E682A344E6DA4; domain=.bing.com; expires=Mon, 01-Nov-2027 03:36:54 GMT; path=/; secure; SameSite=None",
+    "Alt-Svc": "h3=\":443\"; ma=93600",
+    "X-CDN-TraceID": "0.cee347d2.1791344214.356173b7"
+  },
+  "title": "site:trip.com/newsroom TripGenie 2023 - 搜索",
+  "sha256": "2c03e2b8f18b9f2281ad78f378b0e4cbbc384e56d54115527fc7cff05fefacc0",
+  "bytes": 119710,
+  "text_chars": 1456,
+  "files": [
+    "search_tripgenie.html",
+    "search_tripgenie.txt"
+  ],
+  "links": [
+    {
+      "href": "#",
+      "text": ""
+    },
+    {
+      "href": "#",
+      "text": ""
+    },
+    {
+      "href": "/?FORM=Z9FD1",
+      "text": ""
+    },
+    {
+      "href": "javascript:void(0)",
+      "text": ""
+    },
+    {
+      "href": "javascript:void(0)",
+      "text": ""
+    },
+    {
+      "href": "#",
+      "text": ""
+    },
+    {
+      "href": "/search?q=site%3atrip.com%2fnewsroom+TripGenie+2023&setlang=zh-hant&sid=249A076DC44D6B2A2FE11086C57D6AB8",
+      "text": ""
+    },
+    {
+      "href": "/search?q=site%3atrip.com%2fnewsroom+TripGenie+2023&setlang=en&sid=249A076DC44D6B2A2FE11086C57D6AB8",
+      "text": ""
+    },
+    {
+      "href": "/?scope=web&FORM=HDRSC1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=ebe409cf8a7c8c3ec1b54284f17c11a0872230c360a54f395001786aa36c88fbJmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1L3NlYXJjaD9xPXNpdGUlM2F0cmlwLmNvbSUyZm5ld3Nyb29tK1RyaXBHZW5pZSsyMDIzJndlYnNjcD0xJkZPUk09SERSV1ND&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "/copilotsearch?q=site%3atrip.com%2fnewsroom+TripGenie+2023&FORM=CSSCOP",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=838d5534abf85b5b65ce0498ad42b0f112cc8861fcc234de7dcfdb32de230a8eJmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1L2ltYWdlcy9zZWFyY2g_cT1zaXRlJTNhdHJpcC5jb20lMmZuZXdzcm9vbStUcmlwR2VuaWUrMjAyMyZGT1JNPUhEUlNDMg&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=6c65cc5b63148eb6e8a4c6cffb48c730a82df44443f82a37cdb5351951530890JmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1L3ZpZGVvcy9zZWFyY2g_cT1zaXRlJTNhdHJpcC5jb20lMmZuZXdzcm9vbStUcmlwR2VuaWUrMjAyMyZGT1JNPUhEUlNDMw&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "javascript:void(0);",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=ab0be1a52bf0881bf6ed3e119b22ccfb36afd35eefb4b0df05bac77f7f5d0e3dJmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1L21hcHM_cT1zaXRlJTNhdHJpcC5jb20lMmZuZXdzcm9vbStUcmlwR2VuaWUrMjAyMyZGT1JNPUhEUlNDNA&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=33b113b92276c2cfd116f5d2d03c63fc89d43c6b61f1e066431ffc2209c62175JmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1L25ld3Mvc2VhcmNoP3E9c2l0ZSUzYXRyaXAuY29tJTJmbmV3c3Jvb20rVHJpcEdlbmllKzIwMjMmRk9STT1IRFJTQzY&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=7f92f4b45b27b9bb11d6ca5134e78c04ea12e6f5e4b77cccca5883ce28321191JmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1L3RyYXZlbC9zZWFyY2g_cT1zaXRlJTNhdHJpcC5jb20lMmZuZXdzcm9vbStUcmlwR2VuaWUrMjAyMyZtPWZsaWdodHMmRk9STT1GQlNDT1A&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "javascript:void(0)",
+      "text": ""
+    },
+    {
+      "href": "javascript:",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=c864b7ee92c8b533ecf7c116638742345107e6d7220a8e02d600589a39cb7c38JmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1aHR0cHM6Ly90cmFuc2xhdGUuZ29vZ2xlLmNvbS50dy8&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=c864b7ee92c8b533ecf7c116638742345107e6d7220a8e02d600589a39cb7c38JmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1aHR0cHM6Ly90cmFuc2xhdGUuZ29vZ2xlLmNvbS50dy8&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=25d87ba15d8295253d26389bfac77564e36c14175812f445e2557844a70cde5aJmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1aHR0cHM6Ly90cmFuc2xhdGUuZ29vZ2xlLmNvbS8_aGw9emgtVFc&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=25d87ba15d8295253d26389bfac77564e36c14175812f445e2557844a70cde5aJmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1aHR0cHM6Ly90cmFuc2xhdGUuZ29vZ2xlLmNvbS8_aGw9emgtVFc&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=cdd302929d2d76804e299af21b352f579c9826a788af38ad2711fa6abeda496fJmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1aHR0cHM6Ly9mYW55aS5iYWlkdS5jb20v&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=cdd302929d2d76804e299af21b352f579c9826a788af38ad2711fa6abeda496fJmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1aHR0cHM6Ly9mYW55aS5iYWlkdS5jb20v&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=592d6be93c62acd3d726c1aaf1f38c89610996c3147d3c1796fc68c6a512c100JmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1aHR0cHM6Ly90cmFuc2xhdGUuZ29vZ2xlLmNvbS5oay8&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=592d6be93c62acd3d726c1aaf1f38c89610996c3147d3c1796fc68c6a512c100JmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1aHR0cHM6Ly90cmFuc2xhdGUuZ29vZ2xlLmNvbS5oay8&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=8bac8c6fdce3203fb5e19ecc7026cfad5bc7566727c7d544da53f46b5eb20779JmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1aHR0cHM6Ly9mYW55aS55b3VkYW8uY29tLw&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=8bac8c6fdce3203fb5e19ecc7026cfad5bc7566727c7d544da53f46b5eb20779JmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1aHR0cHM6Ly9mYW55aS55b3VkYW8uY29tLw&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=d8b080a1d40e199bc05ec9c35a8704c518607a0045869f9964be866ae84687a7JmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1aHR0cHM6Ly9kaWN0aW9uYXJ5LmNhbWJyaWRnZS5vcmcvemh0L3RyYW5zbGF0ZS8&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=d8b080a1d40e199bc05ec9c35a8704c518607a0045869f9964be866ae84687a7JmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1aHR0cHM6Ly9kaWN0aW9uYXJ5LmNhbWJyaWRnZS5vcmcvemh0L3RyYW5zbGF0ZS8&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=19357946292a49e6e7def880ffe3a7594012ccf633a81133f50e793cba816c7bJmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1aHR0cHM6Ly93d3cuZGVlcGwuY29tL3poL3RyYW5zbGF0b3I&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=19357946292a49e6e7def880ffe3a7594012ccf633a81133f50e793cba816c7bJmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1aHR0cHM6Ly93d3cuZGVlcGwuY29tL3poL3RyYW5zbGF0b3I&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=9d18e7de79e386c686980804a8e9dd0f6073159e31b8248452b62f90e5392a26JmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1aHR0cHM6Ly90cmFuc2xhdGUuZ29vZ2xlLnNoLz9obD16aC1UVyZ0YWI9VFQ&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=9d18e7de79e386c686980804a8e9dd0f6073159e31b8248452b62f90e5392a26JmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1aHR0cHM6Ly90cmFuc2xhdGUuZ29vZ2xlLnNoLz9obD16aC1UVyZ0YWI9VFQ&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=c8b4838c7e19b2ff1e54cd953d29e98b3655588aa4a31ecadb084f9254ab213dJmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1aHR0cHM6Ly90cmFuc2xhdGUuZ29vZ2xlLmNvbS50dy9kZXRhaWxz&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=c8b4838c7e19b2ff1e54cd953d29e98b3655588aa4a31ecadb084f9254ab213dJmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1aHR0cHM6Ly90cmFuc2xhdGUuZ29vZ2xlLmNvbS50dy9kZXRhaWxz&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=2f90080797b7f11dcb07a8634d8d6f6fa3b59951c4112d38040e73a3a66defa8JmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1aHR0cHM6Ly9pbW1lcnNpdmV0cmFuc2xhdGUuY29tL3poLVRXLw&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=2f90080797b7f11dcb07a8634d8d6f6fa3b59951c4112d38040e73a3a66defa8JmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1aHR0cHM6Ly9pbW1lcnNpdmV0cmFuc2xhdGUuY29tL3poLVRXLw&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "/search?q=site%3atrip.com%2fnewsroom+TripGenie+2023&FPIG=C6ABCA9269E041269357587A658BD5D1&first=11&FORM=PERE",
+      "text": ""
+    },
+    {
+      "href": "/search?q=site%3atrip.com%2fnewsroom+TripGenie+2023&FPIG=C6ABCA9269E041269357587A658BD5D1&first=21&FORM=PERE1",
+      "text": ""
+    },
+    {
+      "href": "/search?q=site%3atrip.com%2fnewsroom+TripGenie+2023&FPIG=C6ABCA9269E041269357587A658BD5D1&first=11&FORM=PORE",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=415a065c74d71a6120ee33117974801f28689da5adf1c86299d19dcbe9ac05edJmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1aHR0cDovL2dvLm1pY3Jvc29mdC5jb20vZndsaW5rLz9MaW5rSWQ9NTIxODM5&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=55565491a066c4f3f677e9c838ea70f6255c445825416b12bc012305523b3c7bJmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1aHR0cDovL2dvLm1pY3Jvc29mdC5jb20vZndsaW5rLz9MaW5rSUQ9MjQ2MzM4&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "https://www.bing.com/ck/a?!&&p=58299cb4a36d838ec4bf57de4129039ddaa1a9166f17c8edfd8bca910959808cJmltdHM9MTc5MTI0NDgwMA&ptn=3&ver=2&hsh=4&fclid=1a667fc1-357e-6c62-132e-682a344e6da4&u=a1aHR0cHM6Ly9zdXBwb3J0Lm1pY3Jvc29mdC5jb20vdG9waWMvaG93LWJpbmctZGVsaXZlcnMtc2VhcmNoLXJlc3VsdHMtZDE4ZmM4MTUtYWMzNy00NzIzLWJjNjctOTIyOWNlM2ViNmEzPw&ntb=1",
+      "text": ""
+    },
+    {
+      "href": "/copilotsearch?q=site:trip.com/newsroom TripGenie 2023&form=CSBSBX",
+      "text": ""
+    },
+    {
+      "href": "/search?q=site%3atrip.com%2fnewsroom+TripGenie+2023&FORM=000017&qpvt=site%3atrip.com%2fnewsroom+TripGenie+2023",
+      "text": ""
+    },
+    {
+      "href": "/search?q=site%3atrip.com%2fnewsroom+TripGenie+2023&filters=ex1%3a%22ez1%22&FORM=000017",
+      "text": ""
+    },
+    {
+      "href": "/search?q=site%3atrip.com%2fnewsroom+TripGenie+2023&filters=ex1%3a%22ez2%22&FORM=000017",
+      "text": ""
+    },
+    {
+      "href": "/search?q=site%3atrip.com%2fnewsroom+TripGenie+2023&filters=ex1%3a%22ez3%22&FORM=000017",
+      "text": ""
+    },
+    {
+      "href": "/search?q=site%3atrip.com%2fnewsroom+TripGenie+2023&filters=ex1%3a%22ez5_20368_20733%22&FORM=000017",
+      "text": ""
+    }
+  ]
+}

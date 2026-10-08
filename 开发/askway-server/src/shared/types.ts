@@ -1,0 +1,276 @@
+/**
+ * shared/types.ts —— 全局 TS 类型与枚举（系统设计 §5.1，写死）
+ *
+ * 前后端/安卓三端必须保持一致。
+ */
+
+// ============ 状态枚举（§5.1） ============
+/** 条件字段状态。 */
+export type FieldState = 'MISSING' | 'PENDING' | 'CONFIRMED' | 'CONFLICT';
+/** 条件集整体状态。 */
+export type PrefStatus = 'DRAFT' | 'CONFIRMED';
+/** 行程版本状态。 */
+export type TripStatus = 'DRAFT' | 'CONFIRMED' | 'READ';
+/** 交通方式。 */
+export type TravelMode = 'WALK' | 'BIKE' | 'BUS';
+/** 预算口径。 */
+export type BudgetScope = 'PER_PERSON' | 'PER_GROUP';
+/** 坐标系（全项目统一 GCJ-02）。 */
+export type CoordSystem = 'GCJ02';
+/** 核验状态。 */
+export type VerifyStatus = 'UNVERIFIED' | 'VERIFIED';
+/** 开放/费用信息已知性。 */
+export type InfoState = 'KNOWN' | 'UNKNOWN';
+
+// ============ 领域类型 ============
+/** 经纬度坐标（GCJ-02）。 */
+export interface Coord {
+  lat: number;
+  lng: number;
+}
+
+export interface RoutePoint { name: string; coord: Coord; attractionId?: string }
+export interface TripLeg {
+  seq: number;
+  from: RoutePoint;
+  to: RoutePoint;
+  mode: TravelMode;
+  seconds: number;
+  meters: number;
+  source: 'amap' | 'estimate';
+  plannedDepart: string;
+  plannedArrive: string;
+  polyline?: string;
+  warnings?: string[];
+}
+export interface Journey {
+  activities: PlannedActivity[];
+  legs: TripLeg[];
+  origin: RoutePoint;
+  destination: RoutePoint;
+  routeComplete: boolean;
+  timeZone: 'Asia/Shanghai';
+}
+
+/** 用户。 */
+export interface User {
+  userId: string;
+  account: string;
+  nickname: string;
+  createdAt: string;
+}
+
+/** 条件集（偏好）。 */
+export interface Preference {
+  prefId: string;
+  userId: string;
+  tripDate: string | null;
+  departTime: string | null;
+  durationLimit: number | null;
+  origin: string | null;
+  destination: string | null;
+  budgetScope: BudgetScope | null;
+  budgetAmount: number | null;
+  partySize: number | null;
+  walkLimit: number | null;
+  mustVisit: string[];
+  avoidVisit: string[];
+  petNeed: boolean;
+  allowedModes?: TravelMode[];
+  fieldNotes?: Record<string, string>;
+  fieldStates: Record<string, FieldState>;
+  status: PrefStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** 景点。 */
+export interface Attraction {
+  attractionId: string;
+  name: string;
+  type: string | null;
+  lat: number;
+  lng: number;
+  coordSystem: CoordSystem;
+  stayDurationMin: number;
+  openInfo: { state: InfoState; text: string; windows?: { start: string; end: string; days?: number[] }[]; closedDates?: string[] };
+  feeInfo: { state: InfoState; amount: number; text: string; scope?: BudgetScope };
+  petPolicy?: 'ALLOWED' | 'FORBIDDEN' | 'UNKNOWN';
+  coastlineSide: string | null;
+  shadeNearby: boolean;
+  safetyNote: string;
+  busReachable: boolean;
+  busSchedule: { known: boolean; text: string };
+  verifyStatus: VerifyStatus;
+  sourceRefs: string[];
+}
+
+/** 讲解内容。 */
+export interface GuideContent {
+  contentId: string;
+  attractionId: string;
+  text: string;
+  audioUrl: string;
+  triggerRadius: number;
+  sourceRefs: string[];
+}
+
+/** 行程活动项。 */
+export interface TripActivity {
+  activityId: string;
+  versionId: string;
+  seq: number;
+  attractionId: string;
+  plannedArrive: string | null;
+  plannedLeave: string | null;
+  stayDurationMin: number;
+  estFee: number;
+  legRouteTime: number;
+  legMode: TravelMode;
+  reason: string;
+}
+
+/** 行程版本。 */
+export interface TripVersion {
+  versionId: string;
+  userId: string;
+  versionNo: number;
+  status: TripStatus;
+  summary: Record<string, unknown>;
+  confirmedPrefSnapshot: Record<string, unknown>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ============ 规划 / 校验 领域类型（供 planner 与 validator 共享，保证 validator 为叶模块） ============
+
+/**
+ * 规划后的活动项（规划内部完整形态；保存时映射为 TripActivity）。
+ */
+export interface PlannedActivity {
+  waitMinutes?: number;
+  feeState?: InfoState;
+  notices?: string[];
+  /** 序号，从 1 开始。 */
+  seq: number;
+  /** 景点 ID。 */
+  attractionId: string;
+  /** 景点名（便于展示）。 */
+  attractionName: string;
+  /** 计划到达（ISO8601，UTC）。 */
+  plannedArrive: string | null;
+  /** 计划离开（ISO8601，UTC）。 */
+  plannedLeave: string | null;
+  /** 停留时长（分钟）。 */
+  stayDurationMin: number;
+  /** 预估费用（元，本段，含门票等）。 */
+  estFee: number;
+  /** 从上一站到此站的路线耗时（秒）。 */
+  legRouteTime: number;
+  /** 到本站的交通方式。 */
+  legMode: TravelMode;
+  /** 从上一站到此站的距离（米）。 */
+  legMeters: number;
+  /** 该段耗时来源。 */
+  legSource: 'amap' | 'estimate';
+  /** 入选理由。 */
+  reason: string;
+}
+
+/** 单条校验违规。 */
+export interface Violation {
+  /** 违规码（稳定标识）。 */
+  code: string;
+  /** 可读说明。 */
+  message: string;
+  /** 涉及字段/维度。 */
+  field: string;
+}
+
+/** 校验指标（独立重算，不复用生成中间态）。 */
+export interface ValidationMetrics {
+  /** 总时长（分钟，含停留与在途）。 */
+  totalMinutes: number;
+  /** 总费用（元）。 */
+  totalFee: number;
+  /** 步行总距离（米，仅 WALK 段）。 */
+  walkMeters: number;
+  /** 巴士费用（元）。 */
+  busFee: number;
+  /** 未覆盖的必去景点。 */
+  mustVisitMissing: string[];
+  /** 被命中的不去景点。 */
+  avoidVisitHit: string[];
+}
+
+/** 校验结果。 */
+export interface ValidationResult {
+  uncertainties?: Violation[];
+  verdict?: 'FEASIBLE' | 'ESTIMATED' | 'INFEASIBLE';
+  /** 是否通过全部硬约束。 */
+  passed: boolean;
+  /** 违规列表。 */
+  violations: Violation[];
+  /** 独立重算的指标。 */
+  metrics: ValidationMetrics;
+}
+
+/** 行程汇总。 */
+export interface ItinerarySummary {
+  feeComplete?: boolean;
+  timeZone?: 'Asia/Shanghai';
+  /** 总时长（分钟）。 */
+  totalMinutes: number;
+  /** 总费用（元）。 */
+  totalFee: number;
+  /** 步行总距离（米）。 */
+  walkMeters: number;
+  /** 景点数量。 */
+  spotCount: number;
+  /** 使用到的交通方式。 */
+  travelModes: TravelMode[];
+}
+
+/** 单条取舍解释。 */
+export interface Explanation {
+  /** 景点 ID。 */
+  attractionId: string;
+  /** 景点名。 */
+  name: string;
+  /** 是否入选。 */
+  included: boolean;
+  /** 原因。 */
+  reason: string;
+}
+
+/** 求解状态。 */
+export type SolveStatus =
+  | 'OK'
+  | 'NO_FEASIBLE'
+  | 'TIMEOUT_WITH_CANDIDATE'
+  | 'TIMEOUT_NO_CANDIDATE';
+
+/** 行程生成结果。 */
+export interface Itinerary {
+  origin?: RoutePoint;
+  destination?: RoutePoint;
+  legs?: TripLeg[];
+  routeComplete?: boolean;
+  timeZone?: 'Asia/Shanghai';
+  /** 求解状态（映射错误码 0/3001/3003/3002）。 */
+  status: SolveStatus;
+  /** 活动序列（可能为空）。 */
+  activities: PlannedActivity[];
+  /** 汇总。 */
+  summary: ItinerarySummary;
+  /** 取舍解释。 */
+  explanations: Explanation[];
+  /** 警告/标注（如「含估算」）。 */
+  warnings: string[];
+  /** 是否含估算数据。 */
+  estimated: boolean;
+  /** 无解/降级时的调整建议（无解时至少 1 条）。 */
+  adjustments: string[];
+  /** 独立校验结果。 */
+  validation: ValidationResult;
+}

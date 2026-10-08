@@ -1,0 +1,528 @@
+概述-Android 导航SDK | 高德地图API
+控制台
+去认证企业
+登录
+注册
+退出
+我的消息
+云图市场
+应用管理
+GeoHUB
+产品介绍
+产品介绍
+高德开放平台产品介绍
+查看全部文档
+搜索定位
+鸿蒙星河版定位SDK
+HOT
+鸿蒙星河版定位SDK
+搜索
+HOT
+位置、周边、行政区、ID等查询接口
+API
+JS
+Android
+iOS
+定位
+HOT
+基于LBS的定位服务
+API
+Android
+iOS
+地理/逆地理编码
+位置名称与经纬度之间转换服务
+API
+JS
+Android
+iOS
+地理围栏
+虚拟空间围栏服务
+API
+Android
+iOS
+天气查询
+查询目标区域当前/未来天气
+智能硬件定位
+通过基站、Wifi获取位置信息
+路线导航
+鸿蒙星河版导航SDK
+NEW
+鸿蒙星河版导航SDK
+导航
+HOT
+轻松地在APP中加入导航能力
+Android
+iOS
+路线规划
+HOT
+提供步行、驾车等规划能力
+API
+JS
+Android
+iOS
+猎鹰服务
+提供专业轨迹管理服务
+API
+Android
+iOS
+货车路径规划
+专业的货车路径规划服务
+API
+Android
+iOS
+智能调度引擎
+智能外勤调度，提升效益
+物流服务
+提供智慧物流API服务接口
+公交信息查询
+查询公交信息
+交通路况查询
+查询交通态势情况
+高级路径规划
+高级路径规划等能力
+地图产品
+鸿蒙星河版地图SDK
+HOT
+鸿蒙星河版-轻量地图SDK
+动态地图
+HOT
+动态地图展示、配置
+API
+JS
+Android
+iOS
+HarmonyOS
+3D地图
+HOT
+3D动态地图展示、配置
+地铁图
+简单易用的移动端地铁线路图开发接口
+JS
+Android
+iOS
+静态地图
+灵活地将高德地图迁入应用网页
+3D地形图
+卫星地形图还原真实地形地貌
+高级地图工具
+世界地图
+NEW
+自定义地图
+地图数据可视化 (LOCA)
+地图数据中心 (GeoHUB)
+坐标拾取器
+高德地图URI Web
+高德地图URI APP
+三维模型转换
+微信小程序插件
+地图Flutter插件
+地图名片
+高德地图小程序
+地图小程序
+客户管理
+员工管理
+送货提效
+地图小程序API
+空间智能开放平台
+空间智能开放平台
+NEW
+用真实空间信息解答业务问题
+解决方案
+解决方案
+提供各行业LBS解决方案
+空间智能
+NEW
+提供LBS领域的Agent解决方案
+智能手表
+NEW
+提供智能守护与运动出行解决方案
+智能眼镜
+NEW
+智能眼镜实时导航及智慧出行解决方案
+世界地图
+NEW
+面向开发者提供全球范围内LBS服务
+智能两轮车
+NEW
+合规精确的两轮车场景导航
+手机银行
+NEW
+提供手机银行APP地图应用
+网格化营销
+NEW
+提供银行网格化营销场景应用
+智慧交通
+优化交通资源配置，赋能智慧交通系统
+出行
+提供网约车等出行场景解决方案
+O2O
+到店、到家等多种O2O业务解决方案
+上门服务调度
+提供上门业务调度解决方案
+三农场景可视化
+NEW
+提供乡村振兴三农场景应用
+社交
+社交应用位置服务解决方案
+运动
+运动类应用解决方案
+智能硬件
+智能硬件LBS解决方案
+零售铺货
+零售快消行业，渠道铺货解决方案
+智慧物流
+针对物流行业提供解决方案
+电商
+电商物流行业解决方案
+地址服务
+综合地址服务，满足客户全景化需求
+企业智图
+一张图轻松管理企业数据
+智能派单
+一站式精准智能派单解决方案
+文档与支持
+文档与支持
+高德开放平台开发文档与服务支持
+查看全部文档
+API
+Web基础服务API
+Web高级服务API
+物流服务API
+猎鹰服务 API
+JS API
+JS API
+数据可视化JS API
+地图组件
+URI API
+地铁图 JS API
+Android 平台
+Android 地图SDK
+Android 轻量版地图SDK
+Android 定位SDK
+Android 导航SDK
+Android 猎鹰SDK
+iOS 平台
+iOS 地图SDK
+iOS 轻量版地图SDK
+iOS 定位SDK
+iOS 导航SDK
+iOS 猎鹰SDK
+鸿蒙星河版平台
+鸿蒙星河版地图SDK
+HOT
+鸿蒙星河版定位SDK
+HOT
+鸿蒙星河版导航SDK
+NEW
+大模型开发工具
+SKILL专区
+NEW
+MCP Server
+NEW
+高德开放平台 CLI
+NEW
+服务与支持
+常见问题
+创建工单
+示例中心
+合规中心
+技术服务许可查询
+定价
+定价
+开放平台产品定价
+产品定价
+产品定价
+产品定价
+技术服务许可
+GeoHUB自定义地图
+GeoHUB数据中心
+产品升级
+高级能力
+企业智图SaaS
+云图市场
+为什么选择高德
+历史记录
+热门推荐
+Android定位
+Android定位问题相关
+浏览器定位
+JS API提供Geolocation定位插件
+逆地理编码
+经纬度转换为详细结构化的地址
+自定义地图
+7大类44种地图元素可定制
+认证开发商
+商业授权相关问题
+Android 导航SDK
+概述
+入门指南
+开发指南
+创建工程
+获取Key
+eclipse配置工程
+Android Studio-自动部署
+Android Studio-手动部署
+其他配置注意事项
+导航组件
+简介
+基础功能
+高级功能
+路线规划
+驾车/货车路线规划
+骑行/步行路线规划
+独立路径规划
+摩托车路径规划
+骑行电动车路径规划
+专业导航
+实时导航与模拟导航
+智能巡航
+多路线导航
+平行路检测
+导航实时数据获取
+语音播报
+语音合成
+定位信息
+定位相关设置与回调
+传入外部GPS数据
+UI界面定制
+自定义View简介
+显示模式与视角
+自定义标注
+自定义交通路线
+自定义其他图面元素
+自定义UI控件
+其他自定义能力
+货车路线规划与导航
+货车路线规划与导航
+货运方案
+实用工具
+算路错误码
+参考手册
+示例代码
+常见问题
+更新日志
+相关下载
+开发
+Android 导航SDK
+概述
+概述
+最后更新时间: 2025年12月03日
+重要：由于个人信息保护法的实施，从导航8.1.0版本起对旧版本SDK不兼容，请务必确保调用SDK任何接口前先调用更新隐私合规updatePrivacyShow、updatePrivacyAgree两个接口，且在初始化时需要对抛出的异常进行捕获，否则可能导致编译不通过等异常情况。具体可参考开发指南-其他配置注意事项-隐私合规接口说明传入相关参数。
+Android导航SDK是一款针对在线导航的产品，产品功能涵盖了路径规划、专业导航、UI界面定制、导航组件、货车导航等。并且，导航路径规划与实时交通信息相结合，力求为用户提供更加合理、准确、人性化的导航服务。应用场景包括但不限于O2O、网约车出行、货运物流快递等。
+在您接入SDK的前中后整个过程中，我们都会提供全方位的支持，包括官网文档、官方Demo、商务合作、工单、大客户钉钉群、现场支持等。
+面向的读者
+Android导航SDK是提供给具有一定Android编程经验和了解面向对象概念的读者使用的。
+抱歉，您的浏览器不支持video标签
+抱歉，您的浏览器不支持video标签
+抱歉，您的浏览器不支持video标签
+抱歉，您的浏览器不支持video标签
+模拟导航
+protected NaviLatLng mEndLatlng = new NaviLatLng(40.084894,116.603039);
+protected NaviLatLng mStartLatlng = new NaviLatLng(39.825934,116.342972);
+protected final List<NaviLatLng> sList = new ArrayList<NaviLatLng>();
+protected final List<NaviLatLng> eList = new ArrayList<NaviLatLng>();
+protected List<NaviLatLng> mWayPointList = new ArrayList<NaviLatLng>();
+@Override
+public void onInitNaviSuccess() {
+super.onInitNaviSuccess();
+sList.add(mStartLatlng);
+eList.add(mEndLatlng);
+int strategy = 0;
+strategy = mAMapNavi.strategyConvert(true, false, false, false, false);
+AMapCarInfo carInfo = new AMapCarInfo();
+mAMapNavi.calculateDriveRoute(sList, eList, mWayPointList, strategy);
+}
+@Override
+public void onCalculateRouteSuccess(AMapCalcRouteResult aMapCalcRouteResult) {
+super.onCalculateRouteSuccess(aMapCalcRouteResult);
+mAMapNavi.startNavi(NaviType.EMULATOR);
+}
+导航组件
+LatLng p2 = new LatLng(39.917337, 116.397056);//故宫博物院
+LatLng p3 = new LatLng(39.904556, 116.427231);//北京站
+AmapNaviParams params = new AmapNaviParams(new Poi("北京站", p3, ""), null, new Poi("故宫博物院", p2, ""), AmapNaviType.DRIVER);
+params.setUseInnerVoice(true);
+AmapNaviPage.getInstance().showRouteActivity(getApplicationContext(), params, IndexActivity.this);
+货车导航组件
+LatLng p2 = new LatLng(39.917337, 116.397056);//故宫博物院
+LatLng p3 = new LatLng(39.904556, 116.427231);//北京站
+AmapNaviParams params = new AmapNaviParams(new Poi("北京站", p3, ""), null, new Poi("故宫博物院", p2, ""), AmapNaviType.DRIVER);
+params.setUseInnerVoice(true);
+AmapNaviPage.getInstance().showRouteActivity(getApplicationContext(), params, IndexActivity.this);
+AMapNaviView完全自定义UI和图面
+private TextView textNextRoadDistance;//下个路口距离
+private TextView textNextRoadName;//下个路名
+private NextTurnTipView nextTurnTipView;//转向箭头,Demo中开源
+/** ------- 导航基本信息的回调 ----- */
+@Override
+public void onNaviInfoUpdate(NaviInfo naviInfo) {
+super.onNaviInfoUpdate(naviInfo);
+/**
+* 更新路口转向图标
+*/
+if(naviInfo.getIconBitmap() != null){
+nextTurnTipView.setImageBitmap(naviInfo.getIconBitmap());
+}else{
+nextTurnTipView.setIconType(naviInfo.getIconType());
+}
+/**
+* 更新下一路口 路名及 距离
+*/
+textNextRoadName.setText(naviInfo.getNextRoadName());
+textNextRoadDistance.setText(NaviUtil.formatKM(naviInfo.getCurStepRetainDistance()));
+}
+private DriveWayLinear mDriveWayView;//车道信息,Demo中开源
+/** ----- start 车道信息的回调 start ------- */
+@Override
+public void showLaneInfo(AMapLaneInfo aMapLaneInfo) {
+mDriveWayView.setVisibility(View.VISIBLE);
+mDriveWayView.buildDriveWay(aMapLaneInfo);
+}
+private TrafficProgressBar mTrafficBarView;//路况条,Demo中开源
+@Override
+public void onNaviInfoUpdate(NaviInfo naviInfo) {
+super.onNaviInfoUpdate(naviInfo);
+int allLength = mAMapNavi.getNaviPath().getAllLength();
+/**
+* 导航路况条 更新
+*/
+List<AMapTrafficStatus> trafficStatuses = mAMapNavi.getTrafficStatuses(0, 0);
+mTrafficBarView.update(allLength, naviInfo.getPathRetainDistance(), trafficStatuses);
+}
+/**
+* 自车位置类
+*/
+CarOverlay carOverlay;//自车类,Demo中开源
+carOverlay = new CarOverlay(AllCustomCarRouteActivity.this, mAMapNaviView);
+/**
+* GPS 定位信息的回调函数
+* @param location 当前定位的GPS信息
+*/
+@Override
+public void onLocationChange(AMapNaviLocation location) {
+if (carOverlay != null && location != null) {
+carOverlay.draw(mAMapNaviView.getMap(), new LatLng(location.getCoord().getLatitude(), location.getCoord().getLongitude()), location.getBearing());
+}
+}
+private ZoomInIntersectionView mRealCrossView;//实景图，Demo开源
+private AMapModeCrossOverlay mModeCrossView;//模型图，Demo开源
+@Override
+public void showCross(AMapNaviCross aMapNaviCross) {
+mRealCrossView.setVisibility(View.VISIBLE);
+mRealCrossView.setIntersectionBitMap(aMapNaviCross);
+}
+@Override
+public void hideCross() {
+mRealCrossView.setVisibility(View.GONE);
+}
+@Override
+public void showModeCross(AMapModelCross aMapModelCross) {
+try {
+mModeCrossView.showCrossOverlay(aMapModelCross.getPicBuf1());
+} catch (Throwable e) {
+e.printStackTrace();
+}
+}
+@Override
+public void hideModeCross() {
+mModeCrossView.hideCrossOverlay();
+}
+private AMapCameraOverlay cameraOverlay;//摄像头实例，Demo开源
+@Override
+public void updateCameraInfo(AMapNaviCameraInfo[] aMapCameraInfos) {
+if (cameraOverlay != null) {
+cameraOverlay.draw(mAMapNaviView.getMap(), aMapCameraInfos);
+}
+}
+兼容性
+v6.4.0及以上版本支持Android 6.0及以上系统
+开发者使用注意事项
+法人或非法人组织使用平台服务应事先购买技术服务许可以获取许可。若您未购买技术服务许可，平台向您提供的KEY和服务配额仅供您用于短期、少量的测试目的；若您超出前述范围使用平台服务（包括但不限于您开始向第三方或公众销售或提供您的应用、将您的应用用于参与第三方投标、您的应用在应用程序分发平台上架或已经可以被公众获取使用、您的应用开始收费或发布广告或以其他方式获益、在组织内部使用的您的应用已上线运营、您的应用长期或大量调用平台服务等情形），构成未许可使用，平台有权采取相应措施。关于具体使用规则，请参阅《高德地图开放平台服务协议》获得详细信息。
+本页目录
+面向的读者
+兼容性
+开发者使用注意事项
+新手入门
+产品与服务
+解决方案
+开发文档
+商务合作
+商务合作
+商家合作
+常见问题
+账号问题
+定位反馈
+常见问题汇总
+服务协议
+隐私权政策
+免责声明
+数据退出
+开放平台
+关注我们
+微信
+微博
+阿里巴巴集团
+|
+淘宝网
+|
+天猫
+|
+聚划算
+|
+全球速卖通
+|
+阿里巴巴国际交易市场
+|
+1688
+|
+阿里妈妈
+|
+飞猪
+|
+阿里云计算
+|
+AliOS
+|
+阿里通信
+|
+一淘
+|
+万网
+|
+高德
+|
+UC
+|
+友盟
+|
+虾米
+|
+阿里星球
+|
+点点虫
+|
+钉钉
+|
+支付宝
+|
+优酷
+|
+土豆
+|
+阿里健康
+|
+阿里影业
+|
+阿里体育
+|
+网商银行
+|
+高德打车企业版
+|
+高德地图汽车业务中心
+|
+高德智慧景区
+© 2002-2026 Amap.com 版权所有 | 京ICP备2023020281号-12 | 甲测资字11112528 | 甲测资字11111093
+京公网安备 11010502056787号
+返回顶部  示例中心  常见问题  智能客服  公众号
+二维码

@@ -1,0 +1,209 @@
+/** In-memory production TSX tests. No browser, disk cache, network or real map SDK. */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const root = path.resolve(__dirname, '..');
+const ts = require(path.join(root, 'node_modules/typescript'));
+
+function harness(entry, app = {}) {
+  let cursor = 0;
+  const slots = [], modules = new Map();
+  const react = {
+    useState(initial) { const id = cursor++; if (!(id in slots)) slots[id] = typeof initial === 'function' ? initial() : initial; return [slots[id], value => { slots[id] = typeof value === 'function' ? value(slots[id]) : value; }]; },
+    useRef(initial) { const id = cursor++; if (!(id in slots)) slots[id] = { current: initial }; return slots[id]; },
+    useEffect() {}, useMemo: fn => fn(), useCallback: fn => fn,
+  };
+  const jsx = (type, props) => ({ type, props });
+  function load(file) {
+    if (!path.extname(file)) file += fs.existsSync(file + '.tsx') ? '.tsx' : '.ts';
+    if (modules.has(file)) return modules.get(file);
+    const module = { exports: {} }; modules.set(file, module.exports);
+    const source = fs.readFileSync(file, 'utf8').replace(/import\.meta\.env/g, '({})');
+    const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+    vm.runInNewContext(compiled, { exports: module.exports, module, require(name) {
+      if (name === 'react') return react;
+      if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
+      if (name === '@mui/material') return new Proxy({}, { get: (_o, key) => key });
+      if (name.startsWith('@mui/icons-material/')) return { default: name.split('/').pop() };
+      if (name.endsWith('state/AppContext')) return { useAppContext: () => app };
+      if (name.endsWith('api/client')) return { ApiError: Error };
+      if (name.startsWith('.')) return load(path.resolve(path.dirname(file), name));
+      throw new Error('Unexpected dependency ' + name);
+    }, Date, Math, Map, Set, Error, Promise, URL, URLSearchParams }, { filename: file });
+    return module.exports;
+  }
+  const exports = load(path.join(root, entry));
+  return { exports, render(props = {}) { cursor = 0; return exports.default(props); }, mountChild(component, props) { slots.length = 0; return { render() { cursor = 0; return component(props); } }; } };
+}
+function all(tree, type) {
+  if (!tree || typeof tree !== 'object') return [];
+  if (Array.isArray(tree)) return tree.flatMap(item => all(item, type));
+  return [...(tree.type === type ? [tree] : []), ...all(tree.props?.children, type)];
+}
+function texts(tree) {
+  if (tree == null || typeof tree === 'boolean') return '';
+  if (Array.isArray(tree)) return tree.map(texts).join(' ');
+  if (typeof tree !== 'object') return String(tree);
+  return texts(tree.props?.children) + (tree.props?.label ? ' ' + tree.props.label : '');
+}
+function nodes(tree) {
+  if (!tree || typeof tree !== 'object') return [];
+  if (Array.isArray(tree)) return tree.flatMap(nodes);
+  return [tree, ...nodes(tree.props?.children)];
+}
+const origin = { name: '出发地', coord: { lat: 22.2, lng: 113.5 } };
+const destination = { name: '目的地', coord: { lat: 22.3, lng: 113.6 } };
+const attraction = { attractionId: 's1', name: '景点', lat: 22.25, lng: 113.55 };
+const activity = { seq: 1, attractionId: 's1', attractionName: '景点', legMode: 'WALK', legSource: 'estimate', legMeters: 800, legRouteTime: 600, plannedArrive: '2026-10-11T01:10:00Z', plannedLeave: '2026-10-11T01:40:00Z', stayDurationMin: 30, estFee: 0, feeState: 'UNKNOWN', notices: ['开放时间待核实'], reason: '适合步行' };
+const spotPoint = { name: '景点', coord: { lat: 22.25, lng: 113.55 }, attractionId: 's1' };
+const legs = [
+  { seq: 1, from: origin, to: spotPoint, mode: 'WALK', seconds: 600, meters: 800, source: 'amap', plannedDepart: '2026-10-11T01:00:00Z', plannedArrive: '2026-10-11T01:10:00Z', polyline: '113.5,22.2;113.52,22.22;113.55,22.25' },
+  { seq: 2, from: spotPoint, to: destination, mode: 'BIKE', seconds: 1200, meters: 1800, source: 'estimate', plannedDepart: '2026-10-11T01:40:00Z', plannedArrive: '2026-10-11T02:00:00Z' },
+];
+const cases = [
+  ['IME Enter does not submit or clear draft', async () => {
+    let sent = 0; const h = harness('src/features/dialog/DialogPanel.tsx', { token: 'A', messages: [], sendMessage: async () => { sent++; return true; }, busy: false });
+    all(h.render(), 'TextField')[0].props.onChange({ target: { value: '珠海渔女' } });
+    all(h.render(), 'TextField')[0].props.onKeyDown({ key: 'Enter', shiftKey: false, nativeEvent: { isComposing: true }, preventDefault() {} });
+    await Promise.resolve(); assert.equal(sent, 0); assert.equal(all(h.render(), 'TextField')[0].props.value, '珠海渔女');
+  }],
+  ['failed dialog submission keeps typed draft', async () => {
+    const h = harness('src/features/dialog/DialogPanel.tsx', { token: 'A', messages: [], sendMessage: async () => false, busy: false });
+    all(h.render(), 'TextField')[0].props.onChange({ target: { value: '预算80元' } });
+    all(h.render(), 'TextField')[0].props.onKeyDown({ key: 'Enter', nativeEvent: {}, preventDefault() {} });
+    await Promise.resolve(); await Promise.resolve(); assert.equal(all(h.render(), 'TextField')[0].props.value, '预算80元');
+  }],
+  ['new time zone timestamps render Shanghai time while legacy remains unchanged', () => {
+    const { formatClock } = harness('src/utils/format.ts').exports;
+    assert.equal(formatClock('2026-10-11T01:10:00Z', 'Asia/Shanghai'), '09:10');
+    assert.equal(formatClock('2026-10-11T09:10:00Z'), '09:10');
+  }],
+  ['map includes departure and terminal points even with one attraction', () => {
+    const { buildPointsFromPlan } = harness('src/features/map/types.ts').exports;
+    const points = buildPointsFromPlan([activity], [attraction], { origin, destination, legs: [{ seq: 2, from: { name: '景点', coord: { lat: 22.25, lng: 113.55 } }, to: destination, mode: 'WALK', seconds: 600, meters: 800, source: 'estimate' }] });
+    assert.equal(points.length, 3); assert.equal(points[0].name, '出发地'); assert.equal(points[2].name, '目的地');
+  }],
+  ['complete journey geometry works even when attraction dictionary is unavailable', () => {
+    const { buildPointsFromPlan } = harness('src/features/map/types.ts').exports;
+    const points = buildPointsFromPlan([activity], [], { origin, destination, legs, routeComplete: true });
+    assert.equal(points.length, 3); assert.equal(points[1].path.length, 3); assert.equal(points[2].role, 'destination');
+  }],
+  ['navigation uses GCJ02 coordinates, selected mode and encoded names', () => {
+    const { navigationUrl } = harness('src/features/map/types.ts').exports;
+    const url = new URL(navigationUrl({ ...legs[1], to: { ...destination, name: '目的地 & 海边' } }));
+    assert.equal(url.protocol, 'https:'); assert.equal(url.hostname, 'uri.amap.com'); assert.equal(url.searchParams.get('mode'), 'ride');
+    assert.equal(url.searchParams.get('to'), '113.6,22.3,目的地 & 海边'); assert.equal(url.searchParams.get('coordinate'), 'gaode');
+    assert.equal(navigationUrl({ ...legs[1], to: { name: '坏坐标', coord: { lat: 900, lng: 113 } } }), null);
+  }],
+  ['invalid or estimated geometry cannot be drawn as a road', () => {
+    const { parsePolyline, buildPointsFromPlan } = harness('src/features/map/types.ts').exports;
+    assert.equal(parsePolyline('113.5,22.2;broken').length, 0);
+    const points = buildPointsFromPlan([activity], [attraction], { origin, destination, legs: legs.map(leg => ({ ...leg, source: 'estimate', polyline: legs[0].polyline })), routeComplete: true });
+    assert.equal(points[1].path.length, 0);
+  }],
+  ['terminal arrival and zero-length terminal leg remain visible', () => {
+    const h = harness('src/features/itinerary/Timeline.tsx');
+    const tree = h.render({ activities: [activity], origin, destination, legs, routeComplete: true, timeZone: 'Asia/Shanghai' });
+    assert.match(texts(tree), /终点.*目的地/); assert.match(texts(tree), /10:00 到达/);
+    assert.equal(harness('src/utils/format.ts').exports.formatSeconds(0), '0 分钟');
+  }],
+  ['failed field commit leaves the real editor open', async () => {
+    const preference = { status: 'DRAFT', fieldStates: { origin: 'CONFIRMED' }, origin: '原起点', mustVisit: [], avoidVisit: [], allowedModes: ['WALK'] };
+    const h = harness('src/features/condition/ConditionCard.tsx', { token: 'A', condition: { preference, missing: [], conflicts: [] }, attractions: [], attractionName: id => id, saveField: async () => false, busy: false });
+    all(h.render(), 'IconButton').find(item => item.props['aria-label'] === '编辑起点').props.onClick();
+    nodes(h.render()).find(item => item.type?.name === 'FieldEditor').props.onCommit('新起点');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.ok(nodes(h.render()).find(item => item.type?.name === 'FieldEditor')); assert.match(texts(h.render()), /保留本次编辑/);
+  }],
+  ['transport selection cannot save an empty set and commits the selected modes', () => {
+    const preference = { status: 'DRAFT', fieldStates: {}, allowedModes: ['WALK'], mustVisit: [], avoidVisit: [] };
+    const h = harness('src/features/condition/ConditionCard.tsx', { token: 'A', condition: { preference, missing: [], conflicts: [] }, attractions: [], attractionName: id => id, busy: false });
+    all(h.render(), 'IconButton').find(item => item.props['aria-label'] === '编辑允许交通').props.onClick();
+    const editor = nodes(h.render()).find(item => item.type?.name === 'FieldEditor');
+    let committed;
+    const child = h.mountChild(editor.type, { ...editor.props, onCommit: value => { committed = value; } });
+    all(child.render(), 'FormControlLabel')[0].props.control.props.onChange(null, false);
+    assert.equal(all(child.render(), 'IconButton').find(item => item.props['aria-label'] === '保存条件').props.disabled, true);
+    all(child.render(), 'FormControlLabel')[1].props.control.props.onChange(null, true);
+    const save = all(child.render(), 'IconButton').find(item => item.props['aria-label'] === '保存条件');
+    assert.equal(save.props.disabled, false); save.props.onClick(); assert.equal(JSON.stringify(committed), '["BIKE"]');
+  }],
+  ['endpoint editors offer catalog place names and explain the cross-device save scope', () => {
+    for (const label of ['起点', '终点']) {
+      const preference = { status: 'DRAFT', fieldStates: {}, origin: '旧起点', destination: '旧终点', mustVisit: [], avoidVisit: [] };
+      const h = harness('src/features/condition/ConditionCard.tsx', { token: 'A', condition: { preference, missing: [], conflicts: [] }, attractions: [attraction], attractionName: id => id, busy: false });
+      all(h.render(), 'IconButton').find(item => item.props['aria-label'] === `编辑${label}`).props.onClick();
+      const editor = nodes(h.render()).find(item => item.type?.name === 'FieldEditor');
+      const child = h.mountChild(editor.type, editor.props), tree = child.render();
+      const input = all(tree, 'TextField')[0];
+      assert.equal(typeof input.props.helperText, 'string', 'endpoint input must explain its save scope');
+      assert.match(input.props.helperText, /跨端保存.*景点库/);
+      assert.match(input.props.helperText, /酒店.*在线预览/);
+      const list = all(tree, 'datalist')[0];
+      assert.equal(input.props.inputProps.list, list.props.id);
+      assert.equal(all(list, 'option')[0].props.value, '景点');
+    }
+  }],
+  ['catalog-external endpoints disable both save buttons while retaining the plan preview', () => {
+    for (const field of ['origin', 'destination']) {
+      const plan = { status: 'OK', activities: [activity], summary: { totalMinutes: 60, totalFee: 0, walkMeters: 800, spotCount: 1, travelModes: ['WALK'] }, validation: { passed: true }, warnings: [], adjustments: [], explanations: [], estimated: true,
+        origin: { ...origin, attractionId: 'start' }, destination: { ...destination, attractionId: 'end' }, legs, routeComplete: true, timeZone: 'Asia/Shanghai' };
+      plan[field] = { name: '合成测试酒店', coord: { lat: 22.3, lng: 113.6 } };
+      const app = { token: 'A', condition: { preference: { status: 'CONFIRMED' } }, attractions: [attraction], itinerary: plan, versions: [], busy: false };
+      const panel = harness('src/features/itinerary/ItineraryPanel.tsx', app).render();
+      assert.equal(all(panel, 'Button').find(item => texts(item) === '保存为新版本').props.disabled, true);
+      assert.match(texts(panel), /合成测试酒店.*跨端保存/);
+      assert.match(texts(panel), /景点库.*重新生成/);
+      assert.ok(nodes(panel).some(item => item.type?.name === 'MapView'));
+      assert.ok(nodes(panel).some(item => item.type?.name === 'Timeline'));
+      const trips = harness('src/features/trips/TripsPage.tsx', app).render();
+      assert.equal(all(trips, 'Button').find(item => texts(item) === '保存当前方案为新版本').props.disabled, true);
+      assert.match(texts(trips), /合成测试酒店.*跨端保存/);
+    }
+  }],
+  ['catalog-owned endpoints keep both current-plan save buttons available', () => {
+    const plan = { status: 'OK', activities: [activity], summary: { totalMinutes: 60, totalFee: 0, walkMeters: 800, spotCount: 1, travelModes: ['WALK'] }, validation: { passed: true }, warnings: [], adjustments: [], explanations: [],
+      origin: { ...origin, attractionId: 'start' }, destination: { ...destination, attractionId: 'end' }, legs, routeComplete: true };
+    const app = { token: 'A', condition: { preference: { status: 'CONFIRMED' } }, attractions: [attraction], itinerary: plan, versions: [], busy: false };
+    const panel = harness('src/features/itinerary/ItineraryPanel.tsx', app).render();
+    assert.equal(all(panel, 'Button').find(item => texts(item) === '保存为新版本').props.disabled, false);
+    const trips = harness('src/features/trips/TripsPage.tsx', app).render();
+    assert.equal(all(trips, 'Button').find(item => texts(item) === '保存当前方案为新版本').props.disabled, false);
+  }],
+  ['the version-conflict save action enforces the same endpoint restriction', () => {
+    const app = { versionConflict: true, busy: false, itinerary: { origin, destination }, clearVersionConflict() {} };
+    const tree = harness('src/components/VersionConflictDialog.tsx', app).render();
+    assert.equal(all(tree, 'Button').find(item => texts(item) === '仍以新版本保存').props.disabled, true);
+    assert.match(texts(tree), /跨端保存/);
+  }],
+  ['replacement is one atomic request and failed request leaves selection open', async () => {
+    const requests = [];
+    const plan = { status: 'OK', activities: [activity], summary: { totalMinutes: 60, totalFee: 0, walkMeters: 800, spotCount: 1, travelModes: ['WALK'] }, validation: { passed: true }, warnings: [], adjustments: [], explanations: [], estimated: true, origin, destination, legs, routeComplete: true, timeZone: 'Asia/Shanghai' };
+    const newSpot = { attractionId: 's2', name: '新景点', lat: 22.2, lng: 113.5 };
+    const h = harness('src/features/itinerary/ItineraryPanel.tsx', { token: 'A', condition: { preference: { status: 'CONFIRMED' } }, attractions: [attraction, newSpot], itinerary: plan, recompute: async payload => { requests.push(payload); return false; }, busy: false });
+    nodes(h.render()).find(item => item.type?.name === 'Timeline').props.onReplace('s1', '景点');
+    all(h.render(), 'Autocomplete')[0].props.onChange(null, newSpot);
+    all(h.render(), 'Button').find(item => texts(item) === '替换并重算').props.onClick();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(requests.length, 1); assert.equal(JSON.stringify(requests[0]), '{"replace":{"fromAttractionId":"s1","toAttractionId":"s2"}}');
+    assert.equal(all(h.render(), 'Dialog')[0].props.open, true); assert.equal(all(h.render(), 'Autocomplete')[0].props.value.attractionId, 's2');
+  }],
+  ['saved trip retains uncertainty details alongside its activities', () => {
+    const detail = { version: { versionId: 'v1', versionNo: 1, createdAt: '2026-10-08T00:00:00Z', status: 'CONFIRMED', summary: { timeZone: 'Asia/Shanghai' } }, activities: [activity], origin, destination, legs, routeComplete: true, timeZone: 'Asia/Shanghai', validation: { passed: true, verdict: 'ESTIMATED', uncertainties: [{ code: 'PET_UNKNOWN', field: 'petNeed', message: '景点携宠规则未知' }] } };
+    const h = harness('src/features/trips/TripsPage.tsx', { token: 'A', versions: [], latestTrip: detail, busy: false });
+    const notice = nodes(h.render()).find(item => item.type?.name === 'ValidationNotice');
+    assert.ok(notice, 'saved uncertainty notice is missing');
+    assert.equal(notice.props.validation.uncertainties[0].message, '景点携宠规则未知');
+  }],
+  ['unknown ticket fee is never presented as verified zero price', () => {
+    const h = harness('src/features/itinerary/Timeline.tsx'); const tree = h.render({ activities: [activity], timeZone: 'Asia/Shanghai' });
+    assert.match(texts(tree), /待核实|未知/); assert.doesNotMatch(texts(tree), /门票 ¥0/);
+  }],
+  ['incomplete fee summary identifies known subtotal', () => {
+    const h = harness('src/features/itinerary/SummaryBar.tsx');
+    const tree = h.render({ summary: { totalMinutes: 60, totalFee: 0, walkMeters: 800, spotCount: 1, travelModes: ['WALK'], feeComplete: false }, estimated: true });
+    const raw = JSON.stringify(tree); assert.match(raw, /估计费用/); assert.doesNotMatch(raw, /已知费用至少/);
+  }],
+];
+(async () => { let failed = 0; for (const [name, test] of cases) { try { await test(); process.stdout.write('PASS ' + name + '\n'); } catch (err) { failed++; process.stdout.write('FAIL ' + name + ': ' + err.message + '\n'); } } process.stdout.write(`${cases.length - failed}/${cases.length} passed\n`); process.exitCode = failed ? 1 : 0; })();

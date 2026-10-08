@@ -1,0 +1,74 @@
+# ============================================================
+# 问途 AskWay · 仓库根忽略规则
+#
+# 原则：源码与文档入库，本地配置、凭据、依赖、构建产物、交付二进制不入库。
+# 本文件在「开发/.gitignore」之上再兜一层，覆盖立项材料区的文件。
+# ============================================================
+
+# ---- Python 虚拟环境（44 MB，make_ppt.py / check_gate.py 用） ----
+.venv/
+venv/
+env/
+
+# ---- 依赖 ----
+node_modules/
+**/node_modules/
+
+# ---- 构建产物 ----
+dist/
+build/
+**/build/
+**/dist/
+askway-android/app/build/
+askway-android/.gradle/
+.gradle/
+
+# ---- 数据库（运行时生成，含账号与行程数据） ----
+*.db
+*.db-wal
+*.db-shm
+askway-server/data/
+
+# ---- 环境与凭据（严禁入库） ----
+.env
+.env.local
+.env.*.local
+**/local.properties
+askway-android/keystore/*.jks
+askway-android/keystore/*.keystore
+askway-android/keystore/keystore.properties
+**/creds.env
+
+# ---- 交付二进制（89 MB，走云盘/ releases 分发） ----
+# APK 是构建产物，每次重建都会产生巨大二进制差异，只会让仓库迅速膨胀。
+# 需要分发时用 交付/ 目录 + SHA256SUMS.txt，或走 GitHub Releases / 云盘。
+*.apk
+*.aab
+!交付/**/*.sha256
+!交付/**/SHA256SUMS.txt
+
+# ---- 缓存与工作区 ----
+.agent_cache/
+.agent_tmp/
+.cache/
+.npm-cache/
+**/.agent_cache/
+**/.agent_tmp/
+.npmrc.local
+*.log
+
+# ---- 预研探针（非交付物） ----
+_probe_android/
+_probe_npm/
+
+# ---- 编辑器 / 系统 ----
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# ---- Office 临时锁文件 ----
+~$*.docx
+~$*.pptx
+~$*.xlsx

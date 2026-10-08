@@ -1,0 +1,23 @@
+package com.askway.app
+
+import android.app.Application
+import com.askway.app.data.AppPrefs
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+
+/**
+ * AskWayApp —— 应用入口，负责初始化全局单例（配置、网络客户端）。
+ *
+ * 生命周期：进程启动时调用 onCreate()，早于任何 Activity/Fragment。
+ */
+class AskWayApp : Application() {
+    /** Short local writes survive a Fragment closing; no background location or audio is started. */
+    val localWriteScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override fun onCreate() {
+        super.onCreate()
+        // 1) 偏好存储（token / baseUrl / 已读版本号）
+        AppPrefs.init(this)
+    }
+}

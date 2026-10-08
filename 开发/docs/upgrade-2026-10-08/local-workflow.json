@@ -1,0 +1,30 @@
+{
+  "checkedAt": "2026-10-08T09:10:21.839Z",
+  "transport": "local HTTP, no browser",
+  "mapProvider": "local",
+  "checks": [
+    {
+      "name": "documented server/web launch, HTML and API proxy",
+      "passed": true
+    },
+    {
+      "name": "register and read the 20 seeded attractions",
+      "passed": true
+    },
+    {
+      "name": "guide example, condition edit and confirmation",
+      "passed": true
+    },
+    {
+      "name": "generate, save, direct phone-API read and repeat-save idempotency",
+      "passed": true,
+      "spotCount": 7,
+      "legCount": 8,
+      "destination": "野狸岛",
+      "destinationLegMode": "BIKE",
+      "totalMinutes": 338,
+      "verdict": "ESTIMATED"
+    }
+  ],
+  "passed": true
+}

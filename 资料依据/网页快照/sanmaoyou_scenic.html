@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <meta name="description"
+        content="三毛游是广州三毛信息科技有限公司全力打造的全球旅行文化内容知识平台,覆盖全球100+国家1000+城市15000+景区和博物馆的线上自助讲解,及提供人工导游预约景/博精讲服务。" />
+    <meta name="keywords" content="三毛 三毛游旅行网 金牌说 景区 景区讲解 电子导游 语音导游 自助游 度假 出境游 旅游问答 " />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="HandheldFriendly" content="True" />
+    <meta name="apple-mobile-web-app-title" content="三毛游官网" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="msapplication-TileColor" content="#02CB73" />
+    <meta name="theme-color" content="#02CB73" />
+    <title>【三毛游官网】全球旅行文化内容知识平台|智慧导览|金牌说-人工导游预约|电子导游|全域旅游|智慧景区|智慧博物馆解决方案|自助导游|大咖说博物馆|秀才说北京</title>
+    <!--    <script src="https://www.sanmaoyou.com/Public/Home2/js/browser.min.js?random=456"></script>-->
+    <!-- <link href="https://cdn.bootcdn.net/ajax/libs/object-fit/0.4.3/polyfill.object-fit.min.css" rel="stylesheet"> -->
+    <link href="https://www.sanmaoyou.com/Public/Home2/css/common/polyfill.object-fit.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://at.alicdn.com/t/font_1957695_oxiptyew6ml.css" />
+    <link rel="stylesheet" href="https://www.sanmaoyou.com/Public/Home2/css/common/app.css?random=470" />
+
+
+    <!--    <script type="text/babel" src="https://blog-static.cnblogs.com/files/gxsyj/polyfill.min.js"></script>-->
+    <!--        <script type="text/javascript">-->
+    <!--            document.write("<script type='text/javascript' src='https://blog-static.cnblogs.com/files/gxsyj/browser.min.js'></s" + "cript>");-->
+    <!--        </script>-->
+    <!--    <script type="text/javascript">-->
+    <!--        document.write("<script type='text/javascript' src='https://blog-static.cnblogs.com/files/gxsyj/polyfill.min.js?random'></s" + "cript>");-->
+    <!--    </script>-->
+
+    <!--   生产环境版本-->
+    <!--        <script src="https://cdn.jsdelivr.net/npm/vue"></script>-->
+    <script src="https://www.sanmaoyou.com/Public/Home3/js/vue.js"></script>
+    <script src="https://www.sanmaoyou.com/Public/Home3/js/polyfill.js"
+        integrity="sha512-ruMW2oYAYNXPex+BJPTvN7A6I/frtCJiPS/eMrg0JCJK09yHiWVpL5FWO8ElwvlKNKXBLY4Fx6aj6K17pH/DCQ=="
+        crossorigin="anonymous"></script>
+    <!-- <script src="https://cdn.bootcdn.net/ajax/libs/url-search-params/0.0.1/url-search-params.js"></script> -->
+    <script src="https://www.sanmaoyou.com/Public/Home2/js/url-search-params.js"></script>
+    <!-- <script src="https://cdn.bootcdn.net/ajax/libs/object-fit/0.4.3/polyfill.object-fit.min.js"></script> -->
+    <script src="https://www.sanmaoyou.com/Public/Home2/js/polyfill.object-fit.min.js"></script>
+    <script src="https://www.sanmaoyou.com/Public/Home2/js/axios.min.js"></script>
+</head>
+
+<!-- <style>
+    html,
+    body,
+    div,
+    img {
+        -webkit-filter: grayscale(100%);
+        -moz-filter: grayscale(100%);
+        -ms-filter: grayscale(100%);
+        -o-filter: grayscale(100%);
+        filter: grayscale(100%);
+
+        filter: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'><filter id='grayscale'><feColorMatrix type='matrix' values='0.3333 0.3333 0.3333 0 0 0.3333 0.3333 0.3333 0 0 0.3333 0.3333 0.3333 0 0 0 0 0 1 0'/></filter></svg>#grayscale");
+        filter: progid: DXImageTransform.Microsoft.BasicImage(grayscale=1);
+        filter: gray;
+    }
+</style> -->
+
+<body>
+    <!--导航栏，非导航栏页面增加is-light class -->
+        <!--login-->
+    <!--:class="`is-${theme}`"-->
+    <!-- <img class="smy-side-bar-popover-card-image" src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-wx-subscribe.png" alt=""> 首页爬虫图片 -->
+    <div class="smy-navigator-bar "
+        :class="'is-'+theme">
+        <div class="smy-navigator-bar-container">
+            <a class="smy-navigator-bar-logo" href="/index.php/Home2/index/homeindex.html"></a>
+            <div class="smy-navigator-bar-list">
+                <a class="smy-navigator-bar-link "
+                    href="/index.php/Home2/index/homeindex.html">主页</a>
+
+                <a class="smy-navigator-bar-link "
+                    href="/index.php/Home2/index/smarttravel.html">智慧文旅</a>
+
+                <a class="smy-navigator-bar-link is-active"
+                    href="/index.php/Home2/index/scenicindex.html">自助导览</a>
+
+                <a class="smy-navigator-bar-link "
+                    href="/index.php/Home2/index/goldindex.html">金牌说</a>
+
+                <a class="smy-navigator-bar-link "
+                    href="/index.php/Home2/index/museumindex.html">AI博物馆</a>
+
+<!--                <a class="smy-navigator-bar-link "-->
+<!--                    href="/index.php/Home2/index/hdvr.html">高清VR</a>-->
+
+                <a class="smy-navigator-bar-link "
+                    href="/index.php/Home2/index/commentator.html">讲解员派单系统</a>
+
+                <span style="cursor: pointer;display: flex;align-items: center;" class="smy-navigator-bar-link">
+                    更多
+                    <img style="width: 12px;height: 6px;margin-left: 6px;"
+                        src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-more-down.png">
+                    <div class="smy-navigator-bar-more">
+                        <img class="smy-navigator-bar-more-icon" src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-more-icon.png">
+                        <a class="smy-navigator-bar-more-link" href="/index.php/Home2/index/fmindex.html">FM/视频</a>
+                        <div class="more-h"></div>
+                        <a class="smy-navigator-bar-more-link" href="/index.php/Home2/index/courseindex.html">课程</a>
+                        <div class="more-h"></div>
+                        <a class="smy-navigator-bar-more-link" href="/index.php/Home2/index/businesscooperation.html">商务合作</a>
+                    </div>
+                </span>
+
+                <!-- <a class=" smy-navigator-bar-link                     "
+                    href="/index.php/Home2/index/fmindex.html">FM/视频</a> -->
+
+                <!-- <a class="smy-navigator-bar-link "
+                    href="/index.php/Home2/index/courseindex.html">课程</a> -->
+
+                <!-- <a class="smy-navigator-bar-link "
+                    href="/index.php/Home2/index/businesscooperation.html">商务合作</a> -->
+                <a class=" smy-navigator-bar-link smy-navigator-bar-login "
+                    href="/index.php/Home2/index/login.html">登录</a>
+            </div>
+        </div>
+    </div>
+    <!--景区讲解-->
+<link rel="stylesheet" href="https://www.sanmaoyou.com/Public/Home2/css/scenicindex.css"/>
+
+<div class="smy-scenic-index-header" style="position: relative;">
+    <div class="smy-scenic-index-header-content" style="display: flex;flex-direction: row;">
+    <div>
+        <div class="smy-scenic-index-header-title">随时随地陪伴您的“私人导游”</div>
+
+        <div class="smy-scenic-index-header-desc">“一步一景一语音”的实时定位导览功能<br>实现走到哪儿，听到哪儿的“导游讲解”体验</div>
+
+
+        <div class="smy-scenic-index-header-detail">三毛游现已覆盖超过<span>100个</span>国家和地区<span>15000个</span>景区和博物馆</div>
+    </div>
+<!--style="bottom: 17px;position: absolute;left: 60%;"-->
+        <div  style="position: relative;width: 331px;height: 534px;display: flex;flex-direction: row;left: 70px;" >
+<!--        position: relative;z-index: 11;-->
+            <img class="smy-home-index-video-phone"style="position: relative;bottom: -6px;z-index: 4;" src="https://www.sanmaoyou.com/Public/Home2/img/scenicindex/scenicindexPhone.png" alt="">
+<!--            position: relative;left: -52%;top: -126px;-->
+            <video class="smy-home-index-video-source" style="z-index: 3; position: absolute;left: 56px;border-radius: 10px;width: 186px;top: 17px;" src="https://www.sanmaoyou.com/Public/Home2/video/scenicindex/navigate.mp4" autoplay
+                   muted loop></video></div>
+        <!--        <div class="smy-home-index-video">-->
+        <!--            <img class="smy-home-index-video-phone" src="https://www.sanmaoyou.com/Public/Home2/img/homeindex/bg-phone.png" alt="">-->
+
+        <!--            <div class="smy-home-index-video-content">-->
+        <!--                <video class="smy-home-index-video-source" src="https://www.sanmaoyou.com/Public/Home2/video/homeindex/phone-video1.mp4" autoplay-->
+        <!--                       muted loop></video>-->
+        <!--            </div>-->
+        <!--        </div>-->
+
+    </div>
+</div>
+
+<div class="smy-scenic-index-content">
+    <div class="smy-scenic-index-navigate">
+        <!--  -->
+        <img class="smy-scenic-index-navigate-image" style="height: 100%;" src="https://www.sanmaoyou.com/Public/Home2/img/scenicindex/icon-navigate.png" alt="">
+        <!-- <img class="smy-scenic-index-navigate-image" src="https://www.sanmaoyou.com/Public/Home2/video/scenicindex/icon-navigate.png" alt=""> -->
+        <!-- <div class="smy-home-index-video-content">
+            <video class="smy-home-index-video-source" src="https://www.sanmaoyou.com/Public/Home2/video/scenicindex/icon-navigate.mp4" autoplay
+                   muted loop></video>
+        </div> -->
+
+        <div>
+            <div class="smy-scenic-indsex-navigate-title">景点中的讲解（共181个）</div>
+
+            <div class="smy-scenic-index-navigate-card" :class="{ 'is-listen': i.isListen}" v-for="i of explainList"
+                 :key="i.id" @click="handleNavigateCardClick(i)">
+                <div class="smy-scenic-index-navigate-card-icon">
+                    <i :class="[activeAudioId !== i.id || audioPaused ? 'smy-iconbofang' : 'smy-iconzanting1' ]"></i>
+                </div>
+
+                <div class="smy-scenic-index-navigate-card-content">
+                    <div class="smy-scenic-index-navigate-card-name">{{i.name}}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="smy-scenic-index-pluralistic">
+        <div class="smy-scenic-index-pluralistic-content">
+            <div class="smy-scenic-index-pluralistic-title">三毛游官方讲解</div>
+
+            <div class="smy-scenic-index-pluralistic-desc">三毛游品质出品，专业保证</div>
+
+            <div class="smy-scenic-index-pluralistic-desc">适合90%以上的自由行人群了解景区背后故事</div>
+
+            <div class="smy-scenic-index-pluralistic-card" @click="handlePluralisticCardClick(explainOne)">
+                <div class="smy-scenic-index-pluralistic-card-icon">
+                    <i :class="[activeAudioId !== explainOne.id || audioPaused ? 'smy-iconbofang' : 'smy-iconzanting1' ]"></i>
+                </div>
+
+                <div class="smy-scenic-index-pluralistic-card-content">
+                    <div class="smy-scenic-index-pluralistic-card-title">{{explainOne.name}}</div>
+
+                    <div class="smy-scenic-index-pluralistic-card-guider">
+                        <div class="smy-scenic-index-pluralistic-card-name">讲解人：三毛游</div>
+
+                        <div class="smy-scenic-index-pluralistic-card-tag">官方讲解</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="smy-scenic-index-pluralistic-title">专家、导游多元化讲解</div>
+
+            <div class="smy-scenic-index-pluralistic-desc">大神齐聚，包罗万象的业内大咖级名嘴</div>
+
+            <div class="smy-scenic-index-pluralistic-desc">满足不同游客的个性化探索需求</div>
+
+            <div class="smy-scenic-index-pluralistic-desc">沉浸式少儿讲解、专业风水建筑解说、外国友人参观也能秒懂的“英文版”讲解</div>
+
+            <div class="smy-scenic-index-pluralistic-card" @click="handlePluralisticCardClick(explainTwo)">
+                <div class="smy-scenic-index-pluralistic-card-icon">
+                    <i :class="[activeAudioId !== explainTwo.id || audioPaused ? 'smy-iconbofang' : 'smy-iconzanting1' ]"></i>
+                </div>
+
+                <div class="smy-scenic-index-pluralistic-card-content">
+                    <div class="smy-scenic-index-pluralistic-card-title">{{explainTwo.name}}</div>
+
+                    <div class="smy-scenic-index-pluralistic-card-guider">
+                        <img class="smy-scenic-index-pluralistic-card-avatar"
+                             src="https://www.sanmaoyou.com/Public/Home2/img/scenicindex/icon-pluralistic-lw.png" alt="">
+
+                        <div class="smy-scenic-index-pluralistic-card-name">讲解人：老吴</div>
+
+                        <div class="smy-scenic-index-pluralistic-card-tag">资深博物馆志愿讲解员</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="smy-scenic-index-pluralistic-card" @click="handlePluralisticCardClick(explainThree)">
+                <div class="smy-scenic-index-pluralistic-card-icon">
+                    <i :class="[activeAudioId !== explainThree.id || audioPaused ? 'smy-iconbofang' : 'smy-iconzanting1' ]"></i>
+                </div>
+
+                <div class="smy-scenic-index-pluralistic-card-content">
+                    <div class="smy-scenic-index-pluralistic-card-title">{{explainThree.name}}</div>
+
+                    <div class="smy-scenic-index-pluralistic-card-guider">
+                        <img class="smy-scenic-index-pluralistic-card-avatar"
+                             src="https://www.sanmaoyou.com/Public/Home2/img/scenicindex/icon-pluralistic-mwj.png" alt="">
+
+                        <div class="smy-scenic-index-pluralistic-card-name">讲解人：马韫君</div>
+
+                        <div class="smy-scenic-index-pluralistic-card-tag">园林建筑专家</div>
+                    </div>
+                </div>
+            </div>
+
+            <img class="smy-scenic-index-pluralistic-image" src="https://www.sanmaoyou.com/Public/Home2/img/scenicindex/icon-pluralistic.png"
+                 alt="">
+
+            <div class="smy-scenic-index-pluralistic-button" @click="handleMoreButtonClick">
+                想听更多讲解<i class="smy-iconjiantou1"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="smy-scenic-index-guider">
+    <div class="smy-scenic-index-guider-title">我们合作的导游及专家</div>
+
+    <div class="smy-scenic-index-guider-content">
+        <i class="smy-scenic-index-guider-back smy-iconjiantou1" @click="handleGuiderButtonClick(-5)"></i>
+
+        <div class="smy-scenic-index-guider-list">
+            <div class="smy-scenic-index-guider-card" v-for="(i, d) of guiderList" :key="d">
+                <img class="smy-scenic-index-guider-card-image" :src="i.image" alt="">
+
+                <div class="smy-scenic-index-guider-card-name">{{i.name}}</div>
+
+                <div class="smy-scenic-index-guider-card-intro">{{i.intro}}</div>
+            </div>
+        </div>
+
+        <i class="smy-scenic-index-guider-next smy-iconjiantou1" @click="handleGuiderButtonClick(5)"></i>
+    </div>
+</div>
+
+<div class="smy-scenic-index-cooperation">
+    <div class="smy-scenic-index-cooperation-title">合作招募</div>
+
+    <div class="smy-scenic-index-cooperation-list">
+        <div class="smy-scenic-index-cooperation-card">
+            <img class="smy-scenic-index-cooperation-card-image"
+                 src="https://www.sanmaoyou.com/Public/Home2/img/businesscooperation/icon-whzj.png" alt=""/>
+
+            <div class="smy-scenic-index-cooperation-card-name">文化专家</div>
+        </div>
+
+        <div class="smy-scenic-index-cooperation-card">
+            <img class="smy-scenic-index-cooperation-card-image"
+                 src="https://www.sanmaoyou.com/Public/Home2/img/businesscooperation/icon-zsdy.png" alt=""/>
+
+            <div class="smy-scenic-index-cooperation-card-name">资深导游</div>
+        </div>
+
+        <div class="smy-scenic-index-cooperation-card">
+            <img class="smy-scenic-index-cooperation-card-image"
+                 src="https://www.sanmaoyou.com/Public/Home2/img/businesscooperation/icon-lydr.png" alt=""/>
+
+            <div class="smy-scenic-index-cooperation-card-name">旅游达人</div>
+        </div>
+
+        <div class="smy-scenic-index-cooperation-card">
+            <img class="smy-scenic-index-cooperation-card-image"
+                 src="https://www.sanmaoyou.com/Public/Home2/img/businesscooperation/icon-wbahz.png" alt=""/>
+
+            <div class="smy-scenic-index-cooperation-card-name">文博爱好者</div>
+        </div>
+
+        <div class="smy-scenic-index-cooperation-card">
+            <img class="smy-scenic-index-cooperation-card-image"
+                 src="https://www.sanmaoyou.com/Public/Home2/img/businesscooperation/icon-zyjjy1.png" alt=""/>
+
+            <div class="smy-scenic-index-cooperation-card-name">专业讲解员</div>
+        </div>
+    </div>
+
+    <div class="smy-scenic-index-cooperation-content">
+        <div class="smy-scenic-index-cooperation-desc">
+            满腹经纶无用武之地？敬请联系我们！<br/>分享自己的专业旅行文化知识，一起携手打造文化知识共享经济<br/>实现自我价值， 开启您的“斜杠收入”
+        </div>
+
+        <a class="smy-scenic-index-cooperation-button" href="businesscooperation">加入我们<i class="smy-business-cooperation-button-icon smy-iconjiantou1" style="margin-top: 3px;"></a>
+    </div>
+</div>
+
+<div class="smy-audio-player-bar" :class="{ 'is-visible': visible, 'is-collapse': collapse}">
+    <div class="smy-audio-player-bar-content">
+        <div class="smy-audio-player-bar-collapse" @click="handleCollapseClick">
+            <i class="smy-iconzhankaishouqi"></i>
+        </div>
+
+        <img class="smy-audio-player-bar-image" :src="image" alt="">
+
+        <div class="smy-audio-player-bar-player" @click="handlePlayerClick">
+            <i :class="[paused ? 'smy-iconbofang1' : 'smy-iconzanting']"  ></i>
+        </div>
+
+        <div>
+            <div class="smy-audio-player-bar-info">
+                <div class="smy-audio-player-bar-title" ><div style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;display: block;width: 235px;-webkit-text-stroke-width: 0px;">{{title || '成都故事｜宽窄人生'}}</div></div>
+
+                <div class="smy-audio-player-bar-duration">
+                    {{currentTime}}&nbsp;/&nbsp;<span>{{duration}}</span>
+                </div>
+            </div>
+
+            <div class="smy-audio-player-bar-progress">
+                <smy-progress :value="progress" @change="handleProgressChange"/>
+            </div>
+        </div>
+        <div class="smy-audio-player-bar-volume" ><i v-if='flag===true' class="smy-iconyinliang" @click='muteChange'></i>
+
+            <i v-else class="smy-iconjingyin" @click='muteChange'></i>
+        </div>
+        <div class="smy-audio-player-bar-volume-progress">
+            <smy-progress :value="volume" @change="handleVolumeChange"/>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        /**
+         * 进度条组件
+         */
+        const smyProgress = {
+            props: {
+                value: Number
+            },
+            computed: {
+                progress() {
+                    return ((this.dragging ? this.selfValue : this.value) || 0) * 100 + '%';
+                }
+            },
+            data() {
+                return {
+                    dragging: false,
+                    selfValue: 0
+                }
+            },
+            methods: {
+
+                /**
+                 * 进度条拖动point mousedown，开始拖动
+                 */
+                handleMouseDown(e) {
+                    e.preventDefault();
+                    const value = this.value;
+                    this.selfValue = value;
+                    this.dragging = true;
+                    this._startData = {pageX: e.pageX, value};
+                    window.addEventListener('mousemove', this.handleDragging);
+                    window.addEventListener('mouseup', this.handleDragEnd);
+                    window.addEventListener('contextmenu', this.handleDragEnd);
+                },
+                /**
+                 * mousemove，拖动中
+                 */
+                handleDragging(e) {
+                    if (!this.dragging) return false;
+                    const pageX = e.pageX;
+                    const startData = this._startData;
+                    const value = startData.value + (pageX - startData.pageX) / this.getContainerWidth();
+                    this.selfValue = value < 0 ? 0 : value > 1 ? 1 : value;
+                },
+                /**
+                 * mouseup，拖动结束
+                 */
+                handleDragEnd() {
+                    if (!this.dragging) return false;
+                    setTimeout(function () {
+                        this.dragging = false;
+                        this.$emit("change", this.selfValue);
+                    }.bind(this), 0);
+                    window.removeEventListener('mousemove', this.handleDragging);
+                    window.removeEventListener('mouseup', this.handleDragEnd);
+                    window.removeEventListener('contextmenu', this.handleDragEnd);
+                },
+                /**
+                 * 获取元素width
+                 */
+                getContainerWidth() {
+                    if (!this._containerWidth) this._containerWidth = this.$el.offsetWidth;
+                    return this._containerWidth;
+                }
+            },
+            render(h) {
+                return h('div', {class: 'smy-progress'}, [
+                    h('div', {class: 'smy-progress-active-line', style: {width: this.progress}}),
+                    h('div', {class: 'smy-progress-active-point', on: {mousedown: this.handleMouseDown}})
+                ])
+            }
+        };
+
+        /**
+         * number数字转mm:ss
+         */
+        function numberToMinute(number) {
+            number = Number.parseInt(number);
+            let m = Math.floor(number / 60) + '';
+            m = ('00' + m).substr(m.length);
+            let s = (number % 60) + '';
+            s = ('00' + s).substr(s.length);
+            return m + ':' + s
+        }
+
+        window.smyAudioPlayerBar = new Vue({
+            el: '.smy-audio-player-bar',
+            components: {smyProgress},
+            data() {
+                return {
+                    visible: false,
+                    collapse: false,
+                    image: undefined,
+                    paused: true,
+                    title: undefined,
+                    currentTime: '00:00',
+                    duration: '00:00',
+                    progress: 0,
+                    volume: 0.5,
+                    oldVolumeP:0.5,
+                    oldAudioVolumeP:0.5,
+                    flag:true
+                }
+            },
+            created() {
+                const audio = new Audio();
+                this._audio = audio;
+                audio.onplay = this.handleAudioStateChange;
+                audio.onpause = this.handleAudioStateChange;
+                audio.onstop = this.handleAudioStateChange;
+                audio.ontimeupdate = this.handleAudioTimeUpdate;
+                audio.volume = this.volume;
+            },
+            methods: {
+                /**
+                 * collapse click
+                 */
+                handleCollapseClick() {
+                    this.collapse = !this.collapse
+                },
+                /**
+                 * audio状态改变
+                 */
+                handleAudioStateChange() {
+                    this.paused = this._audio.paused
+                },
+                /**
+                 * audio进度改变
+                 */
+                handleAudioTimeUpdate() {
+                    const audio = this._audio;
+                    const currentTime = audio.currentTime;
+                    const duration = audio.duration;
+                    const progress = currentTime / duration;
+                    this.progress = Number.isNaN(progress) ? 0 : progress === 1 ? 0 : progress;
+                    this.currentTime = numberToMinute(currentTime === duration ? 0 : currentTime);
+                },
+                /**
+                 * player click
+                 */
+                handlePlayerClick() {
+                    const audio = this._audio;
+                    audio.paused ? audio.play() : audio.pause()
+                },
+                /**
+                 * 进度条change
+                 */
+                handleProgressChange(p) {
+                    this.progress = p;
+                    const audio = this._audio;
+                    audio.currentTime = p * audio.duration
+                },
+                /**
+                 * 音量change
+                 */
+                handleVolumeChange(p) {
+                    this.volume = p;
+                    this._audio.volume = p;
+                    this.oldVolumeP=p
+                },
+                /**
+                 * 静音按钮事件
+                 */
+                muteChange(){
+                    // console.log('静音按钮事件')
+                    // console.log('静音按钮事件')
+                    this.flag=!this.flag
+                    if(this.flag){
+                        this.volume =this.oldVolumeP;
+                        this._audio.volume =this.oldVolumeP
+                        // console.log('复原1222566')
+                    }else{
+                        this.volume =0;
+                        this._audio.volume =0
+                        //    console.log('false')
+
+                    }
+
+                },
+                /**
+                 * 播放音频
+                 */
+                playAudio(options) {
+                    this.visible = true;
+                    const audio = this._audio;
+                    if (audio.src !== options.audio) {
+                        this.image = options.image;
+                        this.title = options.name;
+                        this.currentTime = '00:00';
+                        this.duration = options.duration;
+                        this.progress = 0;
+                        audio.src = options.audio;
+                        audio.play();
+                    } else {
+                        audio.paused ? audio.play() : audio.pause()
+                    }
+                },
+                /**
+                 * 暂停音频
+                 */
+                pauseAudio() {
+                    this._audio.pause()
+                }
+            }
+        })
+    })()
+</script>
+
+
+<!--<div class="smy-download-app-bar" :class="{ 'is-visible': visible }">扫描更多内容请前往右侧下载app</div>
+
+<script>
+    (function () {
+        window.smyDownloadAppBar = new Vue({
+            el: '.smy-download-app-bar',
+            data() {
+                return {
+                    visible: false
+                }
+            },
+            methods: {
+                show() {
+                    this.visible = true;
+                    clearTimeout(this._timeout);
+                    this._timeout = setTimeout(function () {
+                        this.visible = false;
+                    }.bind(this), 5000)
+                }
+            }
+        })
+    })();
+</script>-->
+<!--  /*v-if='visible'*/-->
+<div v-if='visible' class="smy-download-app-bar1" @click="isShowHandle"
+  style="color: rgb(102, 102, 102); white-space: nowrap;background-color: rgb(255, 255, 255);box-shadow: rgba(0, 0, 0, 0.25) 0px 0px 10px 0px;padding: 14px;   position: fixed;z-index: 91;right: 99px; bottom: 131px;"
+  :class="{ 'is-visible': visible }">
+  <!--color: #666666;white-space: nowrap;background-color: #ffffff;box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.25);-->
+  <!--  <img class="neoX" src="https://www.sanmaoyou.com/Public/Home2/img/oneX.png" style="width: 11px;height: 11px;margin-right: 9px;margin-top: 8px;float: right;" @click="isShowHandle" alt="">-->
+  <div style=" display: flex;  ">
+    <!--      <div  style="width: 240px; height: 320px;display: flex;flex-direction: column;justify-content: center;-->
+    <!--    align-items: center;">-->
+    <!--        <div class="smy-side-bar-popover-card-name" style="width:210px;height:44px;background:rgba(57,183,128,0.1);padding-left: 17px;padding-top: 13px; ">-->
+    <!--         <span style="width:157px;height:15px;font-size:16px;font-family:PingFangSC-Medium,PingFang SC;font-weight:500;color:rgba(57,183,128,1);line-height:15px;"> 下载app体验完整服务</span>-->
+    <!--        </div>-->
+
+    <!--        <img class="smy-side-bar-popover-card-image"-->
+    <!--             src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-download-app.png" style="width: 209px;height: 209px;" alt="">-->
+    <!--      </div>-->
+
+    <div
+      style=" display: flex;flex-direction: column;justify-content: center;align-items: center;padding-right: 10px;color: #999999;">
+      <div class="smy-side-bar-popover-card-name" style="padding-bottom: 10px;padding-right: 10px;">
+        iOS下载APP
+        <!--          <i class="smy-side-bar-popover-card-icon smy-iconiOS"></i>-->
+        <!--                            下载app体验完整服务-->
+      </div>
+
+      <img class="smy-side-bar-popover-card-image" src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-download-appIos2.png"
+        style="width: 164px;height: 162px;">
+    </div>
+
+    <div class="smy-side-bar-popover-card"
+      style=" display: flex;flex-direction: column;justify-content: center;align-items: center;color: #999999;">
+      <div class="smy-side-bar-popover-card-name" style="padding-bottom: 10px;">
+        <!--          <i class="smy-side-bar-popover-card-icon smy-iconandroid"></i>-->
+        Android下载APP
+      </div>
+
+      <img class="smy-side-bar-popover-card-image" src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-download-appAndroid2.png"
+        style="width: 164px;height: 162px;" alt="">
+    </div>
+
+  </div>
+</div>
+<!--  <div   >-->
+<!-- -->
+<!--</div>-->
+
+</div>
+
+
+<script>
+  (function () {
+    window.smyDownloadApp = new Vue({
+      el: '.smy-download-app-bar1',
+      data() {
+        return {
+          visible: false
+        }
+      },
+      methods: {
+        isShowHandle() {
+          this.visible = false;
+          // console.log("2355")
+          //     console.log("2355 this.visible",this.visible)
+        },
+        show() {
+          // console.log("23456")
+          this.visible = true;
+          // console.log("23456this.visible ",this.visible)
+          clearTimeout(this._timeout);
+          this._timeout = setTimeout(function () {
+            this.visible = false;
+          }.bind(this), 15000)
+        }
+      }
+    })
+  })();
+</script>
+<script>
+    (function () {
+        new Vue({
+            el: '.smy-scenic-index-content',
+            data() {
+                return {
+                    activeAudioId: undefined,
+                    explainList: [
+                        {
+                            id: 1930,
+                            name: '故宫，最具代表性的皇家宫殿建筑群',
+                            image: 'https://images.sanmaoyou.com/scenic/1930/5b653de6614e2.jpg?1533361638',
+                            audio: 'https://images.sanmaoyou.com/scenic/1930/5eb61758e94a0.mp3?1588991832',
+                            duration: '03:20',
+                            isListen: true
+                        },
+                        {
+                            id: 31469,
+                            name: '太和殿，紫禁城最神圣的地方',
+                            image: 'https://images.sanmaoyou.com/scenic/1930/bpoi/5b76618797332.jpg?1534484871',
+                            audio: 'https://images.sanmaoyou.com/scenic/1930/bpoi/5e6f12fdc0225.mp3?1584337661',
+                            duration: '02:31',
+                            isListen: true
+                        },
+                        {id: 31324, name: '九龙壁背后的故事'},
+                        {id: 31344, name: '造办处与雍正皇帝'},
+                        {id: 31429, name: '坤宁宫，皇帝大婚的场所'},
+                        {id: 32057, name: '故宫里的井'}
+                    ],
+                    explainOne: {
+                        id: 2193,
+                        name: '三毛游带你游世界第八大奇迹：秦始皇兵马俑',
+                        image: 'https://images.sanmaoyou.com/scenic/2193/5c21aa2f92b84.jpg?1545710127',
+                        audio: 'https://images.sanmaoyou.com/scenic/2193/5c21aa2f9152c.mp3?1545710127',
+                        duration: '04:06'
+                    },
+                    explainTwo: {
+                        id: 5069,
+                        name: '细说35件卢浮宫杰作，感悟西方艺术之道',
+                        image: 'https://images.sanmaoyou.com/scenic/5069/5db6a90b27be8.jpg?1572251915',
+                        audio: 'https://images.sanmaoyou.com/scenic/5069/5db6a78e00e6a.mp3?1572251534',
+                        duration: '02:29'
+                    },
+                    explainThree: {
+                        id: 3768,
+                        name: '园林专家：为你解构拙政园景观与建筑之美',
+                        image: 'https://images.sanmaoyou.com/scenic/3768/5d5ce896d6483.jpg?1566369942',
+                        audio: 'https://images.sanmaoyou.com/scenic/3768/5d5ce96bb809f.mp3?1566370155',
+                        duration: '04:22'
+                    }
+                }
+            },
+            computed: {
+                audioPaused() {
+                    return smyAudioPlayerBar.paused
+                }
+            },
+            methods: {
+                /**
+                 * 景区讲解点click
+                 */
+                handleNavigateCardClick(explain) {
+                    // console.log('景区讲解点click');
+                    //smyDownloadAppBar.show()
+                    explain.isListen ? this.handlePluralisticCardClick(explain) :  smyDownloadApp.show();
+                },
+                /**
+                 * 多元化讲解click
+                 */
+                handlePluralisticCardClick(explain) {
+                    // console.log('多元化讲解click');
+                    this.activeAudioId = explain.id;
+                    smyAudioPlayerBar.playAudio(explain);
+                },
+                /**
+                 * 更多讲解click
+                 */
+                handleMoreButtonClick() {
+                    console.log('更多讲解click');
+                    // smyDownloadAppBar.show();
+                    smyDownloadApp.show();
+                }
+            }
+        });
+
+        const guiderList = [
+            {name: '冯明珠', intro: '前台北故宫博物院院长', image: 'https://www.sanmaoyou.com/Public/Home2/img/cooperator/icon-fmz.png'},
+            {name: '等伯', intro: '日本早稻田大学东亚古代史系博士', image: 'https://www.sanmaoyou.com/Public/Home2/img/cooperator/icon-db.png'},
+            {name: '马韫君', intro: '园林建筑专家', image: 'https://www.sanmaoyou.com/Public/Home2/img/cooperator/icon-mwj.png'},
+            {name: '贾萌', intro: '中国古代园林文化学者', image: 'https://www.sanmaoyou.com/Public/Home2/img/cooperator/icon-jm.png'},
+            {name: '张志龙', intro: '台北敦南艺术讲堂创始者', image: 'https://www.sanmaoyou.com/Public/Home2/img/cooperator/icon-zzl.png'},
+            {name: '曼陀罗', intro: '法国博物馆持牌导游', image: 'https://www.sanmaoyou.com/Public/Home2/img/cooperator/icon-mtl.png'},
+            {name: '赵晓东', intro: '毕业于清华美院，13年艺术教育经验', image: 'https://www.sanmaoyou.com/Public/Home2/img/cooperator/icon-zxd.png'},
+            {name: '常吉', intro: '大英博物馆资深讲解员', image: 'https://www.sanmaoyou.com/Public/Home2/img/cooperator/icon-cj.png'},
+            {name: '巴洛克', intro: '第一届欧洲导游先生', image: 'https://www.sanmaoyou.com/Public/Home2/img/cooperator/icon-blk.png'},
+            {name: '王军', intro: '中英文化资深讲师', image: 'https://www.sanmaoyou.com/Public/Home2/img/cooperator/icon-wj.png'},
+            {name: '赵莉萍', intro: '荷兰官方中日英资深讲师', image: 'https://www.sanmaoyou.com/Public/Home2/img/cooperator/icon-zlp.png'},
+            {name: '里建', intro: '奥地利华语导游协会会长', image: 'https://www.sanmaoyou.com/Public/Home2/img/cooperator/icon-lj.png'}
+        ];
+        new Vue({
+            el: '.smy-scenic-index-guider',
+            data() {
+                return {
+                    index: 5
+                }
+            },
+            computed: {
+                guiderList() {
+                    return guiderList.filter(function (i, d) {
+                        return d >= this.index - 5 && d < this.index
+                    }.bind(this))
+                }
+            },
+            methods: {
+                /**
+                 * guider click
+                 */
+                handleGuiderButtonClick(index) {
+                    // console.log('index',index)
+                    let newIndex = this.index + index;
+                    // let newIndex = this.index + 5;
+                    if (newIndex < 5) newIndex = 5;
+                    if (newIndex > guiderList.length) newIndex = guiderList.length;
+                    this.index = newIndex
+                    // this.test()
+                },
+                test(){
+                    var array = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16];
+                    function fun(arr,index){
+                        var str = "";
+                        str += '<div class="img_group">';
+                        for(var i=(index-1)*5;i<(index-1)*5+5;i++){
+                            if(arr[i]!=undefined){
+                                str += '<div class="imgDiv">'+arr[i]+'</div>';
+                            }
+                        }
+                        str += "</div>";
+                        $(".img_list").append(str);
+                    }
+
+                    for(var nums = 0;nums<Math.ceil(guiderList.length / 5);nums++){
+                        fun(array,num);
+                        num++;
+                    }}
+            }
+        })
+    })()
+</script>
+
+    <!--底部导航，首页和登录增加is-dark样式-->
+    <div class="smy-footer-bar ">
+        <div class="smy-footer-bar-list">
+            <a class="smy-footer-bar-link" href="/index.php/Home2/index/aboutus.html">关于三毛游</a>
+
+            <a class="smy-footer-bar-link" href="/index.php/Home2/index/newsindex.html">新闻中心</a>
+
+            <a class="smy-footer-bar-link" href="https://www.zhipin.com/gongsir/5dd9f11213f485fa1nV63dq1.html"
+                target="_blank">招兵买马</a>
+
+            <a class="smy-footer-bar-link" href="/index.php/Home2/index/businesscooperation.html">商务合作</a>
+
+            <a class="smy-footer-bar-link" href="/index.php/Home2/index/contactus.html">联系我们</a>
+            <a class="smy-footer-bar-link" target="_blank" href="https://sanmaoyou.com/guider.html">全球导游之家</a>
+
+        </div>
+
+        <div class="smy-footer-bar-statement">
+            <div class="smy-footer-bar-statement-content">
+                <span>广州三毛信息科技有限公司</span>
+
+                <span>版权所有</span>
+
+                <a href="/index.php/Home2/index/privacypolicy.html">隐私政策</a>
+
+                <span style="display: flex;align-items: center;">
+                    Copyright © 2016-2024 sanmaoyou.com Inc. All Rights Reserved.
+                </span>
+            </div>
+
+            <div class="smy-footer-bar-statement-content">
+                <span style="display: flex;align-items: center;">
+                    <a target="_blank"
+                        href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=44010402002447"
+                        style="color: #999999;display: flex;align-items: center;margin: 0 10px;">
+                        <img src="https://www.sanmaoyou.com/Public/Home2/img/common/keep-on-record-icon.png" />
+                        粤公网安备44010402002447号
+                    </a>
+
+                    <a href="https://beian.miit.gov.cn/" style="color: #999999;">
+                        粤ICP备16047144号
+                        <script type="text/javascript">
+                            //document.write(unescape("%3Cspan id='cnzz_stat_icon_1259929307'%3E%3C/span%3E%3Cscript src='https://s95.cnzz.com/z_stat.php%3Fid%3D1259929307%26show%3Dpic1' type='text/javascript'%3E%3C/script%3E"));
+                        </script>
+                        <script>
+                            // var _hmt = _hmt || [];
+                            // (function () {
+                            //     var hm = document.createElement("script");
+                            //     hm.src = "https://hm.baidu.com/hm.js?347278723fe0e6c3beef2e4849401c2b";
+                            //     var s = document.getElementsByTagName("script")[0];
+                            //     s.parentNode.insertBefore(hm, s);
+                            // })();
+
+                            var _hmt = _hmt || [];
+                            (function() {
+                            var hm = document.createElement("script");
+                            hm.src = "https://hm.baidu.com/hm.js?8da8fde68e86e8e13019af52c98104aa";
+                            var s = document.getElementsByTagName("script")[0]; 
+                            s.parentNode.insertBefore(hm, s);
+                            })();
+
+                        </script>
+                    </a>
+
+<!--                    <a target="_blank" href="https://zwfw.mct.gov.cn/whscjydw"-->
+<!--                        style="color: #999999;display: flex;align-items: center;margin: 0 10px;">-->
+<!--                        网络文化经营许可证：粤网文[2022]2616-205号-->
+<!--                    </a>-->
+                </span>
+            </div>
+
+
+        </div>
+    </div>
+
+    <!--侧边栏，首页和登录隐藏侧边栏-->
+    <div class="smy-side-bar "
+        style="bottom: 84px;">
+        <div class="smy-side-bar-list">
+            <div class="smy-side-bar-card">
+                <i class="smy-side-bar-icon smy-icongongzhonghao1"></i>
+                <div class="smy-side-bar-name">公众号</div>
+                <div class="smy-side-bar-popover">
+                    <div class="smy-side-bar-popover-content">
+                        <div class="smy-side-bar-popover-card">
+                            <div class="smy-side-bar-popover-card-name">订阅号</div>
+                            <img class="smy-side-bar-popover-card-image"
+                                src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-wx-subscribe.png" alt="">
+                        </div>
+                        <div class="smy-side-bar-popover-card">
+                            <div class="smy-side-bar-popover-card-name">服务号</div>
+
+                            <img class="smy-side-bar-popover-card-image"
+                                src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-wx-service.png" alt="">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="smy-side-bar-card">
+                <i class="smy-side-bar-icon smy-iconxiaochengxu"></i>
+                <div class="smy-side-bar-name">小程序</div>
+                <div class="smy-side-bar-popover">
+                    <div class="smy-side-bar-popover-content" style="padding: 24px;">
+                        <img class="smy-side-bar-popover-card-image" src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-wx-mini.png">
+                    </div>
+                </div>
+            </div>
+
+            <div class="smy-side-bar-card">
+                <i class="smy-side-bar-icon smy-iconapp1"></i>
+                <div class="smy-side-bar-name">APP</div>
+                <div class="smy-side-bar-popover">
+                    <div class="smy-side-bar-popover-content">
+                        <!--                class="smy-side-bar-popover-card"-->
+                        <div
+                            style="width: 171px;height: 191px;display: flex;flex-direction: column;justify-content: center;align-items: center;">
+                            <div class="smy-side-bar-popover-card-name">
+                                iOS下载APP
+                                <!--                            <i class="smy-side-bar-popover-card-icon smy-iconiOS"></i>-->
+                                <!--                            下载app体验完整服务-->
+                            </div>
+
+                            <img class="smy-side-bar-popover-card-image"
+                                src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-download-appIos2.png"
+                                style="width: 164px;height: 162px;" alt="">
+                        </div>
+
+                        <div class="smy-side-bar-popover-card">
+                            <div class="smy-side-bar-popover-card-name">
+                                <!--                            <i class="smy-side-bar-popover-card-icon smy-iconandroid"></i>-->
+                                Android下载APP
+                            </div>
+
+                            <img class="smy-side-bar-popover-card-image"
+                                src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-download-appAndroid2.png" alt="">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="smy-side-bar-card">
+                <i class="smy-side-bar-icon smy-iconkefu"></i>
+
+                <div class="smy-side-bar-name">客服</div>
+
+                <div class="smy-side-bar-popover">
+                    <div class="smy-side-bar-popover-content">热线电话 13660009975</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="smy-side-bar-back-top " v-show="backTopVisible" @click="handleBackTopClick">
+            <i class="smy-side-bar-back-top-icon smy-iconzhiding"></i>
+        </div>
+    </div>
+
+    <script src="https://www.sanmaoyou.com/Public/Home2/js/app.js?random=457"></script>
+</body>
+
+</html>

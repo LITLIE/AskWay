@@ -1,0 +1,195 @@
+/**
+ * modules/dialog/service.ts —— 对话编排
+ *
+ * 依据系统设计 §4 序列图 / §9-T03：
+ *   输入文本 → 抽取（模型/规则）→ 字段级合并入条件集 → 冲突检测 → 回显 + 追问缺失。
+ *   本模块是「商讨偏好」阶段的状态机入口。
+ */
+
+import type { Preference, FieldState } from '../../shared/types.js';
+import { AppError, ErrorCode } from '../../shared/errors.js';
+import { listAttractions } from '../content/service.js';
+import {
+  buildView,
+  getPreference,
+  mergeField,
+  updatePreference,
+  type ConditionPatch,
+  type ConditionView,
+} from '../condition/service.js';
+import type { Conflict } from '../condition/conflict.js';
+import { extract, type ExtractSource } from './extractor.js';
+import { buildExtractedEcho, buildQuestions, buildUnmatchedQuestions, FIELD_LABELS } from './slot-filling.js';
+import type { PartialPreferenceFields } from '../model/adapter.js';
+
+/** 对话回复。 */
+export interface DialogReply {
+  /** 更新后的条件集。 */
+  preference: Preference;
+  /** 字段状态。 */
+  fieldStates: Record<string, FieldState>;
+  /** 仍缺失的硬字段。 */
+  missing: string[];
+  /** 当前冲突。 */
+  conflicts: Conflict[];
+  /** 助手回复消息（回显 + 冲突 + 追问）。 */
+  messages: string[];
+  /** 抽取来源。 */
+  source: ExtractSource;
+  /** 实际命中的模型名（source!=='rules' 时给出；用于可观测性）。 */
+  modelUsed?: string;
+  /**
+   * 自称必去/不去、但景点库中找不到对应景点的原始提及词。
+   * **不静默丢弃**：上层应据此向用户追问（而非猜测景点）。
+   */
+  unmatched?: { mustVisit: string[]; avoidVisit: string[] };
+}
+
+/**
+ * 处理一条用户消息：抽取 → 合并 → 冲突/缺失 → 生成回复。
+ * @param userId 用户 ID
+ * @param text 用户输入
+ * @returns 对话回复
+ */
+export async function handleMessage(userId: string, text: string): Promise<DialogReply> {
+  const base = getPreference(userId);
+  const attractions = listAttractions();
+  const { fields, source, modelUsed } = await extract(text, attractions);
+
+  const current = getPreference(userId);
+  if (JSON.stringify(current) !== JSON.stringify(base)) {
+    throw new AppError(ErrorCode.VERSION_CONFLICT, '理解消息期间条件已更新，请核对当前条件后重试');
+  }
+  const patch = buildPatch(fields, current);
+  if (/全程步行|只(?:想|能|允许)?步行|只走路/.test(text)) patch.allowedModes = ['WALK'];
+  else if (/全程骑行|只(?:想|能|允许)?骑[行车]/.test(text)) patch.allowedModes = ['BIKE'];
+  else if (/全程(?:坐)?巴士|只坐(?:公交|巴士)/.test(text)) patch.allowedModes = ['BUS'];
+  else if (/不(?:想)?骑[行车]/.test(text)) patch.allowedModes = (current.allowedModes ?? ['WALK','BIKE','BUS']).filter(m => m !== 'BIKE');
+
+  let view: ConditionView;
+  if (Object.keys(patch).length > 0) {
+    const notes: Record<string, string> = {};
+    if (patch.budgetScope && !/人均|每人|总共|一共|合计|总预算|预算总额/.test(text)) {
+      notes.budgetScope = '未明确预算口径，暂按全组总额估算，请确认';
+    }
+    if (patch.walkLimit && /走路别太多|不想走太多|少走路|腿脚不好/.test(text) && !/\d+\s*(米|公里|千米)/.test(text)) {
+      notes.walkLimit = '依据少走路偏好暂设为3000米，可编辑后确认';
+    }
+    if (source !== 'rules') {
+      for (const key of Object.keys(patch)) notes[key] ??= '从本次表述自动识别，请核对后确认';
+    }
+    view = updatePreference(userId, patch, notes);
+  } else {
+    view = buildView(current);
+  }
+
+  const unmatched = {
+    mustVisit: fields.unmatchedMustVisit ?? [],
+    avoidVisit: fields.unmatchedAvoidVisit ?? [],
+  };
+  const messages = composeMessages(fields, view, unmatched);
+  if (patch.allowedModes) messages.unshift(`允许交通方式：${patch.allowedModes.map(m => ({WALK:'步行',BIKE:'骑行',BUS:'巴士'}[m])).join('、') || '无，请至少选择一种'}`);
+
+  return {
+    preference: view.preference,
+    fieldStates: view.preference.fieldStates,
+    missing: view.missing,
+    conflicts: view.conflicts,
+    messages,
+    source,
+    modelUsed,
+    unmatched,
+  };
+}
+
+/**
+ * 将抽取字段转为条件补丁；数组合并为并集（避免覆盖用户历史输入）。
+ * @param fields 抽取字段
+ * @param current 当前条件集
+ * @returns 条件补丁
+ */
+function buildPatch(fields: PartialPreferenceFields, current: Preference): ConditionPatch {
+  const patch: ConditionPatch = {};
+  for (const [key, value] of Object.entries(fields)) {
+    if (value === undefined || value === null) continue;
+    // 未匹配的提及词不是可入库的字段，仅用于追问（避免把不存在的景点写进条件集）
+    if (key === 'unmatchedMustVisit' || key === 'unmatchedAvoidVisit') continue;
+    if (key === 'mustVisit') {
+      patch.mustVisit = unique([...current.mustVisit, ...(value as string[])]);
+    } else if (key === 'avoidVisit') {
+      patch.avoidVisit = unique([...current.avoidVisit, ...(value as string[])]);
+    } else {
+      // 其余为标量字段，直接赋值
+      (patch as Record<string, unknown>)[key] = value;
+    }
+  }
+  return patch;
+}
+
+/** 数组去重。 */
+function unique(list: string[]): string[] {
+  return [...new Set(list)];
+}
+
+/**
+ * 组装助手回复消息。
+ * @param fields 本次抽取字段
+ * @param view 条件视图
+ * @param unmatched 未匹配的提及词
+ * @returns 消息列表
+ */
+function composeMessages(
+  fields: PartialPreferenceFields,
+  view: ConditionView,
+  unmatched: { mustVisit: string[]; avoidVisit: string[] }
+): string[] {
+  const messages: string[] = [];
+  messages.push(...buildExtractedEcho(fields));
+
+  // 未匹配的景点提及：明确告知「没找到」，引导用户澄清，绝不猜测
+  if (unmatched.mustVisit.length > 0 || unmatched.avoidVisit.length > 0) {
+    messages.push(...buildUnmatchedQuestions(unmatched));
+  }
+
+  if (view.conflicts.length > 0) {
+    messages.push(`⚠️ 条件存在冲突：${view.conflicts.map((c) => c.message).join('；')}`);
+  }
+  if (view.missing.length > 0) {
+    messages.push(...buildQuestions(view.missing));
+  } else if (view.conflicts.length === 0) {
+    messages.push('✅ 条件已齐全且无冲突，可确认并生成行程。');
+  }
+  return messages;
+}
+
+/**
+ * 字段级合并（直接指定字段与值，供前端条件卡片编辑使用）。
+ * @param userId 用户 ID
+ * @param field 字段名
+ * @param value 值
+ * @returns 对话回复
+ */
+export function applyFieldEdit(userId: string, field: string, value: unknown): DialogReply {
+  const pref = mergeField(userId, field, value);
+  const view = buildView(pref);
+  const label = FIELD_LABELS[field] ?? field;
+  return {
+    preference: view.preference,
+    fieldStates: view.preference.fieldStates,
+    missing: view.missing,
+    conflicts: view.conflicts,
+    messages: [`已将「${label}」更新为：${formatValue(value)}`],
+    source: 'rules',
+  };
+}
+
+/**
+ * 格式化值用于展示。
+ * @param v 值
+ * @returns 可读字符串
+ */
+function formatValue(v: unknown): string {
+  if (Array.isArray(v)) return v.join('、');
+  if (typeof v === 'boolean') return v ? '是' : '否';
+  return String(v);
+}

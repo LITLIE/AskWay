@@ -1,0 +1,136 @@
+classDiagram
+    class User {
+        +string userId
+        +string account
+        +string nickname
+        +datetime createdAt
+        +login(account, pwd) Session
+    }
+    class Preference {
+        +string prefId
+        +string userId
+        +date tripDate
+        +time departTime
+        +int durationLimit
+        +string origin
+        +string destination
+        +enum budgetScope
+        +int budgetAmount
+        +int partySize
+        +int walkLimit
+        +string[] mustVisit
+        +string[] avoidVisit
+        +bool petNeed
+        +json fieldStates
+        +enum status
+        +mergeField(field, value)
+        +detectConflict() Conflict[]
+    }
+    class Attraction {
+        +string attractionId
+        +string name
+        +float lat
+        +float lng
+        +enum coordSystem
+        +int stayDurationMin
+        +json openInfo
+        +json feeInfo
+        +enum coastlineSide
+        +bool shadeNearby
+        +string safetyNote
+        +bool busReachable
+        +json busSchedule
+        +enum verifyStatus
+    }
+    class GuideContent {
+        +string contentId
+        +string attractionId
+        +string text
+        +string audioUrl
+        +int triggerRadius
+        +json sourceRefs
+    }
+    class TripVersion {
+        +string versionId
+        +string userId
+        +int versionNo
+        +enum status
+        +json summary
+        +json confirmedPrefSnapshot
+        +datetime createdAt
+        +datetime updatedAt
+    }
+    class TripActivity {
+        +string activityId
+        +string versionId
+        +int seq
+        +string attractionId
+        +time plannedArrive
+        +time plannedLeave
+        +int stayDurationMin
+        +int estFee
+        +int legRouteTime
+        +enum legMode
+        +string reason
+    }
+    class ExecProgress {
+        +string progressId
+        +string versionId
+        +string activityId
+        +bool arrived
+        +bool played
+        +datetime playedAt
+        +datetime cooldownUntil
+    }
+    class PlannerService {
+        +generate(pref) Itinerary
+        +filterCandidates(pref, all) Attraction[]
+        +order(candidates, pref) TripActivity[]
+    }
+    class ValidatorService {
+        +validate(activity[], pref) ValidationResult
+        +checkTimeLimit() bool
+        +checkBudget() bool
+        +checkMustVisit() bool
+        +checkAvoidVisit() bool
+    }
+    class MapProvider {
+        <<interface>>
+        +routeTime(from, to, mode) int
+        +geocode(text) Coord
+        +poiSearch(keyword, region) Poi[]
+    }
+    class AmapMapProvider {
+        -string apiKey
+        +routeTime(from, to, mode) int
+    }
+    class LocalMapProvider {
+        -DistanceMatrix matrix
+        +routeTime(from, to, mode) int
+    }
+    class DialogService {
+        +extract(text, pref) Preference
+        +askMissing(pref) string[]
+        +explainChange(before, after) string
+    }
+    class ModelService {
+        -string apiKey
+        +isAvailable() bool
+        +extract(text) Partial~Preference~
+    }
+    class RulesEngine {
+        +extract(text) Partial~Preference~
+    }
+
+    User "1" --> "0..*" Preference : has
+    User "1" --> "0..*" TripVersion : owns
+    TripVersion "1" --> "1..*" TripActivity : contains
+    Attraction "1" --> "0..*" TripActivity : referenced
+    Attraction "1" --> "0..*" GuideContent : has
+    TripVersion "1" --> "0..*" ExecProgress : "本地(安卓)"
+    PlannerService ..> MapProvider : uses
+    PlannerService ..> ValidatorService : uses
+    AmapMapProvider ..|> MapProvider : implements
+    LocalMapProvider ..|> MapProvider : implements
+    DialogService ..> ModelService : uses
+    DialogService ..> RulesEngine : "降级"

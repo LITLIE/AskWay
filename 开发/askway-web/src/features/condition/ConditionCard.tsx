@@ -1,0 +1,354 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  Alert,
+  AlertTitle,
+  Autocomplete,
+  Box,
+  Button,
+  Chip,
+  Divider,
+  IconButton,
+  MenuItem,
+  Paper,
+  Checkbox,
+  FormControlLabel,
+  Stack,
+  Switch,
+  TextField,
+  Tooltip,
+  Typography,
+} from '@mui/material';
+import EditIcon from '@mui/icons-material/Edit';
+import CheckIcon from '@mui/icons-material/Check';
+import CloseIcon from '@mui/icons-material/Close';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import { useAppContext } from '../../state/AppContext';
+import { budgetScopeLabel, formatMeters, formatMinutes, formatMoney } from '../../utils/format';
+import { fieldLabel, REQUIRED_FIELDS, TRACKED_FIELDS, TRAVEL_MODE_LABELS } from '../../utils/labels';
+import { ApiError } from '../../api/client';
+import StatusBadge from '../../components/StatusBadge';
+import type { Attraction, FieldState, Preference, TravelMode } from '../../api/types';
+
+const ALL_MODES: TravelMode[] = ['WALK', 'BIKE', 'BUS'];
+
+/** 值 → 可读文本。 */
+function displayValue(pref: Preference, field: string, nameOf: (id: string) => string): string {
+  const raw = (pref as unknown as Record<string, unknown>)[field];
+  switch (field) {
+    case 'mustVisit':
+    case 'avoidVisit': {
+      const list = (raw as string[]) ?? [];
+      return list.length > 0 ? list.map((id) => nameOf(id)).join('、') : '—';
+    }
+    case 'durationLimit':
+      return raw == null ? '—' : formatMinutes(raw as number);
+    case 'walkLimit':
+      return raw == null ? '—' : formatMeters(raw as number);
+    case 'budgetAmount':
+      return raw == null ? '—' : formatMoney(raw as number);
+    case 'budgetScope':
+      return budgetScopeLabel(raw as string | null);
+    case 'partySize':
+      return raw == null ? '—' : `${raw} 人`;
+    case 'petNeed':
+      return raw ? '是' : '否';
+    case 'allowedModes':
+      return ((raw as TravelMode[] | undefined) ?? ALL_MODES).map((mode) => TRAVEL_MODE_LABELS[mode]).join('、') || '至少选择一种';
+    default:
+      return raw == null || raw === '' ? '—' : String(raw);
+  }
+}
+
+/** 单字段编辑控件。 */
+function FieldEditor({
+  field,
+  pref,
+  attractions,
+  onCommit,
+  onCancel,
+  busy,
+}: {
+  field: string;
+  pref: Preference;
+  attractions: Attraction[];
+  onCommit: (value: unknown) => void;
+  onCancel: () => void;
+  busy: boolean;
+}) {
+  const raw = (pref as unknown as Record<string, unknown>)[field];
+  const [draft, setDraft] = useState<unknown>(raw ?? (field === 'allowedModes' ? ALL_MODES : field === 'petNeed' ? false : ['mustVisit', 'avoidVisit'].includes(field) ? [] : ''));
+
+  const commit = () => {
+    let value: unknown = draft;
+    if (['durationLimit', 'partySize', 'budgetAmount', 'walkLimit'].includes(field)) {
+      const n = Number(draft);
+      value = draft === '' || Number.isNaN(n) ? null : n;
+    }
+    if (field === 'petNeed') value = Boolean(draft);
+    onCommit(value);
+  };
+
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1 }}>
+      {field === 'tripDate' && (
+        <TextField
+          type="date"
+          size="small"
+          fullWidth
+          value={(draft as string) ?? ''}
+          onChange={(e) => setDraft(e.target.value)}
+          InputLabelProps={{ shrink: true }}
+        />
+      )}
+      {field === 'departTime' && (
+        <TextField
+          type="time"
+          size="small"
+          fullWidth
+          value={(draft as string) ?? ''}
+          onChange={(e) => setDraft(e.target.value)}
+          InputLabelProps={{ shrink: true }}
+        />
+      )}
+      {['origin', 'destination'].includes(field) && (
+        <>
+          <TextField
+            size="small"
+            fullWidth
+            value={(draft as string) ?? ''}
+            onChange={(e) => setDraft(e.target.value)}
+            placeholder={field === 'origin' ? '如：海滨泳场' : '如：野狸岛'}
+            inputProps={{ list: `askway-${field}-places` }}
+            helperText="跨端保存需使用景点库内的起终点，可输入景点名或从提示中选择；酒店等库外地址仅可在线预览。"
+          />
+          <datalist id={`askway-${field}-places`}>
+            {attractions.map((attraction) => <option key={attraction.attractionId} value={attraction.name} />)}
+          </datalist>
+        </>
+      )}
+      {['durationLimit', 'partySize', 'budgetAmount', 'walkLimit'].includes(field) && (
+        <TextField
+          type="number"
+          size="small"
+          fullWidth
+          value={draft === null || draft === undefined ? '' : String(draft)}
+          onChange={(e) => setDraft(e.target.value)}
+          InputProps={{
+            endAdornment: (
+              <Typography variant="caption" color="text.secondary">
+                {field === 'durationLimit' ? '分钟' : field === 'budgetAmount' ? '元' : field === 'walkLimit' ? '米' : '人'}
+              </Typography>
+            ),
+          }}
+        />
+      )}
+      {field === 'budgetScope' && (
+        <TextField select size="small" fullWidth value={(draft as string) ?? ''} onChange={(e) => setDraft(e.target.value)}>
+          <MenuItem value="PER_PERSON">每人</MenuItem>
+          <MenuItem value="PER_GROUP">整单</MenuItem>
+        </TextField>
+      )}
+      {['mustVisit', 'avoidVisit'].includes(field) && (
+        <Autocomplete
+          multiple
+          size="small"
+          fullWidth
+          options={attractions}
+          getOptionLabel={(o) => o.name}
+          isOptionEqualToValue={(a, b) => a.attractionId === b.attractionId}
+          value={attractions.filter((a) => ((draft as string[]) ?? []).includes(a.attractionId))}
+          onChange={(_e, v) => setDraft(v.map((a) => a.attractionId))}
+          renderInput={(params) => <TextField {...params} placeholder="选择景点" />}
+        />
+      )}
+      {field === 'petNeed' && (
+        <Switch checked={Boolean(draft)} onChange={(e) => setDraft(e.target.checked)} />
+      )}
+      {field === 'allowedModes' && (
+        <Box sx={{ flexGrow: 1 }}>
+          {ALL_MODES.map((mode) => (
+            <FormControlLabel key={mode} label={TRAVEL_MODE_LABELS[mode]} control={
+              <Checkbox size="small" checked={(draft as TravelMode[]).includes(mode)} onChange={(_e, checked) => {
+                setDraft((current: unknown) => checked ? [...(current as TravelMode[]), mode] : (current as TravelMode[]).filter((m) => m !== mode));
+              }} />
+            } />
+          ))}
+          {(draft as TravelMode[]).length === 0 && <Typography variant="caption" color="error">至少选择一种交通方式</Typography>}
+        </Box>
+      )}
+
+      <IconButton color="primary" size="small" sx={{ width: 40, height: 40 }} onClick={commit} disabled={busy || (field === 'allowedModes' && (draft as TravelMode[]).length === 0)} aria-label="保存条件">
+        <CheckIcon />
+      </IconButton>
+      <IconButton size="small" sx={{ width: 40, height: 40 }} onClick={onCancel} disabled={busy} aria-label="取消编辑">
+        <CloseIcon />
+      </IconButton>
+    </Box>
+  );
+}
+
+/**
+ * ConditionCard —— 右侧条件卡片：状态徽标 + 字段编辑 + 冲突/缺失提示 + 确认。
+ */
+export default function ConditionCard() {
+  const { condition, attractions, attractionName, saveField, confirmCondition, token, busy } = useAppContext();
+  const [editing, setEditing] = useState<string | null>(null);
+  const [localError, setLocalError] = useState<string | null>(null);
+  const currentToken = useRef(token);
+  currentToken.current = token;
+  useEffect(() => { setEditing(null); setLocalError(null); }, [token]);
+
+  if (!token) {
+    return (
+      <Paper variant="outlined" sx={{ p: 3, height: '100%' }}>
+        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+          ② 出行条件
+        </Typography>
+        <Alert severity="info" sx={{ mt: 2 }}>
+          登录后可查看与编辑出行条件。
+        </Alert>
+      </Paper>
+    );
+  }
+  if (!condition) {
+    return (
+      <Paper variant="outlined" sx={{ p: 3, height: '100%' }}>
+        <Typography variant="body2" color="text.secondary">
+          正在加载条件…
+        </Typography>
+      </Paper>
+    );
+  }
+
+  const { preference, missing, conflicts } = condition;
+  const conflictFields = new Set(conflicts.flatMap((c) => c.fields));
+  const canConfirm = missing.length === 0 && conflicts.length === 0 && preference.status !== 'CONFIRMED';
+  const pendingFields = TRACKED_FIELDS.filter((field) => preference.fieldStates[field] === 'PENDING');
+
+  const commit = async (field: string, value: unknown) => {
+    setLocalError(null);
+    const requestToken = token;
+    try {
+      const saved = await saveField(field, value);
+      if (requestToken !== currentToken.current) return;
+      if (saved) setEditing(null);
+      else setLocalError('条件未保存，已保留本次编辑，请检查提示后重试。');
+    } catch (err) {
+      setLocalError(err instanceof ApiError ? err.message : '保存失败');
+    }
+  };
+
+  return (
+    <Paper variant="outlined" sx={{ p: 2, height: '100%', overflowY: 'auto', minWidth: 0, position: 'relative' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+          ② 出行条件
+        </Typography>
+        <Chip
+          size="small"
+          color={preference.status === 'CONFIRMED' ? 'success' : 'default'}
+          label={preference.status === 'CONFIRMED' ? '已确认' : '草稿'}
+        />
+      </Box>
+
+      {conflicts.length > 0 && (
+        <Alert severity="warning" sx={{ mt: 1.5 }}>
+          <AlertTitle>条件存在冲突，请先协商调整</AlertTitle>
+          <Stack spacing={0.5}>
+            {conflicts.map((c) => (
+              <Typography key={c.code} variant="body2">
+                • {c.message}
+              </Typography>
+            ))}
+          </Stack>
+        </Alert>
+      )}
+
+      {missing.length > 0 && (
+        <Alert severity="info" sx={{ mt: 1.5 }}>
+          还需补充硬性字段：{missing.map((f) => fieldLabel(f)).join('、')}
+        </Alert>
+      )}
+
+      {localError && (
+        <Alert severity="error" sx={{ mt: 1.5 }} onClose={() => setLocalError(null)}>
+          {localError}
+        </Alert>
+      )}
+      {pendingFields.length > 0 && (
+        <Alert severity="warning" sx={{ mt: 1.5 }}>
+          以下为暂定值，请核对后确认：{pendingFields.map(fieldLabel).join('、')}。确认按钮会接受卡片中显示的当前值。
+        </Alert>
+      )}
+
+      <Divider sx={{ my: 1.5 }} />
+
+      <Stack spacing={1}>
+        {TRACKED_FIELDS.map((field) => {
+          const state: FieldState = conflictFields.has(field) ? 'CONFLICT' : preference.fieldStates[field] ?? 'MISSING';
+          const isRequired = (REQUIRED_FIELDS as readonly string[]).includes(field);
+          return (
+            <Box key={field}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Typography variant="body2" sx={{ minWidth: 82, color: 'text.secondary' }}>
+                  {fieldLabel(field)}
+                  {isRequired && <span style={{ color: '#d32f2f' }}> *</span>}
+                </Typography>
+                <Typography variant="body2" sx={{ flexGrow: 1, fontWeight: 500, minWidth: 0, overflowWrap: 'anywhere' }}>
+                  {displayValue(preference, field, attractionName)}
+                </Typography>
+                <StatusBadge state={state} />
+                {editing === field ? null : (
+                  <Tooltip title="编辑">
+                    <IconButton size="small" sx={{ width: 40, height: 40 }} aria-label={`编辑${fieldLabel(field)}`} onClick={() => { setEditing(field); setLocalError(null); }} disabled={busy || editing !== null}>
+                      <EditIcon fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                )}
+              </Box>
+              {(preference.fieldNotes?.[field] || state === 'PENDING') && (
+                <Typography variant="caption" color="warning.dark" sx={{ display: 'block', ml: { sm: '90px' }, mt: 0.25 }}>
+                  {preference.fieldNotes?.[field] || '此值由系统暂定，请确认是否符合你的想法。'}
+                </Typography>
+              )}
+              {editing === field && (
+                <FieldEditor
+                  field={field}
+                  pref={preference}
+                  attractions={attractions}
+                  busy={busy}
+                  onCommit={(v) => void commit(field, v)}
+                  onCancel={() => setEditing(null)}
+                />
+              )}
+            </Box>
+          );
+        })}
+      </Stack>
+
+      <Box sx={{ position: 'sticky', bottom: -2, bgcolor: 'background.paper', pt: 1, pb: 0.5, mt: 2, borderTop: '1px solid', borderColor: 'divider', zIndex: 1 }}>
+
+      <Tooltip
+        title={missing.length > 0 ? `缺失：${missing.map((f) => fieldLabel(f)).join('、')}` : '确认后即可生成行程'}
+      >
+        <span>
+          <Button
+            variant="contained"
+            fullWidth
+            startIcon={<CheckCircleIcon />}
+            disabled={!canConfirm || busy || editing !== null}
+            onClick={() => void confirmCondition()}
+          >
+            {preference.status === 'CONFIRMED' ? '已确认' : pendingFields.length > 0 ? '接受暂定值并确认条件' : '确认条件'}
+          </Button>
+        </span>
+      </Tooltip>
+      {preference.status === 'CONFIRMED' && (
+        <Typography variant="caption" color="success.main" sx={{ display: 'block', mt: 1, textAlign: 'center' }}>
+          条件已确认，可在下方生成行程
+        </Typography>
+      )}
+      </Box>
+    </Paper>
+  );
+}

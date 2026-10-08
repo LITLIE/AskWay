@@ -1,0 +1,634 @@
+package com.askway.app.trip
+
+import android.os.Bundle
+import android.os.SystemClock
+import android.content.Intent
+import android.content.ActivityNotFoundException
+import android.net.Uri
+import android.util.Log
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.askway.app.R
+import com.askway.app.AskWayApp
+import com.askway.app.data.AppPrefs
+import com.askway.app.data.SessionContext
+import com.askway.app.data.dto.RoutePointDto
+import com.askway.app.data.dto.CoordinateDto
+import com.askway.app.data.local.TripCacheRepository
+import com.askway.app.data.local.ProgressRepository
+import com.askway.app.databinding.FragmentTripDetailBinding
+import com.askway.app.guide.AudioPlayer
+import com.askway.app.guide.TriggerEngine
+import com.askway.app.location.GeoUtils
+import com.askway.app.location.LocationManager
+import com.askway.app.location.LocationFix
+import com.askway.app.location.LocationFixGate
+import com.askway.app.location.PermissionHelper
+import com.askway.app.map.AmapViewWrapper
+import com.askway.app.map.SimpleMapView
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * TripDetailFragment —— 行程执行页（执行步骤 / 到达标记 / 到点讲解 / 本地进度）。
+ *
+ * 关键能力：
+ *   - 执行步骤列表（到达标记、播放讲解）
+ *   - 地图展示：优先高德（[AmapViewWrapper]），失败降级自绘（[SimpleMapView]）
+ *   - 前台定位 + [TriggerEngine] 三重防误触自动触发讲解
+ *   - [AudioPlayer] 双路径播放（预置音频 → 系统朗读）
+ *   - 权限拒绝 / 定位失败兜底：手动选择讲解 + 手动确认到达（列表项按钮）
+ *   - 进度写 [ProgressRepository]（断网/重启不丢）
+ */
+class TripDetailFragment : Fragment() {
+
+    private var _binding: FragmentTripDetailBinding? = null
+    private val binding get() = _binding!!
+
+    private lateinit var prefs: AppPrefs
+    private lateinit var progressRepository: ProgressRepository
+    private lateinit var audioPlayer: AudioPlayer
+    private lateinit var locationManager: LocationManager
+    private lateinit var permissionLauncher: androidx.activity.result.ActivityResultLauncher<Array<String>>
+
+    private val triggerEngine = TriggerEngine()
+    private val fixGate = LocationFixGate()
+    private lateinit var adapter: ActivityAdapter
+
+    private var snapshot: TripSnapshot? = null
+    private var amapView: AmapViewWrapper? = null
+    private var simpleMap: SimpleMapView? = null
+    private var currentSpot: Spot? = null
+    private var tracking = false
+    private var session: SessionContext? = null
+    private var progressLoaded = false
+    private val pendingPlayed = mutableSetOf<String>()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // 权限申请器需在 STARTED 前注册
+        permissionLauncher = PermissionHelper.buildLauncher(this) { granted, permanentlyDenied ->
+            if (_binding == null || !::locationManager.isInitialized) return@buildLauncher
+            if (granted) {
+                tracking = true
+                startTracking()
+            } else {
+                showFallback(PermissionHelper.deniedMessage(permanentlyDenied))
+            }
+        }
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = FragmentTripDetailBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        prefs = AppPrefs.get(requireContext())
+
+        val active = prefs.session()
+        session = active
+        binding.tvDetailHeader.text = "正在恢复执行安排…"
+        binding.btnTrack.isEnabled = false
+        binding.btnPlayPause.isEnabled = false
+        binding.btnManualSelect.isEnabled = false
+        binding.btnManualArrive.isEnabled = false
+        if (active == null) { activity?.supportFragmentManager?.popBackStack(); return }
+        TripSession.activate(active.scope.key)
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val selected = TripSession.execution(active.scope.key)
+                    ?: TripCacheRepository(requireContext(),active.scope).restore().execution
+                if (_binding == null || !prefs.isCurrent(active)) return@launch
+                if (selected == null) {
+                    toast(getString(R.string.detail_no_trip))
+                    activity?.supportFragmentManager?.popBackStack()
+                    return@launch
+                }
+                TripSession.select(active.scope.key,selected)
+                initialize(selected,savedInstanceState,active)
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) {
+                if (_binding != null) { binding.tvDetailHeader.text = "执行安排恢复失败，请返回列表重试" }
+            }
+        }
+    }
+
+    private fun initialize(selected: TripSnapshot, savedInstanceState: Bundle?, active: SessionContext) {
+        this.snapshot = selected
+        progressRepository = ProgressRepository(requireContext(),active.scope.key)
+        locationManager = LocationManager(requireContext().applicationContext)
+        audioPlayer = AudioPlayer(requireContext().applicationContext)
+        audioPlayer.listener = buildAudioListener()
+
+        setupHeader()
+        setupSteps()
+        setupMap(savedInstanceState)
+        setupControls()
+        observeProgress()
+        if (isResumed) amapView?.onResume()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        amapView?.onResume()
+        // Keep the user's tracking choice while paused, then resume only in the foreground.
+        if (tracking && ::locationManager.isInitialized && !locationManager.isRunning) {
+            startTracking()
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        // 前台限定：离开前台即停止定位（E-AC5）
+        if (::locationManager.isInitialized) locationManager.stop()
+        if (::audioPlayer.isInitialized) audioPlayer.pause()
+        // Fixes separated by a background interval are not consecutive observations.
+        triggerEngine.reset()
+        fixGate.reset()
+        amapView?.onPause()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        // A restored Fragment may have no in-memory TripSession and return before initialization.
+        if (::locationManager.isInitialized) locationManager.stop()
+        if (::audioPlayer.isInitialized) audioPlayer.release()
+        triggerEngine.reset()
+        fixGate.reset()
+        progressLoaded = false
+        pendingPlayed.clear()
+        amapView?.onDestroy()
+        amapView = null
+        simpleMap = null
+        _binding = null
+    }
+
+    // ---------------- 头部 / 步骤 ----------------
+
+    private fun setupHeader() {
+        val snapshot = snapshot ?: return
+        binding.tvDetailHeader.text = getString(
+            R.string.detail_header,
+            snapshot.versionNo,
+            snapshot.status,
+            snapshot.spots.size
+        )
+        binding.tvDetailSummary.text = (if (snapshot.offline && !snapshot.hasOwnedRouteEstimate) {
+            "本地执行安排 · 在线路线估计不可用；位置、活动和进度可继续使用"
+        } else if (snapshot.offline) {
+            "已保存自有估算 · ${snapshot.summary.totalMinutes} 分钟 · 估计 ${snapshot.summary.totalFee} 元 · 步行 ${snapshot.summary.walkMeters} 米"
+        } else getString(
+            R.string.detail_summary,
+            snapshot.summary.totalMinutes,
+            snapshot.summary.totalFee,
+            snapshot.summary.walkMeters
+        )) + (snapshot.origin?.let { "\n起点：${it.name}" }.orEmpty()) +
+            (snapshot.destination?.let { "\n终点：${it.name}" } ?: "\n历史安排未保存终点") +
+            (if (snapshot.routeEstimatesAvailable) snapshot.legs.lastOrNull()?.let {
+                "\n末段：${it.from.name} → ${it.to.name}，约 ${(it.seconds + 59) / 60} 分钟"
+            }.orEmpty() else "") +
+            (if (snapshot.warnings.isNotEmpty()) "\n待核实 ${snapshot.warnings.size} 项，请查看完整提示" else "")
+        binding.btnWarnings.visibility = if (snapshot.warnings.isNotEmpty()) View.VISIBLE else View.GONE
+        binding.btnWarnings.text = "查看全部核实提示（${snapshot.warnings.size} 项）"
+    }
+
+    private fun setupSteps() {
+        adapter = ActivityAdapter(object : ActivityAdapter.Listener {
+            override fun onToggleArrived(spot: Spot) {
+                markArrived(spot)
+            }
+
+            override fun onPlay(spot: Spot) {
+                playSpot(spot, manual = true)
+            }
+        })
+        binding.rvSteps.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvSteps.adapter = adapter
+        binding.rvSteps.isNestedScrollingEnabled = false
+        adapter.timeZone = snapshot?.timeZone
+        adapter.routeEstimatesAvailable = snapshot?.routeEstimatesAvailable == true
+    }
+
+    private fun observeProgress() {
+        val snapshot = snapshot ?: return
+        viewLifecycleOwner.lifecycleScope.launch {
+            try { progressRepository.load(snapshot.versionId) }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) {
+                if (_binding != null) binding.tvProgress.text = "本地进度读取失败，请返回列表重试"
+                return@launch
+            }
+            progressLoaded = true
+            binding.btnTrack.isEnabled = true
+            binding.btnPlayPause.isEnabled = true
+            binding.btnManualSelect.isEnabled = true
+            binding.btnManualArrive.isEnabled = true
+            if (tracking && isResumed) startTracking()
+            viewLifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                progressRepository.progress.collect { map ->
+                    val arrived = map.filterValues { it.arrived }.keys
+                    val played = map.filterValues { it.played }.keys
+                    pendingPlayed.removeAll(played)
+                    adapter.submit(snapshot.spots, arrived, played)
+                    binding.tvProgress.text =
+                        getString(R.string.detail_progress, arrived.size, snapshot.spots.size)
+                }
+            }
+        }
+    }
+
+    private fun markArrived(spot: Spot) {
+        if (!progressLoaded) return
+        val selected = snapshot ?: return
+        val active = session ?: return
+        if (!prefs.isCurrent(active)) return
+        val repository = progressRepository
+        (requireContext().applicationContext as AskWayApp).localWriteScope.launch {
+            try {
+                repository.markArrived(selected.versionId,spot.activityId,true)
+                withContext(Dispatchers.Main) {
+                    if (_binding != null && prefs.isCurrent(active)) toast("已记录到达：${spot.name}")
+                }
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) {
+                withContext(Dispatchers.Main) {
+                    if (_binding != null && prefs.isCurrent(active)) toast("到达进度保存失败，请重试")
+                }
+            }
+        }
+    }
+
+    // ---------------- 地图 ----------------
+
+    private fun setupMap(savedInstanceState: Bundle?) {
+        val snapshot = snapshot ?: return
+        amapView?.onDestroy()
+        amapView = null
+        if (!prefs.onlineMapConsent) { showSchematicMap(); return }
+        val container = binding.mapContainer
+        container.removeAllViews()
+        // 高德地图初始化整体包在 try/catch 中：即便因 Key 失效或 .so 缺失（如 x86 模拟器）
+        // 抛出 UnsatisfiedLinkError / ExceptionInInitializerError 等，也降级为自绘地图，页面不崩。
+        var amap: AmapViewWrapper? = null
+        val ok = try {
+            val wrapper = AmapViewWrapper(requireContext())
+            amap = wrapper
+            val inited = wrapper.init(prefs.onlineMapConsent)
+            if (inited) {
+                wrapper.onCreate(savedInstanceState)
+            }
+            inited
+        } catch (t: Throwable) {
+            Log.w("AskWayMap", "高德地图初始化异常，降级为离线示意地图", t)
+            false
+        }
+        val active = if (ok) amap else null
+        if (active != null) {
+            amapView = active
+            container.addView(active)
+            binding.tvMapMode.text = if (active.loadState == AmapViewWrapper.State.READY)
+                "高德底图已加载 · 连线不是导航道路" else "正在加载高德底图 · 连线仅表示访问顺序"
+            active.onStateChanged = { state ->
+                if (_binding != null && amapView === active) {
+                    when (state) {
+                        AmapViewWrapper.State.READY -> binding.tvMapMode.text = "高德底图已加载 · 连线不是导航道路"
+                        AmapViewWrapper.State.FAILED -> showSchematicMap()
+                        AmapViewWrapper.State.LOADING -> Unit
+                    }
+                }
+            }
+            active.renderSpots(snapshot.mapSpots, null)
+            if (active.loadState == AmapViewWrapper.State.FAILED && amapView === active) showSchematicMap()
+        } else {
+            amap?.onDestroy()
+            showSchematicMap()
+        }
+    }
+
+    private fun showSchematicMap() {
+        if (_binding == null) return
+        amapView?.onDestroy(); amapView = null
+        binding.mapContainer.removeAllViews()
+        val simple = SimpleMapView(requireContext())
+        simpleMap = simple
+        binding.mapContainer.addView(simple)
+        simple.setSpots(snapshot?.mapSpots.orEmpty())
+        binding.tvMapMode.text = "本地景点顺序示意 · 不代表导航道路"
+    }
+
+    private fun renderMap(lat: Double, lng: Double) {
+        val snapshot = snapshot ?: return
+        amapView?.renderSpots(snapshot.mapSpots, lat to lng)
+        simpleMap?.setSpots(snapshot.mapSpots)
+        simpleMap?.setCurrentLocation(lat, lng)
+    }
+
+    // ---------------- 控制区 ----------------
+
+    private fun setupControls() {
+        binding.btnTrack.setOnClickListener {
+            if (tracking) stopTracking() else startTracking()
+        }
+        binding.btnPlayPause.setOnClickListener { onPlayPauseClicked() }
+        binding.btnManualSelect.setOnClickListener { showSpotPicker() }
+        binding.btnManualArrive.setOnClickListener { showArrivePicker() }
+        binding.btnNavigate.setOnClickListener { navigateNext() }
+        binding.btnWarnings.setOnClickListener {
+            snapshot?.let { WarningsDialog.show(requireContext(),it.warnings) }
+        }
+        binding.btnMapOnline.setOnClickListener {
+            if (prefs.onlineMapConsent) {
+                setupMap(null)
+                if (isResumed) amapView?.onResume()
+            } else AlertDialog.Builder(requireContext()).setTitle("启用高德在线地图")
+                .setMessage("启用后，高德地图 SDK 会联网加载底图并按其隐私政策处理设备与网络信息。拒绝后仍可使用本地景点示意、手动到达和讲解。")
+                .setPositiveButton("同意并启用") { _,_ ->
+                    if (_binding != null) {
+                        prefs.onlineMapConsent = true
+                        setupMap(null)
+                        if (isResumed) amapView?.onResume()
+                    }
+                }
+                .setNeutralButton("查看隐私政策") { _,_ ->
+                    try { startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://lbs.amap.com/pages/privacy/"))) }
+                    catch (_: ActivityNotFoundException) { toast("没有可打开网页的浏览器") }
+                }
+                .setNegativeButton("暂不启用",null).show()
+        }
+        binding.tvFallback.visibility = View.GONE
+        binding.tvAudioSource.text = ""
+        binding.tvTrackStatus.text = getString(R.string.detail_track_idle)
+    }
+
+    private fun onPlayPauseClicked() {
+        val snapshot = snapshot ?: return
+        when {
+            audioPlayer.isPlaying -> audioPlayer.pause()
+            audioPlayer.currentState == AudioPlayer.State.PAUSED -> audioPlayer.resume()
+            else -> {
+                val spot = currentSpot ?: snapshot.spots.firstOrNull()
+                if (spot != null) {
+                    playSpot(spot, manual = true)
+                } else {
+                    toast(getString(R.string.detail_no_spot))
+                }
+            }
+        }
+    }
+
+    private fun buildAudioListener(): AudioPlayer.Listener = object : AudioPlayer.Listener {
+        override fun onStateChanged(state: AudioPlayer.State) {
+            if (_binding == null) return
+            binding.btnPlayPause.text = when (state) {
+                AudioPlayer.State.PLAYING -> getString(R.string.detail_pause)
+                AudioPlayer.State.PAUSED -> getString(R.string.detail_resume)
+                else -> getString(R.string.detail_play)
+            }
+        }
+
+        override fun onSourceResolved(source: AudioPlayer.Source, attractionId: String) {
+            if (_binding == null) return
+            binding.tvAudioSource.text = when (source) {
+                AudioPlayer.Source.ASSET -> getString(R.string.detail_source_asset, attractionId)
+                AudioPlayer.Source.TTS -> getString(R.string.detail_source_tts, attractionId)
+                AudioPlayer.Source.NONE -> ""
+            }
+        }
+
+        override fun onProgress(positionMs: Int, durationMs: Int) {
+            if (_binding == null) return
+            if (durationMs > 0) {
+                binding.pbAudio.max = durationMs
+                binding.pbAudio.progress = positionMs
+            } else {
+                // 系统朗读无进度信息（不确定态）
+                binding.pbAudio.progress = 0
+            }
+        }
+
+        override fun onCompleted() {
+            if (_binding == null) return
+            toast(getString(R.string.detail_play_completed))
+        }
+
+        override fun onError(message: String) {
+            if (_binding == null) return
+            binding.tvAudioSource.text = message
+            triggerEngine.reset()
+        }
+
+        override fun onPlaybackStarted(attractionId: String, requestId: Long) {
+            if (_binding == null) return
+            val active = session ?: return
+            if (!prefs.isCurrent(active)) return
+            val current = currentSpot?.takeIf { it.attractionId == attractionId } ?: return
+            val selected = snapshot ?: return
+            pendingPlayed.add(current.activityId)
+            val repository = progressRepository
+            // Persist the successful event even if the user immediately returns to the list.
+            (requireContext().applicationContext as AskWayApp).localWriteScope.launch {
+                try { repository.markPlayed(selected.versionId,current.activityId,COOLDOWN_MILLIS) }
+                catch (cancelled: CancellationException) { throw cancelled }
+                catch (_: Exception) {
+                    withContext(Dispatchers.Main) {
+                        if (_binding != null && prefs.isCurrent(active) && snapshot?.versionId == selected.versionId) {
+                            pendingPlayed.remove(current.activityId)
+                            binding.tvAudioSource.text = "播放成功，但进度保存失败；可手动重试"
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun playSpot(spot: Spot, manual: Boolean) {
+        if (!progressLoaded) return
+        val active = session ?: return
+        if (!prefs.isCurrent(active)) return
+        currentSpot = spot
+        binding.tvNowPlaying.text = getString(R.string.detail_now_playing, spot.name)
+        binding.tvAudioSource.text = getString(R.string.detail_audio_loading)
+        audioPlayer.play(spot.attractionId, spot.guideText)
+        if (manual) {
+            triggerEngine.reset()
+        }
+    }
+
+    // ---------------- 定位与触发 ----------------
+
+    private fun startTracking() {
+        if (_binding == null || !progressLoaded || !::locationManager.isInitialized) return
+        val active = session ?: return
+        if (!prefs.isCurrent(active) || !isResumed) return
+        if (!PermissionHelper.hasLocationPermission(requireContext())) {
+            permissionLauncher.launch(PermissionHelper.LOCATION_PERMISSIONS)
+            return
+        }
+        tracking = true
+        binding.btnTrack.text = getString(R.string.detail_stop_tracking)
+        binding.tvTrackStatus.text = getString(R.string.detail_track_started)
+        binding.tvFallback.visibility = View.GONE
+        locationManager.start(locationCallback)
+    }
+
+    private fun stopTracking() {
+        tracking = false
+        locationManager.stop()
+        triggerEngine.reset()
+        fixGate.reset()
+        binding.btnTrack.text = getString(R.string.detail_start_tracking)
+        binding.tvTrackStatus.text = getString(R.string.detail_track_idle)
+    }
+
+    private val locationCallback = object : LocationManager.Callback {
+        override fun onLocation(fix: LocationFix) {
+            if (_binding == null || !tracking || !progressLoaded) return
+            val quality = fixGate.evaluate(fix,SystemClock.elapsedRealtime())
+            if (!quality.accepted) {
+                triggerEngine.reset()
+                binding.tvTriggerStatus.text = quality.reason
+                return
+            }
+            val lat = fix.lat; val lng = fix.lng
+            binding.tvLocation.text = getString(
+                R.string.detail_location,
+                lat, lng, fix.accuracyMeters.toInt()
+            )
+            renderMap(lat, lng)
+            evaluateTrigger(lat, lng)
+        }
+
+        override fun onFailure(reason: String) {
+            if (_binding == null) return
+            triggerEngine.reset()
+            showFallback(getString(R.string.detail_location_failed, reason))
+        }
+    }
+
+    private fun evaluateTrigger(lat: Double, lng: Double) {
+        if (audioPlayer.isBusy) { triggerEngine.reset(); return }
+        val snapshot = snapshot ?: return
+        val targets = snapshot.spotsWithCoordinate.map {
+            TriggerEngine.Target(
+                activityId = it.activityId,
+                name = it.name,
+                lat = it.lat,
+                lng = it.lng,
+                radiusMeters = it.triggerRadiusMeters
+            )
+        }
+        val decision = triggerEngine.observe(
+            lat = lat,
+            lng = lng,
+            targets = targets,
+            played = progressRepository.playedIds() + pendingPlayed,
+            cooldownUntil = progressRepository.cooldownMap(),
+            nowMillis = System.currentTimeMillis()
+        )
+        binding.tvTriggerStatus.text = decision.reason
+        decision.nearest?.let { nearest ->
+            binding.tvNearest.text = getString(
+                R.string.detail_nearest,
+                nearest.target.name,
+                GeoUtils.formatDistance(nearest.distanceMeters)
+            )
+        }
+        decision.triggerActivityId?.let { id ->
+            val spot = snapshot.spots.firstOrNull { it.activityId == id }
+            if (spot != null && !audioPlayer.isBusy) {
+                playSpot(spot, manual = false)
+                toast(getString(R.string.detail_auto_triggered, spot.name))
+            }
+        }
+    }
+
+    private fun showFallback(message: String) {
+        if (_binding == null) return
+        tracking = false
+        if (::locationManager.isInitialized) locationManager.stop()
+        triggerEngine.reset()
+        fixGate.reset()
+        binding.btnTrack.text = getString(R.string.detail_start_tracking)
+        binding.tvTrackStatus.text = getString(R.string.detail_track_unavailable)
+        binding.tvFallback.text = message
+        binding.tvFallback.visibility = View.VISIBLE
+    }
+
+    // ---------------- 手动兜底 ----------------
+
+    private fun showSpotPicker() {
+        val snapshot = snapshot ?: return
+        if (snapshot.spots.isEmpty()) {
+            toast(getString(R.string.detail_no_spot))
+            return
+        }
+        val names = snapshot.spots.map { "${it.seq}. ${it.name}" }.toTypedArray()
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.detail_manual_select)
+            .setItems(names) { _, index ->
+                playSpot(snapshot.spots[index], manual = true)
+            }
+            .setNegativeButton(R.string.dialog_cancel, null)
+            .show()
+    }
+
+    private fun showArrivePicker() {
+        val snapshot = snapshot ?: return
+        if (snapshot.spots.isEmpty()) {
+            toast(getString(R.string.detail_no_spot))
+            return
+        }
+        val names = snapshot.spots.map { "${it.seq}. ${it.name}" }.toTypedArray()
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.detail_manual_arrive_title)
+            .setItems(names) { _, index ->
+                markArrived(snapshot.spots[index])
+            }
+            .setNegativeButton(R.string.dialog_cancel, null)
+            .show()
+    }
+
+    private fun toast(text: String) {
+        context?.let { Toast.makeText(it, text, Toast.LENGTH_SHORT).show() }
+    }
+
+    private fun navigateNext() {
+        val selected = snapshot ?: return
+        if (!progressLoaded) return
+        val arrived = progressRepository.progress.value.filterValues { it.arrived }.keys
+        val next = selected.spots.firstOrNull { it.activityId !in arrived && it.hasCoordinate }
+        val point = next?.let { RoutePointDto(it.name,CoordinateDto(it.lat,it.lng),it.attractionId) }
+            ?: selected.destination ?: run { toast("此安排尚无可导航坐标"); return }
+        val mode = next?.legMode ?: selected.legs.lastOrNull()?.mode ?: "WALK"
+        val links = try { NavigationLinks.forPoint(point,mode) } catch (_: IllegalArgumentException) { toast("目标坐标不可用"); return }
+        toast("前往 ${point.name}；切到地图后讲解暂停，返回后可继续")
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(links.app)).setPackage("com.autonavi.minimap"))
+        } catch (_: ActivityNotFoundException) {
+            try { startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(links.web))) }
+            catch (_: ActivityNotFoundException) { toast("未安装高德地图，也没有可打开网页的浏览器") }
+            catch (_: SecurityException) { toast("系统未允许打开地图网页") }
+        } catch (_: SecurityException) { toast("系统未允许打开地图应用") }
+    }
+
+    companion object {
+        /** 冷却时长（毫秒）：10 分钟。 */
+        private const val COOLDOWN_MILLIS = 10 * 60 * 1000L
+    }
+}

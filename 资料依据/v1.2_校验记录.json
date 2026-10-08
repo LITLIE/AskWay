@@ -1,0 +1,21 @@
+{
+  "version": "v1.2",
+  "date": "2026-10-07",
+  "files": {
+    "01_团队章程.md": "6c916fea8906d070b85f208dc021fa6e907657ddfc68f6adeb69154d32cdfba9",
+    "02_立项调查报告.md": "a4b70d1f17b4a40430f56fd2a9d48a2357b4ed109024ca28ce0382797ab66f2c",
+    "03_立项建议书.md": "d90aaab5a1c7d23090116f98bfa308b544462f6b4c226f9c9ba07273fd084889",
+    "04_问途立项报告.pptx": "c8cdd4fd9a7d9ee7f65e040c8cbf4d20163769ed0ceff18f67ef9a56b62bee57"
+  },
+  "charter_visible_characters": 603,
+  "ppt_slides": 18,
+  "ppt_package": "pass",
+  "ppt_layout_findings": 0,
+  "ppt_reimport_passed": true,
+  "all_slides_rendered_and_reviewed": true,
+  "native_powerpoint_opened": false,
+  "official_product_response_snapshots_verified": 10,
+  "personal_fields_pending_per_user": true,
+  "archive_created": false,
+  "scope": "Document revision and public source review. No completed interviews, field work, account eligibility or legal compliance is claimed."
+}

@@ -1,0 +1,7 @@
+// 根构建脚本
+// G2：AGP 锁定 8.3.2（本机缓存仅有 8.2.0/8.3.2）
+// Kotlin 1.9.24（与本机 kotlin-gradle-plugin 缓存一致）
+plugins {
+    id 'com.android.application' version '8.3.2' apply false
+    id 'org.jetbrains.kotlin.android' version '1.9.24' apply false
+}

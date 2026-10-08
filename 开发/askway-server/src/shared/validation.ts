@@ -1,0 +1,134 @@
+/**
+ * shared/validation.ts —— zod 请求校验 schema（系统设计 §5.1 / §5.2）
+ */
+
+import { z } from 'zod';
+import { AppError, ErrorCode } from './errors.js';
+
+/** 通用分页查询参数。 */
+export const paginationSchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+});
+
+/** 注册请求体。 */
+export const registerSchema = z.object({
+  account: z.string().min(3).max(64),
+  password: z.string().min(6).max(128),
+  nickname: z.string().min(1).max(32),
+});
+
+/** 登录请求体。 */
+export const loginSchema = z.object({
+  account: z.string().min(3).max(64),
+  password: z.string().min(6).max(128),
+});
+
+/** 交通方式枚举。 */
+const travelModeSchema = z.enum(['WALK', 'BIKE', 'BUS']);
+/** 预算口径枚举。 */
+const budgetScopeSchema = z.enum(['PER_PERSON', 'PER_GROUP']);
+
+/** Validate calendar values, not just their spelling (Date.parse normalizes Feb 30). */
+const calendarDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}, '日期不存在');
+
+/** 条件字段更新（部分字段可选，供 PATCH 式合并）。 */
+export const conditionPatchSchema = z.object({
+  tripDate: calendarDateSchema.nullable().optional(),
+  departTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/).nullable().optional(),
+  durationLimit: z.number().int().positive().nullable().optional(),
+  origin: z.string().trim().min(1).max(64).nullable().optional(),
+  destination: z.string().trim().min(1).max(64).nullable().optional(),
+  budgetScope: budgetScopeSchema.nullable().optional(),
+  budgetAmount: z.number().int().nonnegative().nullable().optional(),
+  partySize: z.number().int().positive().nullable().optional(),
+  walkLimit: z.number().int().positive().nullable().optional(),
+  mustVisit: z.array(z.string().trim().min(1).max(128)).max(100).optional(),
+  avoidVisit: z.array(z.string().trim().min(1).max(128)).max(100).optional(),
+  petNeed: z.boolean().optional(),
+  allowedModes: z.array(travelModeSchema).min(1).max(3).transform((modes) => [...new Set(modes)]).optional(),
+});
+
+/** 单次按字段合并（供 dialog 使用）。 */
+export const mergeFieldSchema = z.object({
+  field: z.string().min(1),
+  value: z.unknown(),
+});
+
+/** 规划/路线探测请求体（T02 提供路线探测以便验证 Provider）。 */
+export const mapRouteSchema = z.object({
+  from: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }),
+  to: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }),
+  mode: travelModeSchema.default('WALK'),
+});
+
+/** 地理编码探测请求体。 */
+export const mapGeocodeSchema = z.object({
+  text: z.string().min(1).max(128),
+  city: z.string().min(1).max(32).optional(),
+});
+
+/** POI 探测请求体。 */
+export const mapPoiSchema = z.object({
+  keyword: z.string().min(1).max(128),
+  region: z.string().min(1).max(32).optional(),
+});
+
+/** 对话消息请求体。 */
+export const dialogMessageSchema = z.object({
+  text: z.string().min(1).max(1000),
+});
+
+/** 行程重算请求体（追加必去/不去）。 */
+export const recomputeSchema = z.object({
+  addMust: z.array(z.string().min(1)).optional(),
+  addAvoid: z.array(z.string().min(1)).optional(),
+  removeAvoid: z.array(z.string().min(1)).optional(),
+  removeMust: z.array(z.string().min(1)).max(100).optional(),
+  replace: z.object({fromAttractionId:z.string().min(1),toAttractionId:z.string().min(1)}).optional(),
+});
+
+/** 行程活动项（保存入参）。 */
+const plannedActivitySchema = z.object({
+  seq: z.number().int().positive(),
+  attractionId: z.string().min(1),
+  attractionName: z.string().optional().default(''),
+  plannedArrive: z.string().nullable().optional().default(null),
+  plannedLeave: z.string().nullable().optional().default(null),
+  stayDurationMin: z.number().int().nonnegative(),
+  estFee: z.number().int().nonnegative().default(0),
+  legRouteTime: z.number().int().nonnegative().default(0),
+  legMode: travelModeSchema.default('WALK'),
+  legMeters: z.number().nonnegative().default(0),
+  legSource: z.enum(['amap', 'estimate']).default('estimate'),
+  reason: z.string().default(''),
+});
+
+/** 行程保存请求体。 */
+export const tripSaveSchema = z.object({
+  /** 客户端基于的版本号（乐观锁）；缺省表示「另存新版本」。 */
+  expectedVersionNo: z.number().int().nonnegative().optional(),
+  /** 待保存的活动序列；缺省则服务端依据已确认条件重新生成。 */
+  activities: z.array(plannedActivitySchema).optional(),
+  /** 最后一个景点到终点的交通方式；旧调用可省略。 */
+  destinationLegMode: travelModeSchema.optional(),
+});
+
+/**
+ * 校验并返回解析结果；失败抛出 AppError(VALIDATION_FAILED)。
+ * @param schema zod schema
+ * @param data 待校验数据
+ * @returns 解析后的类型安全数据
+ * @throws {AppError} 参数校验失败（code 1001）
+ */
+export function validate<T>(schema: z.ZodSchema<T>, data: unknown): T {
+  const result = schema.safeParse(data);
+  if (!result.success) {
+    const issues = result.error.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`).join('; ');
+    throw new AppError(ErrorCode.VALIDATION_FAILED, `参数校验失败 → ${issues}`);
+  }
+  return result.data;
+}

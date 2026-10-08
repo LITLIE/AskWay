@@ -1,0 +1,64 @@
+sequenceDiagram
+    actor U as 规划者(Web)
+    participant W as Web前端
+    participant API as 后端API
+    participant DLG as DialogService
+    participant MDL as ModelService/RulesEngine
+    participant CND as ConditionService
+    participant PLN as PlannerService
+    participant VAL as ValidatorService
+    participant MAP as MapProvider
+    participant DB as SQLite
+
+    Note over U,DB: ① 商讨偏好
+    U->>W: 输入自然语言出游描述
+    W->>API: POST /dialog/message
+    API->>DLG: extract(text, pref)
+    DLG->>MDL: extract(text)
+    alt 有模型 Key
+        MDL-->>DLG: Partial<Preference>
+    else 无 Key/失败（降级）
+        DLG->>DLG: RulesEngine.extract(text)
+    end
+    DLG->>CND: mergeField(field, value)
+    CND-->>DLG: updated Preference + fieldStates
+    CND->>CND: detectConflict()
+    DLG-->>W: 回显条件 + 追问缺失/冲突
+    W-->>U: 条件卡片(状态徽标)
+
+    Note over U,DB: ② 生成可行行程
+    U->>W: 点击「确认条件」→「生成行程」
+    W->>API: POST /plan/generate
+    API->>CND: getConfirmed(userId)
+    CND->>DB: SELECT preference
+    DB-->>CND: Preference(已确认)
+    API->>PLN: generate(pref)
+    PLN->>PLN: filterCandidates(pref)
+    loop 每个候选段
+        PLN->>MAP: routeTime(from, to, mode)
+        MAP-->>PLN: 耗时(秒)
+    end
+    PLN->>PLN: order(候选, pref) 贪心+回溯
+    PLN->>VAL: validate(activity[], pref)
+    VAL-->>PLN: ValidationResult
+    alt 校验通过
+        PLN-->>W: Itinerary + 解释
+    else 违反硬约束/无解
+        PLN-->>W: 无解 + 冲突说明 + 调整建议
+    end
+
+    Note over U,DB: ③ 保存版本 & 安卓读取
+    U->>W: 确认并保存
+    W->>API: POST /trips/save
+    API->>DB: INSERT trip_version + trip_activity
+    DB-->>W: versionId, versionNo
+    actor A as 执行者(安卓)
+    A->>API: GET /trips/latest
+    API->>DB: SELECT ... WHERE userId=?
+    API->>API: 归属校验
+    DB-->>A: 行程版本 Vn
+    A->>A: 本地SQLite存执行进度
+
+    Note over A: ④ 到点讲解
+    A->>A: 前台定位 + 距离判定 + 冷却过滤
+    A->>A: MediaPlayer 播放讲解

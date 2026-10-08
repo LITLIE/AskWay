@@ -1,0 +1,140 @@
+{
+  "id": "sanmaoyou_about",
+  "requested_url": "https://www.sanmaoyou.com/index.php/Home2/index/aboutus.html",
+  "access_date": "2026-10-07",
+  "status": 200,
+  "final_url": "https://www.sanmaoyou.com/index.php/Home2/index/aboutus.html",
+  "headers": {
+    "Server": "nginx",
+    "Date": "Wed, 07 Oct 2026 03:38:52 GMT",
+    "Content-Type": "text/html; charset=utf-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "Vary": "Accept-Encoding",
+    "Set-Cookie": "PHPSESSID=1qq3m5fl5bh6ha8e6ogedgsil1; path=/",
+    "Expires": "Thu, 19 Nov 1981 08:52:00 GMT",
+    "Pragma": "no-cache",
+    "Cache-control": "private",
+    "X-Powered-By": "ThinkPHP",
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Credentials": "true"
+  },
+  "title": "【三毛游官网】全球旅行文化内容知识平台|智慧导览|金牌说-人工导游预约|电子导游|全域旅游|智慧景区|智慧博物馆解决方案|自助导游|大咖说博物馆|秀才说北京",
+  "sha256": "8c1acb9159358742e5372d9fe48c935b83a891d9884de45f84263041be754ba7",
+  "bytes": 32464,
+  "text_chars": 3288,
+  "files": [
+    "sanmaoyou_about.html",
+    "sanmaoyou_about.txt"
+  ],
+  "links": [
+    {
+      "href": "/index.php/Home2/index/homeindex.html",
+      "text": ""
+    },
+    {
+      "href": "/index.php/Home2/index/homeindex.html",
+      "text": ""
+    },
+    {
+      "href": "/index.php/Home2/index/smarttravel.html",
+      "text": ""
+    },
+    {
+      "href": "/index.php/Home2/index/scenicindex.html",
+      "text": ""
+    },
+    {
+      "href": "/index.php/Home2/index/goldindex.html",
+      "text": ""
+    },
+    {
+      "href": "/index.php/Home2/index/museumindex.html",
+      "text": ""
+    },
+    {
+      "href": "/index.php/Home2/index/commentator.html",
+      "text": ""
+    },
+    {
+      "href": "/index.php/Home2/index/fmindex.html",
+      "text": ""
+    },
+    {
+      "href": "/index.php/Home2/index/courseindex.html",
+      "text": ""
+    },
+    {
+      "href": "/index.php/Home2/index/businesscooperation.html",
+      "text": ""
+    },
+    {
+      "href": "/index.php/Home2/index/login.html",
+      "text": ""
+    },
+    {
+      "href": "#introduce",
+      "text": ""
+    },
+    {
+      "href": "#brand",
+      "text": ""
+    },
+    {
+      "href": "#strategy",
+      "text": ""
+    },
+    {
+      "href": "#mission",
+      "text": ""
+    },
+    {
+      "href": "#position",
+      "text": ""
+    },
+    {
+      "href": "#core",
+      "text": ""
+    },
+    {
+      "href": "#promo",
+      "text": ""
+    },
+    {
+      "href": "/index.php/Home2/index/aboutus.html",
+      "text": ""
+    },
+    {
+      "href": "/index.php/Home2/index/newsindex.html",
+      "text": ""
+    },
+    {
+      "href": "https://www.zhipin.com/gongsir/5dd9f11213f485fa1nV63dq1.html",
+      "text": ""
+    },
+    {
+      "href": "/index.php/Home2/index/businesscooperation.html",
+      "text": ""
+    },
+    {
+      "href": "/index.php/Home2/index/contactus.html",
+      "text": ""
+    },
+    {
+      "href": "https://sanmaoyou.com/guider.html",
+      "text": ""
+    },
+    {
+      "href": "/index.php/Home2/index/privacypolicy.html",
+      "text": ""
+    },
+    {
+      "href": "http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=44010402002447",
+      "text": ""
+    },
+    {
+      "href": "https://beian.miit.gov.cn/",
+      "text": ""
+    }
+  ]
+}

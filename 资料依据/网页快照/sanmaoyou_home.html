@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <meta name="description"
+        content="三毛游是广州三毛信息科技有限公司全力打造的全球旅行文化内容知识平台,覆盖全球100+国家1000+城市15000+景区和博物馆的线上自助讲解,及提供人工导游预约景/博精讲服务。" />
+    <meta name="keywords" content="三毛 三毛游旅行网 金牌说 景区 景区讲解 电子导游 语音导游 自助游 度假 出境游 旅游问答 " />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="HandheldFriendly" content="True" />
+    <meta name="apple-mobile-web-app-title" content="三毛游官网" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="msapplication-TileColor" content="#02CB73" />
+    <meta name="theme-color" content="#02CB73" />
+    <title>【三毛游官网】全球旅行文化内容知识平台|智慧导览|金牌说-人工导游预约|电子导游|全域旅游|智慧景区|智慧博物馆解决方案|自助导游|大咖说博物馆|秀才说北京</title>
+    <!--    <script src="https://www.sanmaoyou.com/Public/Home2/js/browser.min.js?random=456"></script>-->
+    <!-- <link href="https://cdn.bootcdn.net/ajax/libs/object-fit/0.4.3/polyfill.object-fit.min.css" rel="stylesheet"> -->
+    <link href="https://www.sanmaoyou.com/Public/Home2/css/common/polyfill.object-fit.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://at.alicdn.com/t/font_1957695_oxiptyew6ml.css" />
+    <link rel="stylesheet" href="https://www.sanmaoyou.com/Public/Home2/css/common/app.css?random=470" />
+
+
+    <!--    <script type="text/babel" src="https://blog-static.cnblogs.com/files/gxsyj/polyfill.min.js"></script>-->
+    <!--        <script type="text/javascript">-->
+    <!--            document.write("<script type='text/javascript' src='https://blog-static.cnblogs.com/files/gxsyj/browser.min.js'></s" + "cript>");-->
+    <!--        </script>-->
+    <!--    <script type="text/javascript">-->
+    <!--        document.write("<script type='text/javascript' src='https://blog-static.cnblogs.com/files/gxsyj/polyfill.min.js?random'></s" + "cript>");-->
+    <!--    </script>-->
+
+    <!--   生产环境版本-->
+    <!--        <script src="https://cdn.jsdelivr.net/npm/vue"></script>-->
+    <script src="https://www.sanmaoyou.com/Public/Home3/js/vue.js"></script>
+    <script src="https://www.sanmaoyou.com/Public/Home3/js/polyfill.js"
+        integrity="sha512-ruMW2oYAYNXPex+BJPTvN7A6I/frtCJiPS/eMrg0JCJK09yHiWVpL5FWO8ElwvlKNKXBLY4Fx6aj6K17pH/DCQ=="
+        crossorigin="anonymous"></script>
+    <!-- <script src="https://cdn.bootcdn.net/ajax/libs/url-search-params/0.0.1/url-search-params.js"></script> -->
+    <script src="https://www.sanmaoyou.com/Public/Home2/js/url-search-params.js"></script>
+    <!-- <script src="https://cdn.bootcdn.net/ajax/libs/object-fit/0.4.3/polyfill.object-fit.min.js"></script> -->
+    <script src="https://www.sanmaoyou.com/Public/Home2/js/polyfill.object-fit.min.js"></script>
+    <script src="https://www.sanmaoyou.com/Public/Home2/js/axios.min.js"></script>
+</head>
+
+<!-- <style>
+    html,
+    body,
+    div,
+    img {
+        -webkit-filter: grayscale(100%);
+        -moz-filter: grayscale(100%);
+        -ms-filter: grayscale(100%);
+        -o-filter: grayscale(100%);
+        filter: grayscale(100%);
+
+        filter: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'><filter id='grayscale'><feColorMatrix type='matrix' values='0.3333 0.3333 0.3333 0 0 0.3333 0.3333 0.3333 0 0 0.3333 0.3333 0.3333 0 0 0 0 0 1 0'/></filter></svg>#grayscale");
+        filter: progid: DXImageTransform.Microsoft.BasicImage(grayscale=1);
+        filter: gray;
+    }
+</style> -->
+
+<body>
+    <!--导航栏，非导航栏页面增加is-light class -->
+        <!--login-->
+    <!--:class="`is-${theme}`"-->
+    <!-- <img class="smy-side-bar-popover-card-image" src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-wx-subscribe.png" alt=""> 首页爬虫图片 -->
+    <div class="smy-navigator-bar "
+        :class="'is-'+theme">
+        <div class="smy-navigator-bar-container">
+            <a class="smy-navigator-bar-logo" href="/index.php/Home2/index/homeindex.html"></a>
+            <div class="smy-navigator-bar-list">
+                <a class="smy-navigator-bar-link is-active"
+                    href="/index.php/Home2/index/homeindex.html">主页</a>
+
+                <a class="smy-navigator-bar-link "
+                    href="/index.php/Home2/index/smarttravel.html">智慧文旅</a>
+
+                <a class="smy-navigator-bar-link "
+                    href="/index.php/Home2/index/scenicindex.html">自助导览</a>
+
+                <a class="smy-navigator-bar-link "
+                    href="/index.php/Home2/index/goldindex.html">金牌说</a>
+
+                <a class="smy-navigator-bar-link "
+                    href="/index.php/Home2/index/museumindex.html">AI博物馆</a>
+
+<!--                <a class="smy-navigator-bar-link "-->
+<!--                    href="/index.php/Home2/index/hdvr.html">高清VR</a>-->
+
+                <a class="smy-navigator-bar-link "
+                    href="/index.php/Home2/index/commentator.html">讲解员派单系统</a>
+
+                <span style="cursor: pointer;display: flex;align-items: center;" class="smy-navigator-bar-link">
+                    更多
+                    <img style="width: 12px;height: 6px;margin-left: 6px;"
+                        src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-more-down.png">
+                    <div class="smy-navigator-bar-more">
+                        <img class="smy-navigator-bar-more-icon" src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-more-icon.png">
+                        <a class="smy-navigator-bar-more-link" href="/index.php/Home2/index/fmindex.html">FM/视频</a>
+                        <div class="more-h"></div>
+                        <a class="smy-navigator-bar-more-link" href="/index.php/Home2/index/courseindex.html">课程</a>
+                        <div class="more-h"></div>
+                        <a class="smy-navigator-bar-more-link" href="/index.php/Home2/index/businesscooperation.html">商务合作</a>
+                    </div>
+                </span>
+
+                <!-- <a class=" smy-navigator-bar-link                     "
+                    href="/index.php/Home2/index/fmindex.html">FM/视频</a> -->
+
+                <!-- <a class="smy-navigator-bar-link "
+                    href="/index.php/Home2/index/courseindex.html">课程</a> -->
+
+                <!-- <a class="smy-navigator-bar-link "
+                    href="/index.php/Home2/index/businesscooperation.html">商务合作</a> -->
+                <a class=" smy-navigator-bar-link smy-navigator-bar-login "
+                    href="/index.php/Home2/index/login.html">登录</a>
+            </div>
+        </div>
+    </div>
+    <!--首页-->
+<link rel="stylesheet" href="https://www.sanmaoyou.com/Public/Home2/css/homeindex.css?random=412" />
+<div class="smy-home-index-bg-video">
+  <!--style="object-fit: unset;"https://www.sanmaoyou.com/Public/Home2/video/homeindex/bg-video4.mp4-->
+  <video class="smy-home-index-bg-video-source" style="object-fit: unset;width: 100%;"
+    src="https://images.sanmaoyou.com/video/sanmao1125.mp4" autoplay muted loop></video>
+</div>
+
+<div class="smy-home-index-content">
+  <!--style="width: 274.84px;height: 546.16px;"-->
+  <!--   style="position: absolute;z-index: 99999;" -->
+  <div class="smy-home-index-video">
+    <img class="smy-home-index-video-phone" style="z-index: 999;"
+      src="https://www.sanmaoyou.com/Public/Home2/img/homeindex/bg-phone-value.png" alt="">
+    <img class="smy-home-index-video-phone" src="https://www.sanmaoyou.com/Public/Home2/img/homeindex/bg-phone.png" alt="">
+    <div class="smy-home-index-video-content">
+      <video class="smy-home-index-video-source" src="https://images.sanmaoyou.com/video/phone-video35.mp4" autoplay
+        muted loop></video>
+    </div>
+  </div>
+
+  <div>
+    <img class="smy-home-index-title" src="https://www.sanmaoyou.com/Public/Home2/img/homeindex/bg-title.png" alt="" />
+
+    <div class="smy-home-index-download">
+      <div class="smy-home-index-download-card">
+        <div class="smy-home-index-download-name">
+          <!--                     <div>加入我们</div>-->
+          <i class="smy-home-index-download-icon smy-iconiOS"></i>iOS版
+        </div>
+        <div class="smy-home-index-download-card-image">
+          <img class="smy-home-index-download-image" src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-download-appIos2.png"
+            alt="" />
+        </div>
+        <!--                <img class="smy-home-index-download-image" src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-download-appIos.png"-->
+        <!--                     alt=""/>-->
+      </div>
+
+      <div class="smy-home-index-download-card">
+        <div class="smy-home-index-download-name">
+          <!--                    <div>加入我们</div>-->
+          <div>
+            <i class="smy-home-index-download-icon smy-iconandroid"></i>Android版
+          </div>
+
+        </div>
+        <div class="smy-home-index-download-card-image">
+          <img class="smy-home-index-download-image" src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-download-appAndroid2.png"
+            alt="" />
+        </div>
+        <!--                <img class="smy-home-index-download-image" src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-download-appAndroid.png"-->
+        <!--                     alt=""/>-->
+      </div>
+
+    </div>
+  </div>
+</div>
+
+    <!--底部导航，首页和登录增加is-dark样式-->
+    <div class="smy-footer-bar is-dark">
+        <div class="smy-footer-bar-list">
+            <a class="smy-footer-bar-link" href="/index.php/Home2/index/aboutus.html">关于三毛游</a>
+
+            <a class="smy-footer-bar-link" href="/index.php/Home2/index/newsindex.html">新闻中心</a>
+
+            <a class="smy-footer-bar-link" href="https://www.zhipin.com/gongsir/5dd9f11213f485fa1nV63dq1.html"
+                target="_blank">招兵买马</a>
+
+            <a class="smy-footer-bar-link" href="/index.php/Home2/index/businesscooperation.html">商务合作</a>
+
+            <a class="smy-footer-bar-link" href="/index.php/Home2/index/contactus.html">联系我们</a>
+            <a class="smy-footer-bar-link" target="_blank" href="https://sanmaoyou.com/guider.html">全球导游之家</a>
+
+        </div>
+
+        <div class="smy-footer-bar-statement">
+            <div class="smy-footer-bar-statement-content">
+                <span>广州三毛信息科技有限公司</span>
+
+                <span>版权所有</span>
+
+                <a href="/index.php/Home2/index/privacypolicy.html">隐私政策</a>
+
+                <span style="display: flex;align-items: center;">
+                    Copyright © 2016-2024 sanmaoyou.com Inc. All Rights Reserved.
+                </span>
+            </div>
+
+            <div class="smy-footer-bar-statement-content">
+                <span style="display: flex;align-items: center;">
+                    <a target="_blank"
+                        href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=44010402002447"
+                        style="color: #999999;display: flex;align-items: center;margin: 0 10px;">
+                        <img src="https://www.sanmaoyou.com/Public/Home2/img/common/keep-on-record-icon.png" />
+                        粤公网安备44010402002447号
+                    </a>
+
+                    <a href="https://beian.miit.gov.cn/" style="color: #999999;">
+                        粤ICP备16047144号
+                        <script type="text/javascript">
+                            //document.write(unescape("%3Cspan id='cnzz_stat_icon_1259929307'%3E%3C/span%3E%3Cscript src='https://s95.cnzz.com/z_stat.php%3Fid%3D1259929307%26show%3Dpic1' type='text/javascript'%3E%3C/script%3E"));
+                        </script>
+                        <script>
+                            // var _hmt = _hmt || [];
+                            // (function () {
+                            //     var hm = document.createElement("script");
+                            //     hm.src = "https://hm.baidu.com/hm.js?347278723fe0e6c3beef2e4849401c2b";
+                            //     var s = document.getElementsByTagName("script")[0];
+                            //     s.parentNode.insertBefore(hm, s);
+                            // })();
+
+                            var _hmt = _hmt || [];
+                            (function() {
+                            var hm = document.createElement("script");
+                            hm.src = "https://hm.baidu.com/hm.js?8da8fde68e86e8e13019af52c98104aa";
+                            var s = document.getElementsByTagName("script")[0]; 
+                            s.parentNode.insertBefore(hm, s);
+                            })();
+
+                        </script>
+                    </a>
+
+<!--                    <a target="_blank" href="https://zwfw.mct.gov.cn/whscjydw"-->
+<!--                        style="color: #999999;display: flex;align-items: center;margin: 0 10px;">-->
+<!--                        网络文化经营许可证：粤网文[2022]2616-205号-->
+<!--                    </a>-->
+                </span>
+            </div>
+
+
+        </div>
+    </div>
+
+    <!--侧边栏，首页和登录隐藏侧边栏-->
+    <div class="smy-side-bar is-hidden"
+        style="bottom: 84px;">
+        <div class="smy-side-bar-list">
+            <div class="smy-side-bar-card">
+                <i class="smy-side-bar-icon smy-icongongzhonghao1"></i>
+                <div class="smy-side-bar-name">公众号</div>
+                <div class="smy-side-bar-popover">
+                    <div class="smy-side-bar-popover-content">
+                        <div class="smy-side-bar-popover-card">
+                            <div class="smy-side-bar-popover-card-name">订阅号</div>
+                            <img class="smy-side-bar-popover-card-image"
+                                src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-wx-subscribe.png" alt="">
+                        </div>
+                        <div class="smy-side-bar-popover-card">
+                            <div class="smy-side-bar-popover-card-name">服务号</div>
+
+                            <img class="smy-side-bar-popover-card-image"
+                                src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-wx-service.png" alt="">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="smy-side-bar-card">
+                <i class="smy-side-bar-icon smy-iconxiaochengxu"></i>
+                <div class="smy-side-bar-name">小程序</div>
+                <div class="smy-side-bar-popover">
+                    <div class="smy-side-bar-popover-content" style="padding: 24px;">
+                        <img class="smy-side-bar-popover-card-image" src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-wx-mini.png">
+                    </div>
+                </div>
+            </div>
+
+            <div class="smy-side-bar-card">
+                <i class="smy-side-bar-icon smy-iconapp1"></i>
+                <div class="smy-side-bar-name">APP</div>
+                <div class="smy-side-bar-popover">
+                    <div class="smy-side-bar-popover-content">
+                        <!--                class="smy-side-bar-popover-card"-->
+                        <div
+                            style="width: 171px;height: 191px;display: flex;flex-direction: column;justify-content: center;align-items: center;">
+                            <div class="smy-side-bar-popover-card-name">
+                                iOS下载APP
+                                <!--                            <i class="smy-side-bar-popover-card-icon smy-iconiOS"></i>-->
+                                <!--                            下载app体验完整服务-->
+                            </div>
+
+                            <img class="smy-side-bar-popover-card-image"
+                                src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-download-appIos2.png"
+                                style="width: 164px;height: 162px;" alt="">
+                        </div>
+
+                        <div class="smy-side-bar-popover-card">
+                            <div class="smy-side-bar-popover-card-name">
+                                <!--                            <i class="smy-side-bar-popover-card-icon smy-iconandroid"></i>-->
+                                Android下载APP
+                            </div>
+
+                            <img class="smy-side-bar-popover-card-image"
+                                src="https://www.sanmaoyou.com/Public/Home2/img/common/icon-download-appAndroid2.png" alt="">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="smy-side-bar-card">
+                <i class="smy-side-bar-icon smy-iconkefu"></i>
+
+                <div class="smy-side-bar-name">客服</div>
+
+                <div class="smy-side-bar-popover">
+                    <div class="smy-side-bar-popover-content">热线电话 13660009975</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="smy-side-bar-back-top " v-show="backTopVisible" @click="handleBackTopClick">
+            <i class="smy-side-bar-back-top-icon smy-iconzhiding"></i>
+        </div>
+    </div>
+
+    <script src="https://www.sanmaoyou.com/Public/Home2/js/app.js?random=457"></script>
+</body>
+
+</html>

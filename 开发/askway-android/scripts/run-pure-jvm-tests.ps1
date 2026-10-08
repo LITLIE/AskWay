@@ -1,0 +1,101 @@
+param(
+    [string]$ReadOnlyDependencyRoot = (Join-Path $env:USERPROFILE '.gradle\caches\modules-2\files-2.1'),
+    [string]$JavaExecutable = 'java',
+    [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$RunName = 'latest'
+)
+$ErrorActionPreference = 'Stop'
+$androidRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$testRoot = Join-Path $androidRoot ".agent_tmp\pure-jvm-tests\$RunName"
+$tempRoot = Join-Path $testRoot 'tmp'
+$javaUserRoot = Join-Path $testRoot 'java-home'
+$outputRoot = Join-Path $testRoot 'classes'
+$stubsOutputRoot = Join-Path $testRoot 'android-stubs'
+$resolvedJava = (Get-Command $JavaExecutable -CommandType Application -ErrorAction Stop).Source
+$javacExecutable = Join-Path ([IO.Path]::GetDirectoryName($resolvedJava)) ('javac' + [IO.Path]::GetExtension($resolvedJava))
+if (-not (Test-Path -LiteralPath $javacExecutable -PathType Leaf)) {
+    throw 'The existing Java executable must belong to a JDK with javac; no installation is attempted.'
+}
+
+# Read existing compiler/runtime dependencies at exact paths; this script never invokes a package manager.
+$jarPaths = @{
+    compiler = 'org.jetbrains.kotlin\kotlin-compiler-embeddable\1.9.24\78dab849090e6c5e2eadb6e59a11cdc28fb67a08\kotlin-compiler-embeddable-1.9.24.jar'
+    stdlib = 'org.jetbrains.kotlin\kotlin-stdlib\1.9.24\9928532f12c66ad816a625b3f9984f8368ca6d2b\kotlin-stdlib-1.9.24.jar'
+    script = 'org.jetbrains.kotlin\kotlin-script-runtime\1.9.24\96771497da90fbc5af1c90fce148db2595a62502\kotlin-script-runtime-1.9.24.jar'
+    reflect = 'org.jetbrains.kotlin\kotlin-reflect\1.6.10\1cbe9c92c12a94eea200d23c2bbaedaf3daf5132\kotlin-reflect-1.6.10.jar'
+    trove = 'org.jetbrains.intellij.deps\trove4j\1.0.20200330\3afb14d5f9ceb459d724e907a21145e8ff394f02\trove4j-1.0.20200330.jar'
+    annotations = 'org.jetbrains\annotations\13.0\919f0dfe192fb4e063e7dacadee7f8bb9a2672a9\annotations-13.0.jar'
+    junit = 'junit\junit\4.13.2\8ac9e16d933b6fb43bc7f576336b8f4d7eb5ba12\junit-4.13.2.jar'
+    hamcrest = 'org.hamcrest\hamcrest-core\1.3\42a25dc3219429f0e5d060061f71acb49bf010a0\hamcrest-core-1.3.jar'
+    retrofit = 'com.squareup.retrofit2\retrofit\2.11.0\6ca8c6caf842271f3232e075519fe04081ef7069\retrofit-2.11.0.jar'
+    gson = 'com.google.code.gson\gson\2.10.1\b3add478d4382b78ea20b1671390a858002feb6c\gson-2.10.1.jar'
+    okhttp = 'com.squareup.okhttp3\okhttp\4.12.0\2f4525d4a200e97e1b87449c2cd9bd2e25b7e8cd\okhttp-4.12.0.jar'
+    okio = 'com.squareup.okio\okio-jvm\3.6.0\5600569133b7bdefe1daf9ec7f4abeb6d13e1786\okio-jvm-3.6.0.jar'
+    coroutines = 'org.jetbrains.kotlinx\kotlinx-coroutines-core-jvm\1.8.1\bb0e192bd7c2b6b8217440d36e9758e377e450\kotlinx-coroutines-core-jvm-1.8.1.jar'
+}
+$jars = @{}
+foreach ($name in $jarPaths.Keys) {
+    $jar = Join-Path $ReadOnlyDependencyRoot $jarPaths[$name]
+    if (-not (Test-Path -LiteralPath $jar -PathType Leaf)) {
+        throw "Missing read-only dependency: $jar. Supply an existing cache through -ReadOnlyDependencyRoot."
+    }
+    $jars[$name] = $jar
+}
+$compilerClasspath = @($jars.compiler,$jars.stdlib,$jars.script,$jars.reflect,$jars.trove,$jars.annotations) -join [IO.Path]::PathSeparator
+$testClasspath = @($stubsOutputRoot,$jars.stdlib,$jars.junit,$jars.hamcrest,$jars.annotations,$jars.retrofit,$jars.gson,$jars.okhttp,$jars.okio,$jars.coroutines) -join [IO.Path]::PathSeparator
+$jvmOptions = @('-XX:-UsePerfData', "-Djava.io.tmpdir=$tempRoot", "-Duser.home=$javaUserRoot", "-Didea.system.path=$javaUserRoot\idea-system", "-Didea.config.path=$javaUserRoot\idea-config", "-XX:ErrorFile=$testRoot\hs_err_pid%p.log")
+$sources = @(
+    'app\src\main\java\com\askway\app\location\GeoUtils.kt',
+    'app\src\main\java\com\askway\app\location\CoordinateTransform.kt',
+    'app\src\main\java\com\askway\app\guide\TriggerEngine.kt',
+    'app\src\main\java\com\askway\app\data\AskWayApi.kt',
+    'app\src\main\java\com\askway\app\data\ApiResult.kt',
+    'app\src\main\java\com\askway\app\data\dto\ApiResponse.kt',
+    'app\src\main\java\com\askway\app\data\dto\AuthDto.kt',
+    'app\src\main\java\com\askway\app\data\dto\ContentDto.kt',
+    'app\src\main\java\com\askway\app\data\dto\TripDto.kt',
+    'app\src\main\java\com\askway\app\trip\TripModels.kt',
+    'app\src\main\java\com\askway\app\trip\TripRepository.kt',
+    'app\src\main\java\com\askway\app\trip\TripSession.kt',
+    'app\src\main\java\com\askway\app\trip\TimeFormat.kt',
+    'app\src\main\java\com\askway\app\trip\OwnedSnapshotCodec.kt',
+    'app\src\main\java\com\askway\app\trip\NavigationLinks.kt',
+    'app\src\main\java\com\askway\app\data\SessionScope.kt',
+    'app\src\main\java\com\askway\app\location\LocationFixGate.kt',
+    'app\src\main\java\com\askway\app\guide\PlaybackSequence.kt',
+    'app\src\main\java\com\askway\app\guide\AudioPlayer.kt',
+    'app\src\test\java\com\askway\app\trip\TripRepositoryTest.kt',
+    'app\src\test\java\com\askway\app\trip\ReliabilityTest.kt',
+    'app\src\test\java\com\askway\app\location\GeoUtilsTest.kt',
+    'app\src\test\java\com\askway\app\location\CoordinateTransformTest.kt',
+    'app\src\test\java\com\askway\app\guide\TriggerEngineTest.kt',
+    'scripts\jvm-tests\AudioPlayerLifecycleTest.kt'
+) | ForEach-Object { Join-Path $androidRoot $_ }
+$stubSources = @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'jvm-tests\stubs') -Filter '*.java' -File -Recurse | Sort-Object FullName | ForEach-Object { $_.FullName })
+
+# All generated files, JVM temporary files and optional compiler caches stay beneath this project.
+New-Item -ItemType Directory -Path $testRoot,$tempRoot,$javaUserRoot,$outputRoot,$stubsOutputRoot -Force | Out-Null
+$environmentNames = @('TEMP','TMP','JAVA_TOOL_OPTIONS','JDK_JAVA_OPTIONS','_JAVA_OPTIONS')
+$priorEnvironment = @{}
+foreach ($name in $environmentNames) { $priorEnvironment[$name] = [Environment]::GetEnvironmentVariable($name,'Process') }
+$runExitCode = 1
+try {
+    $env:TEMP = $tempRoot
+    $env:TMP = $tempRoot
+    foreach ($name in @('JAVA_TOOL_OPTIONS','JDK_JAVA_OPTIONS','_JAVA_OPTIONS')) { [Environment]::SetEnvironmentVariable($name,$null,'Process') }
+    $javacOptions = @($jvmOptions | ForEach-Object { "-J$_" })
+    & $javacExecutable @javacOptions --release 17 -encoding UTF-8 -d $stubsOutputRoot @stubSources 2>&1 | Tee-Object -FilePath (Join-Path $testRoot 'stubs-compile.log')
+    $runExitCode = $LASTEXITCODE
+    if ($runExitCode -eq 0) {
+        & $resolvedJava @jvmOptions -cp $compilerClasspath org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -jvm-target 17 -classpath $testClasspath -d $outputRoot @sources 2>&1 | Tee-Object -FilePath (Join-Path $testRoot 'compile.log')
+        $runExitCode = $LASTEXITCODE
+    }
+    if ($runExitCode -eq 0) {
+        $runtimeClasspath = @($outputRoot,$testClasspath) -join [IO.Path]::PathSeparator
+        & $resolvedJava @jvmOptions -cp $runtimeClasspath org.junit.runner.JUnitCore com.askway.app.location.CoordinateTransformTest com.askway.app.location.GeoUtilsTest com.askway.app.guide.TriggerEngineTest com.askway.app.trip.TripRepositoryTest com.askway.app.trip.ReliabilityTest com.askway.app.guide.AudioPlayerLifecycleTest 2>&1 | Tee-Object -FilePath (Join-Path $testRoot 'tests.log')
+        $runExitCode = $LASTEXITCODE
+    }
+} finally {
+    foreach ($name in $environmentNames) { [Environment]::SetEnvironmentVariable($name,$priorEnvironment[$name],'Process') }
+}
+Write-Output "Evidence directory: $testRoot"
+exit $runExitCode

@@ -1,0 +1,34 @@
+# ============================================================
+# Android 本地配置模板
+#
+# 用法：把本文件复制为 local.properties，再填入真实值。
+#   cp local.properties.example local.properties
+# local.properties 已被 .gitignore 忽略，严禁提交。
+#
+# 注意：本文件同时被 Android Gradle Plugin 用于存放 SDK 路径。
+#       AGP 要求 sdk.dir 指向本机 Android SDK，若下方注释掉的示例
+#       与你的实际路径不符，请改成你自己的路径，否则构建会失败。
+# ============================================================
+
+# ---- Android SDK 路径（必填，按你自己的机器改）----
+# Windows 示例（注意用双反斜杠或正斜杠）：
+# sdk.dir=C\:\\Users\\你的用户名\\AppData\\Local\\Android\\Sdk
+# macOS / Linux 示例：
+# sdk.dir=/Users/你的用户名/Library/Android/sdk
+
+# ---- 高德 Android Key（必填，两套）----
+# Key 的绑定关系：包名 com.askway.app + 对应签名的 SHA1。
+#  Key 与签名不匹配时高德地图不出图，App 会自动降级为自绘地图（不崩溃）。
+#
+# 申请步骤：高德开放平台 → 控制台 → 我的应用 → Android 平台 → 添加 Key
+#   调试用 Key  绑定 debug 签名的 SHA1
+#   发布用 Key  绑定 release 签名的 SHA1
+#
+# 计算 SHA1（本项目 scripts/get-sha1.mjs 可直接用）：
+#   keytool -list -v -keystore <你的.jks> -alias <别名>
+#
+# 本项目两个签名的 SHA1（已固定，勿改包名）：
+#   debug   SHA1 = 54:DD:AD:24:97:40:07:09:AA:55:F1:AE:73:74:C6:56:38:B5:B8:6C
+#   release SHA1 = 32:5B:14:BE:30:34:6E:F1:0E:79:25:1B:C7:A1:2C:F9:85:E4:FE:66
+amap.key.debug=
+amap.key.release=

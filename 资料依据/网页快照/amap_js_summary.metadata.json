@@ -1,0 +1,6 @@
+{
+  "id": "amap_js_summary",
+  "requested_url": "https://lbs.amap.com/api/javascript-api-v2/summary",
+  "access_date": "2026-10-07",
+  "error": "URLError(TimeoutError('_ssl.c:993: The handshake operation timed out'))"
+}

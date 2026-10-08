@@ -1,0 +1,52 @@
+# ---- 依赖 ----
+node_modules/
+**/node_modules/
+
+# ---- 构建产物 ----
+dist/
+build/
+**/build/
+askway-android/app/build/
+
+# ---- 数据库（运行时生成） ----
+*.db
+*.db-wal
+*.db-shm
+askway-server/data/*.db*
+
+# ---- 环境与密钥（严禁提交） ----
+.env
+.env.local
+**/local.properties
+askway-android/keystore/*.jks
+askway-android/keystore/*.keystore
+askway-android/keystore/keystore.properties
+
+# ---- 缓存 ----
+.npm-cache/
+.cache/
+**/.agent_cache/
+**/.agent_tmp/
+npm-debug.log*
+
+# ---- 编辑器 / 系统 ----
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# ---- 预研探针（非交付物） ----
+_probe_android/
+_probe_npm/
+
+# ---- 调试残留（含测试账号口令，禁止进入任何共享渠道） ----
+_evidence/creds.env
+**/creds.env
+seed_trip.sh
+**/seed_trip.sh
+drive_app.sh
+**/drive_app.sh
+_trigger_focus.sh
+**/trigger_focus.sh
+*.log

@@ -1,0 +1,39 @@
+# ============================================================
+# 统一换行策略
+#
+# 为什么需要：仓库路径含中文（AAA大三上），Windows 默认 CRLF、Linux/macOS 默认 LF。
+# 不做约定时，同一份文件在两端会被判定为不同内容，产生大量无意义 diff 噪声，
+# 甚至让 .ps1 / .bat 在 Linux 上无法执行。
+# ============================================================
+
+# 默认：入库统一 LF，检出时按平台自动转换
+* text=auto eol=lf
+
+# Windows 专用：入库 LF，检出 CRLF（bat/cmd 必须 CRLF 才能正常执行）
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# 二进制：禁止任何换行转换（否则 APK、mp3、jks 会损坏）
+*.mp3 binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.7z binary
+*.jks binary
+*.keystore binary
+*.apk binary
+*.aab binary
+*.so binary
+*.jar binary
+*.aar binary
+
+# 明确不可改写的文件
+*.sql text eol=lf
+*.mjs text eol=lf
+gradlew text eol=lf
