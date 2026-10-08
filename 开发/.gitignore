@@ -39,6 +39,12 @@ Thumbs.db
 # ---- 预研探针（非交付物） ----
 _probe_android/
 _probe_npm/
+_tools/.llmtest_token
+_tools/.llm_result.json
+_tools/.verify*.json
+
+# TypeScript 增量编译缓存
+*.tsbuildinfo
 
 # ---- 调试残留（含测试账号口令，禁止进入任何共享渠道） ----
 _evidence/creds.env

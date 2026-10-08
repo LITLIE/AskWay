@@ -19,7 +19,7 @@
 
 ## 仓库结构
 
-仓库根在**立项目录**（`问途立项/`），而非本目录。除 `开发/` 外还包含：
+仓库首页说明见上一级 [README.md](../README.md)。仓库根在**立项目录**（`问途立项/`），而非本目录。除 `开发/` 外还包含：
 立项报告与 PPT（`01`~`06`）、核查证据（`资料依据/`）、PPT 生成脚本（`make_ppt.py` / `make_ppt.mjs` / `check_gate.py`）。
 
 `.gitignore` 排除：依赖（`node_modules/`）、构建产物（`dist/` `build/` `.gradle/`）、
@@ -54,15 +54,15 @@
 
 ## 构建与回归
 
-已安装的 Node 22 可执行文件：`C:/Users/wzc/.workbuddy/binaries/node/versions/22.22.2-6/node.exe`。在本目录执行：
+在本目录执行。需要 Node.js 22（版本见 `.nvmrc`），并且 `node` 在 `PATH` 上。
 
 ```powershell
-& 'C:/Users/wzc/.workbuddy/binaries/node/versions/22.22.2-6/node.exe' scripts/verify-workspace.mjs
-& 'C:/Users/wzc/.workbuddy/binaries/node/versions/22.22.2-6/node.exe' scripts/build-all.mjs server web
+node scripts/verify-workspace.mjs
+node scripts/build-all.mjs server web
 ./scripts/build-android-workspace.ps1
 ./scripts/build-android-workspace.ps1 -Task ':app:assembleRelease'
 ./scripts/build-android-workspace.ps1 -Task ':app:testDebugUnitTest'
-& 'C:/Users/wzc/.workbuddy/binaries/node/versions/22.22.2-6/node.exe' scripts/package-delivery.mjs
+node scripts/package-delivery.mjs
 ```
 
 `package-delivery.mjs` 仅读取已构建APK，校验嵌入版本、签名、ARM64库及20份音频后，复制到交付目录并生成 `artifacts.json` 与 `SHA256SUMS.txt`；不会编译或下载工具。
@@ -70,7 +70,7 @@
 关闭占用3000和5173端口的开发服务后，可执行本地流程检查：
 
 ```powershell
-& 'C:/Users/wzc/.workbuddy/binaries/node/versions/22.22.2-6/node.exe' scripts/verify-local-workflow.mjs
+node scripts/verify-local-workflow.mjs
 ```
 
 此检查通过上述启动脚本临时启动两端，用独立SQLite库走注册、条件确认、生成、保存与读取，检查后关闭自身进程并清理临时库。只访问本机HTTP，地图使用local估算；不访问原业务数据库，不调用模型或高德，不运行浏览器，也不能代替真机验收。
