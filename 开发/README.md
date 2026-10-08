@@ -4,12 +4,28 @@
 
 ## 交付入口
 
+> 📦 **APK 不在 Git 仓库中**。安装包是构建产物，每次重建都会产生几十兆的二进制差异，
+> 会让仓库迅速膨胀且无法有效 diff，因此 `.gitignore` 已排除 `*.apk`。
+> 取包渠道：本机 `开发/交付/AskWay-0.2.0/`、课程云盘、或 GitHub Releases。
+> 校验请用同目录的 `SHA256SUMS.txt`。签名私钥（`keystore/`）同样不入库。
+
+- [组员共创指南](组员共创指南.md) ← **第一次接触本项目请先看这份**
 - [本轮改进与验证报告](08_改进交付与验证报告_2026-10-08.md)
 - [手机安装与试用](交付/AskWay-0.2.0/手机安装与试用.md)
-- [release APK](交付/AskWay-0.2.0/AskWay-0.2.0-release.apk)／[debug APK](交付/AskWay-0.2.0/AskWay-0.2.0-debug.apk)
+- 安装包：`交付/AskWay-0.2.0/AskWay-0.2.0-release.apk`（试用装这个）／ `AskWay-0.2.0-debug.apk`（需连调试器）
 - [安装包版本、签名与SHA-256](交付/AskWay-0.2.0/artifacts.json)／[真机验收记录表](交付/AskWay-0.2.0/真机验收记录.md)
 - [原审计报告（历史基线）](07_项目深度评估与修复报告_2026-10-08.md)
 - [场景核验与创新清单](docs/场景核验与创新清单_2026-10-08.md)
+
+## 仓库结构
+
+仓库根在**立项目录**（`问途立项/`），而非本目录。除 `开发/` 外还包含：
+立项报告与 PPT（`01`~`06`）、核查证据（`资料依据/`）、PPT 生成脚本（`make_ppt.py` / `make_ppt.mjs` / `check_gate.py`）。
+
+`.gitignore` 排除：依赖（`node_modules/`）、构建产物（`dist/` `build/` `.gradle/`）、
+三端本地凭据（`.env` / `.env.local` / `local.properties` / `keystore.properties`）、
+业务数据库（`*.db`）、安装包（`*.apk`）与 Python 虚拟环境（`.venv/`）。
+凭据只提交 `.example` 模板——**新增配置项时请同步更新对应模板**。
 
 ## 当前能力
 
