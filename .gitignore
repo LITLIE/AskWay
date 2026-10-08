@@ -57,6 +57,14 @@ askway-android/keystore/keystore.properties
 .npmrc.local
 *.log
 
+# TypeScript 增量编译缓存（tsc -b 生成，可随时重建）
+*.tsbuildinfo
+
+# 预研探针输出（含测试令牌与接口响应，不是源码）
+**/.llmtest_token
+**/_tools/.llm_result.json
+**/_tools/.verify*.json
+
 # ---- 预研探针（非交付物） ----
 _probe_android/
 _probe_npm/
