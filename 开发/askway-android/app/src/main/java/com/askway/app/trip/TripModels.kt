@@ -3,6 +3,7 @@ package com.askway.app.trip
 import com.askway.app.data.dto.SummaryDto
 import com.askway.app.data.dto.RoutePointDto
 import com.askway.app.data.dto.TripLegDto
+import com.askway.app.data.dto.OnlineJourneyDto
 
 /**
  * Spot —— 安卓执行端的「执行站点」领域模型。
@@ -86,13 +87,43 @@ data class TripSnapshot(
     val legs: List<TripLegDto> = emptyList(),
     val timeZone: String? = null,
     val warnings: List<String> = emptyList(),
-    val offline: Boolean = false
+    val offline: Boolean = false,
+    /** Session-only provider result. OwnedSnapshotCodec never serializes this field. */
+    val onlineJourney: OnlineJourneyDto? = null,
+    val onlineStatus: String? = null
 ) {
     val hasOwnedRouteEstimate: Boolean
         get() = summary.routeSnapshotKind == "LOCAL_ESTIMATE" && legs.isNotEmpty() &&
             legs.all { it.source == "estimate" && it.polyline == null && it.seconds >= 0 && it.meters >= 0 }
 
-    val routeEstimatesAvailable: Boolean get() = !offline || hasOwnedRouteEstimate
+    val routeEstimatesAvailable: Boolean get() = hasOwnedRouteEstimate ||
+        (!offline && summary.routeSnapshotKind != "SELECTION_ONLY")
+
+    /** Reject a response which attempts to overlay another selection or reorder it. */
+    val liveJourney: OnlineJourneyDto? get() = onlineJourney?.takeIf { online ->
+        !offline && onlineStatus == "available" && online.activities.map { it.activityId } == spots.map { it.activityId } &&
+            online.activities.zip(spots).all { (activity, spot) -> activity.attractionId == spot.attractionId }
+    }
+    val displaySpots: List<Spot> get() {
+        val online = liveJourney ?: return spots
+        return spots.zip(online.activities).map { (spot, activity) -> spot.copy(
+            plannedArrive=activity.plannedArrive, plannedLeave=activity.plannedLeave,
+            legRouteTimeSec=activity.legRouteTime, legMode=activity.legMode, waitMinutes=activity.waitMinutes) }
+    }
+    val displaySummary: SummaryDto get() = liveJourney?.summary ?: summary
+    val displayLegs: List<TripLegDto> get() = liveJourney?.legs ?: legs
+    val displayTimeZone: String? get() = liveJourney?.timeZone ?: timeZone
+    /** Optional validation payloads may contain fields introduced by newer servers. */
+    val onlineWarnings: List<String> get() {
+        val online = liveJourney ?: return emptyList()
+        val conflicts = (online.validation?.get("violations") as? List<*>).orEmpty().mapNotNull { value ->
+            ((value as? Map<*, *>)?.get("message") as? String)?.trim()?.takeIf { it.isNotEmpty() }
+        }.map { "约束冲突：$it" }
+        return (online.warnings + conflicts).distinct()
+    }
+    val displayWarnings: List<String> get() = (warnings.distinct().map { "【已保存安排】$it" } +
+        onlineWarnings.map { "【本次在线参考】$it" })
+    val displayRouteAvailable: Boolean get() = liveJourney?.routeComplete == true || routeEstimatesAvailable
 
     /** 含坐标的站点（供地图/触发使用）。 */
     val spotsWithCoordinate: List<Spot>

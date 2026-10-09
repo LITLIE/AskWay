@@ -9,7 +9,7 @@ import { useAppContext } from '../state/AppContext';
  * - 成功提示：Snackbar
  */
 export default function GlobalFeedback() {
-  const { backend, error, notice, clearError, clearNotice, bootstrap } = useAppContext();
+  const { backend, error, notice, noticeSeverity, clearError, clearNotice, bootstrap } = useAppContext();
 
   return (
     <>
@@ -59,7 +59,7 @@ export default function GlobalFeedback() {
         onClose={clearNotice}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
       >
-        <Alert severity="success" variant="filled" onClose={clearNotice}>
+        <Alert severity={noticeSeverity} variant="filled" onClose={clearNotice}>
           {notice}
         </Alert>
       </Snackbar>

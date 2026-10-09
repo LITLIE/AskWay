@@ -53,7 +53,7 @@ export function createApp(): Express {
       ok({
         status: 'up',
         service: 'askway-server',
-        version: '0.2.0',
+        version: '0.3.0',
         nodeEnv: appConfig.nodeEnv,
         mapProvider: appConfig.mapProvider,
         modelAvailable: getModelStatus().available,

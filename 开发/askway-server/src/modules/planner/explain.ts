@@ -77,7 +77,7 @@ export function buildNoonShadeNotes(
     const hour = new Date(Date.parse(a.plannedArrive) + 8 * 60 * 60 * 1000).getUTCHours();
     const attraction = byId.get(a.attractionId);
     if (hour >= 11 && hour < 14 && attraction && !attraction.shadeNearby) {
-      notes.push(`「${a.attractionName}」正午时段（约 ${String(hour).padStart(2, '0')}:00）到达，周边遮阴较少，注意防晒`);
+      notes.push(`「${a.attractionName}」正午时段（约 ${String(hour).padStart(2, '0')}:00）到达，周边遮阴情况未核实，请注意防晒`);
     }
   }
   return notes;
@@ -90,9 +90,13 @@ export function buildNoonShadeNotes(
  */
 export function buildTransportSuggestions(activities: PlannedActivity[], legs: TripLeg[] = []): string[] {
   const suggestions: string[] = [];
-  const anyBus = activities.some((a) => a.legMode === 'BUS') || legs.some(l => l.mode === 'BUS');
-  if (anyBus) {
-    suggestions.push('行程较长路段建议使用珠海观光巴士（1 日票约 20 元/人），班次以运营方为准');
+  const localBus = legs.some(l => l.mode === 'BUS' && l.source === 'estimate') ||
+    (legs.length === 0 && activities.some(a => a.legMode === 'BUS' && a.legSource === 'estimate'));
+  if (localBus) {
+    suggestions.push('本地巴士路段采用观光巴士接驳与日票估算（约 20 元/人），适用线路及班次需向运营方核实');
+  }
+  if (legs.some(l => l.mode === 'BUS' && l.source === 'amap')) {
+    suggestions.push('公交路段依据地图返回的线路、站点与换乘方案安排，含接驳步行；出行前请再次核实班次与票价');
   }
   const longWalk = activities.some((a) => a.legMode === 'WALK' && a.legMeters > 1200);
   if (longWalk) {
@@ -115,7 +119,7 @@ export function buildAdjustments(validation: ValidationResult, pref: Preference)
         out.push(`将可用时长上限从 ${pref.durationLimit ?? '未设'} 分钟适当提高，或减少必去景点`);
         break;
       case 'BUDGET_EXCEEDED':
-        out.push(`提高预算上限，或取消观光巴士改为步行/骑行以降低费用`);
+        out.push(`提高预算上限，或选择费用更低的交通方式与景点`);
         break;
       case 'MUST_VISIT_MISSING':
         out.push(`移除部分必去景点（${validation.metrics.mustVisitMissing.join('、')}），或放宽时长/步行限制`);

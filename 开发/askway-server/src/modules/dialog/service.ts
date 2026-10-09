@@ -21,6 +21,8 @@ import type { Conflict } from '../condition/conflict.js';
 import { extract, type ExtractSource } from './extractor.js';
 import { buildExtractedEcho, buildQuestions, buildUnmatchedQuestions, FIELD_LABELS } from './slot-filling.js';
 import type { PartialPreferenceFields } from '../model/adapter.js';
+import { applyPlaceIntent } from './intent-edits.js';
+import { extractByRules } from './rules-engine.js';
 
 /** 对话回复。 */
 export interface DialogReply {
@@ -60,14 +62,29 @@ export async function handleMessage(userId: string, text: string): Promise<Dialo
   if (JSON.stringify(current) !== JSON.stringify(base)) {
     throw new AppError(ErrorCode.VERSION_CONFLICT, '理解消息期间条件已更新，请核对当前条件后重试');
   }
-  const patch = buildPatch(fields, current);
+  const edit = applyPlaceIntent(text, current, buildPatch(fields, current), attractions);
+  const patch = edit.patch;
+  const rules = extractByRules(text, attractions);
+  // A model must not turn a place-list edit into an unrelated endpoint/scalar change.
+  if (edit.handled) {
+    for (const key of Object.keys(patch)) {
+      if (key !== 'mustVisit' && key !== 'avoidVisit' && !(key in rules)) delete (patch as Record<string, unknown>)[key];
+    }
+  }
+  const unresolved = edit.unresolved;
+  // Scoped edits already applied both known and unresolved places in sentence
+  // order. Re-adding the aggregate extraction would resurrect cancelled intent.
+  if (!edit.handled) {
+    unresolved.mustVisit = unique([...unresolved.mustVisit, ...(fields.unmatchedMustVisit ?? [])]);
+    unresolved.avoidVisit = unique([...unresolved.avoidVisit, ...(fields.unmatchedAvoidVisit ?? [])]);
+  }
   if (/全程步行|只(?:想|能|允许)?步行|只走路/.test(text)) patch.allowedModes = ['WALK'];
   else if (/全程骑行|只(?:想|能|允许)?骑[行车]/.test(text)) patch.allowedModes = ['BIKE'];
   else if (/全程(?:坐)?巴士|只坐(?:公交|巴士)/.test(text)) patch.allowedModes = ['BUS'];
   else if (/不(?:想)?骑[行车]/.test(text)) patch.allowedModes = (current.allowedModes ?? ['WALK','BIKE','BUS']).filter(m => m !== 'BIKE');
 
   let view: ConditionView;
-  if (Object.keys(patch).length > 0) {
+  if (Object.keys(patch).length > 0 || JSON.stringify(unresolved) !== JSON.stringify(current.unresolvedPlaces)) {
     const notes: Record<string, string> = {};
     if (patch.budgetScope && !/人均|每人|总共|一共|合计|总预算|预算总额/.test(text)) {
       notes.budgetScope = '未明确预算口径，暂按全组总额估算，请确认';
@@ -78,16 +95,17 @@ export async function handleMessage(userId: string, text: string): Promise<Dialo
     if (source !== 'rules') {
       for (const key of Object.keys(patch)) notes[key] ??= '从本次表述自动识别，请核对后确认';
     }
-    view = updatePreference(userId, patch, notes);
+    view = updatePreference(userId, patch, notes, unresolved);
   } else {
     view = buildView(current);
   }
 
   const unmatched = {
-    mustVisit: fields.unmatchedMustVisit ?? [],
-    avoidVisit: fields.unmatchedAvoidVisit ?? [],
+    mustVisit: unresolved.mustVisit,
+    avoidVisit: unresolved.avoidVisit,
   };
   const messages = composeMessages(fields, view, unmatched);
+  messages.unshift(...edit.changes);
   if (patch.allowedModes) messages.unshift(`允许交通方式：${patch.allowedModes.map(m => ({WALK:'步行',BIKE:'骑行',BUS:'巴士'}[m])).join('、') || '无，请至少选择一种'}`);
 
   return {

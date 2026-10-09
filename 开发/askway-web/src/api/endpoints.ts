@@ -18,6 +18,8 @@ import type {
   TripVersion,
   TravelMode,
   User,
+  PlannedActivity,
+  Preference,
 } from './types';
 
 // ============ 认证 ============
@@ -92,8 +94,8 @@ export function confirmCondition(): Promise<ConditionView> {
 }
 
 // ============ 对话 ============
-export function sendDialogMessage(text: string): Promise<DialogReply> {
-  return api.post<DialogReply>('/api/dialog/message', { text });
+export function sendDialogMessage(text: string, options?: { signal?: AbortSignal }): Promise<DialogReply> {
+  return api.post<DialogReply>('/api/dialog/message', { text }, options);
 }
 
 export function editDialogField(field: string, value: unknown): Promise<DialogReply> {
@@ -106,6 +108,9 @@ export function generateItinerary(): Promise<Itinerary> {
 }
 
 export interface RecomputeOverrides {
+  baseActivities?: PlannedActivity[];
+  basePreference?: Preference;
+  destinationLegMode?: TravelMode;
   addMust?: string[];
   addAvoid?: string[];
   removeAvoid?: string[];
@@ -115,6 +120,10 @@ export interface RecomputeOverrides {
 
 export function recomputeItinerary(overrides: RecomputeOverrides): Promise<RecomputeResult> {
   return api.post<RecomputeResult>('/api/plan/recompute', overrides);
+}
+
+export function undoRecompute(payload: { undoToken: string; basePreference: Preference }): Promise<RecomputeResult> {
+  return api.post<RecomputeResult>('/api/plan/undo', payload);
 }
 
 // ============ 行程 ============
@@ -128,14 +137,14 @@ export function saveTrip(payload: SaveTripPayload): Promise<SaveResult> {
   return api.post<SaveResult>('/api/trips/save', payload);
 }
 
-export function getLatestTrip(): Promise<TripDetail> {
-  return api.get<TripDetail>('/api/trips/latest');
+export function getLatestTrip(refreshRoute = false): Promise<TripDetail> {
+  return api.get<TripDetail>(`/api/trips/latest${refreshRoute ? '?refreshRoute=true' : ''}`);
 }
 
 export function listTrips(): Promise<ListResult<TripVersion>> {
   return api.get<ListResult<TripVersion>>('/api/trips');
 }
 
-export function getTripById(versionId: string): Promise<TripDetail> {
-  return api.get<TripDetail>(`/api/trips/${encodeURIComponent(versionId)}`);
+export function getTripById(versionId: string, refreshRoute = false): Promise<TripDetail> {
+  return api.get<TripDetail>(`/api/trips/${encodeURIComponent(versionId)}${refreshRoute ? '?refreshRoute=true' : ''}`);
 }

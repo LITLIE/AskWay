@@ -80,12 +80,25 @@ export function validate(activities: PlannedActivity[], pref: Preference, contex
   });
   if (context) expectedPoints.push(context.destination);
 
-  let routeMinutes = 0, walkMeters = 0;
+  let routeMinutes = 0, walkMeters = 0, busFee = 0, otherTransportFee = 0;
   legs.forEach((leg, index) => {
     if (leg.source !== 'amap' && leg.source !== 'estimate') add('ROUTE_SOURCE_INVALID', `第 ${index + 1} 段路线来源无效`, 'legs');
     if (!finite(leg.seconds) || !finite(leg.meters)) add('ROUTE_METRIC_INVALID', `第 ${index + 1} 段路线耗时或距离无效`, 'legs');
     routeMinutes += finite(leg.seconds) ? Math.ceil(leg.seconds / 60) : 0;
     if (leg.mode === 'WALK') walkMeters += finite(leg.meters) ? leg.meters : 0;
+    if (leg.walkingMeters !== undefined && !finite(leg.walkingMeters)) add('ROUTE_WALK_INVALID', `第 ${index + 1} 段接驳步行距离无效`, 'legs');
+    if (leg.mode !== 'WALK' && leg.walkingMeters !== undefined && finite(leg.walkingMeters)) walkMeters += leg.walkingMeters;
+    if (leg.mode === 'BUS' && leg.source === 'amap' && leg.walkingMeters === undefined) uncertain('TRANSIT_WALK_UNKNOWN', `第 ${index + 1} 段公交接驳步行距离未返回，步行合计尚不完整`, 'legs');
+    if (leg.fare && (!finite(leg.fare.amount) || !['PER_PERSON', 'PER_GROUP'].includes(leg.fare.scope) || !['amap', 'estimate'].includes(leg.fare.source))) {
+      add('ROUTE_FARE_INVALID', `第 ${index + 1} 段交通票价数据无效`, 'feeInfo');
+    } else if (leg.fare && !(leg.mode === 'BUS' && leg.source === 'estimate')) {
+      const fare = leg.fare.amount * (leg.fare.scope === 'PER_PERSON' ? pref.partySize ?? 1 : 1);
+      if (leg.mode === 'BUS') busFee += fare;
+      else otherTransportFee += fare;
+      if (leg.fare.source === 'estimate') uncertain('TRANSIT_FARE_ESTIMATED', `第 ${index + 1} 段票价为估算，实际收费请向运营方核实`, 'feeInfo');
+    } else if (leg.mode === 'BUS' && leg.source === 'amap') {
+      uncertain('TRANSIT_FARE_UNKNOWN', `第 ${index + 1} 段公交票价未返回，暂未计入费用，不代表免费`, 'feeInfo');
+    }
     if (!allowed.includes(leg.mode)) add('MODE_NOT_ALLOWED', `第 ${index + 1} 段使用了未允许的交通方式 ${leg.mode}`, 'allowedModes');
     const from = expectedPoints[index], to = expectedPoints[index + 1];
     if (leg.seq !== index + 1 || !from || !to || !samePoint(leg.from, from) || !samePoint(leg.to, to)) add('ROUTE_DISCONNECTED', `第 ${index + 1} 段起终点与活动链不一致`, 'legs');
@@ -94,16 +107,19 @@ export function validate(activities: PlannedActivity[], pref: Preference, contex
     if (!Number.isFinite(legDepart) || !Number.isFinite(legArrive) || legDepart !== depart || legArrive !== legDepart + Math.ceil(leg.seconds / 60) * 60000) add('ROUTE_TIME_INVALID', `第 ${index + 1} 段时间与前后行程不连续`, 'legs');
     if (legArrive >= dayEnd || legDepart < dayStart) add('SINGLE_DAY_EXCEEDED', '行程未能在上海时区的出行当日内完成', 'durationLimit');
     if (leg.source === 'estimate') uncertain('ROUTE_ESTIMATED', `第 ${index + 1} 段为路线估算，非实时路况`, 'legs');
-    if (leg.mode === 'BUS') for (const point of [from, to]) {
+    if (leg.mode === 'BUS' && leg.source === 'estimate') for (const point of [from, to]) {
       const fact = point?.attractionId ? facts.get(point.attractionId) : undefined;
       if (fact?.busReachable === false) add('BUS_UNREACHABLE', `「${fact.name}」没有可用巴士接驳`, 'allowedModes');
       else if (!fact || fact.busSchedule?.known !== true) uncertain('BUS_SCHEDULE_UNKNOWN', `「${point?.name ?? '站点'}」巴士接驳与班次需核实`, 'allowedModes');
     }
   });
-  const usesBus = legs.some(l => l.mode === 'BUS'), busFee = usesBus ? BUS_DAY_PASS_FEE * (pref.partySize ?? 1) : 0;
-  if (usesBus) uncertain('BUS_FARE_ESTIMATED', '巴士按一日票约20元/人计一次，价格与适用线路需以运营方为准', 'feeInfo');
+  const usesLocalBus = legs.some(l => l.mode === 'BUS' && l.source === 'estimate');
+  if (usesLocalBus) {
+    busFee += BUS_DAY_PASS_FEE * (pref.partySize ?? 1);
+    uncertain('BUS_FARE_ESTIMATED', '本地巴士估算按一日票约20元/人计一次，价格与适用线路需以运营方为准', 'feeInfo');
+  }
   if (legs.some(l => l.mode === 'BIKE')) uncertain('BIKE_COST_UNKNOWN', '骑行按可使用自行车估算；租赁费用未计入，请核实车辆和收费', 'feeInfo');
-  const totalFee = admissionFee + busFee, totalMinutes = stayMinutes + waitMinutes + routeMinutes;
+  const totalFee = admissionFee + busFee + otherTransportFee, totalMinutes = stayMinutes + waitMinutes + routeMinutes;
   const resolve = (ref: string) => context?.attractions.find(a => a.attractionId === ref || a.name === ref)?.attractionId ?? ref;
   const mustVisitMissing = pref.mustVisit.filter(ref => !visited.has(resolve(ref))), avoidVisitHit = pref.avoidVisit.filter(ref => visited.has(resolve(ref)));
   if (mustVisitMissing.length) add('MUST_VISIT_MISSING', `必去景点未覆盖：${mustVisitMissing.join('、')}`, 'mustVisit');

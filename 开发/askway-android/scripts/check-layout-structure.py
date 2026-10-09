@@ -9,8 +9,8 @@ for path in all_xml:
     ET.parse(path)
 
 checks = {
-    "fragment_trip_list.xml": ("rv_spots", ("btn_enter", "btn_refresh", "btn_warnings")),
-    "fragment_trip_detail.xml": ("rv_steps", ("btn_track", "btn_play_pause", "btn_manual_select", "btn_manual_arrive", "btn_navigate", "btn_warnings")),
+    "fragment_trip_list.xml": ("rv_spots", ("btn_enter", "btn_refresh", "btn_warnings", "btn_history", "btn_logout")),
+    "fragment_trip_detail.xml": ("rv_steps", ("btn_track", "btn_play_pause", "btn_manual_select", "btn_manual_arrive", "btn_navigate", "btn_warnings", "btn_primary", "btn_guide_text", "btn_route_details", "btn_all_steps", "btn_refresh_route", "btn_location_settings", "btn_location_service")),
 }
 for name, (list_id, controls) in checks.items():
     root = ET.parse(root_dir / "res/layout" / name).getroot()
@@ -27,6 +27,10 @@ for name, (list_id, controls) in checks.items():
         assert control in ids, (name, "missing control", control)
         assert ids[control].get(android + "layout_height") == "wrap_content", (name, control)
     if name == "fragment_trip_detail.xml":
+        order = list(root.iter())
+        for control in ("btn_primary", "btn_play_pause", "btn_guide_text"):
+            assert order.index(ids[control]) < order.index(recycler), (control, "must be before full route list")
+        assert recycler.get(android + "visibility") == "gone", "full route starts collapsed"
         assert ids["map_container"].get(android + "layout_height") == "170dp"
         for control in ("btn_play_pause", "btn_manual_select", "btn_manual_arrive"):
             assert ids[control].get(android + "layout_width") == "match_parent", control

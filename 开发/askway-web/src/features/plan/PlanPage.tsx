@@ -1,35 +1,28 @@
-import { Box, Chip, Grid, Stack, Typography } from '@mui/material';
+import { useEffect, useState } from 'react';
+import { Accordion, AccordionDetails, AccordionSummary, Box, Chip, Grid, Stack, Typography } from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import DialogPanel from '../dialog/DialogPanel';
 import ConditionCard from '../condition/ConditionCard';
 import ItineraryPanel from '../itinerary/ItineraryPanel';
 import { useAppContext } from '../../state/AppContext';
 
-/**
- * PlanPage —— 规划工作台。
- *
- * 布局：上排「左对话 + 右条件卡片」，下排「行程方案（汇总 / 地图 / 时间轴）」。
- */
+/** Planning inputs stay available while the route becomes the main workspace. */
 export default function PlanPage() {
-  const { condition, itinerary, savedTrip } = useAppContext();
+  const { condition, itinerary, savedReceipt, planDirty } = useAppContext();
+  const [inputsOpen, setInputsOpen] = useState(true);
+  const hasPlan = Boolean(itinerary);
+  useEffect(() => { setInputsOpen(!hasPlan); }, [hasPlan]);
   const confirmed = condition?.preference.status === 'CONFIRMED';
-  return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-      <Stack direction="row" sx={{ flexWrap: 'wrap', alignItems: 'center', gap: 1 }}>
-        <Chip size="small" variant="outlined" label="1 说出想法" />
-        <Chip size="small" color={confirmed ? 'success' : 'default'} label={confirmed ? '2 条件已确认' : '2 核对出行条件'} />
-        <Chip size="small" color={itinerary?.validation.passed ? 'primary' : 'default'} label={savedTrip ? `3 已保存 V${savedTrip.version.versionNo}` : '3 生成、核实并保存'} />
-        <Typography variant="caption" color="text.secondary">修改条件后需要重新确认和生成。</Typography>
-      </Stack>
-      <Grid container spacing={2} sx={{ height: { md: 560 } }}>
-        <Grid item xs={12} md={7} sx={{ height: { xs: 420, md: '100%' } }}>
-          <DialogPanel />
-        </Grid>
-        <Grid item xs={12} md={5} sx={{ height: { xs: 'auto', md: '100%' }, maxHeight: { xs: 720, md: 'none' } }}>
-          <ConditionCard />
-        </Grid>
-      </Grid>
-
-      <ItineraryPanel />
+  const pref = condition?.preference;
+  return <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+    <Box sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5, py: 1 }}>
+      <Box><Typography variant="overline" color="primary.main" sx={{ letterSpacing: 2 }}>ASKWAY · 珠海出行规划</Typography><Typography variant="h5">{hasPlan ? '把今天的路线安排好' : '从一个想法，到一条好路线'}</Typography><Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{hasPlan ? '在地图与行程间核对路线，调整后保存，带到手机继续。' : '说出时间、地点和同行人，一起核对条件，再生成适合你的行程。'}</Typography></Box>
+      <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 0.75 }}><Chip size="small" color={confirmed ? 'success' : 'default'} variant="outlined" label={confirmed ? '条件已确认' : '等待核对条件'} />{hasPlan && <Chip size="small" color={planDirty ? 'warning' : 'primary'} label={savedReceipt && !planDirty ? `当前方案已保存 V${savedReceipt.versionNo}` : '当前方案未保存'} />}</Stack>
     </Box>
-  );
+    <Accordion expanded={inputsOpen} onChange={(_event, open) => setInputsOpen(open)} disableGutters variant="outlined" sx={{ '&:before': { display: 'none' }, borderRadius: '12px !important', overflow: 'hidden' }}>
+      <AccordionSummary expandIcon={<ExpandMoreIcon />}><Box sx={{ minWidth: 0 }}><Typography variant="subtitle2">{hasPlan ? '调整出行条件与对话' : '① 说出想法，② 核对条件'}</Typography><Typography variant="caption" color="text.secondary">{pref?.origin ? `${pref.origin} → ${pref.destination ?? '待定终点'} · ${pref.tripDate ?? '日期待定'} ${pref.departTime ?? ''} · ${pref.partySize ?? '—'} 人` : '支持自然语言商讨，也可以直接编辑每一项条件'}</Typography></Box></AccordionSummary>
+      <AccordionDetails sx={{ p: { xs: 1, md: 2 }, pt: 0 }}><Grid container spacing={2}><Grid item xs={12} md={6} sx={{ height: { xs: 420, md: 520 } }}><DialogPanel /></Grid><Grid item xs={12} md={6} sx={{ height: { xs: 'auto', md: 520 }, maxHeight: { xs: 720, md: 520 } }}><ConditionCard /></Grid></Grid></AccordionDetails>
+    </Accordion>
+    <ItineraryPanel />
+  </Box>;
 }

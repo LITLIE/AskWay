@@ -9,7 +9,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const project = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const workspace = resolve(project, '../..');
 const scratchRoot = resolve(workspace, '.agent_tmp/askway-resume/local-workflow');
-const evidence = resolve(project, 'docs/upgrade-2026-10-08');
+const evidence = resolve(project, process.env.ASKWAY_EVIDENCE_DIR || 'docs/upgrade-2026-10-09');
+if (!evidence.startsWith(project + sep)) throw new Error('Evidence must remain inside the project');
 const powershell = process.env.ASKWAY_PWSH ?? 'C:/Users/wzc/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/powershell/pwsh.exe';
 if (process.versions.node.split('.')[0] !== '22') throw new Error('Run this check with the installed Node 22 runtime.');
 mkdirSync(scratchRoot, { recursive: true });
@@ -48,12 +49,14 @@ function launch(service) {
   child.on('error', error => { entry.error = error.message; });
   children.push(entry);
 }
-async function waitUntilReady(url) {
+async function waitUntilReady(url, expectedStartupOutput) {
   const deadline = Date.now() + 25000;
   while (Date.now() < deadline) {
     for (const entry of children) {
       if (entry.error || entry.child.exitCode !== null) throw new Error(`${entry.service} exited during startup: ${entry.error ?? entry.child.exitCode}`);
     }
+    // An already-running server at this URL must not be mistaken for the process we launched.
+    if(expectedStartupOutput&&!children.some(entry=>entry.output.includes(expectedStartupOutput))){await sleep(200);continue;}
     try {
       const response = await fetch(url, { signal: AbortSignal.timeout(1000) });
       if (response.ok) { await response.arrayBuffer(); return; }
@@ -102,9 +105,9 @@ try {
   launch('server');
   launch('web');
   await waitUntilReady('http://127.0.0.1:3000/api/health');
-  await waitUntilReady('http://127.0.0.1:5173/');
+  await waitUntilReady('http://127.0.0.1:5173/', 'http://127.0.0.1:5173/');
   const directHealth = await request('/api/health', { base: 'http://127.0.0.1:3000' });
-  assert.equal(directHealth.version, '0.2.0');
+  assert.equal(directHealth.version, '0.3.0');
   assert.equal(directHealth.mapProvider, 'local');
   assert.equal((await request('/api/health')).version, directHealth.version);
   const html = await (await fetch('http://127.0.0.1:5173/')).text();

@@ -191,7 +191,7 @@ function FieldEditor({
  * ConditionCard —— 右侧条件卡片：状态徽标 + 字段编辑 + 冲突/缺失提示 + 确认。
  */
 export default function ConditionCard() {
-  const { condition, attractions, attractionName, saveField, confirmCondition, token, busy } = useAppContext();
+  const { condition, conditionError, refreshCondition, attractions, attractionName, saveField, confirmCondition, token, busy } = useAppContext();
   const [editing, setEditing] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
   const currentToken = useRef(token);
@@ -214,8 +214,9 @@ export default function ConditionCard() {
     return (
       <Paper variant="outlined" sx={{ p: 3, height: '100%' }}>
         <Typography variant="body2" color="text.secondary">
-          正在加载条件…
+          {conditionError || '正在加载条件…'}
         </Typography>
+        {conditionError && <Button disabled={busy} onClick={() => void refreshCondition()}>重试加载条件</Button>}
       </Paper>
     );
   }
@@ -240,6 +241,7 @@ export default function ConditionCard() {
 
   return (
     <Paper variant="outlined" sx={{ p: 2, height: '100%', overflowY: 'auto', minWidth: 0, position: 'relative' }}>
+      {conditionError && <Alert severity="warning" action={<Button disabled={busy} onClick={() => void refreshCondition()}>重试</Button>}>{conditionError}</Alert>}
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
           ② 出行条件

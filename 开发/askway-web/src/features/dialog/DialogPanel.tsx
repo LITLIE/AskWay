@@ -67,7 +67,7 @@ function Bubble({ msg }: { msg: ChatMessage }) {
  * DialogPanel —— 左侧对话流：自然语言输入 → 抽取条件 → 回显与追问。
  */
 export default function DialogPanel() {
-  const { token, messages, sendMessage, busy, sending, openAuth } = useAppContext();
+  const { token, messages, sendMessage, cancelDialog, refreshCondition, busy, sending, openAuth } = useAppContext();
   const [text, setText] = useState('');
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const composing = useRef(false);
@@ -102,13 +102,16 @@ export default function DialogPanel() {
 
   return (
     <Paper variant="outlined" sx={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
-      <Box sx={{ px: 2, py: 1.25, borderBottom: '1px solid', borderColor: 'divider' }}>
+      <Box sx={{ px: 2, py: 1.25, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Box sx={{ flex: 1 }}>
         <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
           ① 说说你的出行想法
         </Typography>
         <Typography variant="caption" color="text.secondary">
           自然语言描述，助手会自动抽取并回填右侧条件卡片
         </Typography>
+        </Box>
+        <Button size="small" sx={{ flexShrink: 0 }} disabled={!token || busy} onClick={() => void refreshCondition()}>刷新条件</Button>
       </Box>
 
       {!token && (
@@ -150,6 +153,7 @@ export default function DialogPanel() {
               <Typography variant="body2" color="text.secondary">
                 正在理解你的需求…
               </Typography>
+              <Button size="small" onClick={cancelDialog}>停止等待</Button>
             </Paper>
           </Box>
         )}

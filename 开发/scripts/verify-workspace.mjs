@@ -7,7 +7,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const workspace = resolve(root, '../..');
 const temp = resolve(workspace, '.agent_tmp/askway-audit/verification');
-const evidence = resolve(root, 'docs/upgrade-2026-10-08');
+const evidence = resolve(root, process.env.ASKWAY_EVIDENCE_DIR || 'docs/upgrade-2026-10-09');
+if (!evidence.startsWith(root + '/') && !evidence.startsWith(root + '\\')) throw new Error('Evidence must stay inside the project');
 mkdirSync(temp, { recursive:true });
 mkdirSync(evidence, { recursive:true });
 const node = process.execPath;
@@ -22,7 +23,7 @@ function run(name, cwd, args) {
   records.push({name,exitCode:result.status,error:result.error?.message});
   writeFileSync(resolve(evidence, 'verification.json'), JSON.stringify({checkedAt:new Date().toISOString(),node:process.versions.node,checks:records},null,2));
   console.log(`${name}: ${result.status === 0 ? 'PASS' : 'FAIL'} (exit ${result.status})`);
-  if (result.status !== 0) throw new Error(`${name} failed; inspect docs/upgrade-2026-10-08/${name}.log`);
+  if (result.status !== 0) throw new Error(`${name} failed; inspect ${resolve(evidence, `${name}.log`)}`);
 }
 const server = resolve(root,'askway-server');
 const web = resolve(root,'askway-web');

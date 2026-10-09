@@ -59,7 +59,9 @@ $sources = @(
     'app\src\main\java\com\askway\app\trip\TimeFormat.kt',
     'app\src\main\java\com\askway\app\trip\OwnedSnapshotCodec.kt',
     'app\src\main\java\com\askway\app\trip\NavigationLinks.kt',
+    'app\src\main\java\com\askway\app\trip\RouteDetails.kt',
     'app\src\main\java\com\askway\app\data\SessionScope.kt',
+    'app\src\main\java\com\askway\app\data\AppPrefs.kt',
     'app\src\main\java\com\askway\app\location\LocationFixGate.kt',
     'app\src\main\java\com\askway\app\guide\PlaybackSequence.kt',
     'app\src\main\java\com\askway\app\guide\AudioPlayer.kt',
@@ -68,7 +70,8 @@ $sources = @(
     'app\src\test\java\com\askway\app\location\GeoUtilsTest.kt',
     'app\src\test\java\com\askway\app\location\CoordinateTransformTest.kt',
     'app\src\test\java\com\askway\app\guide\TriggerEngineTest.kt',
-    'scripts\jvm-tests\AudioPlayerLifecycleTest.kt'
+    'scripts\jvm-tests\AudioPlayerLifecycleTest.kt',
+    'scripts\jvm-tests\SessionContinuityTest.kt'
 ) | ForEach-Object { Join-Path $androidRoot $_ }
 $stubSources = @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'jvm-tests\stubs') -Filter '*.java' -File -Recurse | Sort-Object FullName | ForEach-Object { $_.FullName })
 
@@ -91,7 +94,7 @@ try {
     }
     if ($runExitCode -eq 0) {
         $runtimeClasspath = @($outputRoot,$testClasspath) -join [IO.Path]::PathSeparator
-        & $resolvedJava @jvmOptions -cp $runtimeClasspath org.junit.runner.JUnitCore com.askway.app.location.CoordinateTransformTest com.askway.app.location.GeoUtilsTest com.askway.app.guide.TriggerEngineTest com.askway.app.trip.TripRepositoryTest com.askway.app.trip.ReliabilityTest com.askway.app.guide.AudioPlayerLifecycleTest 2>&1 | Tee-Object -FilePath (Join-Path $testRoot 'tests.log')
+        & $resolvedJava @jvmOptions -cp $runtimeClasspath org.junit.runner.JUnitCore com.askway.app.location.CoordinateTransformTest com.askway.app.location.GeoUtilsTest com.askway.app.guide.TriggerEngineTest com.askway.app.trip.TripRepositoryTest com.askway.app.trip.ReliabilityTest com.askway.app.guide.AudioPlayerLifecycleTest com.askway.app.data.SessionContinuityTest 2>&1 | Tee-Object -FilePath (Join-Path $testRoot 'tests.log')
         $runExitCode = $LASTEXITCODE
     }
 } finally {

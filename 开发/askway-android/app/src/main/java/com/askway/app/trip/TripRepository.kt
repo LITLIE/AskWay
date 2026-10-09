@@ -45,8 +45,8 @@ class TripRepository(private val api: com.askway.app.data.AskWayApi, private val
      * 返回 [ApiResult.Success] 且 data 为 null 表示「后端无行程」；
      * 业务错误（未认证 1002 / 越权 1003 / 无 1004）以 [ApiResult.Business] 返回。
      */
-    suspend fun fetchLatest(): ApiResult<TripSnapshot?> = try {
-        val resp = api.latestTrip()
+    suspend fun fetchLatest(versionId: String? = null): ApiResult<TripSnapshot?> = try {
+        val resp = if (versionId == null) api.latestTrip() else api.tripDetail(versionId)
         if (resp.code == ErrorCodes.OK) {
             val dto = resp.data
             val version = dto?.normalizedVersion()
@@ -57,7 +57,8 @@ class TripRepository(private val api: com.askway.app.data.AskWayApi, private val
             } else {
                 ApiResult.Success(buildSnapshot(version, dto.activities).copy(
                     origin = dto.origin, destination = dto.destination, legs = dto.legs,
-                    timeZone = dto.timeZone ?: version.summary.timeZone, warnings = dto.warnings
+                    timeZone = dto.timeZone ?: version.summary.timeZone, warnings = dto.warnings,
+                    onlineJourney = dto.onlineJourney, onlineStatus = dto.onlineStatus
                 ))
             }
         } else {

@@ -48,6 +48,11 @@ export interface TripLeg {
   plannedArrive: string;
   polyline?: string;
   warnings?: string[];
+  walkingMeters?: number;
+  fare?: { amount: number; scope: BudgetScope; source: ResultSource };
+  steps?: { instruction: string; road: string; distanceMeters: number; durationSeconds: number }[];
+  transitLines?: { name: string; departureStop: string; arrivalStop: string; viaStops: number }[];
+  queriedAt?: string;
 }
 
 export interface JourneyView {
@@ -250,6 +255,8 @@ export interface TripDetail extends JourneyView {
   activities: TripActivityView[];
   warnings?: string[];
   validation?: ValidationResult;
+  onlineStatus?: 'available' | 'unavailable';
+  onlineJourney?: JourneyView & { activities: TripActivityView[]; summary: ItinerarySummary; validation: ValidationResult; warnings: string[]; queriedAt: string };
 }
 
 /** 保存结果。 */
@@ -265,6 +272,9 @@ export interface RecomputeResult {
   before: Itinerary;
   after: Itinerary;
   changes: string[];
+  beforePreference?: Preference;
+  afterPreference?: Preference;
+  undoToken?: string;
 }
 
 /** 对话回复。 */

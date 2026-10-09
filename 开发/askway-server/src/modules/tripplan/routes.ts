@@ -15,7 +15,8 @@ import { tripSaveSchema, validate } from '../../shared/validation.js';
 import type { PlannedActivity } from '../../shared/types.js';
 import { requireAuth } from '../auth/middleware.js';
 import { withOperationLimit } from '../../shared/resource-limits.js';
-import { getLatestTrip, getTripById, listTrips, saveTrip } from './service.js';
+import { getLatestTrip, getTripById, listTrips, saveTrip, refreshTripRoutes } from './service.js';
+import { rateLimit } from '../../shared/resource-limits.js';
 
 /** 行程路由。 */
 export const tripRouter = Router();
@@ -59,6 +60,7 @@ tripRouter.post(
 
 tripRouter.get(
   '/latest',
+  rateLimit(30),
   asyncHandler(async (req, res) => {
     const userId = currentUserId(req);
     const trip = getLatestTrip(userId);
@@ -66,7 +68,7 @@ tripRouter.get(
       res.business(ErrorCode.NOT_FOUND, '尚无已保存的行程', null);
       return;
     }
-    res.success(trip);
+    res.success(req.query.refreshRoute === 'true' ? await withOperationLimit(userId, () => refreshTripRoutes(userId, trip.version.versionId)) : trip);
   })
 );
 
@@ -81,9 +83,10 @@ tripRouter.get(
 
 tripRouter.get(
   '/:id',
+  rateLimit(30),
   asyncHandler(async (req, res) => {
     const userId = currentUserId(req);
     const id = req.params.id ?? '';
-    res.success(getTripById(userId, id));
+    res.success(req.query.refreshRoute === 'true' ? await withOperationLimit(userId, () => refreshTripRoutes(userId, id)) : getTripById(userId, id));
   })
 );

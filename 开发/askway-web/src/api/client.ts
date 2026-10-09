@@ -134,9 +134,10 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
       ...init,
       headers,
       // 模型路径可能耗时较长（降级链最坏 60s+），超时窗口放宽到 120s，避免误判失败
-      signal: init?.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      signal: init?.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]) : AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
   } catch (err) {
+    if (init?.signal?.aborted) throw err;
     if (err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
       throw new ApiError(ErrorCode.INTERNAL_ERROR, '请求超时：后端仍在处理（模型推理较慢），请稍后重试');
     }
@@ -159,8 +160,8 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
 /** 通用请求方法集合。 */
 export const api = {
   get: <T>(path: string) => request<T>(path, { method: 'GET' }),
-  post: <T>(path: string, data?: unknown) =>
-    request<T>(path, { method: 'POST', body: data === undefined ? undefined : JSON.stringify(data) }),
+  post: <T>(path: string, data?: unknown, options?: { signal?: AbortSignal }) =>
+    request<T>(path, { method: 'POST', body: data === undefined ? undefined : JSON.stringify(data), signal: options?.signal }),
   patch: <T>(path: string, data?: unknown) =>
     request<T>(path, { method: 'PATCH', body: data === undefined ? undefined : JSON.stringify(data) }),
   put: <T>(path: string, data?: unknown) =>

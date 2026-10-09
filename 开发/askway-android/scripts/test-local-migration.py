@@ -9,7 +9,11 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / "app/src/main/java/com/askway/app/data/local"
-SQL = re.findall(r'^\s*"([^"]+)"', (LOCAL / "LocalSchemaMigration.kt").read_text(encoding="utf-8"), re.M)
+MIGRATION = (LOCAL / "LocalSchemaMigration.kt").read_text(encoding="utf-8")
+def migration(name):
+    body = re.search(r"val " + name + r" = listOf\((.*?)\n    \)", MIGRATION, re.S).group(1)
+    return re.findall(r'^\s*"([^"]+)"', body, re.M)
+SQL = migration("version1To2") + migration("version2To3")
 QUERIES = re.findall(r'@Query\("([^"]+)"\)', (LOCAL / "ProgressDao.kt").read_text(encoding="utf-8"))
 
 
@@ -26,17 +30,22 @@ class LocalMigrationTest(unittest.TestCase):
     def tearDown(self):
         self.db.close()
 
+    def test_migration_adds_completion_without_completing_arrived_legacy_stops(self):
+        columns = [r[1] for r in self.db.execute("PRAGMA table_info(exec_progress)")]
+        self.assertIn("completed", columns)
+        self.assertEqual(self.db.execute("SELECT arrived,completed,played FROM exec_progress").fetchall(), [(1,0,1)])
+
     def test_legacy_progress_is_preserved_without_guessing_owner(self):
         self.assertEqual(
-            self.db.execute("SELECT * FROM exec_progress").fetchall(),
+            self.db.execute("SELECT scopeKey,versionId,activityId,arrived,played,playedAt,cooldownUntil,updatedAt FROM exec_progress").fetchall(),
             [("legacy-unscoped", "v1", "a1", 1, 1, 50, 100, 50)],
         )
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM exec_progress WHERE scopeKey='user-a'").fetchone()[0], 0)
 
     def test_user_and_server_scopes_can_share_version_and_activity_ids(self):
         for scope in ("server1-user-a", "server1-user-b", "server2-user-a"):
-            self.db.execute("INSERT INTO exec_progress VALUES (?, 'v1','a1',0,0,0,0,0)", (scope,))
-        params = dict(scopeKey="server1-user-a", versionId="v1", activityId="a1", arrived=1, now=200, cooldownUntil=500)
+            self.db.execute("INSERT INTO exec_progress VALUES (?, 'v1','a1',0,0,0,0,0,0)", (scope,))
+        params = dict(scopeKey="server1-user-a", versionId="v1", activityId="a1", arrived=1, completed=0, now=200, cooldownUntil=500)
         # Execute the exact queries consumed by Room, so omitting any scope predicate is observable.
         for query in QUERIES:
             if query.startswith("UPDATE"):
@@ -46,6 +55,20 @@ class LocalMigrationTest(unittest.TestCase):
         self.assertEqual(rows["server1-user-b"], (0,0,0,0))
         self.assertEqual(rows["server2-user-a"], (0,0,0,0))
         self.assertEqual(rows["legacy-unscoped"], (1,1,50,100))
+
+    def test_completion_and_undo_preserve_playback_and_version_isolation(self):
+        self.db.execute("INSERT INTO exec_progress VALUES ('a','v1','a1',0,1,50,100,50,0)")
+        self.db.execute("INSERT INTO exec_progress VALUES ('a','v2','a1',0,0,0,0,0,0)")
+        complete = next(q for q in QUERIES if q.startswith("UPDATE exec_progress SET completed="))
+        arrive = next(q for q in QUERIES if q.startswith("UPDATE exec_progress SET arrived="))
+        params = dict(scopeKey="a",versionId="v1",activityId="a1",now=200,completed=1,arrived=0)
+        self.db.execute(complete,params)
+        self.assertEqual(self.db.execute("SELECT arrived,completed,played FROM exec_progress WHERE scopeKey='a' AND versionId='v1'").fetchone(),(1,1,1))
+        self.db.execute(complete,{**params,"completed":0})
+        self.assertEqual(self.db.execute("SELECT arrived,completed,played FROM exec_progress WHERE scopeKey='a' AND versionId='v1'").fetchone(),(1,0,1))
+        self.db.execute(arrive,params)
+        self.assertEqual(self.db.execute("SELECT arrived,completed,played,playedAt,cooldownUntil FROM exec_progress WHERE scopeKey='a' AND versionId='v1'").fetchone(),(0,0,1,50,100))
+        self.assertEqual(self.db.execute("SELECT arrived,completed,played FROM exec_progress WHERE scopeKey='a' AND versionId='v2'").fetchone(),(0,0,0))
 
     def test_execution_and_query_pointers_are_independent_and_snapshots_are_scoped(self):
         self.db.execute("INSERT INTO trip_state VALUES ('a','v1','v2')")

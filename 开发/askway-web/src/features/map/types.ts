@@ -33,7 +33,7 @@ function withJourney(points: MapPoint[], journey?: JourneyView): MapPoint[] {
     return [
       { seq: 0, id: 'journey-origin', name: first.name, ...first.coord, role: 'origin' as const, legMode: null, legSource: null, estimated: false },
       ...journey.legs.map((leg, index) => ({
-        seq: index + 1, id: `leg-${leg.seq}-${leg.to.attractionId ?? 'destination'}`, name: leg.to.name, ...leg.to.coord,
+        seq: index + 1, id: leg.to.attractionId ?? `journey-destination`, name: leg.to.name, ...leg.to.coord,
         role: index === journey.legs!.length - 1 && journey.destination ? 'destination' as const : 'attraction' as const,
         legMode: leg.mode, legSource: leg.source, estimated: leg.source === 'estimate',
         path: leg.source === 'amap' ? parsePolyline(leg.polyline) : [],

@@ -8,11 +8,11 @@
  * 便于上层明确区分「真实高德结果」与「本地估算」，并在界面标注。
  */
 
-import type { Coord, TravelMode } from '../../shared/types.js';
+import type { Coord, TravelMode, TransitLine, RouteFare } from '../../shared/types.js';
 
 /** 结果来源：真实高德 / 本地估算。 */
 export type ResultSource = 'amap' | 'estimate';
-export interface MapRequestOptions { signal?: AbortSignal; deadlineMs?: number }
+export interface MapRequestOptions { signal?: AbortSignal; deadlineMs?: number; tripDate?: string; departTime?: string; routePreference?: 'normal' | 'fast' | 'cheap' }
 
 /** 单段路径的引导步骤。 */
 export interface RouteStep {
@@ -45,6 +45,10 @@ export interface RouteEstimate {
   polyline?: string;
   /** 分步引导。 */
   steps?: RouteStep[];
+  walkingMeters?: number;
+  fare?: RouteFare;
+  transitLines?: TransitLine[];
+  queriedAt?: string;
 }
 
 /** 地理编码结果。 */

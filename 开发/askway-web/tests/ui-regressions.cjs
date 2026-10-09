@@ -62,6 +62,66 @@ const legs = [
   { seq: 2, from: spotPoint, to: destination, mode: 'BIKE', seconds: 1200, meters: 1800, source: 'estimate', plannedDepart: '2026-10-11T01:40:00Z', plannedArrive: '2026-10-11T02:00:00Z' },
 ];
 const cases = [
+  ['constraint violations stay visible and distinct from uncertainty warnings', () => {
+    const tree = harness('src/features/itinerary/ValidationNotice.tsx').render({ validation: {
+      passed: false, violations: [{ code: 'TIME_LIMIT', message: '超出确认的 240 分钟上限' }, { code: 'BUDGET_LIMIT', message: '超出每人 100 元预算' }],
+      uncertainties: [{ message: '开放时间待核实' }],
+    }, warnings: ['在线交通不满足原定约束'] });
+    const failure = all(tree, 'Alert').find(node => node.props.severity === 'error'); assert.ok(failure);
+    assert.match(texts(failure), /240 分钟/); assert.match(texts(failure), /100 元预算/);
+    assert.equal(all(failure, 'Box').some(node => node.props.component === 'details' && !node.props.open), false);
+    const uncertainty = all(tree, 'Alert').find(node => node.props.severity === 'warning');
+    assert.match(texts(uncertainty), /开放时间待核实/); assert.doesNotMatch(texts(uncertainty), /100 元预算/);
+  }],
+  ['online history passes exact constraint failures through to the visible notice', () => {
+    const validation = { passed: false, violations: [{ code: 'TIME_LIMIT', message: '本次在线路线 270 分钟，超出 240 分钟上限' }], uncertainties: [] };
+    const detail = { version: { versionId: 'v1', versionNo: 1, summary: {}, confirmedPrefSnapshot: {}, createdAt: '2026-10-08T00:00:00Z' }, activities: [activity], origin, destination, legs, routeComplete: true,
+      onlineStatus: 'available', onlineJourney: { activities: [activity], origin, destination, legs, routeComplete: true, queriedAt: '2026-10-09T02:00:00Z', validation, warnings: [], summary: {} } };
+    const h = harness('src/features/trips/TripsPage.tsx', { token: 'A', versions: [], latestTrip: detail, busy: false });
+    all(h.render(), 'Tabs').find(node => node.props['aria-label'] === '行程路线视图').props.onChange(null, 'online');
+    const notice = nodes(h.render()).find(node => node.type?.name === 'ValidationNotice');
+    assert.equal(notice.props.validation, validation);
+    assert.match(texts(h.mountChild(notice.type, notice.props).render()), /270 分钟.*240 分钟/);
+  }],
+  ['combined warnings retain every unique message within one disclosure', () => {
+    const tree = harness('src/features/itinerary/ValidationNotice.tsx').render({ validation: { uncertainties: [{ message: '开放待核实' }, { message: '费用待核实' }] }, warnings: ['开放待核实', '交通为估算'] });
+    const details = all(tree, 'Box').filter(node => node.props.component === 'details');
+    assert.equal(details.length, 1); assert.equal(all(tree, 'Alert').length, 1);
+    assert.match(texts(details[0]), /费用待核实/); assert.match(texts(details[0]), /交通为估算/);
+    assert.equal(texts(tree).split('开放待核实').length - 1, 1);
+  }],
+  ['history online traffic is explicitly selectable and does not replace baseline', () => {
+    const detail = { version: { versionId: 'v1', versionNo: 1, summary: {}, confirmedPrefSnapshot: {}, createdAt: '2026-10-08T00:00:00Z' }, activities: [activity], origin, destination, legs, routeComplete: true,
+      onlineStatus: 'available', onlineJourney: { activities: [{ ...activity, plannedArrive: '2026-10-11T02:00:00Z' }], origin, destination, legs, routeComplete: true, queriedAt: '2026-10-09T02:00:00Z', validation: { passed: true }, warnings: [], summary: {} } };
+    const h = harness('src/features/trips/TripsPage.tsx', { token: 'A', versions: [], latestTrip: detail, busy: false });
+    assert.equal(nodes(h.render()).find(node => node.type?.name === 'Timeline').props.activities, detail.activities);
+    const tabs = all(h.render(), 'Tabs').find(node => node.props['aria-label'] === '行程路线视图'); assert.ok(tabs);
+    tabs.props.onChange(null, 'online');
+    assert.equal(nodes(h.render()).find(node => node.type?.name === 'Timeline').props.activities, detail.onlineJourney.activities);
+    assert.match(texts(h.render()), /执行基准/); assert.match(texts(h.render()), /不会.*替换/);
+    tabs.props.onChange(null, 'baseline');
+    assert.equal(nodes(h.render()).find(node => node.type?.name === 'Timeline').props.activities, detail.activities);
+  }],
+  ['failed condition load offers a working retry action', () => {
+    let retried = false;
+    const tree = harness('src/features/condition/ConditionCard.tsx', { token: 'A', condition: null, conditionError: '加载失败', refreshCondition: () => { retried = true; } }).render();
+    const retry = all(tree, 'Button').find(item => /重试/.test(texts(item)));
+    assert.ok(retry); retry.props.onClick(); assert.equal(retried, true);
+  }],
+  ['route markers keep attraction identities for timeline selection', () => {
+    const { buildPointsFromPlan } = harness('src/features/map/types.ts').exports;
+    const points = buildPointsFromPlan([activity], [attraction], { origin, destination, legs, routeComplete: true });
+    assert.equal(points[1].id, 's1');
+  }],
+  ['history never saves a hidden planning draft', () => {
+    const tree = harness('src/features/trips/TripsPage.tsx', { token: 'A', versions: [], busy: false }).render();
+    assert.equal(all(tree, 'Button').some(item => /保存.*方案/.test(texts(item))), false);
+  }],
+  ['selection-only timeline does not invent travel duration or departure times', () => {
+    const tree = harness('src/features/itinerary/Timeline.tsx').render({ activities: [activity], origin, destination, legs, selectionOnly: true });
+    assert.doesNotMatch(texts(tree), /09:10|10:00|末段已计入/);
+    assert.match(texts(tree), /交通.*待查询/);
+  }],
   ['IME Enter does not submit or clear draft', async () => {
     let sent = 0; const h = harness('src/features/dialog/DialogPanel.tsx', { token: 'A', messages: [], sendMessage: async () => { sent++; return true; }, busy: false });
     all(h.render(), 'TextField')[0].props.onChange({ target: { value: '珠海渔女' } });
@@ -145,7 +205,7 @@ const cases = [
       assert.equal(all(list, 'option')[0].props.value, '景点');
     }
   }],
-  ['catalog-external endpoints disable both save buttons while retaining the plan preview', () => {
+  ['catalog-external endpoints disable plan saving and history never saves the hidden draft', () => {
     for (const field of ['origin', 'destination']) {
       const plan = { status: 'OK', activities: [activity], summary: { totalMinutes: 60, totalFee: 0, walkMeters: 800, spotCount: 1, travelModes: ['WALK'] }, validation: { passed: true }, warnings: [], adjustments: [], explanations: [], estimated: true,
         origin: { ...origin, attractionId: 'start' }, destination: { ...destination, attractionId: 'end' }, legs, routeComplete: true, timeZone: 'Asia/Shanghai' };
@@ -158,18 +218,17 @@ const cases = [
       assert.ok(nodes(panel).some(item => item.type?.name === 'MapView'));
       assert.ok(nodes(panel).some(item => item.type?.name === 'Timeline'));
       const trips = harness('src/features/trips/TripsPage.tsx', app).render();
-      assert.equal(all(trips, 'Button').find(item => texts(item) === '保存当前方案为新版本').props.disabled, true);
-      assert.match(texts(trips), /合成测试酒店.*跨端保存/);
+      assert.equal(all(trips, 'Button').some(item => texts(item) === '保存当前方案为新版本'), false);
     }
   }],
-  ['catalog-owned endpoints keep both current-plan save buttons available', () => {
+  ['catalog-owned endpoints enable saving only in the current-plan workspace', () => {
     const plan = { status: 'OK', activities: [activity], summary: { totalMinutes: 60, totalFee: 0, walkMeters: 800, spotCount: 1, travelModes: ['WALK'] }, validation: { passed: true }, warnings: [], adjustments: [], explanations: [],
       origin: { ...origin, attractionId: 'start' }, destination: { ...destination, attractionId: 'end' }, legs, routeComplete: true };
     const app = { token: 'A', condition: { preference: { status: 'CONFIRMED' } }, attractions: [attraction], itinerary: plan, versions: [], busy: false };
     const panel = harness('src/features/itinerary/ItineraryPanel.tsx', app).render();
     assert.equal(all(panel, 'Button').find(item => texts(item) === '保存为新版本').props.disabled, false);
     const trips = harness('src/features/trips/TripsPage.tsx', app).render();
-    assert.equal(all(trips, 'Button').find(item => texts(item) === '保存当前方案为新版本').props.disabled, false);
+    assert.equal(all(trips, 'Button').some(item => texts(item) === '保存当前方案为新版本'), false);
   }],
   ['the version-conflict save action enforces the same endpoint restriction', () => {
     const app = { versionConflict: true, busy: false, itinerary: { origin, destination }, clearVersionConflict() {} };

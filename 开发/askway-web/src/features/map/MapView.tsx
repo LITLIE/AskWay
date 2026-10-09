@@ -7,6 +7,8 @@ import type { MapPoint } from './types';
 interface MapViewProps {
   points: MapPoint[];
   height?: number;
+  selectedId?: string | null;
+  onSelect?: (id: string) => void;
 }
 
 /** 是否配置了高德 JS Key。 */
@@ -21,7 +23,7 @@ function hasAmapKey(): boolean {
  * 策略：有 `VITE_AMAP_JS_KEY` 时优先用高德 JS API 2.0；
  *       无 Key 或加载失败（如 INVALID_USER_SCODE）自动降级 CanvasMap，并给出可读提示。
  */
-export default function MapView({ points, height = 380 }: MapViewProps) {
+export default function MapView({ points, height = 380, selectedId, onSelect }: MapViewProps) {
   const configured = hasAmapKey();
   const [mode, setMode] = useState<'amap' | 'canvas'>(configured ? 'amap' : 'canvas');
   const [fallbackReason, setFallbackReason] = useState<string | null>(null);
@@ -56,10 +58,15 @@ export default function MapView({ points, height = 380 }: MapViewProps) {
           points={points}
           height={height}
           onFail={handleFail}
+          selectedId={selectedId}
+          onSelect={onSelect}
         />
       ) : (
-        <CanvasMap points={points} height={height} />
+        <CanvasMap points={points} height={height} selectedId={selectedId} onSelect={onSelect} />
       )}
+      {onSelect && <Stack direction="row" sx={{ gap: 0.5, flexWrap: 'wrap', mt: 1 }}>
+        {points.filter(point => point.role === 'attraction').map(point => <Button key={point.id} size="small" variant={selectedId === point.id ? 'contained' : 'outlined'} aria-pressed={selectedId === point.id} onClick={() => onSelect(point.id)}>{point.seq}. {point.name}</Button>)}
+      </Stack>}
 
       {configured && mode === 'canvas' && !fallbackReason && (
         <Stack direction="row" sx={{ mt: 1 }}>

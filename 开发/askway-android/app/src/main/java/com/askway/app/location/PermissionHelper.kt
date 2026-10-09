@@ -18,6 +18,8 @@ import androidx.fragment.app.Fragment
  *   - [deniedMessage]：权限被拒后的可读兜底话术
  */
 object PermissionHelper {
+    fun hasPreciseLocation(context: Context): Boolean = ContextCompat.checkSelfPermission(
+        context,Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
     /** 定位权限集合（精确定位 + 粗略定位）。 */
     val LOCATION_PERMISSIONS: Array<String> = arrayOf(

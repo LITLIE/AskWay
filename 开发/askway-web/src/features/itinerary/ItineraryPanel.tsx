@@ -23,6 +23,7 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import SaveIcon from '@mui/icons-material/Save';
 import CloudDownloadIcon from '@mui/icons-material/CloudDownload';
+import UndoIcon from '@mui/icons-material/Undo';
 import { useAppContext } from '../../state/AppContext';
 import { tripSaveBlockReason } from '../../utils/tripSave';
 import SummaryBar from './SummaryBar';
@@ -48,16 +49,22 @@ export default function ItineraryPanel() {
     attractions,
     itinerary,
     lastChanges,
+    canUndo,
     savedTrip,
+    savedReceipt,
+    planDirty,
+    user,
     latestTrip,
     busy,
     generate,
     recompute,
+    undoRecompute,
     persistTrip,
     loadLatest,
   } = useAppContext();
 
   const [whyOpen, setWhyOpen] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [tripTab, setTripTab] = useState<'saved' | 'latest'>('saved');
   const [replaceFrom, setReplaceFrom] = useState<{ id: string; name: string } | null>(null);
   const [replaceTo, setReplaceTo] = useState<Attraction | null>(null);
@@ -92,10 +99,10 @@ export default function ItineraryPanel() {
   };
 
   return (
-    <Paper variant="outlined" sx={{ p: 2 }}>
+    <Paper variant="outlined" sx={{ p: { xs: 1.5, md: 2.5 } }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
         <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-          ③ 行程方案
+          ③ 当前行程
         </Typography>
         {itinerary && (
           <>
@@ -138,11 +145,12 @@ export default function ItineraryPanel() {
             <Button variant="contained" color="secondary" startIcon={<SaveIcon />} disabled={!token || !confirmed || busy || !itinerary.validation.passed || itinerary.activities.length === 0 || Boolean(saveBlockedReason)} onClick={() => void handleSave()}>
               保存为新版本
             </Button>
+            {canUndo && <Button startIcon={<UndoIcon />} disabled={busy || !confirmed} onClick={() => void undoRecompute()}>撤销上次调整</Button>}
           </>
         )}
-        <Button startIcon={<CloudDownloadIcon />} disabled={!token || busy} onClick={() => void loadLatest()}>
+        {!itinerary && <Button startIcon={<CloudDownloadIcon />} disabled={!token || busy} onClick={() => void loadLatest()}>
           读取最新查询结果
-        </Button>
+        </Button>}
       </Box>
 
       {!token && (
@@ -157,8 +165,8 @@ export default function ItineraryPanel() {
       )}
 
       {lastChanges && (
-        <Alert severity={itinerary?.validation.passed ? 'success' : 'warning'} sx={{ mt: 2 }}>
-          <AlertTitle>重算变化</AlertTitle>
+        <Box component="details" sx={{ mt: 1, fontSize: 14 }}>
+          <Box component="summary" sx={{ cursor: 'pointer' }}>本次调整 · {lastChanges.length} 项变化{canUndo ? ' · 可撤销' : ''}</Box>
           <Stack spacing={0.5}>
             {lastChanges.map((c, i) => (
               <Typography key={i} variant="body2">
@@ -166,33 +174,13 @@ export default function ItineraryPanel() {
               </Typography>
             ))}
           </Stack>
-        </Alert>
+        </Box>
       )}
 
       {itinerary && (
         <>
           {saveBlockedReason && <Alert severity="info" sx={{ mt: 2 }}>{saveBlockedReason}</Alert>}
-          {Boolean(itinerary.validation.uncertainties?.length) && (
-            <Alert severity="warning" sx={{ mt: 2 }}>
-              <AlertTitle>按合理估计生成 · {itinerary.validation.uncertainties!.length} 项信息待核实</AlertTitle>
-              已知约束检查{itinerary.validation.passed ? '通过' : '未通过'}。请在出发前核实开放、费用、携宠和交通可用性。
-              <Box component="details" sx={{ mt: 0.75 }}><Box component="summary" sx={{ cursor: 'pointer' }}>查看逐项说明</Box>
-                {itinerary.validation.uncertainties!.map((item, index) => <Typography key={index} variant="body2" sx={{ mt: 0.5 }}>• {item.message}</Typography>)}
-              </Box>
-            </Alert>
-          )}
-          {itinerary.warnings.length > 0 && (
-            <Alert severity="warning" sx={{ mt: 2 }}>
-              <AlertTitle>提示</AlertTitle>
-              <Box component="details"><Box component="summary" sx={{ cursor: 'pointer' }}>查看 {itinerary.warnings.length} 条路线与出行提示</Box><Stack spacing={0.5} sx={{ mt: 0.5 }}>
-                {itinerary.warnings.map((w, i) => (
-                  <Typography key={i} variant="body2">
-                    • {w}
-                  </Typography>
-                ))}
-              </Stack></Box>
-            </Alert>
-          )}
+          <ValidationNotice validation={itinerary.validation} warnings={itinerary.warnings} title={estimated ? '估算方案' : '出行核对'} />
 
           {itinerary.adjustments.length > 0 && !itinerary.validation.passed && (
             <Alert severity="info" sx={{ mt: 2 }}>
@@ -211,15 +199,14 @@ export default function ItineraryPanel() {
             <SummaryBar summary={itinerary.summary} estimated={estimated} />
           </Box>
 
-          <Box sx={{ mt: 2 }}>
+          <Box sx={{ mt: 2, display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1.05fr) minmax(0, 1fr)' }, gap: 2.5, alignItems: 'start' }}>
+          <Box sx={{ minWidth: 0, position: { lg: 'sticky' }, top: 16 }}>
             <Typography variant="subtitle2" sx={{ mb: 1 }}>
               {itinerary.origin?.name ?? '起点'} → {itinerary.destination?.name ?? '终点'} · 路线地图
             </Typography>
-            <MapView points={planPoints} height={380} />
+            <MapView points={planPoints} height={440} selectedId={selectedId} onSelect={setSelectedId} />
           </Box>
-
-          <Divider sx={{ my: 2 }} />
-
+          <Box sx={{ minWidth: 0, maxHeight: { lg: 590 }, overflowY: { lg: 'auto' }, pr: { lg: 0.75 } }}>
           <Typography variant="subtitle2" sx={{ mb: 1 }}>
             完整时间轴与分段导航
           </Typography>
@@ -231,6 +218,9 @@ export default function ItineraryPanel() {
             routeComplete={itinerary.routeComplete}
             timeZone={itinerary.timeZone}
             actionable={Boolean(token) && confirmed && !busy}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            mustVisit={condition?.preference.mustVisit}
             onRemove={(id) => {
               void recompute({ addAvoid: [id], removeMust: [id] });
             }}
@@ -239,12 +229,20 @@ export default function ItineraryPanel() {
             }}
             onReplace={(id, name) => { setReplaceFrom({ id, name }); setReplaceTo(null); }}
           />
-          <Alert severity="info" sx={{ mt: 2 }}>保存会依据自有景点数据重建估算安排；保存后的耗时、费用可能与刚查询的方案不同，请核对版本详情。</Alert>
+          </Box></Box>
+          <Alert severity="info" sx={{ mt: 2 }}>保存景点、顺序和出行选择；在线路线会重新查询，耗时和费用可能变化。出发前请核对最新交通。</Alert>
         </>
       )}
 
+      {savedReceipt && !planDirty && <Alert severity="success" sx={{ mt: 2 }}>
+        <AlertTitle>已保存 V{savedReceipt.versionNo} · 在手机继续</AlertTitle>
+        在 Android 问途中连接与此网页相同的服务，登录同一账号{user?.account ? `「${user.account}」` : ''}，打开「我的行程」并刷新，核对版本 V{savedReceipt.versionNo}。
+        <Typography variant="body2" sx={{ mt: 0.75 }}>网页若运行在本机，手机需与电脑连接同一局域网，并使用电脑的局域网服务地址；手机上的 localhost 指向手机自身。</Typography>
+        <Typography variant="caption">已保存版本是执行基准；在线交通查询仅供当次核对，不会自动替换已保存选择。</Typography>
+      </Alert>}
+
       {(savedTrip || latestTrip) && (
-        <>
+        <Box component="details" sx={{ mt: 2 }}><Box component="summary" sx={{ cursor: 'pointer', fontWeight: 600 }}>查看已保存版本与最新查询</Box>
           <Divider sx={{ my: 2 }} />
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', minWidth: 0 }}>
             <Typography variant="subtitle2">版本查看</Typography>
@@ -262,9 +260,9 @@ export default function ItineraryPanel() {
                 <MapView points={shownPoints} height={260} />
               </Box>
               <Box component="details" sx={{ mt: 1.5 }}><Box component="summary" sx={{ cursor: 'pointer' }}>查看已保存的完整安排与核实提示</Box>
-                <ValidationNotice validation={shownTrip.validation} />
-                {shownTrip.warnings?.map((warning, index) => <Typography key={index} color="warning.dark" variant="body2" sx={{ mt: 0.5 }}>{warning}</Typography>)}
-                <Timeline activities={shownTrip.activities} origin={shownTrip.origin} destination={shownTrip.destination} legs={shownTrip.legs} routeComplete={shownTrip.routeComplete} timeZone={shownTrip.timeZone ?? (shownTrip.version.summary.timeZone === 'Asia/Shanghai' ? 'Asia/Shanghai' : undefined)} historical={!shownTrip.timeZone && shownTrip.version.summary.timeZone !== 'Asia/Shanghai'} />
+                <Typography variant="body2">已保存 V{shownTrip.version.versionNo} 是执行基准；到「我的行程」查看当次在线交通，不会自动替换保存版本。</Typography>
+                <ValidationNotice validation={shownTrip.validation} warnings={shownTrip.warnings} />
+                <Timeline selectionOnly={shownTrip.version.summary.routeSnapshotKind === 'SELECTION_ONLY'} activities={shownTrip.activities} origin={shownTrip.origin} destination={shownTrip.destination} legs={shownTrip.legs} routeComplete={shownTrip.routeComplete} timeZone={shownTrip.timeZone ?? (shownTrip.version.summary.timeZone === 'Asia/Shanghai' ? 'Asia/Shanghai' : undefined)} historical={!shownTrip.timeZone && shownTrip.version.summary.timeZone !== 'Asia/Shanghai'} />
               </Box>
             </Box>
           ) : (
@@ -272,7 +270,7 @@ export default function ItineraryPanel() {
               暂无对应版本。
             </Typography>
           )}
-        </>
+        </Box>
       )}
 
       <WhyDrawer

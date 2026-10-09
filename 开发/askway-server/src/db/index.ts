@@ -60,9 +60,10 @@ export function initDatabase(): Database.Database {
     };
     addColumn('PREFERENCE', 'allowed_modes', `TEXT NOT NULL DEFAULT '["WALK","BIKE","BUS"]'`);
     addColumn('PREFERENCE', 'field_notes', `TEXT NOT NULL DEFAULT '{}'`);
+    addColumn('PREFERENCE', 'unresolved_places', `TEXT NOT NULL DEFAULT '{"mustVisit":[],"avoidVisit":[]}'`);
     addColumn('ATTRACTION', 'pet_policy', `TEXT NOT NULL DEFAULT 'UNKNOWN'`);
     addColumn('TRIP_VERSION', 'journey_snapshot', `TEXT NOT NULL DEFAULT '{}'`);
-    connection.pragma('user_version = 2');
+    connection.pragma('user_version = 3');
   })();
 
   logger.info(`SQLite 已就绪 → ${dbFile}`);

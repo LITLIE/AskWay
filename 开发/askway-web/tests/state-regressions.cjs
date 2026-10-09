@@ -72,12 +72,148 @@ function createHarness() {
       return helper.exports;
     }
     throw new Error(`Unexpected import ${name}`);
-  }, Date, Math, Map, Error, Promise, window: { addEventListener() {}, removeEventListener() {} } }, { filename: source });
+  }, Date, Math, Map, Error, Promise, AbortController, window: { addEventListener() {}, removeEventListener() {} } }, { filename: source });
   const render = () => { cursor = 0; module.exports.AppProvider({ children: null }); return context.value; };
   return { api, client, plan, render, login: async (name = 'A') => { await render().doLogin(name, 'password'); return render(); } };
 }
 
 const cases = [
+  ['refresh after cancelled server edit clears the obsolete plan receipt and undo', async () => {
+    const h = createHarness(); await h.login(); await h.render().generate();
+    h.api.recomputeItinerary = async () => ({ before: h.plan, after: h.plan, changes: [], undoToken: 'old-undo', afterPreference: h.render().condition.preference });
+    await h.render().recompute({}); await h.render().persistTrip();
+    const old = h.render().condition, d = deferred(); h.api.sendDialogMessage = () => d.promise;
+    const sending = h.render().sendMessage('change party'); h.render().cancelDialog();
+    const changed = { ...old, preference: { ...old.preference, status: 'DRAFT', partySize: 4 } };
+    h.api.getCondition = async () => changed; await h.render().refreshCondition();
+    assert.equal(h.render().condition, changed); assert.equal(h.render().itinerary, null);
+    assert.equal(h.render().savedReceipt, null); assert.equal(h.render().canUndo, false); assert.equal(h.render().previousPlan, null);
+    d.resolve({ ...changed, messages: [] }); await sending;
+  }],
+  ['semantically unchanged refresh keeps saved plan and undo despite metadata changes', async () => {
+    const h = createHarness(); await h.login(); await h.render().generate();
+    h.api.recomputeItinerary = async () => ({ before: h.plan, after: h.plan, changes: [], undoToken: 'same-undo', afterPreference: h.render().condition.preference });
+    await h.render().recompute({}); await h.render().persistTrip();
+    const original = h.render().condition.preference;
+    h.api.getCondition = async () => ({ preference: { ...original, updatedAt: '2026-10-09T02:00:00Z', fieldStates: {}, fieldNotes: {} }, missing: [], conflicts: [] });
+    await h.render().refreshCondition(); assert.equal(h.render().itinerary, h.plan);
+    assert.equal(h.render().savedReceipt.versionNo, 1); assert.equal(h.render().canUndo, true); assert.equal(h.render().planDirty, false);
+  }],
+  ['late same-session condition read cannot overwrite a completed field edit', async () => {
+    const h = createHarness(); await h.login(); const old = h.render().condition, d = deferred();
+    h.api.getCondition = () => d.promise; const reading = h.render().refreshCondition();
+    await h.render().saveField('partySize', 4); const edited = h.render().condition;
+    d.resolve(old); await reading; assert.equal(h.render().condition, edited);
+  }],
+  ['condition read started before an edit cannot land while that edit is pending', async () => {
+    const h = createHarness(); await h.login(); const original = h.render().condition, read = deferred(), write = deferred();
+    h.api.getCondition = () => read.promise; const reading = h.render().refreshCondition();
+    h.api.editDialogField = () => write.promise; const editing = h.render().saveField('partySize', 4);
+    read.resolve({ ...original, preference: { ...original.preference, origin: 'stale' } }); await reading;
+    assert.equal(h.render().condition, original);
+    write.resolve({ ...original, preference: { ...original.preference, partySize: 4 }, messages: [] }); await editing;
+  }],
+  ['newer condition refresh wins when an older request finishes later', async () => {
+    const h = createHarness(); await h.login(); const old = h.render().condition, a = deferred(), b = deferred();
+    h.api.getCondition = () => a.promise; const first = h.render().refreshCondition();
+    h.api.getCondition = () => b.promise; const second = h.render().refreshCondition();
+    const newer = { ...old, preference: { ...old.preference, partySize: 5 } }; b.resolve(newer); await second;
+    a.resolve(old); await first; assert.equal(h.render().condition, newer);
+  }],
+  ['compatibility recompute refresh binds the new plan to adjusted conditions', async () => {
+    const h = createHarness(); await h.login(); await h.render().generate();
+    await h.render().recompute({ addAvoid: ['spot-1'] }); const changed = h.render().itinerary;
+    assert.equal(changed.activities[0].attractionId, 'spot-2'); await h.render().refreshCondition();
+    assert.equal(h.render().itinerary, changed);
+    const matching = h.render().condition;
+    h.api.getCondition = async () => ({ ...matching, preference: { ...matching.preference, partySize: 9 } });
+    await h.render().refreshCondition(); assert.equal(h.render().itinerary, null);
+  }],
+  ['compatibility recompute does not bind unrelated refreshed conditions to its plan', async () => {
+    const h = createHarness(); await h.login(); await h.render().generate(); const original = h.render().condition;
+    h.api.getCondition = async () => ({ ...original, preference: { ...original.preference, avoidVisit: ['spot-1'], partySize: 9 } });
+    await h.render().recompute({ addAvoid: ['spot-1'] }); assert.equal(h.render().itinerary, null);
+  }],
+  ['undo uses the server token and restores server-confirmed selection as unsaved', async () => {
+    const h = createHarness(); await h.login(); await h.render().generate();
+    const original = h.render().condition.preference;
+    const changed = { ...h.plan, activities: [{ seq: 1, attractionId: 'spot-2', legMode: 'BIKE' }] };
+    h.api.recomputeItinerary = async () => ({ before: h.plan, after: changed, changes: ['changed'], undoToken: 'undo-1', afterPreference: { ...original, mustVisit: ['spot-2'] } });
+    await h.render().recompute({ addMust: ['spot-2'] });
+    assert.equal(h.render().canUndo, true); assert.equal(h.render().previousPlan, h.plan);
+    let request;
+    h.api.undoRecompute = async payload => { request = payload; return { before: changed, after: h.plan, changes: ['restored'], afterPreference: original }; };
+    assert.equal(await h.render().undoRecompute(), true);
+    assert.equal(request.undoToken, 'undo-1'); assert.equal(request.basePreference.mustVisit[0], 'spot-2');
+    assert.equal(h.render().itinerary, h.plan); assert.equal(h.render().planDirty, true); assert.equal(h.render().canUndo, false);
+  }],
+  ['failed undo retains displayed result and remains retryable', async () => {
+    const h = createHarness(); await h.login(); await h.render().generate();
+    h.api.recomputeItinerary = async () => ({ before: h.plan, after: h.plan, changes: [], undoToken: 'undo-2', afterPreference: { ...h.render().condition.preference, mustVisit: ['spot-1'] } });
+    await h.render().recompute({ addMust: ['spot-1'] });
+    h.api.undoRecompute = async () => { throw new Error('offline'); };
+    assert.equal(await h.render().undoRecompute(), false); assert.equal(h.render().itinerary, h.plan); assert.equal(h.render().canUndo, true);
+  }],
+  ['cancelled dialog ignores its late response and releases only its own busy request', async () => {
+    const h = createHarness(); await h.login(); await h.render().generate(); const original = h.render().condition;
+    const d = deferred(); let signal;
+    h.api.sendDialogMessage = (_text, options) => { signal = options.signal; return d.promise; };
+    const job = h.render().sendMessage('cancel this'); h.render().cancelDialog();
+    assert.equal(signal.aborted, true); assert.equal(h.render().sending, false); assert.equal(h.render().busy, false);
+    d.resolve({ ...original, preference: { ...original.preference, origin: 'late' }, messages: ['late'] });
+    assert.equal(await job, false); assert.equal(h.render().condition, original); assert.equal(h.render().itinerary, h.plan);
+  }],
+  ['saved badge describes only the unchanged current plan', async () => {
+    const h = createHarness(); await h.login(); await h.render().generate();
+    assert.equal(h.render().planDirty, true);
+    await h.render().persistTrip(); assert.equal(h.render().planDirty, false);
+    assert.equal(h.render().savedReceipt.versionNo, 1);
+    await h.render().generate(); assert.equal(h.render().planDirty, true);
+    await h.render().persistTrip(); await h.render().saveField('partySize', 4);
+    assert.equal(h.render().savedReceipt, null);
+  }],
+  ['warning and no-feasible generation never use success notification', async () => {
+    const h = createHarness(); await h.login(); h.plan.warnings = ['路线为估算'];
+    await h.render().generate(); assert.equal(h.render().noticeSeverity, 'warning');
+    h.plan.status = 'NO_FEASIBLE'; await h.render().generate(); assert.equal(h.render().noticeSeverity, 'warning');
+  }],
+  ['condition loading failure exposes retry state and successful retry clears it', async () => {
+    const h = createHarness(); await h.login(); const original = h.api.getCondition;
+    h.api.getCondition = async () => { throw new Error('offline'); };
+    await h.render().refreshCondition(); assert.match(h.render().conditionError, /加载/);
+    h.api.getCondition = original; await h.render().refreshCondition(); assert.equal(h.render().conditionError, null);
+  }],
+  ['recompute sends displayed activity order as its base', async () => {
+    const h = createHarness(); await h.login(); await h.render().generate(); let request;
+    h.api.recomputeItinerary = async payload => { request = payload; return { before: h.plan, after: h.plan, changes: [] }; };
+    await h.render().recompute({ addMust: ['spot-1'] });
+    assert.equal(request.baseActivities, h.plan.activities);
+    assert.equal(request.basePreference.status, 'CONFIRMED');
+    assert.equal(request.destinationLegMode, 'BIKE');
+  }],
+  ['late undo cannot restore a prior account plan', async () => {
+    const h = createHarness(); await h.login(); await h.render().generate();
+    h.api.recomputeItinerary = async () => ({ before: h.plan, after: h.plan, changes: [], undoToken: 'undo-late', afterPreference: { ...h.render().condition.preference, mustVisit: ['spot-1'] } });
+    await h.render().recompute({ addMust: ['spot-1'] }); const d = deferred(); h.api.undoRecompute = () => d.promise;
+    assert.equal(h.render().canUndo, true);
+    const job = h.render().undoRecompute(); h.render().logout(); await h.login('B');
+    d.resolve({ after: h.plan, changes: [] }); assert.equal(await job, false);
+    assert.equal(h.render().itinerary, null); assert.equal(h.render().token, 'B');
+  }],
+  ['dialog cancellation does not release an overlapping read', async () => {
+    const h = createHarness(); await h.login(); const read = deferred(), dialog = deferred();
+    h.api.getCondition = () => read.promise; h.api.sendDialogMessage = () => dialog.promise;
+    const reading = h.render().refreshCondition(), sending = h.render().sendMessage('cancel');
+    h.render().cancelDialog(); assert.equal(h.render().busy, true);
+    dialog.resolve({ ...h.render().condition, messages: [] }); await sending; assert.equal(h.render().busy, true);
+    read.resolve(h.render().condition); await reading; assert.equal(h.render().busy, false);
+  }],
+  ['failed list load exposes retry state and retry clears it', async () => {
+    const h = createHarness(); await h.login(); h.api.listTrips = async () => { throw new Error('offline'); };
+    await h.render().loadVersions(); assert.match(h.render().versionsError, /重试/);
+    h.api.listTrips = async () => ({ items: [{ versionId: 'v3' }] });
+    await h.render().loadVersions(); assert.equal(h.render().versionsError, null); assert.equal(h.render().versions[0].versionId, 'v3');
+  }],
   ['failed field save reports failure and preserves condition and plan', async () => {
     const h = createHarness(); await h.login(); await h.render().generate(); const original = h.render().condition;
     h.api.editDialogField = async () => { throw new Error('offline'); };

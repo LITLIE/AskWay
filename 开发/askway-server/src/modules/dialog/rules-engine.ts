@@ -13,7 +13,7 @@
  *   ├ 5) 人数解析（显式数字 / 关系词推断）
  *   ├ 6) 预算解析（金额 + 口径）
  *   ├ 7) 步行上限解析（显式 + 模糊表达默认值）
- *   └ 8) 景点匹配（别名 + 名称包含，用于必去/不去）
+ *   └ 8) 景点匹配（完整提及词 + 明确别名，用于必去/不去）
  *
  * 产出与 `PartialPreferenceFields` 对齐，供 DialogService 合并入条件集。
  */
@@ -423,7 +423,7 @@ function buildAttractionIndex(attractions: Attraction[]): AttractionIndex[] {
 }
 
 /**
- * 正向匹配：景点名/别名出现在子句中（别名 ⊂ 子句）。
+ * 完整提及词匹配：不能把完整名称内部的短名或通用后缀当作另一个地点。
  * 别名来源：① 由景点名派生的别名；② **显式别名表**（仅当对应景点存在时生效）。
  * @param clause 子句
  * @param index 景点索引
@@ -431,13 +431,12 @@ function buildAttractionIndex(attractions: Attraction[]): AttractionIndex[] {
  */
 function matchByAlias(clause: string, index: AttractionIndex[]): string[] {
   const hits: string[] = [];
-  const knownNames = new Set(index.map(({ attraction }) => attraction.name));
-  for (const { attraction, aliases } of index) {
-    if (aliases.some((alias) => clause.includes(alias))) hits.push(attraction.name);
-  }
-  // 显式别名表（仅当目标景点确实存在时生效，避免指向不存在的景点）
-  for (const [alias, canonical] of Object.entries(EXPLICIT_ALIASES)) {
-    if (knownNames.has(canonical) && clause.includes(alias)) hits.push(canonical);
+  for (const token of extractMentionTokens(clause)) {
+    const fullName = index.find(({ attraction }) => attraction.name === token);
+    if (fullName) { hits.push(fullName.attraction.name); continue; }
+    for (const { attraction, aliases } of index) {
+      if (aliases.includes(token) || EXPLICIT_ALIASES[token] === attraction.name) hits.push(attraction.name);
+    }
   }
   return hits;
 }
@@ -447,8 +446,7 @@ function matchByAlias(clause: string, index: AttractionIndex[]): string[] {
  * 命中条件（**只接受有意义的重叠**）：
  *   - 词 === 景点全名；或
  *   - 词 ∈ 该景点的派生别名；或
- *   - 词 ∈ 显式别名表（且目标景点存在）；或
- *   - 词 是某个景点全名的**连续子串**（如「博物馆」⊂「珠海博物馆」）。
+ *   - 词 ∈ 显式别名表（且目标景点存在）。
  * **禁止**：单字（长度 < 2）、编辑距离、任意子序列匹配——这些会产生幻觉匹配。
  * @param token 提及词
  * @param index 景点索引
@@ -461,7 +459,6 @@ function isMentionMatched(token: string, index: AttractionIndex[]): boolean {
   if (EXPLICIT_ALIASES[token] !== undefined && knownNames.has(EXPLICIT_ALIASES[token] as string)) return true;
   for (const { attraction, aliases } of index) {
     if (aliases.includes(token)) return true;
-    if (attraction.name.includes(token)) return true;
   }
   return false;
 }
@@ -477,16 +474,18 @@ function matchByContainment(clause: string, index: AttractionIndex[]): string[] 
   const tokens = extractMentionTokens(clause);
   if (tokens.length === 0) return [];
   const hits: string[] = [];
-  for (const { attraction } of index) {
-    if (tokens.some((t) => t.length >= 2 && attraction.name.includes(t))) hits.push(attraction.name);
+  for (const { attraction, aliases } of index) {
+    if (tokens.some((t) => t.length >= 2 && (aliases.includes(t) || EXPLICIT_ALIASES[t] === attraction.name))) hits.push(attraction.name);
   }
   return hits;
 }
 
 /** 意向动词（抽取其后的「提及词」）。 */
-const INTENT_VERBS = '必去|一定要去|必须去|想去|要看|想看|打卡|游览|参观|逛逛|逛|去|到|前往';
+const INTENT_VERBS = '必去|一定要去|必须去|想去|要看|想看|打卡|游览|参观|逛逛|逛|去|到|前往|排除|避开';
 /** 否定动词（抽取其前的「提及词」）。 */
 const NEG_VERBS = '不想去|不要去|别去|不用去|不去|排除|避开|免了|就不去了|我就不去了';
+/** Explicit withdrawal removes a must requirement; it does not add an avoidance. */
+export const MUST_WITHDRAWAL = /不再(?:想)?去|不打算去/;
 
 /**
  * 从句中抽取「景点提及词」（用于反向包含匹配）。
@@ -494,20 +493,26 @@ const NEG_VERBS = '不想去|不要去|别去|不用去|不去|排除|避开|免
  * @param clause 子句
  * @returns 候选词列表
  */
-function extractMentionTokens(clause: string): string[] {
+export function extractMentionTokens(clause: string): string[] {
   const raw: string[] = [];
-  for (const m of clause.matchAll(new RegExp(`(?:${INTENT_VERBS})\\s*([\\u4e00-\\u9fa5A-Za-z]{2,12})`, 'g'))) {
-    if (m[1]) raw.push(m[1]);
-  }
-  for (const m of clause.matchAll(new RegExp(`([\\u4e00-\\u9fa5A-Za-z]{2,12}?)\\s*(?:${NEG_VERBS})`, 'g'))) {
-    if (m[1]) raw.push(m[1]);
+  const replacement = clause.match(/(?:必去|不去)(?:清单|景点|要求)?(?:改成|改为|换成|设为)[\s:：]*(.+)/);
+  const cancellation = clause.match(/(?:取消|删除|移除)[\s:：]*(.+?)\s*(?:的)?(?:必去|不去|排除)(?:要求|清单)?(?:了|吧)?$/);
+  if (replacement?.[1]) raw.push(replacement[1]);
+  else if (cancellation?.[1]) raw.push(cancellation[1]);
+  else {
+    for (const m of clause.matchAll(new RegExp(`(?:${INTENT_VERBS})[\\s:：]*([\\u4e00-\\u9fa5A-Za-z0-9·（）()、\\s]{2,128})`, 'g'))) {
+      if (m[1]) raw.push(m[1]);
+    }
+    for (const m of clause.matchAll(new RegExp(`([\\u4e00-\\u9fa5A-Za-z0-9·（）()、\\s]{2,128}?)\\s*(?:${NEG_VERBS})`, 'g'))) {
+      if (m[1]) raw.push(m[1]);
+    }
   }
   const tokens: string[] = [];
   for (const piece of raw) {
     for (const seg of piece.split(/[和与跟及]|还有|、|，|,|。|；|;|\s/)) {
       // 去掉首尾动作词（如「想去看博物馆」→「博物馆」、「情侣路玩」→「情侣路」），提高与景点名的可比性
-      const t = seg.trim().replace(/^[去到来往看逛]+/, '').replace(/[玩看逛走吃喝去到来]+$/, '');
-      if (t.length >= 2 && t.length <= 10) tokens.push(t);
+      const t = seg.trim().replace(/^[去到来往看逛]+/, '').replace(/(?:的必去要求|的要求|了|吧|呢|看看|游玩|玩|看|逛|走|吃|喝|去|到|来)+$/, '');
+      if (t.length >= 2) tokens.push(t);
     }
   }
   return [...new Set(tokens)];
@@ -567,6 +572,8 @@ export function extractByRules(text: string, attractions: Attraction[]): Partial
   const unmatchedAvoid: string[] = [];
   const clauses = text.split(/[，,。；;\n]/);
   for (const clause of clauses) {
+    if (MUST_WITHDRAWAL.test(clause)) continue;
+    if (/(取消|清空|清除|移除|删除)/.test(clause) && /必去|不去|要求|清单/.test(clause)) continue;
     const names = uniqueNames([
       ...matchByAlias(clause, index),
       ...matchByContainment(clause, index),
@@ -583,7 +590,7 @@ export function extractByRules(text: string, attractions: Attraction[]): Partial
     }
 
     // 未匹配的提及词：**不静默丢弃**，交由上层追问用户（见 slot-filling）。
-    const mentions = extractMentionTokens(clause).filter((t) => t.length >= 2 && t.length <= 6);
+    const mentions = extractMentionTokens(clause);
     const unmatched = mentions.filter((t) => !isMentionMatched(t, index));
     if (unmatched.length > 0) {
       if (isAvoid && !isMust) unmatchedAvoid.push(...unmatched);
@@ -600,8 +607,11 @@ export function extractByRules(text: string, attractions: Attraction[]): Partial
     text.match(/从\s*([\u4e00-\u9fa5A-Za-z]{2,8}?)\s*(?:出发|开始|启程|走)/) ??
     text.match(/起点[是为]?\s*([\u4e00-\u9fa5A-Za-z]{2,8})/);
   if (originM) out.origin = originM[1];
-  const destM = text.match(/(?:到|去|前往|终点[是为]?|目的地[是为]?)\s*([\u4e00-\u9fa5A-Za-z]{2,10})/);
-  if (destM) out.destination = destM[1];
+  const destM = text.match(/(?:终点|目的地)(?:改成|改为|换成|设为|是|为)?\s*([\u4e00-\u9fa5A-Za-z]{2,20})/) ??
+    text.match(/(?:最后|最终)(?:到|去|在|前往)\s*([\u4e00-\u9fa5A-Za-z]{2,20})/) ??
+    text.match(/(?:出发|启程)\s*(?:到|去|前往)\s*([\u4e00-\u9fa5A-Za-z]{2,20})/) ??
+    text.match(/(?:到|在)\s*([\u4e00-\u9fa5A-Za-z]{2,20}?)\s*(?:结束|收尾)/);
+  if (destM) out.destination = destM[1]?.replace(/(?:游玩|玩|结束|收尾).*$/, '');
 
   // 宠物
   if (/宠物|带狗|带猫|遛狗/.test(text)) {
@@ -609,4 +619,9 @@ export function extractByRules(text: string, attractions: Attraction[]): Partial
   }
 
   return out;
+}
+
+/** Known full names or explicitly maintained aliases only, for scoped intent edits. */
+export function findKnownAttractions(text: string, attractions: Attraction[]): string[] {
+  return [...new Set(matchByAlias(text, buildAttractionIndex(attractions)))];
 }

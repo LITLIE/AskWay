@@ -13,6 +13,7 @@ import com.amap.api.maps.model.BitmapDescriptorFactory
 import com.amap.api.maps.model.LatLng
 import com.amap.api.maps.model.LatLngBounds
 import com.amap.api.maps.model.MarkerOptions
+import com.amap.api.maps.model.Marker
 import com.amap.api.maps.model.PolylineOptions
 import com.askway.app.trip.Spot
 
@@ -49,6 +50,7 @@ class AmapViewWrapper(context: Context) : FrameLayout(context) {
 
     private var mapView: MapView? = null
     private var aMap: AMap? = null
+    private var locationMarker: Marker? = null
 
     /**
      * 初始化高德地图。
@@ -105,6 +107,7 @@ class AmapViewWrapper(context: Context) : FrameLayout(context) {
         val map = aMap ?: return
         try {
             map.clear()
+            locationMarker = null
             val points = mutableListOf<LatLng>()
             spots.filter { it.hasCoordinate }.sortedBy { it.seq }.forEach { spot ->
                 val latLng = LatLng(spot.lat, spot.lng)
@@ -129,19 +132,24 @@ class AmapViewWrapper(context: Context) : FrameLayout(context) {
             } else if (points.size == 1) {
                 map.moveCamera(CameraUpdateFactory.newLatLngZoom(points.first(), 16f))
             }
-            current?.let { (lat, lng) ->
-                map.addMarker(
-                    MarkerOptions()
-                        .position(LatLng(lat, lng))
-                        .title("我的位置")
-                        .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_RED))
-                )
-            }
+            current?.let { (lat, lng) -> updateLocation(lat,lng) }
         } catch (t: Throwable) {
             Log.w(TAG, "renderSpots 失败", t)
             loadState = State.FAILED
             onStateChanged?.invoke(State.FAILED)
         }
+    }
+
+    /** GPS updates preserve route markers, open info windows and the user's camera. */
+    fun updateLocation(lat: Double, lng: Double) {
+        val map = aMap ?: return
+        try {
+            val point = LatLng(lat,lng)
+            val marker = locationMarker
+            if (marker == null) locationMarker = map.addMarker(MarkerOptions().position(point).title("我的位置")
+                .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_RED)))
+            else marker.position = point
+        } catch (error: Exception) { Log.w(TAG,"当前位置标记更新失败",error) }
     }
 
     /** 转发 MapView.onCreate。 */

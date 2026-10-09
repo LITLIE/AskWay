@@ -12,9 +12,9 @@
 import { Router } from 'express';
 import { AppError, ErrorCode } from '../../shared/errors.js';
 import { asyncHandler } from '../../shared/response.js';
-import { recomputeSchema, validate } from '../../shared/validation.js';
+import { recomputeSchema, undoRecomputeSchema, validate } from '../../shared/validation.js';
 import { requireAuth } from '../auth/middleware.js';
-import { generateItinerary, recomputeItinerary, statusToCode } from './service.js';
+import { generateItinerary, recomputeItinerary, undoRecomputeItinerary, statusToCode } from './service.js';
 import { rateLimit, withOperationLimit } from '../../shared/resource-limits.js';
 
 /** 规划路由。 */
@@ -53,6 +53,9 @@ plannerRouter.post(
       removeAvoid: body.removeAvoid,
       removeMust: body.removeMust,
       replace: body.replace,
+      baseActivities: body.baseActivities,
+      basePreference: body.basePreference,
+      destinationLegMode: body.destinationLegMode,
     }));
     const code = statusToCode(result.after.status);
     if (code === 0) {
@@ -62,6 +65,14 @@ plannerRouter.post(
     res.business(code, businessMessage(result.after.status), result);
   })
 );
+
+plannerRouter.post('/undo', asyncHandler(async (req, res) => {
+  const userId = currentUserId(req), body = validate(undoRecomputeSchema, req.body);
+  const result = await withOperationLimit(userId, () => undoRecomputeItinerary(userId, body));
+  const code = statusToCode(result.after.status);
+  if (code === 0) res.success(result, '已撤销上次调整');
+  else res.business(code, businessMessage(result.after.status), result);
+}));
 
 /** 状态 → 提示信息。 */
 function businessMessage(status: string): string {

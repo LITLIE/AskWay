@@ -7,18 +7,19 @@
 ```powershell
 $env:TEMP = 'D:\AAA大三上\软件工程\.agent_tmp\askway-upgrade'
 $env:TMP = $env:TEMP
-& 'D:\nodejs\node.exe' tests/state-regressions.cjs
-& 'D:\nodejs\node.exe' tests/ui-regressions.cjs
-& 'D:\nodejs\node.exe' tests/map-lifecycle.cjs
-& 'D:\nodejs\node.exe' node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit
-& 'D:\nodejs\node.exe' node_modules/typescript/bin/tsc -p tsconfig.node.json --noEmit
-& 'D:\nodejs\node.exe' node_modules/vite/bin/vite.js build
+$env:NODE_DISABLE_COMPILE_CACHE = '1'
+$taskNode = 'C:\Users\wzc\.workbuddy\binaries\node\versions\22.22.2-6\node.exe'
+& $taskNode tests/state-regressions.cjs
+& $taskNode tests/ui-regressions.cjs
+& $taskNode tests/map-lifecycle.cjs
+& $taskNode node_modules/typescript/bin/tsc -b
+& $taskNode node_modules/vite/bin/vite.js build
 ```
 
-`state-regressions.cjs` 保留原 9 项会话与版本状态回归，并补充保存失败返回值、对话失败与保存为估算安排的提示。
+`state-regressions.cjs` 共 33 项，覆盖会话与版本状态、保存失败、未保存标识、条件与列表重试、显示中的活动顺序及末段方式、服务端撤销令牌、撤销失败与迟到响应、取消对话和并发读取隔离，以及刷新条件后的方案身份、普通刷新保留、同会话迟到读取与兼容重算条件基准。
 
-`ui-regressions.cjs` 执行真实组件回调和纯函数，检查中文输入法 Enter、失败草稿保留、非空交通方式、原子替换请求、真实时区／历史墙钟兼容、完整起终点、导航坐标、真实几何与示意线区分、未知费用以及已保存核实清单。
+`ui-regressions.cjs` 共 26 项，执行真实组件回调和纯函数，检查中文输入法 Enter、失败草稿保留、非空交通方式、原子替换请求、真实时区／历史墙钟兼容、完整起终点、导航坐标、真实几何与示意线区分、未知费用、合并警告、历史页不保存隐藏草稿、在线交通与执行基准的显式切换，以及具体约束冲突与不确定提示的区分和在线页传递。
 
-`map-lifecycle.cjs` 执行地图组件的真实 effect，以内存替身代替 SDK 和 DOM，检查加载计时器、错误监听、销毁和卸载后的迟到回调。
+`map-lifecycle.cjs` 共 5 项，执行地图组件的真实 effect，以内存替身代替 SDK 和 DOM，检查选中样式/回调更新不重建地图、不重新缩放，以及加载计时器、错误监听、销毁和卸载后的迟到回调。
 
 边界：Hook 与 MUI 在组件回归中使用内存替身；这些结果不代表 React 浏览器调度、实际页面尺寸、真实键盘输入法、高德在线鉴权／瓦片／导航页面或真机验收。生产构建产物仅写入本项目 `dist`。

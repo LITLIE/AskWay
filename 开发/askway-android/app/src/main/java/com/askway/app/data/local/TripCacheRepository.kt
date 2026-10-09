@@ -14,6 +14,8 @@ data class TripStateEntity(val scopeKey: String, val executionVersionId: String?
 
 @Dao
 interface TripCacheDao {
+    @Query("SELECT * FROM owned_snapshots WHERE scopeKey=:scopeKey")
+    suspend fun snapshots(scopeKey: String): List<OwnedSnapshotEntity>
     @Query("SELECT * FROM trip_state WHERE scopeKey=:scopeKey LIMIT 1")
     suspend fun state(scopeKey: String): TripStateEntity?
     @Query("SELECT * FROM owned_snapshots WHERE scopeKey=:scopeKey AND versionId=:versionId LIMIT 1")
@@ -26,6 +28,9 @@ class TripCacheRepository(context: Context, private val scope: SessionScope) {
     data class Saved(val execution: TripSnapshot?, val latest: TripSnapshot?)
     private val db = AppDatabase.get(context)
     private val dao = db.tripCacheDao()
+    suspend fun history(): List<TripSnapshot> = dao.snapshots(scope.key).mapNotNull {
+        OwnedSnapshotCodec.decode(it.payload)?.takeIf { snapshot -> snapshot.userId == scope.userId && snapshot.versionId == it.versionId }
+    }.sortedWith(compareByDescending<TripSnapshot> { it.versionNo }.thenByDescending { it.fetchedAtMillis })
     suspend fun restore(): Saved = db.withTransaction {
         val row = dao.state(scope.key)
         Saved(read(row?.executionVersionId),read(row?.latestVersionId))

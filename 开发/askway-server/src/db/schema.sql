@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS PREFERENCE (
   pet_need        INTEGER NOT NULL DEFAULT 0,  -- bool
   allowed_modes   TEXT NOT NULL DEFAULT '["WALK","BIKE","BUS"]',
   field_notes     TEXT NOT NULL DEFAULT '{}',
+  unresolved_places TEXT NOT NULL DEFAULT '{"mustVisit":[],"avoidVisit":[]}',
   field_states    TEXT NOT NULL DEFAULT '{}',  -- JSON { field: FieldState }
   status          TEXT NOT NULL DEFAULT 'DRAFT', -- DRAFT | CONFIRMED
   created_at      TEXT NOT NULL,

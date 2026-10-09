@@ -6,6 +6,8 @@ import { pointLabel } from './types';
 interface AmapMapProps {
   points: MapPoint[];
   height?: number;
+  selectedId?: string | null;
+  onSelect?: (id: string) => void;
   /** 加载/渲染失败时回调（用于自动降级）。 */
   onFail: (reason: string) => void;
 }
@@ -28,9 +30,14 @@ const LOAD_TIMEOUT_MS = 9000;
  *   - 加载失败（含 INVALID_USER_SCODE 等）→ onFail → 上层自动降级 CanvasMap
  *   - 仅有道路几何的段用实线，其余为顺序示意虚线
  */
-export default function AmapMap({ points, height = 380, onFail }: AmapMapProps) {
+export default function AmapMap({ points, height = 380, onFail, selectedId, onSelect }: AmapMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<unknown | null>(null);
+  const markerContents = useRef<{ id: string; content: HTMLDivElement }[]>([]);
+  const selection = useRef(selectedId);
+  const selectHandler = useRef(onSelect);
+  selection.current = selectedId;
+  selectHandler.current = onSelect;
 
   useEffect(() => {
     let cancelled = false;
@@ -83,6 +90,7 @@ export default function AmapMap({ points, height = 380, onFail }: AmapMapProps) 
         });
         mapRef.current = map;
         ownedMap = map;
+        markerContents.current = [];
 
         const overlays: any[] = [];
 
@@ -94,14 +102,16 @@ export default function AmapMap({ points, height = 380, onFail }: AmapMapProps) 
             'display:flex;align-items:center;justify-content:center;font:bold 12px sans-serif;' +
             'border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);';
           content.textContent = pointLabel(p);
-          overlays.push(
-            new AMap.Marker({
+          content.style.background = selection.current === p.id ? '#d77713' : '#0b6e99';
+          markerContents.current.push({ id: p.id, content });
+          const marker = new AMap.Marker({
               position: [p.lng, p.lat],
               content,
               offset: new AMap.Pixel(-12, -12),
               title: p.name,
-            })
-          );
+            });
+          if (p.role === 'attraction') marker.on('click', () => selectHandler.current?.(p.id));
+          overlays.push(marker);
         }
 
         // 逐段连线（估算段虚线）
@@ -141,9 +151,18 @@ export default function AmapMap({ points, height = 380, onFail }: AmapMapProps) 
       clearDeadline();
       window.removeEventListener('error', handleWindowError);
       ownedMap?.destroy?.();
-      if (mapRef.current === ownedMap) mapRef.current = null;
+      if (mapRef.current === ownedMap) {
+        mapRef.current = null;
+        markerContents.current = [];
+      }
     };
   }, [points, height, onFail]);
+
+  useEffect(() => {
+    for (const marker of markerContents.current) {
+      marker.content.style.background = selectedId === marker.id ? '#d77713' : '#0b6e99';
+    }
+  }, [selectedId]);
 
   return (
     <Box>

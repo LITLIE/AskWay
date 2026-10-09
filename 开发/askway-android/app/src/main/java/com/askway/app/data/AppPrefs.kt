@@ -26,6 +26,11 @@ class AppPrefs private constructor(context: Context) {
         return SessionContext(SessionScope.of(origin,userId),token,sp.getString("account","") ?: "",epoch)
     }
     @Synchronized fun isCurrent(session: SessionContext) = session.epoch == epoch && session.scope == this.session()?.scope
+    @Synchronized fun beginAuthentication(account: String, register: Boolean): Boolean {
+        val renewing = SessionContinuity.canRenew(session(),baseUrl,account,register)
+        if (renewing) generation.advance() else clearSession()
+        return renewing
+    }
     @Synchronized fun installSession(origin: String, token: String, userId: String, account: String) {
         val scope = SessionScope.of(origin,userId)
         require(scope.origin == baseUrl && token.isNotBlank()) { "登录结果与当前服务器不一致" }

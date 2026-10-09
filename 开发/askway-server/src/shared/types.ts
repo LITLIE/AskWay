@@ -30,6 +30,9 @@ export interface Coord {
 }
 
 export interface RoutePoint { name: string; coord: Coord; attractionId?: string }
+export interface RouteInstruction { instruction: string; road: string; distanceMeters: number; durationSeconds: number }
+export interface TransitLine { name: string; departureStop: string; arrivalStop: string; viaStops: number }
+export interface RouteFare { amount: number; scope: BudgetScope; source: 'amap' | 'estimate' }
 export interface TripLeg {
   seq: number;
   from: RoutePoint;
@@ -42,6 +45,11 @@ export interface TripLeg {
   plannedArrive: string;
   polyline?: string;
   warnings?: string[];
+  walkingMeters?: number;
+  fare?: RouteFare;
+  steps?: RouteInstruction[];
+  transitLines?: TransitLine[];
+  queriedAt?: string;
 }
 export interface Journey {
   activities: PlannedActivity[];
@@ -78,6 +86,7 @@ export interface Preference {
   petNeed: boolean;
   allowedModes?: TravelMode[];
   fieldNotes?: Record<string, string>;
+  unresolvedPlaces?: { mustVisit: string[]; avoidVisit: string[] };
   fieldStates: Record<string, FieldState>;
   status: PrefStatus;
   createdAt: string;
@@ -273,4 +282,12 @@ export interface Itinerary {
   adjustments: string[];
   /** 独立校验结果。 */
   validation: ValidationResult;
+}
+
+/** Fresh provider data lives in responses/session memory only, separate from the owned offline snapshot. */
+export interface OnlineJourney extends Journey {
+  summary: ItinerarySummary;
+  validation: ValidationResult;
+  warnings: string[];
+  queriedAt: string;
 }

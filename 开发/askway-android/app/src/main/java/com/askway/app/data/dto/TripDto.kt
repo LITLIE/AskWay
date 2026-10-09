@@ -7,7 +7,7 @@ package com.askway.app.data.dto
  */
 data class SummaryDto(
     val totalMinutes: Int = 0,
-    val totalFee: Int = 0,
+    val totalFee: Double = 0.0,
     val walkMeters: Int = 0,
     val spotCount: Int = 0,
     val travelModes: List<String> = emptyList(),
@@ -74,6 +74,8 @@ data class TripLatestDto(
     val routeComplete: Boolean = false,
     val warnings: List<String> = emptyList(),
     val userId: String? = null,
+    val onlineJourney: OnlineJourneyDto? = null,
+    val onlineStatus: String? = null,
     // ---- 平铺式兼容字段 ----
     val versionId: String? = null,
     val versionNo: Int? = null,
@@ -101,5 +103,19 @@ data class TripLegDto(
     val seq: Int = 0, val from: RoutePointDto = RoutePointDto(), val to: RoutePointDto = RoutePointDto(),
     val mode: String = "WALK", val seconds: Int = 0, val meters: Int = 0, val source: String = "unknown",
     val plannedDepart: String? = null, val plannedArrive: String? = null,
-    val polyline: String? = null, val warnings: List<String> = emptyList()
+    val polyline: String? = null, val warnings: List<String> = emptyList(),
+    val walkingMeters: Int? = null, val fare: RouteFareDto? = null,
+    val steps: List<RouteStepDto> = emptyList(), val transitLines: List<TransitLineDto> = emptyList(),
+    val queriedAt: String? = null
+)
+
+data class RouteFareDto(val amount: Double = 0.0, val scope: String = "PER_PERSON", val source: String = "estimate")
+data class RouteStepDto(val instruction: String = "", val road: String = "", val distanceMeters: Int = 0, val durationSeconds: Int = 0)
+data class TransitLineDto(val name: String = "", val departureStop: String = "", val arrivalStop: String = "", val viaStops: Int = 0)
+data class OnlineJourneyDto(
+    val activities: List<TripActivityDto> = emptyList(), val legs: List<TripLegDto> = emptyList(),
+    val origin: RoutePointDto? = null, val destination: RoutePointDto? = null,
+    val timeZone: String? = null, val routeComplete: Boolean = false,
+    val summary: SummaryDto = SummaryDto(), val validation: Map<String, Any>? = null,
+    val warnings: List<String> = emptyList(), val queriedAt: String? = null
 )

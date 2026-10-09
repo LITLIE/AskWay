@@ -39,14 +39,14 @@ export default function MainLayout() {
   return (
     <Box className="flex flex-col" sx={{ minHeight: '100vh' }}>
       <AppBar position="static" color="primary" elevation={1}>
-        <Toolbar variant="dense" sx={{ gap: 1.5 }}>
+        <Toolbar variant="dense" sx={{ gap: { xs: 1, sm: 1.5 }, flexWrap: 'wrap', px: { xs: 2 }, py: { xs: 0.75, sm: 0 } }}>
           <ExploreIcon />
-          <Typography variant="h6" component="div" sx={{ flexGrow: 0, mr: 1 }}>
+          <Typography variant="h6" component="div" sx={{ flexGrow: 0, mr: { sm: 1 }, whiteSpace: 'nowrap', fontSize: { xs: '1rem', sm: '1.25rem' } }}>
             问途 AskWay
           </Typography>
-          <Tabs value={currentTab} textColor="inherit" indicatorColor="secondary" sx={{ minHeight: 40 }}>
-            <Tab label="规划" value="/plan" component={NavLink} to="/plan" sx={{ minHeight: 40 }} />
-            <Tab label="我的行程" value="/trips" component={NavLink} to="/trips" sx={{ minHeight: 40 }} />
+          <Tabs value={currentTab} textColor="inherit" indicatorColor="secondary" variant="fullWidth" aria-label="主导航" sx={{ minHeight: 40, order: { xs: 5, sm: 0 }, width: { xs: '100%', sm: 'auto' }, flexShrink: 0 }}>
+            <Tab label="规划" value="/plan" component={NavLink} to="/plan" sx={{ minHeight: 40, py: 1 }} />
+            <Tab label="我的行程" value="/trips" component={NavLink} to="/trips" sx={{ minHeight: 40, py: 1 }} />
           </Tabs>
 
           <Box sx={{ flexGrow: 1 }} />
@@ -55,7 +55,7 @@ export default function MainLayout() {
             <Chip
               size="small"
               variant="outlined"
-              sx={{ color: '#fff', borderColor: 'rgba(255,255,255,.5)' }}
+              sx={{ color: '#fff', borderColor: 'rgba(255,255,255,.5)', display: { xs: 'none', md: 'inline-flex' } }}
               icon={backend === 'up' ? <CloudDoneIcon /> : <CloudOffIcon />}
               label={backend === 'up' ? `后端 · ${mapProvider}` : '后端断开'}
             />
@@ -72,7 +72,7 @@ export default function MainLayout() {
 
           {user ? (
             <>
-              <IconButton onClick={(e) => setAnchor(e.currentTarget)} size="small" sx={{ ml: 0.5 }}>
+              <IconButton aria-label="账号菜单" onClick={(e) => setAnchor(e.currentTarget)} size="small" sx={{ ml: 0.5 }}>
                 <Avatar sx={{ width: 28, height: 28, bgcolor: 'secondary.main', fontSize: 14 }}>
                   {user.nickname.slice(0, 1)}
                 </Avatar>
@@ -90,7 +90,7 @@ export default function MainLayout() {
               </Menu>
             </>
           ) : (
-            <Button color="secondary" variant="contained" size="small" onClick={openAuth}>
+            <Button color="secondary" variant="contained" size="small" onClick={openAuth} sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
               登录 / 注册
             </Button>
           )}

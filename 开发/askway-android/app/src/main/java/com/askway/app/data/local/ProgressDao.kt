@@ -10,11 +10,20 @@ abstract class ProgressDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     abstract suspend fun insertIfAbsent(row: ProgressEntity)
 
-    @Query("UPDATE exec_progress SET arrived=:arrived, updatedAt=:now WHERE scopeKey=:scopeKey AND versionId=:versionId AND activityId=:activityId")
+    @Query("UPDATE exec_progress SET arrived=:arrived, completed=CASE WHEN :arrived=0 THEN 0 ELSE completed END, updatedAt=:now WHERE scopeKey=:scopeKey AND versionId=:versionId AND activityId=:activityId")
     abstract suspend fun setArrived(scopeKey: String, versionId: String, activityId: String, arrived: Boolean, now: Long)
 
     @Query("UPDATE exec_progress SET played=1, playedAt=:now, cooldownUntil=:cooldownUntil, updatedAt=:now WHERE scopeKey=:scopeKey AND versionId=:versionId AND activityId=:activityId")
     abstract suspend fun setPlayed(scopeKey: String, versionId: String, activityId: String, now: Long, cooldownUntil: Long)
+
+    @Query("UPDATE exec_progress SET completed=:completed, arrived=CASE WHEN :completed=1 THEN 1 ELSE arrived END, updatedAt=:now WHERE scopeKey=:scopeKey AND versionId=:versionId AND activityId=:activityId")
+    abstract suspend fun setCompleted(scopeKey: String, versionId: String, activityId: String, completed: Boolean, now: Long)
+
+    @Transaction
+    open suspend fun markCompleted(scopeKey: String, versionId: String, activityId: String, completed: Boolean, now: Long) {
+        insertIfAbsent(ProgressEntity(scopeKey,versionId,activityId))
+        setCompleted(scopeKey,versionId,activityId,completed,now)
+    }
 
     @Transaction
     open suspend fun markArrived(scopeKey: String, versionId: String, activityId: String, arrived: Boolean, now: Long) {

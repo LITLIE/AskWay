@@ -107,8 +107,8 @@ test('known per-person admission multiplies by party size independently of clien
 
 test('two bus legs charge one day pass for the whole party', () => {
   const f = fixture({allowedModes:['BUS'],budgetAmount:40});
-  f.activities[0].legMode='BUS';
-  f.context.legs.forEach(l=>{l.mode='BUS';});
+  f.activities[0].legMode='BUS'; f.activities[0].legSource='estimate';
+  f.context.legs.forEach(l=>{l.mode='BUS';l.source='estimate';});
   const check = validate(f.activities,f.p,f.context);
   assert.equal(check.metrics.busFee,40);
   assert.equal(check.metrics.totalFee,40);
@@ -229,7 +229,8 @@ test('removing a mandatory requirement preserves the explicit relaxation',async(
 test('a destination outside the activities still restricts terminal bus availability',async()=>{
   const a=spot(),end=spot({attractionId:'D',name:'禁止巴士终点',lat:22.08,busReachable:false});
   const target={name:end.name,attractionId:'D',coord:{lat:end.lat,lng:end.lng}};
-  const result=await rebuildJourney(pref({allowedModes:['BIKE','BUS']}),[a],origin,target,provider,['BIKE'],Date.now()+5000,[a,end]);
+  const localProvider={...provider,async routeTime(...args){return {...await provider.routeTime(...args),source:'estimate'};}};
+  const result=await rebuildJourney(pref({allowedModes:['BIKE','BUS']}),[a],origin,target,localProvider,['BIKE'],Date.now()+5000,[a,end]);
   assert.equal(result.legs[1].mode,'BIKE');
 });
 

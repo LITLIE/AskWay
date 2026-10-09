@@ -49,8 +49,15 @@ class TripListFragment : Fragment() {
         binding.btnRegister.setOnClickListener { authenticate(true) }
         binding.btnRefresh.setOnClickListener { refreshLatest() }
         binding.btnEnter.setOnClickListener { enterExecution() }
+        binding.btnHistory.setOnClickListener { showHistory() }
+        binding.btnLogout.setOnClickListener {
+            authJob?.cancel(); loadJob?.cancel(); requests.advance()
+            prefs.clearSession(); execution = null; latest = null
+            binding.etPassword.text?.clear()
+            render("已退出登录，本机历史将在对应账号登录后恢复")
+        }
         binding.btnWarnings.setOnClickListener {
-            (latest ?: execution)?.let { WarningsDialog.show(requireContext(),it.warnings) }
+            (latest ?: execution)?.let { WarningsDialog.show(requireContext(),it.displayWarnings) }
         }
         binding.btnSetBaseUrl.setOnClickListener { showBaseUrlDialog() }
         render()
@@ -94,10 +101,10 @@ class TripListFragment : Fragment() {
         val password = binding.etPassword.text.toString()
         if (account.isBlank() || password.isBlank()) { toast("请输入账号和密码"); return }
         loadJob?.cancel(); authJob?.cancel()
-        requests.advance()
-        prefs.clearSession()
-        execution = null; latest = null
-        render("正在登录，旧账号行程已从页面清除")
+        val request = requests.advance()
+        val renewing = prefs.beginAuthentication(account,register)
+        if (!renewing) { execution = null; latest = null }
+        render(if (renewing) "正在更新登录，本地执行安排继续保留" else "正在登录当前账号")
         val origin = prefs.baseUrl
         val epoch = prefs.epoch
         binding.btnLogin.isEnabled = false; binding.btnRegister.isEnabled = false
@@ -105,17 +112,18 @@ class TripListFragment : Fragment() {
             try {
                 val repository = TripRepository(ApiClient.createService(origin))
                 val result = if (register) repository.register(account,password,account) else repository.login(account,password)
-                if (_binding == null || epoch != prefs.epoch || origin != prefs.baseUrl) return@launch
+                if (_binding == null || epoch != prefs.epoch || origin != prefs.baseUrl || !requests.accepts(request)) return@launch
                 when (result) {
                     is ApiResult.Success -> {
                         val user = result.data.user
                         prefs.installSession(origin,result.data.token,user.userId,user.account.ifBlank { account })
+                        execution = null; latest = null
                         binding.etPassword.text?.clear()
                         render("登录成功")
                         restoreLocal(refreshAfter = true)
                     }
-                    is ApiResult.Business -> render(result.message)
-                    is ApiResult.Transport -> render(result.message)
+                    is ApiResult.Business -> render(result.message + if (renewing) "；本地安排仍可继续执行" else "")
+                    is ApiResult.Transport -> render(result.message + if (renewing) "；本地安排仍可继续执行" else "")
                 }
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (error: IllegalArgumentException) { if (_binding != null) render(error.message ?: "登录响应不完整") }
@@ -149,8 +157,7 @@ class TripListFragment : Fragment() {
                 }
                 is ApiResult.Business -> if (valid(session,request)) {
                     if (result.code == ErrorCodes.UNAUTHORIZED) {
-                        prefs.clearSession(); execution = null; latest = null
-                        render("登录已过期，请重新登录")
+                        render("云端登录已过期，请重新登录；本机历史与执行仍可使用")
                     } else render(result.message)
                 }
                 is ApiResult.Transport -> if (valid(session,request)) render("网络读取失败；可继续本地执行安排")
@@ -175,20 +182,39 @@ class TripListFragment : Fragment() {
         binding.tvVersionStatus.text = if (prefs.isLoggedIn) versions else message ?: "登录后读取行程"
         binding.tvSummary.text = preview?.let {
             val terminal = it.destination?.name?.let { name -> "\n终点：$name" } ?: "\n历史安排未保存终点"
-            val summary = if (it.offline && !it.hasOwnedRouteEstimate) "${it.spots.size} 个景点 · 本地安排（不含在线路线估计）"
-                else if (it.offline) "${it.spots.size} 个景点 · 已保存自有估算：${it.summary.totalMinutes} 分钟 · 估计 ${it.summary.totalFee} 元"
-                else "${it.spots.size} 个景点 · ${it.summary.totalMinutes} 分钟 · 估计 ${it.summary.totalFee} 元"
-            summary + terminal + if (it.warnings.isNotEmpty()) "\n待核实 ${it.warnings.size} 项，请查看完整提示" else ""
+            val summary = if (!it.routeEstimatesAvailable) "${it.spots.size} 个景点 · 已保存选择，路线时间和距离待查询"
+                else "${it.spots.size} 个景点 · 已保存自有估算：${it.summary.totalMinutes} 分钟 · 估计 ${it.summary.totalFee} 元"
+            summary + it.liveJourney?.let { online -> "\n本次在线参考：${online.summary.totalMinutes} 分钟 · 估计 ${online.summary.totalFee} 元" }.orEmpty() +
+                terminal + if (it.displayWarnings.isNotEmpty()) "\n待核实 ${it.displayWarnings.size} 项，请查看完整提示" else ""
         } ?: ""
-        val warningCount = preview?.warnings?.size ?: 0
+        val warningCount = preview?.displayWarnings?.size ?: 0
         binding.btnWarnings.visibility = if (warningCount > 0) View.VISIBLE else View.GONE
         binding.btnWarnings.text = "查看全部核实提示（$warningCount 项）"
-        previewAdapter.timeZone = preview?.timeZone
-        previewAdapter.routeEstimatesAvailable = preview?.routeEstimatesAvailable == true
-        previewAdapter.submit(preview?.spots.orEmpty(),emptySet(),emptySet())
+        previewAdapter.timeZone = preview?.displayTimeZone
+        previewAdapter.routeEstimatesAvailable = preview?.displayRouteAvailable == true
+        previewAdapter.legs = preview?.displayLegs.orEmpty()
+        previewAdapter.submit(preview?.displaySpots.orEmpty(),emptySet(),emptySet())
         binding.btnEnter.isEnabled = prefs.isLoggedIn && (current?.spots?.isNotEmpty() == true || queried?.spots?.isNotEmpty() == true)
         binding.btnEnter.text = current?.let { "继续 V${it.versionNo} / 选择查询版" } ?: "选择此版本进入执行"
         binding.btnRefresh.isEnabled = prefs.isLoggedIn
+        binding.btnHistory.isEnabled = prefs.isLoggedIn
+        binding.btnLogout.visibility = if (prefs.isLoggedIn) View.VISIBLE else View.GONE
+    }
+
+    private fun showHistory() {
+        val active = prefs.session() ?: return
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val history = TripCacheRepository(requireContext(),active.scope).history()
+                if (_binding == null || !prefs.isCurrent(active)) return@launch
+                if (history.isEmpty()) { toast("此账号暂无本机历史"); return@launch }
+                val labels = history.map { "V${it.versionNo} · ${it.spots.size} 站${if (it.versionId == execution?.versionId) " · 正在执行" else ""}\n创建于 ${TimeFormat.isoToLocalDateTime(it.createdAt)}（上海）" }.toTypedArray()
+                AlertDialog.Builder(requireContext()).setTitle("本机历史 · 各版本进度独立保留")
+                    .setItems(labels) { _, index -> selectAndEnter(active,history[index]) }
+                    .setNegativeButton("取消",null).show()
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { if (_binding != null) toast("本机历史读取失败，请重试") }
+        }
     }
 
     private fun enterExecution() {

@@ -25,6 +25,7 @@ import type {
   ChatMessage,
   ConditionView,
   Itinerary,
+  Preference,
   RecomputeResult,
   SaveResult,
   TripDetail,
@@ -55,12 +56,18 @@ interface AppContextValue {
   attractionName: (id: string) => string;
   // —— 条件 / 对话 ——
   condition: ConditionView | null;
+  conditionError: string | null;
+  versionsError: string | null;
   messages: ChatMessage[];
   // —— 规划 ——
   itinerary: Itinerary | null;
   lastChanges: string[] | null;
+  previousPlan: Itinerary | null;
+  canUndo: boolean;
   // —— 行程版本 ——
   savedTrip: TripDetail | null;
+  savedReceipt: SaveResult | null;
+  planDirty: boolean;
   latestTrip: TripDetail | null;
   versions: TripVersion[];
   // —— UI ——
@@ -69,6 +76,7 @@ interface AppContextValue {
   sending: boolean;
   error: string | null;
   notice: string | null;
+  noticeSeverity: 'success' | 'info' | 'warning';
   /** 是否发生乐观锁版本冲突（保存 4001）。 */
   versionConflict: boolean;
   clearVersionConflict: () => void;
@@ -78,10 +86,12 @@ interface AppContextValue {
   bootstrap: () => Promise<void>;
   refreshCondition: () => Promise<void>;
   sendMessage: (text: string) => Promise<boolean>;
+  cancelDialog: () => void;
   saveField: (field: string, value: unknown) => Promise<boolean>;
   confirmCondition: () => Promise<void>;
   generate: () => Promise<void>;
   recompute: (overrides: apiEndpoints.RecomputeOverrides) => Promise<boolean>;
+  undoRecompute: () => Promise<boolean>;
   persistTrip: (expectedVersionNo?: number) => Promise<SaveResult | null>;
   loadLatest: () => Promise<void>;
   loadVersions: () => Promise<void>;
@@ -107,6 +117,30 @@ function repliesToMessages(messages: string[], tone?: ChatMessage['tone']): Chat
   }));
 }
 
+/** Compare planning meaning, not storage timestamps or confirmation display metadata. */
+function planningConditionKey(pref: Preference): string {
+  const keys = ['prefId', 'userId', 'status', 'tripDate', 'departTime', 'durationLimit', 'origin', 'destination', 'budgetScope', 'budgetAmount', 'partySize', 'walkLimit', 'petNeed'] as const;
+  const unresolved = (pref as Preference & { unresolvedPlaces?: { mustVisit?: string[]; avoidVisit?: string[] } }).unresolvedPlaces;
+  const sorted = (items: string[] = []) => [...new Set(items)].sort();
+  return JSON.stringify([
+    ...keys.map(key => pref[key] ?? null), sorted(pref.mustVisit), sorted(pref.avoidVisit),
+    sorted(pref.allowedModes ?? ['WALK', 'BIKE', 'BUS']), sorted(unresolved?.mustVisit), sorted(unresolved?.avoidVisit),
+  ]);
+}
+
+/** Older servers omit afterPreference; only these requested selection changes are expected. */
+function adjustedPreference(pref: Preference, overrides: apiEndpoints.RecomputeOverrides): Preference {
+  const addMust = [...(overrides.addMust ?? [])], addAvoid = [...(overrides.addAvoid ?? [])];
+  const removeMust = [...(overrides.removeMust ?? [])], removeAvoid = [...(overrides.removeAvoid ?? [])];
+  if (overrides.replace) {
+    addAvoid.push(overrides.replace.fromAttractionId); removeMust.push(overrides.replace.fromAttractionId);
+    addMust.push(overrides.replace.toAttractionId); removeAvoid.push(overrides.replace.toAttractionId);
+  }
+  const mustVisit = [...new Set([...pref.mustVisit.filter(id => !removeMust.includes(id)), ...addMust])].filter(id => !addAvoid.includes(id));
+  const avoidVisit = [...new Set([...pref.avoidVisit, ...addAvoid])].filter(id => !removeAvoid.includes(id) && !mustVisit.includes(id));
+  return { ...pref, mustVisit, avoidVisit };
+}
+
 /** 全局状态 Provider。 */
 export function AppProvider({ children }: { children: ReactNode }) {
   const [backend, setBackend] = useState<BackendStatus>('unknown');
@@ -119,10 +153,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const [attractions, setAttractions] = useState<Attraction[]>([]);
   const [condition, setCondition] = useState<ConditionView | null>(null);
+  const [conditionError, setConditionError] = useState<string | null>(null);
+  const [versionsError, setVersionsError] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [itinerary, setItinerary] = useState<Itinerary | null>(null);
   const [lastChanges, setLastChanges] = useState<string[] | null>(null);
+  const [previousPlan, setPreviousPlan] = useState<Itinerary | null>(null);
+  const [undoToken, setUndoToken] = useState<string | null>(null);
   const [savedTrip, setSavedTrip] = useState<TripDetail | null>(null);
+  const [savedReceipt, setSavedReceipt] = useState<SaveResult | null>(null);
+  const [planDirty, setPlanDirty] = useState(false);
   const [latestTrip, setLatestTrip] = useState<TripDetail | null>(null);
   const [versions, setVersions] = useState<TripVersion[]>([]);
 
@@ -130,27 +170,46 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [sending, setSending] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [noticeSeverity, setNoticeSeverity] = useState<'success' | 'info' | 'warning'>('info');
   const [versionConflict, setVersionConflict] = useState<boolean>(false);
 
   /** 景点 ID → 名称（含缓存）。 */
   const attractionMapRef = useRef<Map<string, Attraction>>(new Map());
   const sessionEpoch = useRef(0);
   const pendingRequests = useRef(0);
+  const dialogRequest = useRef<{ epoch: number; controller: AbortController } | null>(null);
+  const conditionRevision = useRef(0);
+  const conditionRead = useRef(0);
+  const currentCondition = useRef<ConditionView | null>(null);
+  const planConditionKey = useRef<string | null>(null);
+  const undoPreference = useRef<Preference | null>(null);
 
   const isCurrentSession = useCallback((epoch: number) => epoch === sessionEpoch.current, []);
 
   /** 换号或退出时同时作废在途请求，防止旧账号的异步结果写回。 */
   const resetSession = useCallback((nextToken: string | null = null) => {
     sessionEpoch.current += 1;
+    conditionRevision.current += 1;
+    currentCondition.current = null;
+    planConditionKey.current = null;
+    undoPreference.current = null;
+    dialogRequest.current?.controller.abort();
+    dialogRequest.current = null;
     pendingRequests.current = 0;
     setToken(nextToken);
     setTokenState(nextToken);
     setUser(null);
     setCondition(null);
+    setConditionError(null);
+    setVersionsError(null);
     setMessages([]);
     setItinerary(null);
     setLastChanges(null);
+    setPreviousPlan(null);
+    setUndoToken(null);
     setSavedTrip(null);
+    setSavedReceipt(null);
+    setPlanDirty(false);
     setLatestTrip(null);
     setVersions([]);
     setBusy(false);
@@ -174,10 +233,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [isCurrentSession]);
 
   const invalidatePlan = useCallback(() => {
+    planConditionKey.current = null;
+    undoPreference.current = null;
     setItinerary(null);
     setLastChanges(null);
+    setPreviousPlan(null);
+    setUndoToken(null);
     setVersionConflict(false);
+    setSavedReceipt(null);
+    setPlanDirty(false);
   }, []);
+
+  const acceptCondition = useCallback((view: ConditionView) => {
+    if (planConditionKey.current && planConditionKey.current !== planningConditionKey(view.preference)) {
+      invalidatePlan();
+      setNotice('出行条件已变化，旧方案已失效，请确认条件后重新生成。');
+      setNoticeSeverity('info');
+    }
+    conditionRevision.current += 1;
+    currentCondition.current = view;
+    setCondition(view);
+    setConditionError(null);
+  }, [invalidatePlan]);
 
   const attractionName = useCallback((id: string): string => {
     return attractionMapRef.current.get(id)?.name ?? id;
@@ -255,11 +332,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  /** 刷新条件视图。 */
-  const refreshCondition = useCallback(async () => {
-    const view = await run(() => apiEndpoints.getCondition());
-    if (view) setCondition(view);
-  }, [run]);
+  /** A read belongs to one local revision; newer reads or mutations supersede it. */
+  const readCondition = useCallback(async (): Promise<ConditionView | null> => {
+    const epoch = beginRequest(), revision = conditionRevision.current, request = ++conditionRead.current;
+    const current = () => isCurrentSession(epoch) && revision === conditionRevision.current && request === conditionRead.current;
+    setError(null);
+    try {
+      const view = await apiEndpoints.getCondition();
+      if (!current()) return null;
+      acceptCondition(view);
+      return view;
+    } catch (err) {
+      if (current()) {
+        handleError(err);
+        if (isCurrentSession(epoch)) setConditionError('出行条件加载失败，请重试。');
+      }
+      return null;
+    } finally { finishRequest(epoch); }
+  }, [beginRequest, finishRequest, isCurrentSession, acceptCondition, handleError]);
+
+  const refreshCondition = useCallback(async () => { await readCondition(); }, [readCondition]);
 
   /** 初始化：健康检查 + 字典 + （登录后）条件/最新行程。 */
   const bootstrap = useCallback(async () => {
@@ -313,6 +405,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setUser(me);
       setAuthOpen(false);
       setNotice('登录成功');
+      setNoticeSeverity('success');
       await refreshCondition();
       if (!isCurrentSession(epoch)) return;
       try {
@@ -347,6 +440,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setUser(me);
       setAuthOpen(false);
       setNotice('注册成功，已自动登录');
+      setNoticeSeverity('success');
       await refreshCondition();
     },
     [run, refreshCondition, resetSession, isCurrentSession]
@@ -373,50 +467,76 @@ export function AppProvider({ children }: { children: ReactNode }) {
   /** 发送一条对话消息。 */
   const sendMessage = useCallback(
     async (text: string) => {
-      const epoch = sessionEpoch.current;
       const trimmed = text.trim();
-      if (!trimmed || !getToken()) return false;
+      if (!trimmed || !getToken() || dialogRequest.current) return false;
+      conditionRevision.current += 1;
+      const epoch = beginRequest();
+      const request = { epoch, controller: new AbortController() };
+      dialogRequest.current = request;
+      const current = () => isCurrentSession(epoch) && dialogRequest.current === request;
+      setError(null);
       setMessages((prev) => [
         ...prev,
         { id: newId(), role: 'user', text: trimmed, at: new Date().toISOString() },
       ]);
       setSending(true);
       try {
-        const reply = await run(() => apiEndpoints.sendDialogMessage(trimmed));
-        if (!reply) return false;
+        const reply = await apiEndpoints.sendDialogMessage(trimmed, { signal: request.controller.signal });
+        if (!current()) return false;
         invalidatePlan();
-        setCondition({ preference: reply.preference, missing: reply.missing, conflicts: reply.conflicts });
+        acceptCondition({ preference: reply.preference, missing: reply.missing, conflicts: reply.conflicts });
         const tone: ChatMessage['tone'] = reply.conflicts.length > 0 ? 'conflict' : 'normal';
         setMessages((prev) => [...prev, ...repliesToMessages(reply.messages, tone)]);
         return true;
+      } catch (err) {
+        if (current()) handleError(err);
+        return false;
       } finally {
-        if (isCurrentSession(epoch)) setSending(false);
+        if (current()) {
+          dialogRequest.current = null;
+          setSending(false);
+          finishRequest(epoch);
+        }
       }
     },
-    [run, invalidatePlan, isCurrentSession]
+    [beginRequest, finishRequest, handleError, invalidatePlan, isCurrentSession, acceptCondition]
   );
+
+  const cancelDialog = useCallback(() => {
+    const request = dialogRequest.current;
+    if (!request) return;
+    dialogRequest.current = null;
+    request.controller.abort();
+    setSending(false);
+    finishRequest(request.epoch);
+    setNotice('已停止等待，输入已保留。服务端可能仍在处理，请刷新条件后再继续。');
+    setNoticeSeverity('info');
+  }, [finishRequest]);
 
   /** 字段级编辑（条件卡片）。 */
   const saveField = useCallback(
     async (field: string, value: unknown) => {
+      conditionRevision.current += 1;
       const view = await run(() => apiEndpoints.editDialogField(field, value));
       if (!view) return false;
       invalidatePlan();
-      setCondition({ preference: view.preference, missing: view.missing, conflicts: view.conflicts });
+      acceptCondition({ preference: view.preference, missing: view.missing, conflicts: view.conflicts });
       setMessages((prev) => [...prev, ...repliesToMessages(view.messages)]);
       return true;
     },
-    [run, invalidatePlan]
+    [run, invalidatePlan, acceptCondition]
   );
 
   /** 确认条件。 */
   const confirmCondition = useCallback(async () => {
+    conditionRevision.current += 1;
     const view = await run(() => apiEndpoints.confirmCondition());
     if (!view) return;
-    setCondition(view);
+    acceptCondition(view);
     pushAssistant('✅ 条件已确认，可生成行程。', 'success');
     setNotice('条件已确认');
-  }, [run, pushAssistant]);
+    setNoticeSeverity('success');
+  }, [run, pushAssistant, acceptCondition]);
 
   /** 生成行程。 */
   const generate = useCallback(async () => {
@@ -425,11 +545,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
       return;
     }
     const epoch = beginRequest();
+    const revision = conditionRevision.current;
     setError(null);
     try {
       const result = await apiEndpoints.generateItinerary();
-      if (!isCurrentSession(epoch)) return;
+      if (!isCurrentSession(epoch) || revision !== conditionRevision.current) return;
+      planConditionKey.current = planningConditionKey(condition.preference);
+      undoPreference.current = null;
       setItinerary(result);
+      setPreviousPlan(null);
+      setUndoToken(null);
+      setSavedReceipt(null);
+      setPlanDirty(true);
+      setNoticeSeverity(result.status === 'OK' && !result.estimated && !result.warnings.length && !result.validation.uncertainties?.length ? 'success' : 'warning');
       setLastChanges(null);
       if (result.status === 'OK') {
         setNotice('行程已生成');
@@ -439,12 +567,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setNotice('暂无可行行程，请参考下方「调整建议」修改条件');
       }
     } catch (err) {
-      if (!isCurrentSession(epoch)) return;
+      if (!isCurrentSession(epoch) || revision !== conditionRevision.current) return;
       // 规划类业务码（3001/3002/3003）在非 0 时仍携带行程载荷：必须渲染，
       // 而不是退化为一句错误提示（无解原因 / warnings / 调整建议都在这份载荷里）。
       if (isPlanPayloadError(err)) {
         const payload = err.data as Itinerary;
+        planConditionKey.current = planningConditionKey(condition.preference);
+        undoPreference.current = null;
         setItinerary(payload);
+        setPreviousPlan(null);
+        setUndoToken(null);
+        setSavedReceipt(null);
+        setPlanDirty(true);
+        setNoticeSeverity('warning');
         setLastChanges(null);
         const noFeasible = err.code === ErrorCode.NO_FEASIBLE_PLAN;
         setNotice(
@@ -470,27 +605,52 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return false;
       }
       const epoch = beginRequest();
+      conditionRevision.current += 1;
       setError(null);
       try {
-        const result = await apiEndpoints.recomputeItinerary(overrides);
+        const result = await apiEndpoints.recomputeItinerary({ ...overrides, baseActivities: itinerary?.activities, basePreference: condition.preference, destinationLegMode: itinerary?.legs?.[itinerary.legs.length - 1]?.mode });
         if (!isCurrentSession(epoch)) return false;
+        planConditionKey.current = planningConditionKey(result.afterPreference ?? adjustedPreference(condition.preference, overrides));
+        undoPreference.current = result.beforePreference ?? condition.preference;
         setItinerary(result.after);
+        setPreviousPlan(itinerary ?? result.before);
+        setUndoToken(result.undoToken ?? null);
+        setSavedReceipt(null);
+        setPlanDirty(true);
+        setNoticeSeverity(result.after.status === 'OK' && !result.after.estimated && !result.after.warnings.length && !result.after.validation.uncertainties?.length ? 'success' : 'warning');
         setLastChanges(result.changes);
         setNotice(`已重算：${result.changes.join('；') || '无变化'}`);
-        await refreshCondition();
-        return isCurrentSession(epoch);
+        if (result.afterPreference) acceptCondition({ preference: result.afterPreference, missing: [], conflicts: [] });
+        else {
+          const refreshed = await readCondition();
+          if (!isCurrentSession(epoch)) return false;
+          if (!refreshed && planConditionKey.current !== (currentCondition.current ? planningConditionKey(currentCondition.current.preference) : null)) invalidatePlan();
+        }
+        return isCurrentSession(epoch) && planConditionKey.current !== null;
       } catch (err) {
         if (!isCurrentSession(epoch)) return false;
         // 重算后可能变为无解（3001）——载荷仍是 RecomputeResult（before/after/changes）。
         if (isPlanPayloadError(err)) {
           const payload = err.data as RecomputeResult;
+          planConditionKey.current = planningConditionKey(payload.afterPreference ?? adjustedPreference(condition.preference, overrides));
+          undoPreference.current = payload.beforePreference ?? condition.preference;
           setItinerary(payload.after);
+          setPreviousPlan(itinerary ?? payload.before);
+          setUndoToken(payload.undoToken ?? null);
+          setSavedReceipt(null);
+          setPlanDirty(true);
+          setNoticeSeverity('warning');
           setLastChanges(payload.changes);
           setNotice(err.code === ErrorCode.SOLVE_TIMEOUT_WITH_CANDIDATE
             ? '重算已返回通过校验的候选（未找到更优解）'
             : `重算后暂无可行行程：${payload.changes.join('；') || '请参考调整建议'}`);
-          await refreshCondition();
-          return isCurrentSession(epoch);
+          if (payload.afterPreference) acceptCondition({ preference: payload.afterPreference, missing: [], conflicts: [] });
+          else {
+            const refreshed = await readCondition();
+            if (!isCurrentSession(epoch)) return false;
+            if (!refreshed && planConditionKey.current !== (currentCondition.current ? planningConditionKey(currentCondition.current.preference) : null)) invalidatePlan();
+          }
+          return isCurrentSession(epoch) && planConditionKey.current !== null;
         } else {
           handleError(err);
           return false;
@@ -499,8 +659,42 @@ export function AppProvider({ children }: { children: ReactNode }) {
         finishRequest(epoch);
       }
     },
-    [condition, beginRequest, finishRequest, isCurrentSession, handleError, refreshCondition]
+    [condition, itinerary, beginRequest, finishRequest, isCurrentSession, handleError, readCondition, acceptCondition, invalidatePlan]
   );
+
+  const undoRecompute = useCallback(async () => {
+    if (!undoToken || !condition || !getToken()) return false;
+    const epoch = beginRequest();
+    conditionRevision.current += 1;
+    const restoredPreference = undoPreference.current;
+    setError(null);
+    try {
+      const result = await apiEndpoints.undoRecompute({ undoToken, basePreference: condition.preference });
+      if (!isCurrentSession(epoch)) return false;
+      planConditionKey.current = result.afterPreference || restoredPreference ? planningConditionKey(result.afterPreference ?? restoredPreference!) : null;
+      undoPreference.current = null;
+      setItinerary(result.after);
+      setPreviousPlan(null);
+      setUndoToken(null);
+      setLastChanges(result.changes);
+      setSavedReceipt(null);
+      setPlanDirty(true);
+      if (result.afterPreference) acceptCondition({ preference: result.afterPreference, missing: [], conflicts: [] });
+      else {
+        const refreshed = await readCondition();
+        if (!isCurrentSession(epoch)) return false;
+        if (!refreshed && planConditionKey.current !== (currentCondition.current ? planningConditionKey(currentCondition.current.preference) : null)) invalidatePlan();
+      }
+      if (!isCurrentSession(epoch)) return false;
+      if (planConditionKey.current === null) { invalidatePlan(); return false; }
+      setNotice('已撤销上次调整，路线已重新核算；当前方案未保存。');
+      setNoticeSeverity(result.after.estimated || result.after.warnings.length || result.after.validation.uncertainties?.length || !result.after.validation.passed ? 'warning' : 'info');
+      return true;
+    } catch (err) {
+      if (isCurrentSession(epoch)) handleError(err);
+      return false;
+    } finally { finishRequest(epoch); }
+  }, [undoToken, condition, beginRequest, finishRequest, isCurrentSession, handleError, readCondition, acceptCondition, invalidatePlan]);
 
   /** 保存为新版本（乐观锁冲突不静默覆盖，交由 UI 选择）。 */
   const persistTrip = useCallback(
@@ -525,6 +719,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const result = await apiEndpoints.saveTrip(payload);
         if (!isCurrentSession(epoch)) return null;
         setVersionConflict(false);
+        setSavedReceipt(result);
+        setPlanDirty(false);
+        setNoticeSeverity(result.warnings?.length ? 'warning' : 'success');
         const savedMessage = result.created ? `已保存为 V${result.versionNo}` : `内容无变化，仍为 V${result.versionNo}`;
         setNotice([savedMessage, ...(result.warnings ?? [])].join('；'));
         // 保存后刷新「已保存安排」「最新查询结果」与版本列表
@@ -564,25 +761,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   /** 读取最新行程（GET /trips/latest）。 */
   const loadLatest = useCallback(async () => {
-    const detail = await run(() => apiEndpoints.getLatestTrip());
+    const detail = await run(() => apiEndpoints.getLatestTrip(true));
     if (detail) {
       setLatestTrip(detail);
       setNotice(`已加载最新查询结果 V${detail.version.versionNo}`);
+      setNoticeSeverity(detail.onlineStatus === 'unavailable' ? 'warning' : 'info');
     }
   }, [run]);
 
   /** 读取版本列表。 */
   const loadVersions = useCallback(async () => {
+    const epoch = sessionEpoch.current;
     const list = await run(() => apiEndpoints.listTrips());
-    if (list) setVersions(list.items);
-  }, [run]);
+    if (!isCurrentSession(epoch)) return;
+    if (list) { setVersions(list.items); setVersionsError(null); }
+    else setVersionsError('版本列表加载失败，请重试。');
+  }, [run, isCurrentSession]);
 
   /** 按版本 ID 读取详情。 */
   const loadTripById = useCallback(
     async (versionId: string): Promise<TripDetail> => {
       const epoch = sessionEpoch.current;
       try {
-        const detail = await apiEndpoints.getTripById(versionId);
+        const detail = await apiEndpoints.getTripById(versionId, true);
         if (!isCurrentSession(epoch)) throw new Error('会话已变化，请重新选择行程');
         return detail;
       } catch (err) {
@@ -609,16 +810,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
       attractions,
       attractionName,
       condition,
+      conditionError,
+      versionsError,
       messages,
       itinerary,
       lastChanges,
+      previousPlan,
+      canUndo: Boolean(undoToken),
       savedTrip,
+      savedReceipt,
+      planDirty,
       latestTrip,
       versions,
       busy,
       sending,
       error,
       notice,
+      noticeSeverity,
       versionConflict,
       clearVersionConflict: () => setVersionConflict(false),
       clearError: () => setError(null),
@@ -626,10 +834,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       bootstrap,
       refreshCondition,
       sendMessage,
+      cancelDialog,
       saveField,
       confirmCondition,
       generate,
       recompute,
+      undoRecompute,
       persistTrip,
       loadLatest,
       loadVersions,
@@ -649,24 +859,33 @@ export function AppProvider({ children }: { children: ReactNode }) {
       attractions,
       attractionName,
       condition,
+      conditionError,
+      versionsError,
       messages,
       itinerary,
       lastChanges,
+      previousPlan,
+      undoToken,
       savedTrip,
+      savedReceipt,
+      planDirty,
       latestTrip,
       versions,
       busy,
       sending,
       error,
       notice,
+      noticeSeverity,
       versionConflict,
       bootstrap,
       refreshCondition,
       sendMessage,
+      cancelDialog,
       saveField,
       confirmCondition,
       generate,
       recompute,
+      undoRecompute,
       persistTrip,
       loadLatest,
       loadVersions,

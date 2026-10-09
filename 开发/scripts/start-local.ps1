@@ -11,6 +11,7 @@ if (-not (Test-Path -LiteralPath $NodePath -PathType Leaf)) {throw 'Select an ex
 $previousTemp=$env:TEMP
 $previousTmp=$env:TMP
 $previousCompileCache=$env:NODE_DISABLE_COMPILE_CACHE
+$serviceExitCode=0
 try {
   $env:TEMP=$temporary
   $env:TMP=$temporary
@@ -21,11 +22,13 @@ try {
     & $NodePath 'dist/app.js'
   } else {
     Write-Output 'Web planning: http://localhost:5173 (start the backend in a separate terminal first)'
-    & $NodePath 'node_modules/vite/bin/vite.js' '--host' '127.0.0.1'
+    & $NodePath 'node_modules/vite/bin/vite.js' '--host' '127.0.0.1' '--strictPort'
   }
+  $serviceExitCode=$LASTEXITCODE
 } finally {
   Pop-Location
   $env:TEMP=$previousTemp
   $env:TMP=$previousTmp
   $env:NODE_DISABLE_COMPILE_CACHE=$previousCompileCache
 }
+exit $serviceExitCode

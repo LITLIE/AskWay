@@ -10,6 +10,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import android.widget.TextView
+import android.widget.ScrollView
+import android.provider.Settings
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -20,6 +23,8 @@ import com.askway.app.R
 import com.askway.app.AskWayApp
 import com.askway.app.data.AppPrefs
 import com.askway.app.data.SessionContext
+import com.askway.app.data.ApiClient
+import com.askway.app.data.ApiResult
 import com.askway.app.data.dto.RoutePointDto
 import com.askway.app.data.dto.CoordinateDto
 import com.askway.app.data.local.TripCacheRepository
@@ -73,6 +78,7 @@ class TripDetailFragment : Fragment() {
     private var session: SessionContext? = null
     private var progressLoaded = false
     private val pendingPlayed = mutableSetOf<String>()
+    private var primarySpot: Spot? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -108,6 +114,7 @@ class TripDetailFragment : Fragment() {
         binding.btnPlayPause.isEnabled = false
         binding.btnManualSelect.isEnabled = false
         binding.btnManualArrive.isEnabled = false
+        binding.btnPrimary.isEnabled = false
         if (active == null) { activity?.supportFragmentManager?.popBackStack(); return }
         TripSession.activate(active.scope.key)
         viewLifecycleOwner.lifecycleScope.launch {
@@ -189,23 +196,21 @@ class TripDetailFragment : Fragment() {
             snapshot.status,
             snapshot.spots.size
         )
-        binding.tvDetailSummary.text = (if (snapshot.offline && !snapshot.hasOwnedRouteEstimate) {
-            "本地执行安排 · 在线路线估计不可用；位置、活动和进度可继续使用"
-        } else if (snapshot.offline) {
+        binding.tvDetailSummary.text = (if (!snapshot.routeEstimatesAvailable) {
+            "已保存活动选择 · 路线时间、距离和交通票价待在线查询"
+        } else {
             "已保存自有估算 · ${snapshot.summary.totalMinutes} 分钟 · 估计 ${snapshot.summary.totalFee} 元 · 步行 ${snapshot.summary.walkMeters} 米"
-        } else getString(
-            R.string.detail_summary,
-            snapshot.summary.totalMinutes,
-            snapshot.summary.totalFee,
-            snapshot.summary.walkMeters
-        )) + (snapshot.origin?.let { "\n起点：${it.name}" }.orEmpty()) +
+        }) + (snapshot.liveJourney?.let { "\n本次在线参考 · ${it.summary.totalMinutes} 分钟 · 估计 ${it.summary.totalFee} 元 · 步行 ${it.summary.walkMeters} 米" }.orEmpty()) +
+            (snapshot.liveJourney?.queriedAt?.let { "\n路线查询（上海）：${TimeFormat.isoToLocalDateTime(it)}" }.orEmpty()) +
+            (if (snapshot.onlineStatus == "unavailable") "\n在线路线暂不可用，已保存活动继续保留" else "") +
+            (snapshot.origin?.let { "\n起点：${it.name}" }.orEmpty()) +
             (snapshot.destination?.let { "\n终点：${it.name}" } ?: "\n历史安排未保存终点") +
-            (if (snapshot.routeEstimatesAvailable) snapshot.legs.lastOrNull()?.let {
+            (if (snapshot.displayRouteAvailable) snapshot.displayLegs.lastOrNull()?.let {
                 "\n末段：${it.from.name} → ${it.to.name}，约 ${(it.seconds + 59) / 60} 分钟"
             }.orEmpty() else "") +
-            (if (snapshot.warnings.isNotEmpty()) "\n待核实 ${snapshot.warnings.size} 项，请查看完整提示" else "")
-        binding.btnWarnings.visibility = if (snapshot.warnings.isNotEmpty()) View.VISIBLE else View.GONE
-        binding.btnWarnings.text = "查看全部核实提示（${snapshot.warnings.size} 项）"
+            (if (snapshot.displayWarnings.isNotEmpty()) "\n待核实 ${snapshot.displayWarnings.size} 项，请查看完整提示" else "")
+        binding.btnWarnings.visibility = if (snapshot.displayWarnings.isNotEmpty()) View.VISIBLE else View.GONE
+        binding.btnWarnings.text = "查看全部核实提示（${snapshot.displayWarnings.size} 项）"
     }
 
     private fun setupSteps() {
@@ -217,12 +222,14 @@ class TripDetailFragment : Fragment() {
             override fun onPlay(spot: Spot) {
                 playSpot(spot, manual = true)
             }
+            override fun onComplete(spot: Spot) { markCompleted(spot) }
         })
         binding.rvSteps.layoutManager = LinearLayoutManager(requireContext())
         binding.rvSteps.adapter = adapter
         binding.rvSteps.isNestedScrollingEnabled = false
-        adapter.timeZone = snapshot?.timeZone
-        adapter.routeEstimatesAvailable = snapshot?.routeEstimatesAvailable == true
+        adapter.timeZone = snapshot?.displayTimeZone
+        adapter.routeEstimatesAvailable = snapshot?.displayRouteAvailable == true
+        adapter.legs = snapshot?.displayLegs.orEmpty()
     }
 
     private fun observeProgress() {
@@ -244,10 +251,11 @@ class TripDetailFragment : Fragment() {
                 progressRepository.progress.collect { map ->
                     val arrived = map.filterValues { it.arrived }.keys
                     val played = map.filterValues { it.played }.keys
+                    val completed = map.filterValues { it.completed }.keys
                     pendingPlayed.removeAll(played)
-                    adapter.submit(snapshot.spots, arrived, played)
-                    binding.tvProgress.text =
-                        getString(R.string.detail_progress, arrived.size, snapshot.spots.size)
+                    adapter.submit(this@TripDetailFragment.snapshot?.displaySpots.orEmpty(), arrived, played, completed)
+                    binding.tvProgress.text = "已到达 ${arrived.size} / ${snapshot.spots.size} · 已完成 ${completed.size} / ${snapshot.spots.size}"
+                    updatePrimary()
                 }
             }
         }
@@ -259,11 +267,12 @@ class TripDetailFragment : Fragment() {
         val active = session ?: return
         if (!prefs.isCurrent(active)) return
         val repository = progressRepository
+        val arrived = repository.progress.value[spot.activityId]?.arrived != true
         (requireContext().applicationContext as AskWayApp).localWriteScope.launch {
             try {
-                repository.markArrived(selected.versionId,spot.activityId,true)
+                repository.markArrived(selected.versionId,spot.activityId,arrived)
                 withContext(Dispatchers.Main) {
-                    if (_binding != null && prefs.isCurrent(active)) toast("已记录到达：${spot.name}")
+                    if (_binding != null && prefs.isCurrent(active)) toast(if (arrived) "已到达，游览中：${spot.name}" else "已撤销到达：${spot.name}")
                 }
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) {
@@ -272,6 +281,36 @@ class TripDetailFragment : Fragment() {
                 }
             }
         }
+    }
+
+    private fun markCompleted(spot: Spot) {
+        if (!progressLoaded) return
+        val selected = snapshot ?: return
+        val active = session ?: return
+        if (!prefs.isCurrent(active)) return
+        val repository = progressRepository
+        val completed = repository.progress.value[spot.activityId]?.completed != true
+        (requireContext().applicationContext as AskWayApp).localWriteScope.launch {
+            try { repository.markCompleted(selected.versionId,spot.activityId,completed) }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { withContext(Dispatchers.Main) { if (_binding != null && prefs.isCurrent(active)) toast("完成进度保存失败，请重试") } }
+        }
+    }
+
+    private fun updatePrimary() {
+        val selected = snapshot ?: return
+        val state = progressRepository.progress.value
+        val completed = state.filterValues { it.completed }.keys
+        primarySpot = ExecutionStops.current(selected.displaySpots,completed)
+        val next = ExecutionStops.next(selected.displaySpots,completed)
+        val current = primarySpot
+        binding.tvCurrentStop.text = current?.let {
+            "当前：${it.name} · ${if (state[it.activityId]?.arrived == true) "游览中" else "待到达"}" +
+                (next?.let { n -> "\n下一站：${n.name}" } ?: "\n随后前往终点")
+        } ?: "景点已全部完成，可前往终点"
+        binding.btnPrimary.text = current?.let { if (state[it.activityId]?.arrived == true) "完成当前游览" else "我已到达当前站" } ?: "导航到终点"
+        binding.btnPrimary.isEnabled = progressLoaded
+        binding.btnNavigate.text = current?.let { "导航到 ${it.name}" } ?: "导航到终点"
     }
 
     // ---------------- 地图 ----------------
@@ -333,9 +372,8 @@ class TripDetailFragment : Fragment() {
     }
 
     private fun renderMap(lat: Double, lng: Double) {
-        val snapshot = snapshot ?: return
-        amapView?.renderSpots(snapshot.mapSpots, lat to lng)
-        simpleMap?.setSpots(snapshot.mapSpots)
+        if (snapshot == null) return
+        amapView?.updateLocation(lat, lng)
         simpleMap?.setCurrentLocation(lat, lng)
     }
 
@@ -349,8 +387,36 @@ class TripDetailFragment : Fragment() {
         binding.btnManualSelect.setOnClickListener { showSpotPicker() }
         binding.btnManualArrive.setOnClickListener { showArrivePicker() }
         binding.btnNavigate.setOnClickListener { navigateNext() }
+        binding.btnPrimary.setOnClickListener {
+            val current = primarySpot
+            if (current == null) navigateNext()
+            else if (progressRepository.progress.value[current.activityId]?.arrived == true) markCompleted(current)
+            else markArrived(current)
+        }
+        binding.btnGuideText.setOnClickListener {
+            val current = currentSpot ?: primarySpot ?: snapshot?.spots?.firstOrNull()
+            showFullText(current?.name ?: "讲解全文",current?.guideText?.takeIf { it.isNotBlank() } ?: "此景点暂无讲解文本")
+        }
+        binding.btnRouteDetails.setOnClickListener {
+            val selected = snapshot ?: return@setOnClickListener
+            showFullText("全程路线详情",RouteDetails.describe(selected))
+        }
+        binding.btnAllSteps.setOnClickListener {
+            val visible = binding.rvSteps.visibility != View.VISIBLE
+            binding.rvSteps.visibility = if (visible) View.VISIBLE else View.GONE
+            binding.btnAllSteps.text = if (visible) "收起全部站点" else "展开全部站点与撤销操作"
+        }
+        binding.btnRefreshRoute.setOnClickListener { refreshOnlineRoute() }
+        binding.btnLocationSettings.setOnClickListener {
+            try { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:${requireContext().packageName}"))) }
+            catch (_: ActivityNotFoundException) { toast("无法打开应用设置，请手动打开系统设置") }
+        }
+        binding.btnLocationService.setOnClickListener {
+            try { startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
+            catch (_: ActivityNotFoundException) { toast("无法打开定位设置，请手动打开系统设置") }
+        }
         binding.btnWarnings.setOnClickListener {
-            snapshot?.let { WarningsDialog.show(requireContext(),it.warnings) }
+            snapshot?.let { WarningsDialog.show(requireContext(),it.displayWarnings) }
         }
         binding.btnMapOnline.setOnClickListener {
             if (prefs.onlineMapConsent) {
@@ -382,7 +448,7 @@ class TripDetailFragment : Fragment() {
             audioPlayer.isPlaying -> audioPlayer.pause()
             audioPlayer.currentState == AudioPlayer.State.PAUSED -> audioPlayer.resume()
             else -> {
-                val spot = currentSpot ?: snapshot.spots.firstOrNull()
+                val spot = currentSpot ?: primarySpot ?: snapshot.spots.firstOrNull()
                 if (spot != null) {
                     playSpot(spot, manual = true)
                 } else {
@@ -482,7 +548,7 @@ class TripDetailFragment : Fragment() {
         }
         tracking = true
         binding.btnTrack.text = getString(R.string.detail_stop_tracking)
-        binding.tvTrackStatus.text = getString(R.string.detail_track_started)
+        binding.tvTrackStatus.text = if (PermissionHelper.hasPreciseLocation(requireContext())) "精确定位已开启，等待新鲜位置" else "仅获大致位置；自动讲解需精确定位，可在应用设置中开启"
         binding.tvFallback.visibility = View.GONE
         locationManager.start(locationCallback)
     }
@@ -511,7 +577,8 @@ class TripDetailFragment : Fragment() {
                 lat, lng, fix.accuracyMeters.toInt()
             )
             renderMap(lat, lng)
-            evaluateTrigger(lat, lng)
+            if (PermissionHelper.hasPreciseLocation(requireContext())) evaluateTrigger(lat, lng)
+            else { triggerEngine.reset(); binding.tvTriggerStatus.text = "大致定位仅显示位置；可手动播放，开启精确定位后自动讲解" }
         }
 
         override fun onFailure(reason: String) {
@@ -524,7 +591,8 @@ class TripDetailFragment : Fragment() {
     private fun evaluateTrigger(lat: Double, lng: Double) {
         if (audioPlayer.isBusy) { triggerEngine.reset(); return }
         val snapshot = snapshot ?: return
-        val targets = snapshot.spotsWithCoordinate.map {
+        val completedIds = progressRepository.progress.value.filterValues { it.completed }.keys
+        val targets = snapshot.spotsWithCoordinate.filter { it.activityId !in completedIds }.map {
             TriggerEngine.Target(
                 activityId = it.activityId,
                 name = it.name,
@@ -611,11 +679,12 @@ class TripDetailFragment : Fragment() {
     private fun navigateNext() {
         val selected = snapshot ?: return
         if (!progressLoaded) return
-        val arrived = progressRepository.progress.value.filterValues { it.arrived }.keys
-        val next = selected.spots.firstOrNull { it.activityId !in arrived && it.hasCoordinate }
+        val completed = progressRepository.progress.value.filterValues { it.completed }.keys
+        val next = ExecutionStops.current(selected.displaySpots,completed)
+        if (next != null && !next.hasCoordinate) { toast("当前站缺少导航坐标，可手动确认到达与完成"); return }
         val point = next?.let { RoutePointDto(it.name,CoordinateDto(it.lat,it.lng),it.attractionId) }
             ?: selected.destination ?: run { toast("此安排尚无可导航坐标"); return }
-        val mode = next?.legMode ?: selected.legs.lastOrNull()?.mode ?: "WALK"
+        val mode = next?.legMode ?: selected.displayLegs.lastOrNull()?.mode ?: "WALK"
         val links = try { NavigationLinks.forPoint(point,mode) } catch (_: IllegalArgumentException) { toast("目标坐标不可用"); return }
         toast("前往 ${point.name}；切到地图后讲解暂停，返回后可继续")
         try {
@@ -625,6 +694,52 @@ class TripDetailFragment : Fragment() {
             catch (_: ActivityNotFoundException) { toast("未安装高德地图，也没有可打开网页的浏览器") }
             catch (_: SecurityException) { toast("系统未允许打开地图网页") }
         } catch (_: SecurityException) { toast("系统未允许打开地图应用") }
+    }
+
+    private fun showFullText(title: String, text: String) {
+        val content = TextView(requireContext()).apply {
+            this.text = text
+            textSize = 18f
+            setTextIsSelectable(true)
+            val padding = (20 * resources.displayMetrics.density).toInt()
+            setPadding(padding,padding,padding,padding)
+        }
+        val scroll = ScrollView(requireContext()).apply { addView(content) }
+        AlertDialog.Builder(requireContext()).setTitle(title).setView(scroll).setPositiveButton("关闭",null).show()
+    }
+
+    private fun refreshOnlineRoute() {
+        val active = session ?: return
+        val baseline = snapshot ?: return
+        if (!prefs.isCurrent(active)) return
+        binding.btnRefreshRoute.isEnabled = false
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val result = TripRepository(ApiClient.createService(active),active.scope.userId).fetchLatest(baseline.versionId)
+                if (_binding == null || !prefs.isCurrent(active)) return@launch
+                when (result) {
+                    is ApiResult.Success -> {
+                        val fresh = result.data
+                        if (fresh?.versionId != baseline.versionId) { toast("返回版本不一致，已保留执行安排"); return@launch }
+                        val updated = baseline.copy(onlineJourney=fresh.onlineJourney,onlineStatus=fresh.onlineStatus,offline=false)
+                        snapshot = updated
+                        TripSession.select(active.scope.key,updated)
+                        setupHeader()
+                        adapter.timeZone = updated.displayTimeZone
+                        adapter.routeEstimatesAvailable = updated.displayRouteAvailable
+                        adapter.legs = updated.displayLegs
+                        val progress = progressRepository.progress.value
+                        adapter.submit(updated.displaySpots,progress.filterValues { it.arrived }.keys,progress.filterValues { it.played }.keys,progress.filterValues { it.completed }.keys)
+                        updatePrimary()
+                        toast(if (updated.liveJourney != null) "本次在线路线已更新，执行版和本机历史保持不变" else "在线路线暂不可用，继续使用已保存活动")
+                    }
+                    is ApiResult.Business -> toast(result.message + "；本地执行可继续")
+                    is ApiResult.Transport -> toast("网络不可用，已保存活动和进度继续保留")
+                }
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { if (_binding != null) toast("路线查询失败，可继续本地执行") }
+            finally { _binding?.btnRefreshRoute?.isEnabled = true }
+        }
     }
 
     companion object {

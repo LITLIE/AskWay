@@ -9,6 +9,7 @@ import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import java.util.Locale
+import java.security.MessageDigest
 
 /** Main-thread player with generation-fenced callbacks and sentence-level TTS resume. */
 class AudioPlayer(private val context: Context) {
@@ -40,16 +41,25 @@ class AudioPlayer(private val context: Context) {
     val isPlaying get() = currentState == State.PLAYING
     val isBusy get() = currentState == State.PLAYING || currentState == State.PREPARING || currentState == State.PAUSED
 
-    fun hasAsset(attractionId: String): Boolean = try {
-        context.assets.list("audio")?.contains("$attractionId.mp3") == true
+    /** Both text and bytes must match the narration packaged with this release. */
+    fun hasAsset(attractionId: String, guideText: String?): Boolean = try {
+        if (!attractionId.matches(Regex("[A-Za-z0-9_-]+")) || guideText.isNullOrBlank()) false
+        else {
+            val identity = context.assets.open("audio/$attractionId.sha256").bufferedReader(Charsets.UTF_8).use { it.readLines() }
+            identity.size == 2 && identity[0] == sha256(guideText.toByteArray(Charsets.UTF_8)) &&
+                context.assets.open("audio/$attractionId.mp3").use { sha256(it.readBytes()) } == identity[1]
+        }
     } catch (_: Exception) { false }
+
+    private fun sha256(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256")
+        .digest(bytes).joinToString("") { "%02x".format(it) }
 
     fun play(attractionId: String, guideText: String?) {
         stopResources()
         val request = sequence.begin(attractionId,guideText?.takeIf { it.isNotBlank() } ?: "该景点暂无讲解文本。")
         state(State.PREPARING)
         armTimeout(request)
-        if (!hasAsset(attractionId) || !startAsset(attractionId,request)) startTts(request)
+        if (!hasAsset(attractionId,guideText) || !startAsset(attractionId,request)) startTts(request)
     }
     fun pause() {
         if (currentState == State.PREPARING) { stop(); return }

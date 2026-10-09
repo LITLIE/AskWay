@@ -61,7 +61,7 @@ object OwnedSnapshotCodec {
                     it.plannedDepart,it.plannedArrive,warnings=it.warnings)
             }.orEmpty()
             TripSnapshot(row.versionId,row.versionNo,row.status,
-                estimate?.summary ?: SummaryDto(spotCount=row.spots.size),row.spots.map { s ->
+                estimate?.summary ?: SummaryDto(spotCount=row.spots.size,routeSnapshotKind="SELECTION_ONLY"),row.spots.map { s ->
                     Spot(s.activityId,s.seq,s.attractionId,s.name,s.lat,s.lng,s.radius,s.stay,
                         if (estimate != null) s.plannedArrive else null,if (estimate != null) s.plannedLeave else null,
                         s.fee,if (estimate != null) s.legSeconds else 0,s.mode,s.reason,s.guide,

@@ -53,7 +53,7 @@ export const FIELD_STATE_META: Record<FieldState, { label: string; color: 'defau
 export const TRAVEL_MODE_LABELS: Record<TravelMode, string> = {
   WALK: '步行',
   BIKE: '骑行',
-  BUS: '观光巴士',
+  BUS: '公共交通',
 };
 
 /** 数据来源 → 中文。 */

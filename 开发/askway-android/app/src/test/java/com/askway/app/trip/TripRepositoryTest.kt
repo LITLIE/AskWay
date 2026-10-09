@@ -12,6 +12,7 @@ import retrofit2.Response
 
 class TripRepositoryTest {
     private open class FakeApi : AskWayApi {
+        override suspend fun tripDetail(versionId: String) = latestTrip()
         override suspend fun register(body: RegisterRequest) = ApiResponse(code = 0, data = SessionDto())
         override suspend fun login(body: LoginRequest) = ApiResponse(code = 0, data = SessionDto())
         override suspend fun me() = ApiResponse(code = 0, data = UserDto(userId = "user-a"))

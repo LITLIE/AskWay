@@ -8,7 +8,10 @@
  *   4. 无解 → 返回冲突说明 + ≥1 条调整建议（code 3001）
  */
 
-import type { Attraction, Itinerary, PlannedActivity, Preference } from '../../shared/types.js';
+import { randomUUID } from 'node:crypto';
+import type { Attraction, Itinerary, PlannedActivity, Preference, TravelMode } from '../../shared/types.js';
+import { activitySelectionSchema, recomputeSchema, undoRecomputeSchema, validate as validateInput } from '../../shared/validation.js';
+import { getDb } from '../../db/index.js';
 import { AppError, ErrorCode } from '../../shared/errors.js';
 import { logger } from '../../shared/logger.js';
 import { confirmPreference, getConfirmedPreference, getPreference, normalizeRefs, updatePreference } from '../condition/service.js';
@@ -25,12 +28,92 @@ import {
   buildTransportSuggestions,
   detectBacktracking,
 } from './explain.js';
-import { order, resolveRoutePoint } from './order.js';
+import { order, rebuildJourney, resolveRoutePoint } from './order.js';
 import { validate } from '../validator/service.js';
 import { SolveDeadlineError } from './deadline.js';
 
 /** 求解超时阈值（毫秒）。 */
 const SOLVE_TIMEOUT_MS = 5000;
+
+export interface ActivitySelection { seq: number; attractionId: string; legMode: TravelMode }
+export interface RecomputeInput {
+  addMust?: string[]; addAvoid?: string[]; removeAvoid?: string[]; removeMust?: string[];
+  replace?: { fromAttractionId: string; toAttractionId: string };
+  baseActivities?: ActivitySelection[]; basePreference?: unknown; destinationLegMode?: TravelMode;
+}
+export interface RecomputeResult {
+  before: Itinerary; after: Itinerary; changes: string[];
+  beforePreference: Preference; afterPreference: Preference; undoToken?: string;
+}
+interface UndoRecord {
+  userId: string; expiresAt: number; beforePreference: Preference; afterPreference: Preference;
+  beforeSelection: ActivitySelection[]; afterSelection: ActivitySelection[];
+  beforeDestinationMode?: TravelMode; afterDestinationMode?: TravelMode;
+}
+// Only owned IDs/modes and condition snapshots are kept, never provider geometry or route metrics.
+const undoRecords = new Map<string, UndoRecord>();
+const preferenceKeys = ['prefId', 'userId', 'status', 'updatedAt', 'tripDate', 'departTime', 'durationLimit', 'origin',
+  'destination', 'budgetScope', 'budgetAmount', 'partySize', 'walkLimit', 'mustVisit', 'avoidVisit', 'petNeed', 'allowedModes', 'unresolvedPlaces'] as const;
+function fingerprint(pref: unknown): string {
+  const value = pref as Record<string, unknown>;
+  return JSON.stringify(preferenceKeys.map(key => value?.[key] ?? (key === 'allowedModes' ? ['WALK', 'BIKE', 'BUS'] : key === 'unresolvedPlaces' ? { mustVisit: [], avoidVisit: [] } : null)));
+}
+function assertCurrent(expected: unknown, current: Preference): void {
+  if (fingerprint(expected) !== fingerprint(current)) throw new AppError(ErrorCode.VERSION_CONFLICT, '条件已改变或不属于当前账号，请刷新行程后重试');
+}
+function selectionOf(plan: Itinerary): ActivitySelection[] {
+  return plan.activities.map(({ seq, attractionId, legMode }) => ({ seq, attractionId, legMode }));
+}
+function rememberUndo(userId: string, before: Itinerary, after: Itinerary, beforePreference: Preference, afterPreference: Preference): string {
+  for (const [token, record] of undoRecords) if (record.expiresAt <= Date.now() || record.userId === userId) undoRecords.delete(token);
+  if (undoRecords.size >= 1000) undoRecords.delete(undoRecords.keys().next().value!);
+  const token = randomUUID();
+  undoRecords.set(token, { userId, expiresAt: Date.now() + 15 * 60000, beforePreference, afterPreference,
+    beforeSelection: selectionOf(before), afterSelection: selectionOf(after),
+    beforeDestinationMode: before.legs?.at(-1)?.mode, afterDestinationMode: after.legs?.at(-1)?.mode });
+  return token;
+}
+
+/** Reconstruct just this selection. No optional filling, reordering, or client metrics are used. */
+async function rebuildSelection(pref: Preference, selection: ActivitySelection[], destinationMode: TravelMode | undefined, deadlineMs: number): Promise<Itinerary> {
+  const all = listAttractions(), facts = new Map(all.map(a => [a.attractionId, a]));
+  const seen = new Set<string>();
+  const validated = selection.map((raw, index) => {
+    const row = validateInput(activitySelectionSchema, raw);
+    if (row.seq !== index + 1 || seen.has(row.attractionId) || !facts.has(row.attractionId)) {
+      throw new AppError(ErrorCode.VALIDATION_FAILED, '景点必须存在、不能重复且序号需与显示顺序连续一致');
+    }
+    seen.add(row.attractionId); return row;
+  });
+  try {
+    const origin = await resolveRoutePoint(pref.origin, all, mapProvider, deadlineMs);
+    const destination = await resolveRoutePoint(pref.destination, all, mapProvider, deadlineMs);
+    if (!origin || !destination) throw new AppError(ErrorCode.VALIDATION_FAILED, '无法识别行程起点或终点');
+    const selectedModes = validated.map(a => a.legMode);
+    if (destinationMode) selectedModes.push(destinationMode);
+    const journey = await rebuildJourney(pref, validated.map(a => facts.get(a.attractionId)!), origin, destination, mapProvider, selectedModes, deadlineMs, all);
+    const validation = validate(journey.activities, pref, { attractions: all, legs: journey.legs, origin, destination });
+    if (!validation.passed) throw new AppError(ErrorCode.NO_FEASIBLE_PLAN, `调整未提交：${validation.violations.map(v => v.message).join('；')}。原条件已保留`);
+    const warnings = [...journey.legs.flatMap(l => l.warnings ?? []), ...buildNoonShadeNotes(journey.activities, facts),
+      ...buildTransportSuggestions(journey.activities, journey.legs), ...(validation.uncertainties ?? []).map(v => v.message)];
+    return { ...journey, status: journey.activities.length ? 'OK' : 'NO_FEASIBLE', validation,
+      summary: buildSummary(journey.activities, validation, journey.legs), explanations: buildExplanations(journey.activities, []),
+      warnings: [...new Set(warnings)], estimated: validation.verdict === 'ESTIMATED',
+      adjustments: journey.activities.length ? [] : ['已移除全部景点，可重新选择景点后生成行程'] };
+  } catch (error) {
+    if (error instanceof SolveDeadlineError) throw new AppError(ErrorCode.SOLVE_TIMEOUT_NO_CANDIDATE, '调整已达到共同截止时间，原条件已保留，请重试');
+    throw error;
+  }
+}
+
+function commitSelectionPreference(userId: string, expected: Preference, next: Preference): Preference {
+  return getDb().transaction(() => {
+    assertCurrent(expected, getConfirmedPreference(userId));
+    updatePreference(userId, { mustVisit: next.mustVisit, avoidVisit: next.avoidVisit });
+    confirmPreference(userId);
+    return getConfirmedPreference(userId);
+  })();
+}
 
 /** 求解状态 → 业务错误码。 */
 export function statusToCode(status: Itinerary['status']): number {
@@ -167,12 +250,15 @@ function userIdSuffix(pref: Preference): string {
  */
 export async function recomputeItinerary(
   userId: string,
-  overrides: { addMust?: string[]; addAvoid?: string[]; removeAvoid?: string[]; removeMust?: string[];
-    replace?: { fromAttractionId: string; toAttractionId: string } }
-): Promise<{ before: Itinerary; after: Itinerary; changes: string[] }> {
+  overrides: RecomputeInput
+): Promise<RecomputeResult> {
+  overrides = validateInput(recomputeSchema, overrides);
   const deadlineMs = Date.now() + SOLVE_TIMEOUT_MS;
   const basePref = getConfirmedPreference(userId);
-  const before = await generateFromPreference(basePref, { deadlineMs });
+  if (overrides.basePreference) assertCurrent(overrides.basePreference, basePref);
+  const before = overrides.baseActivities
+    ? await rebuildSelection(basePref, overrides.baseActivities, overrides.destinationLegMode, deadlineMs)
+    : await generateFromPreference(basePref, { deadlineMs });
   if (before.status === 'TIMEOUT_NO_CANDIDATE') throw new AppError(ErrorCode.SOLVE_TIMEOUT_NO_CANDIDATE, '原行程求解已超时，调整未提交，请重试');
 
   const normalized = {
@@ -181,6 +267,12 @@ export async function recomputeItinerary(
     removeAvoid: normalizeRefs(overrides.removeAvoid ?? []),
     removeMust: normalizeRefs(overrides.removeMust ?? []),
   };
+  const validIds = new Set(listAttractions().map(a => a.attractionId));
+  if (Object.values(normalized).flat().some(id => !validIds.has(id))) {
+    throw new AppError(ErrorCode.VALIDATION_FAILED, '调整包含未知景点，请从景点列表选择');
+  }
+
+  let replacement: { from: string; to: string } | undefined;
 
   if (overrides.replace) {
     const from = normalizeRefs([overrides.replace.fromAttractionId])[0];
@@ -189,6 +281,10 @@ export async function recomputeItinerary(
     if (!from || !to || from === to || !allIds.has(from) || !allIds.has(to) || !before.activities.some(a => a.attractionId === from)) {
       throw new AppError(ErrorCode.VALIDATION_FAILED, '替换需指定当前行程中的景点和另一个有效景点');
     }
+    if (overrides.baseActivities && before.activities.some(a => a.attractionId === to)) {
+      throw new AppError(ErrorCode.VALIDATION_FAILED, '替换目标已在当前行程中，请选择其他景点');
+    }
+    replacement = { from, to };
     normalized.addAvoid.push(from); normalized.removeMust.push(from);
     normalized.addMust.push(to); normalized.removeAvoid.push(to);
   }
@@ -210,21 +306,44 @@ export async function recomputeItinerary(
     throw new AppError(ErrorCode.CONDITION_CONFLICT, conflicts.map((c) => c.message).join('；'));
   }
   // Generate before committing so a provider failure leaves the user's previous state intact.
-  const after = await generateFromPreference(nextPref, { deadlineMs });
+  let after: Itinerary;
+  if (overrides.baseActivities) {
+    const selected = selectionOf(before).map(row => replacement && row.attractionId === replacement.from ? { ...row, attractionId: replacement.to } : row)
+      .filter(row => !nextAvoid.includes(row.attractionId));
+    for (const attractionId of normalized.addMust) {
+      if (!selected.some(a => a.attractionId === attractionId)) selected.push({ seq: selected.length + 1, attractionId, legMode: before.activities.at(-1)?.legMode ?? basePref.allowedModes?.[0] ?? 'WALK' });
+    }
+    after = await rebuildSelection(nextPref, selected.map((row, index) => ({ ...row, seq: index + 1 })), overrides.destinationLegMode, deadlineMs);
+  } else after = await generateFromPreference(nextPref, { deadlineMs });
   if (after.status === 'TIMEOUT_NO_CANDIDATE') throw new AppError(ErrorCode.SOLVE_TIMEOUT_NO_CANDIDATE, '重算已达到共同截止时间，原条件已保留，请重试');
   if (overrides.replace && (!after.validation.passed || after.activities.length === 0)) {
     throw new AppError(ErrorCode.NO_FEASIBLE_PLAN, `调整未提交：${after.validation.violations.map(v => v.message).join('；') || '没有可用活动方案'}。原条件已保留`);
   }
-  const current = getConfirmedPreference(userId);
-  if (JSON.stringify(current) !== JSON.stringify(basePref)) {
-    throw new AppError(ErrorCode.VERSION_CONFLICT, '条件已在其他请求中修改，请刷新后重试');
-  }
-  updatePreference(userId, { mustVisit: nextMust, avoidVisit: nextAvoid });
-  confirmPreference(userId);
+  const afterPreference = commitSelectionPreference(userId, basePref, nextPref);
 
   const changes = diffActivities(before.activities, after.activities);
   changes.push(...metricChanges(before, after));
-  return { before, after, changes };
+  const undoToken = rememberUndo(userId, before, after, basePref, afterPreference);
+  return { before, after, changes, beforePreference: basePref, afterPreference, undoToken };
+}
+
+/** Undo only the latest server-recorded change; arbitrary client preference restoration is impossible. */
+export async function undoRecomputeItinerary(userId: string, input: { undoToken: string; basePreference: unknown }): Promise<RecomputeResult> {
+  const body = validateInput(undoRecomputeSchema, input);
+  const record = undoRecords.get(body.undoToken), current = getConfirmedPreference(userId);
+  if (!record || record.userId !== userId || record.expiresAt <= Date.now()) {
+    throw new AppError(ErrorCode.VERSION_CONFLICT, '撤销记录已过期或不属于当前账号，请重新生成行程');
+  }
+  assertCurrent(body.basePreference, current);
+  assertCurrent(record.afterPreference, current);
+  const deadlineMs = Date.now() + SOLVE_TIMEOUT_MS;
+  const before = await rebuildSelection(current, record.afterSelection, record.afterDestinationMode, deadlineMs);
+  const restored = { ...current, mustVisit: record.beforePreference.mustVisit, avoidVisit: record.beforePreference.avoidVisit };
+  const after = await rebuildSelection(restored, record.beforeSelection, record.beforeDestinationMode, deadlineMs);
+  const afterPreference = commitSelectionPreference(userId, current, restored);
+  undoRecords.delete(body.undoToken);
+  return { before, after, beforePreference: current, afterPreference,
+    changes: [...diffActivities(before.activities, after.activities), ...metricChanges(before, after)] };
 }
 
 /** 数组去重。 */

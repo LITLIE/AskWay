@@ -83,12 +83,32 @@ export const dialogMessageSchema = z.object({
 });
 
 /** 行程重算请求体（追加必去/不去）。 */
+export const activitySelectionSchema = z.object({
+  seq: z.number().int().positive().max(100),
+  attractionId: z.string().trim().min(1).max(128),
+  legMode: travelModeSchema,
+});
+// A comparison snapshot only. These values never replace the account's stored conditions.
+export const preferenceGuardSchema = conditionPatchSchema.required().extend({
+  prefId: z.string().min(1), userId: z.string().min(1), status: z.literal('CONFIRMED'), updatedAt: z.string(),
+  unresolvedPlaces: z.object({ mustVisit: z.array(z.string()), avoidVisit: z.array(z.string()) }).optional(),
+});
 export const recomputeSchema = z.object({
   addMust: z.array(z.string().min(1)).optional(),
   addAvoid: z.array(z.string().min(1)).optional(),
   removeAvoid: z.array(z.string().min(1)).optional(),
   removeMust: z.array(z.string().min(1)).max(100).optional(),
   replace: z.object({fromAttractionId:z.string().min(1),toAttractionId:z.string().min(1)}).optional(),
+  baseActivities: z.array(activitySelectionSchema).min(1).max(100).optional(),
+  basePreference: preferenceGuardSchema.optional(),
+  destinationLegMode: travelModeSchema.optional(),
+}).refine(body => !body.baseActivities || !!body.basePreference, {
+  message: '局部修改必须携带显示行程对应的条件快照', path: ['basePreference'],
+});
+
+export const undoRecomputeSchema = z.object({
+  undoToken: z.string().uuid(),
+  basePreference: preferenceGuardSchema,
 });
 
 /** 行程活动项（保存入参）。 */

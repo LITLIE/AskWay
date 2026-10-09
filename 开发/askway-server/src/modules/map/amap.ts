@@ -3,7 +3,7 @@
  *
  * 依据系统设计 §3.1 / §5.6：
  *   - 使用「Web 服务」平台 Key（仅服务端持有，绝不下发客户端）
- *   - 端点：/v3/direction/walking、/v3/direction/bicycling、/v3/place/text、/v3/geocode/geo
+ *   - 步行v3、骑行v4、公共交通v5、地点搜索v3；不同版本使用各自响应结构。
  *
  * 🔴 优雅降级（R5 风险对策，团队硬要求）：
  *   调用超时 / 网络失败 / status≠1 / infocode 异常 / 未配置 Key / 无对应接口，
@@ -15,6 +15,8 @@
 
 import type { Coord, TravelMode } from '../../shared/types.js';
 import { logger } from '../../shared/logger.js';
+import { AppError, ErrorCode } from '../../shared/errors.js';
+import { parseTransit } from './transit.js';
 import { parseAmapLocation, toAmapLocation } from './geo.js';
 import { LruCache } from './cache.js';
 import type { GeocodeResult, MapProvider, MapRequestOptions, Poi, RouteEstimate, RouteStep } from './provider.js';
@@ -136,23 +138,32 @@ export class AmapMapProvider implements MapProvider {
    */
   public async routeTime(from: Coord, to: Coord, mode: TravelMode, options?: MapRequestOptions): Promise<RouteEstimate> {
     options?.signal?.throwIfAborted();
-    // 观光巴士无对应高德接口 → 直接走本地站点模型估算（明确标注）
-    if (mode === 'BUS') {
-      const est = await this.fallback.routeTime(from, to, mode);
-      return { ...est, fallbackReason: '高德无观光巴士路径接口，改用本地站点模型估算' };
-    }
-
     if (this.apiKey === '') {
       return this.degrade(from, to, mode, '未配置高德 Web 服务 Key');
     }
 
     // 进程内缓存命中直接返回（仅缓存高德成功结果）
-    const cacheKey = `${mode}:${toAmapLocation(from)}->${toAmapLocation(to)}`;
+    const cacheKey = `${mode}:${toAmapLocation(from)}->${toAmapLocation(to)}:${options?.tripDate ?? ''}:${options?.departTime ?? ''}:${options?.routePreference ?? 'normal'}`;
     const cached = this.cacheEnabled ? this.routeCache.get(cacheKey) : undefined;
     if (cached) return cached;
 
     const path = mode === 'WALK' ? '/v3/direction/walking' : '/v4/direction/bicycling';
     try {
+      if (mode === 'BUS') {
+        const json = await this.getJson<AmapBaseResponse & { route?: { transits?: unknown[] } }>('/v5/direction/transit/integrated', {
+          origin: toAmapLocation(from), destination: toAmapLocation(to), city1: '0756', city2: '0756',
+          show_fields: 'cost,polyline,navi', AlternativeRoute: '3', strategy: '0',
+          ...(options?.tripDate ? { date: options.tripDate } : {}), ...(options?.departTime ? { time: options.departTime } : {}),
+        }, options);
+        if (!json.route?.transits?.length) throw new AppError(ErrorCode.NO_FEASIBLE_PLAN, '高德未找到本段可用的公共交通方案，请选择其他允许方式');
+        const routes = json.route.transits.map(parseTransit).filter((r): r is RouteEstimate => r !== null);
+        routes.sort((a, b) => (options?.routePreference === 'cheap' ? (a.fare?.amount ?? Infinity) - (b.fare?.amount ?? Infinity) : 0)
+          || a.seconds - b.seconds || (a.walkingMeters ?? Infinity) - (b.walkingMeters ?? Infinity));
+        const route = routes[0];
+        if (!route) throw new Error('高德公交返回缺少有效距离或耗时');
+        if (this.cacheEnabled) this.routeCache.set(cacheKey, route);
+        return route;
+      }
       const json = await this.getJson<AmapBaseResponse & {
         route?: { paths?: Array<{ distance?: string; duration?: string; steps?: Array<{ instruction?: string; road?: string; distance?: string; duration?: string; polyline?: string }> }> };
         data?: { paths?: Array<{ distance?: string; duration?: string; steps?: Array<{ instruction?: string; road?: string; distance?: string; duration?: string; polyline?: string }> }> };
@@ -163,7 +174,7 @@ export class AmapMapProvider implements MapProvider {
 
       const path0 = (mode === 'BIKE' ? json.data : json.route)?.paths?.[0];
       if (!path0) {
-        throw new Error('高德返回无可用路径');
+        throw new AppError(ErrorCode.NO_FEASIBLE_PLAN, '高德未找到本段可用路径，请选择其他允许方式');
       }
       if (!validMetric(path0.duration) || !validMetric(path0.distance)) {
         throw new Error('高德返回路线缺少有效距离或耗时');
@@ -186,6 +197,8 @@ export class AmapMapProvider implements MapProvider {
         source: 'amap',
         polyline: polyline || undefined,
         steps,
+        walkingMeters: mode === 'WALK' ? Number(path0.distance) : 0,
+        queriedAt: new Date().toISOString(),
       };
       // 仅缓存高德成功结果；降级值不缓存，便于后续重试高德
       if (this.cacheEnabled) this.routeCache.set(cacheKey, estimate);
@@ -193,6 +206,7 @@ export class AmapMapProvider implements MapProvider {
     } catch (err) {
       options?.signal?.throwIfAborted();
       if (options?.deadlineMs && Date.now() >= options.deadlineMs) throw err;
+      if (err instanceof AppError && err.code === ErrorCode.NO_FEASIBLE_PLAN) throw err;
       const reason = err instanceof Error ? err.message : String(err);
       logger.warn(`AmapMapProvider.routeTime 降级：${reason}`);
       return this.degrade(from, to, mode, `高德调用失败，已降级为本地估算（${reason}）`);

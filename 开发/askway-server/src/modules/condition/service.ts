@@ -90,6 +90,7 @@ interface PrefRow {
   pet_need: number;
   allowed_modes: string;
   field_notes: string;
+  unresolved_places: string;
   field_states: string;
   status: string;
   created_at: string;
@@ -146,6 +147,7 @@ function toPreference(row: PrefRow): Preference {
     petNeed: row.pet_need === 1,
     allowedModes: JSON.parse(row.allowed_modes || '["WALK","BIKE","BUS"]') as TravelMode[],
     fieldNotes: JSON.parse(row.field_notes || '{}') as Record<string, string>,
+    unresolvedPlaces: JSON.parse(row.unresolved_places || '{"mustVisit":[],"avoidVisit":[]}'),
     fieldStates: JSON.parse(row.field_states) as Record<string, FieldState>,
     status: row.status as PrefStatus,
     createdAt: row.created_at,
@@ -268,7 +270,7 @@ function persist(pref: Preference): Preference {
     `UPDATE PREFERENCE SET
        trip_date = ?, depart_time = ?, duration_limit = ?, origin = ?, destination = ?,
        budget_scope = ?, budget_amount = ?, party_size = ?, walk_limit = ?,
-       must_visit = ?, avoid_visit = ?, pet_need = ?, allowed_modes = ?, field_notes = ?, field_states = ?, status = ?, updated_at = ?
+       must_visit = ?, avoid_visit = ?, pet_need = ?, allowed_modes = ?, field_notes = ?, unresolved_places = ?, field_states = ?, status = ?, updated_at = ?
      WHERE pref_id = ?`
   ).run(
     pref.tripDate,
@@ -285,6 +287,7 @@ function persist(pref: Preference): Preference {
     pref.petNeed ? 1 : 0,
     JSON.stringify(pref.allowedModes ?? ['WALK', 'BIKE', 'BUS']),
     JSON.stringify(pref.fieldNotes ?? {}),
+    JSON.stringify(pref.unresolvedPlaces ?? { mustVisit: [], avoidVisit: [] }),
     JSON.stringify(fieldStates),
     pref.status,
     updatedAt,
@@ -318,11 +321,15 @@ export function mergeField(userId: string, field: string, value: unknown): Prefe
  * @param patch 字段补丁
  * @returns 更新后的条件集
  */
-export function applyPatch(pref: Preference, patch: ConditionPatch, fieldNotes: Record<string, string> = {}): Preference {
+export function applyPatch(pref: Preference, patch: ConditionPatch, fieldNotes: Record<string, string> = {}, unresolvedPlaces?: Preference['unresolvedPlaces']): Preference {
   // All entry points (PATCH, field edit and model extraction) share this boundary.
   patch = validateInput(conditionPatchSchema.strict(),
     Object.fromEntries(Object.entries(patch).filter(([, value]) => value !== undefined)));
   const next: Preference = { ...pref, fieldNotes: { ...pref.fieldNotes } };
+  next.unresolvedPlaces = unresolvedPlaces ?? {
+    mustVisit: 'mustVisit' in patch ? [] : [...(pref.unresolvedPlaces?.mustVisit ?? [])],
+    avoidVisit: 'avoidVisit' in patch ? [] : [...(pref.unresolvedPlaces?.avoidVisit ?? [])],
+  };
   for (const key of Object.keys(patch)) {
     if (fieldNotes[key]) next.fieldNotes![key] = fieldNotes[key];
     else delete next.fieldNotes![key];
@@ -340,7 +347,8 @@ export function applyPatch(pref: Preference, patch: ConditionPatch, fieldNotes: 
   if ('avoidVisit' in patch) next.avoidVisit = normalizeRefs(patch.avoidVisit ?? []);
   if ('petNeed' in patch) next.petNeed = patch.petNeed ?? false;
   if ('allowedModes' in patch) next.allowedModes = patch.allowedModes;
-  if (TRACKED_FIELDS.some((field) => JSON.stringify(next[field]) !== JSON.stringify(pref[field])) || Object.keys(fieldNotes).length > 0) {
+  if (TRACKED_FIELDS.some((field) => JSON.stringify(next[field]) !== JSON.stringify(pref[field])) || Object.keys(fieldNotes).length > 0 ||
+      JSON.stringify(next.unresolvedPlaces) !== JSON.stringify(pref.unresolvedPlaces ?? { mustVisit: [], avoidVisit: [] })) {
     next.status = 'DRAFT';
   }
   return persist(next);
@@ -352,8 +360,8 @@ export function applyPatch(pref: Preference, patch: ConditionPatch, fieldNotes: 
  * @param patch 补丁
  * @returns 条件视图
  */
-export function updatePreference(userId: string, patch: ConditionPatch, fieldNotes: Record<string, string> = {}): ConditionView {
-  const pref = applyPatch(getPreference(userId), patch, fieldNotes);
+export function updatePreference(userId: string, patch: ConditionPatch, fieldNotes: Record<string, string> = {}, unresolvedPlaces?: Preference['unresolvedPlaces']): ConditionView {
+  const pref = applyPatch(getPreference(userId), patch, fieldNotes, unresolvedPlaces);
   return buildView(pref);
 }
 

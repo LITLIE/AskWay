@@ -1,0 +1,2 @@
+2b657d91bd2f3b85a2ca0a9c91d569bad07aa6a54c0ff1355c978e873759f922  AskWay-0.3.0-debug.apk
+2f49d3dc47ba43a5add7decd6d84e52fe4a39c984c1ce155cb2baedbb5f11f77  AskWay-0.3.0-release.apk

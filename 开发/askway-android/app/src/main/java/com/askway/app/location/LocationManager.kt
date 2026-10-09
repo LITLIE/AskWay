@@ -77,7 +77,7 @@ class LocationManager(private val context: Context) {
         }
         try {
             val minTimeMs = 3000L      // 最快 3 秒一次
-            val minDistanceM = 5f      // 移动 5 米才回调
+            val minDistanceM = 0f      // 静止启动也需要连续的新鲜、高精度观测
             val providers = listOf(
                 SystemLocationManager.GPS_PROVIDER,
                 SystemLocationManager.NETWORK_PROVIDER
