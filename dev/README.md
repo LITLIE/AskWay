@@ -6,7 +6,7 @@
 
 > 📦 **APK 不在 Git 仓库中**。安装包是构建产物，每次重建都会产生几十兆的二进制差异，
 > 会让仓库迅速膨胀且无法有效 diff，因此 `.gitignore` 已排除 `*.apk`。
-> 取包渠道：本机 `开发/交付/AskWay-0.2.0/`、课程云盘、或 GitHub Releases。
+> 取包渠道：本机 `dev/交付/AskWay-0.2.0/`、课程云盘、或 GitHub Releases。
 > 校验请用同目录的 `SHA256SUMS.txt`。签名私钥（`keystore/`）同样不入库。
 
 - [组员共创指南](组员共创指南.md) ← **第一次接触本项目请先看这份**
@@ -19,7 +19,7 @@
 
 ## 仓库结构
 
-仓库首页说明见上一级 [README.md](../README.md)。仓库根在**立项目录**（`问途立项/`），而非本目录。除 `开发/` 外还包含：
+仓库首页说明见上一级 [README.md](../README.md)。仓库根在 **`AskWay/`**，而非本目录。除 `dev/` 外还包含：
 立项报告与 PPT（`01`~`06`）、核查证据（`资料依据/`）、PPT 生成脚本（`make_ppt.py` / `make_ppt.mjs` / `check_gate.py`）。
 
 `.gitignore` 排除：依赖（`node_modules/`）、构建产物（`dist/` `build/` `.gradle/`）、
