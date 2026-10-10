@@ -74,3 +74,13 @@ Ruling: preserve the verified feature in a commit, then adopt the upstream `dev/
 Feature committed as `3994bcd`; identical-content directory rename committed as `06287f3` (339 R100 entries). During merge of `04a4d41`, eight source/test rename conflicts were resolved only after verifying their upstream blobs exactly matched the pre-feature base; the reviewed 0.3.0 contents were retained. README conflicts combine upstream `dev/` links with current 0.3.0 delivery. No product source or script differs from the reviewed rename commit.
 
 2026-10-10 final layout verification: all nine server/Web verification steps passed under `dev/` (157 server, 72 rules, 64 Web); browser 18 and HTTP 4 passed; Android release rebuilt from `dev/` with vital lint clean. Repackaged current release SHA begins `d0c98072`; both signer certificates remain identical to 0.2.0. Final scoped layout review reports no new source/path issue. Main refs remain local `6fd5e39`, remote `04a4d41`. Merge commit, push and remote SHA recording are the only remaining delivery operations at this checkpoint.
+
+## Delivery complete — 2026-10-10
+
+Task 1: complete (feature commit `3994bcd`; S1/S2/S3 and colon-boundary reviews closed; 157 server and 72 rules pass).
+Task 2: complete (feature commit `3994bcd`; W1/W2/W3 reviews closed; 64 Web checks and real browser workflow pass).
+Task 3: complete (feature commit `3994bcd`; A1/A2 reviews closed; 49 standard and 59 independent JVM checks, SQL/XML, APK builds and vital lint pass; physical device checks remain explicitly pending).
+Task 4: complete (feature commit `3994bcd`; AMap contract/live checks and owned/online separation reviewed; no provider payload persistence).
+Task 5: complete (integration commit `6f6ce35` pushed to `feat/askway-0.3-experience`; authenticated remote read confirms the same SHA; main refs unchanged; final delivery and signature/hash manifests are under `dev/交付/AskWay-0.3.0/`).
+
+Final branch verification is recorded in ignored `dev/docs/upgrade-2026-10-09/git-delivery.json`. Subsequent delivery-record commits only update plan/ledger completion, leaving verified production source and APK contents unchanged. No GitHub Release or physical-device test was claimed. All requested feature work, local packaging and authorized branch publication are complete.
