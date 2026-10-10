@@ -94,6 +94,7 @@ export const preferenceGuardSchema = conditionPatchSchema.required().extend({
   unresolvedPlaces: z.object({ mustVisit: z.array(z.string()), avoidVisit: z.array(z.string()) }).optional(),
 });
 export const recomputeSchema = z.object({
+  basePlanReceipt: z.string().max(900 * 1024).optional(),
   addMust: z.array(z.string().min(1)).optional(),
   addAvoid: z.array(z.string().min(1)).optional(),
   removeAvoid: z.array(z.string().min(1)).optional(),
@@ -107,9 +108,11 @@ export const recomputeSchema = z.object({
 });
 
 export const undoRecomputeSchema = z.object({
-  undoToken: z.string().uuid(),
-  basePreference: preferenceGuardSchema,
+  undoToken: z.string().max(900 * 1024),
+  basePlanReceipt: z.string().max(900 * 1024).optional(),
+  basePreference: preferenceGuardSchema.optional(),
 });
+export const adoptPlanSchema = z.object({proposalToken:z.string().max(900 * 1024)});
 
 /** 行程活动项（保存入参）。 */
 const plannedActivitySchema = z.object({
@@ -129,6 +132,8 @@ const plannedActivitySchema = z.object({
 
 /** 行程保存请求体。 */
 export const tripSaveSchema = z.object({
+  planReceipt: z.string().max(900 * 1024).optional(),
+  reviewToken: z.string().max(900 * 1024).optional(),
   /** 客户端基于的版本号（乐观锁）；缺省表示「另存新版本」。 */
   expectedVersionNo: z.number().int().nonnegative().optional(),
   /** 待保存的活动序列；缺省则服务端依据已确认条件重新生成。 */

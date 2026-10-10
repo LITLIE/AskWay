@@ -106,6 +106,33 @@ class ReliabilityTest {
         val summary = com.google.gson.Gson().fromJson("""{"totalFee":2.5}""", SummaryDto::class.java)
         assertEquals(2.5, summary.totalFee.toDouble(), 0.001)
     }
+    @Test fun ownedWalkingCompletenessSurvivesDownloadAndOfflineCacheRoundTrip() {
+        val gson = com.google.gson.Gson()
+        for (complete in listOf(false,true)) {
+            val downloaded = gson.fromJson("""{"walkMeters":0,"walkComplete":$complete,"travelModes":["BUS"],"routeSnapshotKind":"LOCAL_ESTIMATE"}""",SummaryDto::class.java)
+            val cached = OwnedSnapshotCodec.decode(OwnedSnapshotCodec.encode(localEstimate().copy(summary=downloaded)))!!
+            val restored = gson.toJsonTree(cached.summary).asJsonObject
+            assertEquals("The known walking subtotal must retain its completeness on offline recovery",
+                com.google.gson.JsonPrimitive(complete),restored.get("walkComplete"))
+        }
+    }
+    @Test fun walkingSummaryDistinguishesKnownSubtotalFromCompleteZeroWalking() {
+        val incomplete = SummaryDto(walkMeters=250,walkComplete=false)
+        assertEquals("已知步行 250 米（接驳步行待查询）",RouteDetails.walkingSummary(incomplete))
+        assertEquals("步行 0 米",RouteDetails.walkingSummary(
+            SummaryDto(walkMeters=0,walkComplete=true,travelModes=listOf("BUS")),listOf("BUS")))
+        assertEquals("步行 480 米",RouteDetails.walkingSummary(
+            SummaryDto(walkMeters=480,walkComplete=true,travelModes=listOf("BUS"))))
+        assertEquals("步行 900 米",RouteDetails.walkingSummary(SummaryDto(walkMeters=900,travelModes=listOf("WALK"))))
+    }
+    @Test fun legacyBusEstimateRemainsCautiousAfterOfflineCacheRestore() {
+        val legacy = localEstimate().copy(summary=localEstimate().summary.copy(travelModes=listOf("BUS")),
+            legs=localEstimate().legs.map { it.copy(mode="BUS") })
+        val restored = OwnedSnapshotCodec.decode(OwnedSnapshotCodec.encode(legacy))!!
+        assertNull(restored.summary.walkComplete)
+        assertEquals("已知步行 1500 米（接驳步行待查询）",RouteDetails.walkingSummary(restored.summary))
+        assertEquals("已知步行 0 米（接驳步行待查询）",RouteDetails.walkingSummary(SummaryDto(),listOf("BUS")))
+    }
     private fun snapshot(id: String = "v1") = TripSnapshot(
         id, 1, "CONFIRMED", SummaryDto(totalMinutes = 120, totalFee = 60.0), emptyList(),
         "2026-10-08", 100, userId = "u1",

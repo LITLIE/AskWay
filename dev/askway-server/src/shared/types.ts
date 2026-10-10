@@ -34,6 +34,8 @@ export interface RouteInstruction { instruction: string; road: string; distanceM
 export interface TransitLine { name: string; departureStop: string; arrivalStop: string; viaStops: number }
 export interface RouteFare { amount: number; scope: BudgetScope; source: 'amap' | 'estimate' }
 export interface TripLeg {
+  /** Same trusted point; no provider request, transfer, fare or transport is required. */
+  noMovement?: boolean;
   seq: number;
   from: RoutePoint;
   to: RoutePoint;
@@ -95,6 +97,7 @@ export interface Preference {
 
 /** 景点。 */
 export interface Attraction {
+  coordinateReference?: {status:'PUBLIC_REFERENCE_ONLY';entranceVerified:false;attribution:string;licence:string;licenceUrl:string;entityUrl:string;checkedAt:string};
   attractionId: string;
   name: string;
   type: string | null;
@@ -227,6 +230,8 @@ export interface ValidationResult {
 /** 行程汇总。 */
 export interface ItinerarySummary {
   feeComplete?: boolean;
+  /** False means walkMeters is only the known subtotal, including missing BUS transfers. */
+  walkComplete?: boolean;
   timeZone?: 'Asia/Shanghai';
   /** 总时长（分钟）。 */
   totalMinutes: number;
@@ -261,6 +266,8 @@ export type SolveStatus =
 
 /** 行程生成结果。 */
 export interface Itinerary {
+  /** Short-lived signed receipt; keep in memory only, never persist provider payloads. */
+  planReceipt?: string;
   origin?: RoutePoint;
   destination?: RoutePoint;
   legs?: TripLeg[];

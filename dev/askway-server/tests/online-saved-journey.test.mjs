@@ -9,7 +9,9 @@ Object.assign(process.env,{DB_PATH:resolve(run,'test.db'),TEMP:run,TMP:run,MAP_P
 const {getDb,closeDatabase}=await import('../dist/db/index.js');
 const {register}=await import('../dist/modules/auth/service.js');
 const {updatePreference,confirmPreference}=await import('../dist/modules/condition/service.js');
-const service=await import('../dist/modules/tripplan/service.js');
+const rawService=await import('../dist/modules/tripplan/service.js');
+const {saveSelection}=await import('./helpers/receipt-flow.mjs');
+const service={...rawService,saveTrip:saveSelection};
 const db=getDb();
 for(const [id,lat] of [['LIVE-A',22.26],['LIVE-B',22.36]])db.prepare('INSERT INTO ATTRACTION(attraction_id,name,lat,lng,stay_duration_min,open_info,fee_info,bus_reachable) VALUES(?,?,?,?,?,?,?,?)').run(id,id,lat,113.57,10,JSON.stringify({state:'KNOWN',windows:[{start:'00:00',end:'24:00'}]}),JSON.stringify({state:'KNOWN',amount:0}),1);
 let n=0;
@@ -19,7 +21,7 @@ function provider(seconds=60){return{kind:'amap',isOnline:()=>true,routeTime:asy
 after(()=>{closeDatabase();rmSync(run,{recursive:true,force:true})});
 test('an online-valid selection saves despite longer offline reference and does not persist provider data',async()=>{
  const id=await user();const saved=await service.saveTrip(id,{activities:selection(),destinationLegMode:'WALK',provider:provider()});
- const detail=service.getTripById(id,saved.versionId);assert.equal(saved.onlineJourney.validation.passed,true);assert.equal(saved.onlineJourney.summary.totalMinutes,12);
+ const detail=service.getTripById(id,saved.versionId);assert.equal(saved.onlineJourney.validation.passed,true);assert.equal(saved.onlineJourney.summary.totalMinutes,11);
  assert.equal(detail.version.summary.onlineRefreshRequired,true);assert.equal(detail.validation.passed,false);
  const rows=JSON.stringify(db.prepare('SELECT * FROM TRIP_VERSION WHERE version_id=?').get(saved.versionId));
  assert.equal(rows.includes('provider-private'),false);assert.equal(rows.includes('queriedAt'),false);
@@ -30,7 +32,7 @@ test('fresh online view preserves owned baseline, activity identity and stored r
  const baseline=service.getTripById(id,saved.versionId);const before=JSON.stringify(db.prepare('SELECT * FROM TRIP_VERSION WHERE version_id=?').get(saved.versionId));
  const refreshed=await service.refreshTripRoutes(id,saved.versionId,{provider:provider(120)});
  assert.deepEqual(refreshed.activities,baseline.activities);assert.equal(refreshed.onlineStatus,'available');
- assert.equal(refreshed.onlineJourney.summary.totalMinutes,14);assert.equal(refreshed.onlineJourney.activities[0].activityId,baseline.activities[0].activityId);
+ assert.equal(refreshed.onlineJourney.summary.totalMinutes,12);assert.equal(refreshed.onlineJourney.activities[0].activityId,baseline.activities[0].activityId);
  assert.equal(JSON.stringify(db.prepare('SELECT * FROM TRIP_VERSION WHERE version_id=?').get(saved.versionId)),before);
 });
 test('failed fresh route query preserves the saved version with explicit unavailable status',async()=>{

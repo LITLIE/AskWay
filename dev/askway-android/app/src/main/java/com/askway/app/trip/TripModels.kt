@@ -90,8 +90,12 @@ data class TripSnapshot(
     val offline: Boolean = false,
     /** Session-only provider result. OwnedSnapshotCodec never serializes this field. */
     val onlineJourney: OnlineJourneyDto? = null,
-    val onlineStatus: String? = null
+    val onlineStatus: String? = null,
+    /** Owned download-state notices; persist so offline recovery never conceals a partial refresh. */
+    val contentWarnings: List<String> = emptyList()
 ) {
+    fun sameSelectionAs(other: TripSnapshot): Boolean = userId == other.userId && versionId == other.versionId &&
+        spots.map { it.activityId to it.attractionId } == other.spots.map { it.activityId to it.attractionId }
     val hasOwnedRouteEstimate: Boolean
         get() = summary.routeSnapshotKind == "LOCAL_ESTIMATE" && legs.isNotEmpty() &&
             legs.all { it.source == "estimate" && it.polyline == null && it.seconds >= 0 && it.meters >= 0 }
@@ -122,7 +126,7 @@ data class TripSnapshot(
         return (online.warnings + conflicts).distinct()
     }
     val displayWarnings: List<String> get() = (warnings.distinct().map { "【已保存安排】$it" } +
-        onlineWarnings.map { "【本次在线参考】$it" })
+        onlineWarnings.map { "【本次在线参考】$it" } + contentWarnings.distinct().map { "【内容更新】$it" })
     val displayRouteAvailable: Boolean get() = liveJourney?.routeComplete == true || routeEstimatesAvailable
 
     /** 含坐标的站点（供地图/触发使用）。 */

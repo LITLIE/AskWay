@@ -201,28 +201,32 @@ test('geocoding shares the same hard solve deadline',async()=>{
 
 test('replacing a mandatory stop atomically updates must and avoid and describes metric changes',async()=>{
   const h=await integration(),id=await h.user();
-  const result=await h.service.recomputeItinerary(id,{replace:{fromAttractionId:'A',toAttractionId:'B'}});
+  h.condition.updatePreference(id,{avoidVisit:['B']});h.condition.confirmPreference(id);
+  const {adoptSelectionEdit}=await import('./helpers/receipt-flow.mjs');
+  const result=await adoptSelectionEdit(id,{replace:{fromAttractionId:'A',toAttractionId:'B'}});
   const current=h.condition.getConfirmedPreference(id);
   assert.deepEqual(current.mustVisit,['B']);
   assert.ok(current.avoidVisit.includes('A'));
   assert.equal(result.after.activities.some(a=>a.attractionId==='A'),false);
   assert.ok(result.changes.some(s=>s.includes('总时长')));
-  assert.ok(result.changes.some(s=>s.includes('费用')));
+  assert.ok(result.changes.some(s=>s.includes('移除')));
   assert.ok(result.changes.some(s=>s.includes('步行')));
 });
 
 test('a replacement that cannot fit opening hours leaves the prior confirmed conditions intact',async()=>{
-  const h=await integration(),id=await h.user(),before=h.condition.getPreference(id);
+  const h=await integration(),id=await h.user({avoidVisit:['B']}),before=h.condition.getPreference(id);
+  const displayed=await h.service.generateItinerary(id);
   h.db.prepare('UPDATE ATTRACTION SET open_info=? WHERE attraction_id=?').run(JSON.stringify({state:'KNOWN',text:'合成闭馆',windows:[]}),'B');
   try {
-    await assert.rejects(()=>h.service.recomputeItinerary(id,{replace:{fromAttractionId:'A',toAttractionId:'B'}}),e=>e.code===3001);
+    await assert.rejects(()=>h.service.recomputeItinerary(id,{basePlanReceipt:displayed.planReceipt,replace:{fromAttractionId:'A',toAttractionId:'B'}}),e=>e.code===3001);
     assert.deepEqual(h.condition.getPreference(id),before);
   } finally {h.db.prepare('UPDATE ATTRACTION SET open_info=? WHERE attraction_id=?').run(JSON.stringify(spot().openInfo),'B');}
 });
 
 test('removing a mandatory requirement preserves the explicit relaxation',async()=>{
   const h=await integration(),id=await h.user();
-  await h.service.recomputeItinerary(id,{removeMust:['A']});
+  const {adoptSelectionEdit}=await import('./helpers/receipt-flow.mjs');
+  await adoptSelectionEdit(id,{removeMust:['A']});
   assert.deepEqual(h.condition.getConfirmedPreference(id).mustVisit,[]);
 });
 
@@ -234,12 +238,11 @@ test('a destination outside the activities still restricts terminal bus availabi
   assert.equal(result.legs[1].mode,'BIKE');
 });
 
-test('an explicit exclusion remains visible even when it leaves no selectable activities',async()=>{
+test('an infeasible exclusion preview leaves the active confirmed selection intact',async()=>{
   const h=await integration(),id=await h.user();
-  const result=await h.service.recomputeItinerary(id,{addAvoid:['A','B','C']});
-  assert.equal(result.after.status,'NO_FEASIBLE');
-  assert.deepEqual(h.condition.getConfirmedPreference(id).avoidVisit,['A','B','C']);
-  assert.ok(result.after.adjustments.length>0);
+  const before=h.condition.getConfirmedPreference(id),displayed=await h.service.generateItinerary(id);
+  await assert.rejects(()=>h.service.recomputeItinerary(id,{basePlanReceipt:displayed.planReceipt,addAvoid:['A','B','C']}),e=>e.code===3001);
+  assert.deepEqual(h.condition.getConfirmedPreference(id),before);
 });
 
 test('timing out during optional expansion returns the previously complete validated candidate',async()=>{

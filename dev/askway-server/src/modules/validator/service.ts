@@ -28,6 +28,12 @@ export function validate(activities: PlannedActivity[], pref: Preference, contex
   const legs = context?.legs ?? [];
   const facts = new Map((context?.attractions ?? []).map(a => [a.attractionId, a]));
   const allowed = pref.allowedModes ?? ['WALK', 'BIKE', 'BUS'];
+  if(context)for(const endpoint of [context.origin,context.destination]){
+    if(endpoint.attractionId){
+      const fact=facts.get(endpoint.attractionId);
+      if(!fact||!samePoint(endpoint,{name:fact.name,attractionId:fact.attractionId,coord:{lat:fact.lat,lng:fact.lng}}))add('ENDPOINT_CHANGED','起终点资料与当前景点目录不一致，请重新生成','legs');
+    }
+  }
   if (pref.budgetAmount !== null && pref.budgetScope === null) uncertain('BUDGET_SCOPE_UNKNOWN', '预算口径尚未确认，暂按全组总额保守估计', 'budgetScope');
   if (pref.budgetAmount === null) uncertain('BUDGET_UNKNOWN', '尚未设置预算上限，请结合费用估计自行确认', 'budgetAmount');
   const base = Date.parse(`${pref.tripDate}T${pref.departTime}:00+08:00`);
@@ -79,16 +85,24 @@ export function validate(activities: PlannedActivity[], pref: Preference, contex
     }
   });
   if (context) expectedPoints.push(context.destination);
+  if(context){
+    const used=new Set([...visited,context.origin.attractionId,context.destination.attractionId]);
+    for(const fact of context.attractions)if(used.has(fact.attractionId)&&fact.coordinateReference){
+      const ref=fact.coordinateReference;
+      uncertain('COORDINATE_REFERENCE_ONLY',`「${fact.name}」使用公开参考点，入口未核实；${ref.attribution}（${ref.licence}）：${ref.entityUrl}；许可 ${ref.licenceUrl}`,'coordinates');
+    }
+  }
 
   let routeMinutes = 0, walkMeters = 0, busFee = 0, otherTransportFee = 0;
   legs.forEach((leg, index) => {
+    if(leg.noMovement && (leg.seconds!==0||leg.meters!==0||!samePoint(leg.from,{...leg.to,attractionId:undefined}))) add('NO_MOVEMENT_INVALID','零移动路段必须位于同一点且距离与用时为零','legs');
     if (leg.source !== 'amap' && leg.source !== 'estimate') add('ROUTE_SOURCE_INVALID', `第 ${index + 1} 段路线来源无效`, 'legs');
     if (!finite(leg.seconds) || !finite(leg.meters)) add('ROUTE_METRIC_INVALID', `第 ${index + 1} 段路线耗时或距离无效`, 'legs');
     routeMinutes += finite(leg.seconds) ? Math.ceil(leg.seconds / 60) : 0;
     if (leg.mode === 'WALK') walkMeters += finite(leg.meters) ? leg.meters : 0;
     if (leg.walkingMeters !== undefined && !finite(leg.walkingMeters)) add('ROUTE_WALK_INVALID', `第 ${index + 1} 段接驳步行距离无效`, 'legs');
     if (leg.mode !== 'WALK' && leg.walkingMeters !== undefined && finite(leg.walkingMeters)) walkMeters += leg.walkingMeters;
-    if (leg.mode === 'BUS' && leg.source === 'amap' && leg.walkingMeters === undefined) uncertain('TRANSIT_WALK_UNKNOWN', `第 ${index + 1} 段公交接驳步行距离未返回，步行合计尚不完整`, 'legs');
+    if (!leg.noMovement && leg.mode === 'BUS' && leg.walkingMeters === undefined) uncertain('TRANSIT_WALK_UNKNOWN', `第 ${index + 1} 段公交接驳步行距离未返回，步行合计尚不完整`, 'legs');
     if (leg.fare && (!finite(leg.fare.amount) || !['PER_PERSON', 'PER_GROUP'].includes(leg.fare.scope) || !['amap', 'estimate'].includes(leg.fare.source))) {
       add('ROUTE_FARE_INVALID', `第 ${index + 1} 段交通票价数据无效`, 'feeInfo');
     } else if (leg.fare && !(leg.mode === 'BUS' && leg.source === 'estimate')) {
@@ -96,7 +110,7 @@ export function validate(activities: PlannedActivity[], pref: Preference, contex
       if (leg.mode === 'BUS') busFee += fare;
       else otherTransportFee += fare;
       if (leg.fare.source === 'estimate') uncertain('TRANSIT_FARE_ESTIMATED', `第 ${index + 1} 段票价为估算，实际收费请向运营方核实`, 'feeInfo');
-    } else if (leg.mode === 'BUS' && leg.source === 'amap') {
+    } else if (!leg.noMovement && leg.mode === 'BUS' && leg.source === 'amap') {
       uncertain('TRANSIT_FARE_UNKNOWN', `第 ${index + 1} 段公交票价未返回，暂未计入费用，不代表免费`, 'feeInfo');
     }
     if (!allowed.includes(leg.mode)) add('MODE_NOT_ALLOWED', `第 ${index + 1} 段使用了未允许的交通方式 ${leg.mode}`, 'allowedModes');
@@ -106,19 +120,19 @@ export function validate(activities: PlannedActivity[], pref: Preference, contex
     const legDepart = Date.parse(leg.plannedDepart), legArrive = Date.parse(leg.plannedArrive);
     if (!Number.isFinite(legDepart) || !Number.isFinite(legArrive) || legDepart !== depart || legArrive !== legDepart + Math.ceil(leg.seconds / 60) * 60000) add('ROUTE_TIME_INVALID', `第 ${index + 1} 段时间与前后行程不连续`, 'legs');
     if (legArrive >= dayEnd || legDepart < dayStart) add('SINGLE_DAY_EXCEEDED', '行程未能在上海时区的出行当日内完成', 'durationLimit');
-    if (leg.source === 'estimate') uncertain('ROUTE_ESTIMATED', `第 ${index + 1} 段为路线估算，非实时路况`, 'legs');
-    if (leg.mode === 'BUS' && leg.source === 'estimate') for (const point of [from, to]) {
+    if (leg.source === 'estimate'&&!leg.noMovement) uncertain('ROUTE_ESTIMATED', `第 ${index + 1} 段为路线估算，非实时路况`, 'legs');
+    if (!leg.noMovement&&leg.mode === 'BUS' && leg.source === 'estimate') for (const point of [from, to]) {
       const fact = point?.attractionId ? facts.get(point.attractionId) : undefined;
       if (fact?.busReachable === false) add('BUS_UNREACHABLE', `「${fact.name}」没有可用巴士接驳`, 'allowedModes');
       else if (!fact || fact.busSchedule?.known !== true) uncertain('BUS_SCHEDULE_UNKNOWN', `「${point?.name ?? '站点'}」巴士接驳与班次需核实`, 'allowedModes');
     }
   });
-  const usesLocalBus = legs.some(l => l.mode === 'BUS' && l.source === 'estimate');
+  const usesLocalBus = legs.some(l => !l.noMovement&&l.mode === 'BUS' && l.source === 'estimate');
   if (usesLocalBus) {
     busFee += BUS_DAY_PASS_FEE * (pref.partySize ?? 1);
     uncertain('BUS_FARE_ESTIMATED', '本地巴士估算按一日票约20元/人计一次，价格与适用线路需以运营方为准', 'feeInfo');
   }
-  if (legs.some(l => l.mode === 'BIKE')) uncertain('BIKE_COST_UNKNOWN', '骑行按可使用自行车估算；租赁费用未计入，请核实车辆和收费', 'feeInfo');
+  if (legs.some(l => !l.noMovement&&l.mode === 'BIKE')) uncertain('BIKE_COST_UNKNOWN', '骑行按可使用自行车估算；租赁费用未计入，请核实车辆和收费', 'feeInfo');
   const totalFee = admissionFee + busFee + otherTransportFee, totalMinutes = stayMinutes + waitMinutes + routeMinutes;
   const resolve = (ref: string) => context?.attractions.find(a => a.attractionId === ref || a.name === ref)?.attractionId ?? ref;
   const mustVisitMissing = pref.mustVisit.filter(ref => !visited.has(resolve(ref))), avoidVisitHit = pref.avoidVisit.filter(ref => visited.has(resolve(ref)));

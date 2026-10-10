@@ -189,6 +189,8 @@ export interface ItinerarySummary {
   totalMinutes: number;
   totalFee: number;
   walkMeters: number;
+  /** False when transit connection walking is still unknown; legacy BUS summaries are incomplete. */
+  walkComplete?: boolean;
   spotCount: number;
   travelModes: TravelMode[];
   feeComplete?: boolean;
@@ -205,6 +207,8 @@ export interface Explanation {
 
 /** 行程生成结果。 */
 export interface Itinerary extends JourneyView {
+  /** Short-lived server proof bound to this exact displayed plan and conditions. Memory only. */
+  planReceipt?: string;
   status: SolveStatus;
   activities: PlannedActivity[];
   summary: ItinerarySummary;
@@ -261,11 +265,22 @@ export interface TripDetail extends JourneyView {
 
 /** 保存结果。 */
 export interface SaveResult {
+  status: 'SAVED';
   versionId: string;
   versionNo: number;
   created: boolean;
   warnings?: string[];
 }
+
+export interface SaveReview {
+  status: 'REVIEW_REQUIRED';
+  refreshedPlan: Itinerary;
+  changes: string[];
+  canSave: boolean;
+  reviewToken?: string;
+}
+
+export type SaveResponse = SaveResult | SaveReview;
 
 /** 重算结果。 */
 export interface RecomputeResult {
@@ -275,6 +290,15 @@ export interface RecomputeResult {
   beforePreference?: Preference;
   afterPreference?: Preference;
   undoToken?: string;
+  proposalToken?: string;
+  planReceipt?: string;
+}
+
+export interface AdoptResult {
+  after: Itinerary;
+  afterPreference: Preference;
+  planReceipt: string;
+  undoToken: string;
 }
 
 /** 对话回复。 */

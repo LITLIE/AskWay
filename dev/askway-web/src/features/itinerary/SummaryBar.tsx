@@ -7,6 +7,7 @@ import PlaceIcon from '@mui/icons-material/Place';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { formatMeters, formatMinutes, formatMoney } from '../../utils/format';
 import { TRAVEL_MODE_LABELS } from '../../utils/labels';
+import { isWalkingComplete } from '../../utils/walking';
 import type { ItinerarySummary, TravelMode } from '../../api/types';
 
 interface SummaryBarProps {
@@ -20,12 +21,13 @@ interface SummaryBarProps {
  * 🔴 含估算数据时显式标注「估算」。
  */
 export default function SummaryBar({ summary, estimated }: SummaryBarProps) {
+  const walkComplete = isWalkingComplete(summary);
   return (
     <Paper variant="outlined" sx={{ p: 1.5 }}>
       <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
         <Metric icon={<ScheduleIcon fontSize="small" />} label="总时长" value={formatMinutes(summary.totalMinutes)} />
         <Metric icon={<PaidIcon fontSize="small" />} label={summary.feeComplete === false ? '已计入的估计费用' : '估计总费用'} value={formatMoney(summary.totalFee)} />
-        <Metric icon={<DirectionsWalkIcon fontSize="small" />} label="总步行" value={formatMeters(summary.walkMeters)} />
+        <Metric icon={<DirectionsWalkIcon fontSize="small" />} label={walkComplete ? '总步行' : '已知步行'} value={formatMeters(summary.walkMeters)} />
         <Metric icon={<PlaceIcon fontSize="small" />} label="景点数" value={`${summary.spotCount} 个`} />
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
           <Typography variant="caption" color="text.secondary">
@@ -53,6 +55,7 @@ export default function SummaryBar({ summary, estimated }: SummaryBarProps) {
         )}
       </Stack>
       {summary.feeComplete === false && <Typography variant="caption" color="warning.dark" sx={{ display: 'block', mt: 1 }}>费用存在未知项，以上金额不代表完整花费；请预留额外预算。</Typography>}
+      {!walkComplete && <Typography variant="caption" color="warning.dark" sx={{ display: 'block', mt: 1 }}>接驳步行待查询，合计尚不完整；以上仅为已知步行距离。</Typography>}
     </Paper>
   );
 }

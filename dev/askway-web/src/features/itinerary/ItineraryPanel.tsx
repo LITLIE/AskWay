@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Alert,
   AlertTitle,
@@ -30,6 +31,7 @@ import SummaryBar from './SummaryBar';
 import Timeline from './Timeline';
 import WhyDrawer from './WhyDrawer';
 import ValidationNotice from './ValidationNotice';
+import PlanComparison from './PlanComparison';
 import MapView from '../map/MapView';
 import { buildPointsFromPlan, buildPointsFromTrip } from '../map/types';
 import type { Attraction } from '../../api/types';
@@ -43,6 +45,7 @@ import type { Attraction } from '../../api/types';
  *   - 「最新查询结果」= GET /api/trips/latest（跨端一致性基准）
  */
 export default function ItineraryPanel() {
+  const navigate = useNavigate();
   const {
     token,
     condition,
@@ -50,6 +53,22 @@ export default function ItineraryPanel() {
     itinerary,
     lastChanges,
     canUndo,
+    adjustmentPreview,
+    saveReview,
+    workflowError,
+    adoptionUncertain,
+    undoUncertain,
+    saveUncertain,
+    reconcileAdjustment,
+    planNeedsRegeneration,
+    adoptAdjustment,
+    discardAdjustment,
+    retryAdjustment,
+    acceptSaveReview,
+    retrySaveReview,
+    discardSaveReview,
+    refreshCondition,
+    latestLoading,
     savedTrip,
     savedReceipt,
     planDirty,
@@ -75,6 +94,7 @@ export default function ItineraryPanel() {
   }, [latestTrip]);
 
   const confirmed = condition?.preference.status === 'CONFIRMED';
+  const planReady = Boolean(itinerary?.planReceipt) && !planNeedsRegeneration;
   const saveBlockedReason = tripSaveBlockReason(itinerary);
   const estimated = itinerary?.validation.verdict === 'ESTIMATED' || Boolean(itinerary?.validation.uncertainties?.length) || Boolean(itinerary?.estimated) || Boolean(itinerary?.activities.some((a) => a.legSource === 'estimate'));
 
@@ -99,7 +119,7 @@ export default function ItineraryPanel() {
   };
 
   return (
-    <Paper variant="outlined" sx={{ p: { xs: 1.5, md: 2.5 } }}>
+    <Paper component="section" aria-label="当前行程" variant="outlined" sx={{ p: { xs: 1.5, md: 2.5 } }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
         <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
           ③ 当前行程
@@ -142,14 +162,14 @@ export default function ItineraryPanel() {
             <Button startIcon={<HelpOutlineIcon />} onClick={() => setWhyOpen(true)}>
               为什么选它
             </Button>
-            <Button variant="contained" color="secondary" startIcon={<SaveIcon />} disabled={!token || !confirmed || busy || !itinerary.validation.passed || itinerary.activities.length === 0 || Boolean(saveBlockedReason)} onClick={() => void handleSave()}>
-              保存为新版本
+            <Button variant="contained" color="secondary" startIcon={<SaveIcon />} disabled={!token || !confirmed || busy || undoUncertain || !planReady || !itinerary.validation.passed || itinerary.activities.length === 0 || Boolean(saveBlockedReason)} onClick={() => void handleSave()}>
+              {saveUncertain ? '重试保存' : '保存为新版本'}
             </Button>
-            {canUndo && <Button startIcon={<UndoIcon />} disabled={busy || !confirmed} onClick={() => void undoRecompute()}>撤销上次调整</Button>}
+            {canUndo && <Button startIcon={<UndoIcon />} disabled={busy || !confirmed || !planReady} onClick={() => void undoRecompute()}>{undoUncertain ? '重试撤销并同步' : '撤销上次调整'}</Button>}
           </>
         )}
-        {!itinerary && <Button startIcon={<CloudDownloadIcon />} disabled={!token || busy} onClick={() => void loadLatest()}>
-          读取最新查询结果
+        {!itinerary && <Button startIcon={<CloudDownloadIcon />} disabled={!token || latestLoading} onClick={() => void loadLatest()}>
+          {latestLoading ? '正在读取最新结果…' : '读取最新查询结果'}
         </Button>}
       </Box>
 
@@ -179,6 +199,9 @@ export default function ItineraryPanel() {
 
       {itinerary && (
         <>
+          {!planReady && <Alert severity="warning" sx={{ mt: 2 }} action={<Button disabled={busy} onClick={() => void refreshCondition()}>刷新条件</Button>}>当前方案需要重新生成后才能调整或保存。请先刷新条件，再点击「重新生成」；原路线仍可查阅。</Alert>}
+          {saveUncertain && !saveReview && <Alert severity="warning" sx={{ mt: 2 }} action={<Button onClick={() => navigate('/trips')}>查看历史</Button>}>保存结果尚未确认，服务端可能已保存。请重试同步或查看历史版本。</Alert>}
+          {undoUncertain && <Alert severity="warning" sx={{ mt: 2 }} action={<Button disabled={busy} onClick={() => void reconcileAdjustment()}>刷新条件并重新规划</Button>}>撤销结果尚未确认，服务端可能已经撤销。请重试撤销并同步；屏幕保留上次收到的路线供参考。</Alert>}
           {saveBlockedReason && <Alert severity="info" sx={{ mt: 2 }}>{saveBlockedReason}</Alert>}
           <ValidationNotice validation={itinerary.validation} warnings={itinerary.warnings} title={estimated ? '估算方案' : '出行核对'} />
 
@@ -217,7 +240,7 @@ export default function ItineraryPanel() {
             legs={itinerary.legs}
             routeComplete={itinerary.routeComplete}
             timeZone={itinerary.timeZone}
-            actionable={Boolean(token) && confirmed && !busy}
+            actionable={Boolean(token) && confirmed && !busy && !undoUncertain && planReady}
             selectedId={selectedId}
             onSelect={setSelectedId}
             mustVisit={condition?.preference.mustVisit}
@@ -234,7 +257,7 @@ export default function ItineraryPanel() {
         </>
       )}
 
-      {savedReceipt && !planDirty && <Alert severity="success" sx={{ mt: 2 }}>
+      {savedReceipt && !planDirty && !saveUncertain && !undoUncertain && <Alert severity="success" sx={{ mt: 2 }}>
         <AlertTitle>已保存 V{savedReceipt.versionNo} · 在手机继续</AlertTitle>
         在 Android 问途中连接与此网页相同的服务，登录同一账号{user?.account ? `「${user.account}」` : ''}，打开「我的行程」并刷新，核对版本 V{savedReceipt.versionNo}。
         <Typography variant="body2" sx={{ mt: 0.75 }}>网页若运行在本机，手机需与电脑连接同一局域网，并使用电脑的局域网服务地址；手机上的 localhost 指向手机自身。</Typography>
@@ -281,14 +304,56 @@ export default function ItineraryPanel() {
         adjustments={itinerary?.adjustments ?? []}
         validation={itinerary?.validation ?? null}
       />
+      <Dialog open={Boolean(adjustmentPreview)} onClose={() => { if (!busy) discardAdjustment(); }} fullWidth maxWidth="md" aria-labelledby="adjustment-title">
+        <DialogTitle id="adjustment-title">核对调整</DialogTitle>
+        <DialogContent dividers>
+          <Typography sx={{ mb: 2 }} variant="body2">{adoptionUncertain ? '采用结果尚未确认，服务端可能已经采用。请重试采用以同步结果，同步后可撤销；也可以刷新最新条件后重新规划。' : planNeedsRegeneration ? '方案条件或凭证已变化，请刷新条件后重新生成。屏幕保留原路线供参考。' : '当前路线与条件保持原样。核对以下变化后，选择采用调整或保留原方案。'}</Typography>
+          {workflowError && <Alert severity="error" sx={{ mb: 2 }}>{workflowError}</Alert>}
+          {adjustmentPreview && <PlanComparison before={adjustmentPreview.before} after={adjustmentPreview.after} changes={adjustmentPreview.changes} afterLabel="拟采用方案" attractions={attractions} />}
+        </DialogContent>
+        <DialogActions sx={{ flexWrap: 'wrap', gap: 1, px: 3, py: 2 }}>
+          {adoptionUncertain ? <>
+            <Button disabled={busy} onClick={() => void reconcileAdjustment()}>刷新条件并返回</Button>
+            {!planNeedsRegeneration && <Button variant="contained" disabled={busy} onClick={() => void adoptAdjustment()}>{busy ? '正在同步…' : '重试采用并同步'}</Button>}
+          </> : <>
+          <Button disabled={busy} onClick={discardAdjustment}>{planNeedsRegeneration ? '关闭预览' : '保留原方案'}</Button>
+          {planNeedsRegeneration ? <Button disabled={busy} onClick={() => { discardAdjustment(); void refreshCondition(); }}>刷新条件并返回</Button> : <>
+            {!adjustmentPreview?.proposalToken && <Button disabled={busy} onClick={() => void retryAdjustment()}>重新预览</Button>}
+            <Button variant="contained" disabled={busy || !adjustmentPreview?.proposalToken || !adjustmentPreview.after.validation.passed} onClick={() => void adoptAdjustment()}>{busy ? '正在处理…' : '采用调整'}</Button>
+          </>}
+          </>}
+        </DialogActions>
+      </Dialog>
+      <Dialog open={Boolean(saveReview)} onClose={() => { if (!busy) discardSaveReview(); }} fullWidth maxWidth="md" aria-labelledby="save-review-title">
+        <DialogTitle id="save-review-title">保存前核对最新路线</DialogTitle>
+        <DialogContent dividers>
+          <Typography sx={{ mb: 2 }} variant="body2">{saveUncertain ? '保存结果尚未确认，服务端可能已保存。请重试同一份已核对的结果以同步状态，或查看历史版本；此时不重新查询另一份报价。' : '最新查询与当前显示的路线有变化，尚未创建新版本。确认后保存下方已核对的结果；取消会保留当前方案。'}</Typography>
+          {workflowError && <Alert severity="error" sx={{ mb: 2 }}>{workflowError}</Alert>}
+          {saveReview && itinerary && <PlanComparison before={itinerary} after={saveReview.refreshedPlan} changes={saveReview.changes} afterLabel="最新查询方案" attractions={attractions} />}
+          {saveReview && !saveReview.canSave && <Alert severity="warning" sx={{ mt: 2 }}>最新结果不能保存。请处理上方冲突，或重新查询交通。</Alert>}
+        </DialogContent>
+        <DialogActions sx={{ flexWrap: 'wrap', gap: 1, px: 3, py: 2 }}>
+          {saveUncertain ? <>
+            <Button disabled={busy} onClick={() => navigate('/trips')}>查看历史版本</Button>
+            {!planNeedsRegeneration && <Button variant="contained" disabled={busy || !saveReview?.reviewToken} onClick={() => void acceptSaveReview()}>{busy ? '正在同步…' : '重试保存并同步'}</Button>}
+          </> : <>
+          <Button disabled={busy} onClick={discardSaveReview}>取消保存，保留当前方案</Button>
+          {planNeedsRegeneration ? <Button disabled={busy} onClick={() => { discardSaveReview(); void refreshCondition(); }}>刷新条件并返回</Button> : <>
+            <Button disabled={busy} onClick={() => void retrySaveReview()}>重新查询</Button>
+            <Button variant="contained" disabled={busy || !saveReview?.canSave || !saveReview.reviewToken || !saveReview.refreshedPlan.validation.passed} onClick={() => void acceptSaveReview()}>{busy ? '正在保存…' : '确认变化并保存'}</Button>
+          </>}
+          </>}
+        </DialogActions>
+      </Dialog>
       <Dialog open={replaceFrom !== null} onClose={() => { if (!busy) setReplaceFrom(null); }} fullWidth maxWidth="sm">
         <DialogTitle>替换「{replaceFrom?.name}」</DialogTitle>
         <DialogContent>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>选择一个新景点，系统会一次完成移出与加入，并重新检查完整路线。</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>选择一个新景点，先预览移出与加入后的完整路线，核对后再采用。</Typography>
+          {workflowError && <Alert severity="error" sx={{ mb: 2 }}>{workflowError}</Alert>}
           <Autocomplete options={replacements} value={replaceTo} disabled={busy} getOptionLabel={(option) => option.name} isOptionEqualToValue={(a, b) => a.attractionId === b.attractionId} onChange={(_event, value) => setReplaceTo(value)} renderInput={(params) => <TextField {...params} label="替换为" placeholder="选择景点" />} noOptionsText="没有可替换的景点" />
           {replaceTo && <Typography variant="caption" color="warning.dark" sx={{ display: 'block', mt: 1 }}>开放：{replaceTo.openInfo?.text || '待核实'} · 门票：{replaceTo.feeInfo?.state === 'KNOWN' ? `${replaceTo.feeInfo.amount} 元` : '待核实'}</Typography>}
         </DialogContent>
-        <DialogActions><Button disabled={busy} onClick={() => setReplaceFrom(null)}>取消</Button><Button variant="contained" disabled={!replaceTo || busy} onClick={() => void replaceSpot()}>替换并重算</Button></DialogActions>
+        <DialogActions><Button disabled={busy} onClick={() => setReplaceFrom(null)}>取消</Button><Button variant="contained" disabled={!replaceTo || busy} onClick={() => void replaceSpot()}>预览替换</Button></DialogActions>
       </Dialog>
 
     </Paper>

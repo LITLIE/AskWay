@@ -28,6 +28,7 @@ import type {
   Preference,
   RecomputeResult,
   SaveResult,
+  SaveReview,
   TripDetail,
   TripVersion,
   User,
@@ -64,12 +65,21 @@ interface AppContextValue {
   lastChanges: string[] | null;
   previousPlan: Itinerary | null;
   canUndo: boolean;
+  adjustmentPreview: RecomputeResult | null;
+  saveReview: SaveReview | null;
+  workflowError: string | null;
+  adoptionUncertain: boolean;
+  undoUncertain: boolean;
+  saveUncertain: boolean;
+  planNeedsRegeneration: boolean;
   // —— 行程版本 ——
   savedTrip: TripDetail | null;
   savedReceipt: SaveResult | null;
   planDirty: boolean;
   latestTrip: TripDetail | null;
   versions: TripVersion[];
+  versionsLoading: boolean;
+  latestLoading: boolean;
   // —— UI ——
   busy: boolean;
   /** 对话抽取进行中（模型路径可能较慢，用于显示「正在理解…」加载态）。 */
@@ -91,8 +101,15 @@ interface AppContextValue {
   confirmCondition: () => Promise<void>;
   generate: () => Promise<void>;
   recompute: (overrides: apiEndpoints.RecomputeOverrides) => Promise<boolean>;
+  adoptAdjustment: () => Promise<boolean>;
+  discardAdjustment: () => void;
+  reconcileAdjustment: () => Promise<void>;
+  retryAdjustment: () => Promise<boolean>;
   undoRecompute: () => Promise<boolean>;
   persistTrip: (expectedVersionNo?: number) => Promise<SaveResult | null>;
+  acceptSaveReview: () => Promise<SaveResult | null>;
+  retrySaveReview: () => Promise<SaveResult | null>;
+  discardSaveReview: () => void;
   loadLatest: () => Promise<void>;
   loadVersions: () => Promise<void>;
   loadTripById: (versionId: string) => Promise<TripDetail>;
@@ -128,17 +145,9 @@ function planningConditionKey(pref: Preference): string {
   ]);
 }
 
-/** Older servers omit afterPreference; only these requested selection changes are expected. */
-function adjustedPreference(pref: Preference, overrides: apiEndpoints.RecomputeOverrides): Preference {
-  const addMust = [...(overrides.addMust ?? [])], addAvoid = [...(overrides.addAvoid ?? [])];
-  const removeMust = [...(overrides.removeMust ?? [])], removeAvoid = [...(overrides.removeAvoid ?? [])];
-  if (overrides.replace) {
-    addAvoid.push(overrides.replace.fromAttractionId); removeMust.push(overrides.replace.fromAttractionId);
-    addMust.push(overrides.replace.toAttractionId); removeAvoid.push(overrides.replace.toAttractionId);
-  }
-  const mustVisit = [...new Set([...pref.mustVisit.filter(id => !removeMust.includes(id)), ...addMust])].filter(id => !addAvoid.includes(id));
-  const avoidVisit = [...new Set([...pref.avoidVisit, ...addAvoid])].filter(id => !removeAvoid.includes(id) && !mustVisit.includes(id));
-  return { ...pref, mustVisit, avoidVisit };
+/** Transport/parse/internal failures cannot prove that a mutation never committed. */
+function outcomeUncertain(err: unknown): boolean {
+  return !(err instanceof ApiError) || err.code === ErrorCode.INTERNAL_ERROR;
 }
 
 /** 全局状态 Provider。 */
@@ -160,11 +169,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [lastChanges, setLastChanges] = useState<string[] | null>(null);
   const [previousPlan, setPreviousPlan] = useState<Itinerary | null>(null);
   const [undoToken, setUndoToken] = useState<string | null>(null);
+  const [adjustmentPreview, setAdjustmentPreview] = useState<RecomputeResult | null>(null);
+  const [saveReview, setSaveReview] = useState<SaveReview | null>(null);
+  const [workflowError, setWorkflowError] = useState<string | null>(null);
+  const [adoptionUncertain, setAdoptionUncertain] = useState(false);
+  const [undoUncertain, setUndoUncertain] = useState(false);
+  const [saveUncertain, setSaveUncertain] = useState(false);
+  const [planNeedsRegeneration, setPlanNeedsRegeneration] = useState(false);
   const [savedTrip, setSavedTrip] = useState<TripDetail | null>(null);
   const [savedReceipt, setSavedReceipt] = useState<SaveResult | null>(null);
   const [planDirty, setPlanDirty] = useState(false);
   const [latestTrip, setLatestTrip] = useState<TripDetail | null>(null);
   const [versions, setVersions] = useState<TripVersion[]>([]);
+  const [versionsLoading, setVersionsLoading] = useState(false);
+  const [latestLoading, setLatestLoading] = useState(false);
 
   const [busy, setBusy] = useState<boolean>(false);
   const [sending, setSending] = useState<boolean>(false);
@@ -182,7 +200,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const conditionRead = useRef(0);
   const currentCondition = useRef<ConditionView | null>(null);
   const planConditionKey = useRef<string | null>(null);
-  const undoPreference = useRef<Preference | null>(null);
+  const adjustmentRequest = useRef<apiEndpoints.RecomputeOverrides | null>(null);
+  const saveExpectedVersion = useRef<number | undefined>(undefined);
+  const versionsRead = useRef(0);
+  const latestRead = useRef(0);
 
   const isCurrentSession = useCallback((epoch: number) => epoch === sessionEpoch.current, []);
 
@@ -192,7 +213,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
     conditionRevision.current += 1;
     currentCondition.current = null;
     planConditionKey.current = null;
-    undoPreference.current = null;
+    adjustmentRequest.current = null;
+    saveExpectedVersion.current = undefined;
+    versionsRead.current += 1;
+    latestRead.current += 1;
+    setAdjustmentPreview(null);
+    setSaveReview(null);
+    setWorkflowError(null);
+    setAdoptionUncertain(false); setUndoUncertain(false); setSaveUncertain(false);
+    setPlanNeedsRegeneration(false);
+    setVersionsLoading(false);
+    setLatestLoading(false);
     dialogRequest.current?.controller.abort();
     dialogRequest.current = null;
     pendingRequests.current = 0;
@@ -234,7 +265,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const invalidatePlan = useCallback(() => {
     planConditionKey.current = null;
-    undoPreference.current = null;
+    adjustmentRequest.current = null;
+    saveExpectedVersion.current = undefined;
+    setAdjustmentPreview(null);
+    setSaveReview(null);
+    setWorkflowError(null);
+    setAdoptionUncertain(false); setUndoUncertain(false); setSaveUncertain(false);
+    setPlanNeedsRegeneration(false);
     setItinerary(null);
     setLastChanges(null);
     setPreviousPlan(null);
@@ -540,18 +577,41 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   /** 生成行程。 */
   const generate = useCallback(async () => {
-    if (!getToken() || condition?.preference.status !== 'CONFIRMED') {
+    if (!getToken()) {
       setError('请先确认出行条件，再生成行程');
+      return;
+    }
+    // A stale-plan recovery may start while another page has already changed conditions.
+    // Read the authoritative view before generating and reject a concurrent change afterward.
+    const view = await readCondition();
+    if (!view || view.preference.status !== 'CONFIRMED') {
+      setError('请先核对并确认最新出行条件，再生成行程');
       return;
     }
     const epoch = beginRequest();
     const revision = conditionRevision.current;
+    const stillMatches = async () => {
+      const latest = await apiEndpoints.getCondition();
+      if (!isCurrentSession(epoch) || revision !== conditionRevision.current) return false;
+      if (planningConditionKey(latest.preference) !== planningConditionKey(view.preference)) {
+        acceptCondition(latest);
+        setError('生成期间出行条件已改变，请核对最新条件后重新生成。');
+        return false;
+      }
+      return true;
+    };
     setError(null);
     try {
       const result = await apiEndpoints.generateItinerary();
       if (!isCurrentSession(epoch) || revision !== conditionRevision.current) return;
-      planConditionKey.current = planningConditionKey(condition.preference);
-      undoPreference.current = null;
+      if (!await stillMatches()) return;
+      planConditionKey.current = planningConditionKey(view.preference);
+      adjustmentRequest.current = null;
+      setAdjustmentPreview(null);
+      setSaveReview(null);
+      setWorkflowError(null);
+      setAdoptionUncertain(false); setUndoUncertain(false); setSaveUncertain(false);
+      setPlanNeedsRegeneration(!result.planReceipt && result.validation.passed);
       setItinerary(result);
       setPreviousPlan(null);
       setUndoToken(null);
@@ -571,9 +631,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
       // 规划类业务码（3001/3002/3003）在非 0 时仍携带行程载荷：必须渲染，
       // 而不是退化为一句错误提示（无解原因 / warnings / 调整建议都在这份载荷里）。
       if (isPlanPayloadError(err)) {
+        try { if (!await stillMatches()) return; }
+        catch (refreshError) { if (isCurrentSession(epoch)) handleError(refreshError); return; }
         const payload = err.data as Itinerary;
-        planConditionKey.current = planningConditionKey(condition.preference);
-        undoPreference.current = null;
+        planConditionKey.current = planningConditionKey(view.preference);
+        adjustmentRequest.current = null;
+        setAdjustmentPreview(null);
+        setSaveReview(null);
+        setWorkflowError(null);
+        setAdoptionUncertain(false); setUndoUncertain(false); setSaveUncertain(false);
+        setPlanNeedsRegeneration(!payload.planReceipt && payload.validation.passed);
         setItinerary(payload);
         setPreviousPlan(null);
         setUndoToken(null);
@@ -595,111 +662,109 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } finally {
       finishRequest(epoch);
     }
-  }, [condition, beginRequest, finishRequest, isCurrentSession, handleError]);
+  }, [readCondition, acceptCondition, beginRequest, finishRequest, isCurrentSession, handleError]);
 
-  /** 重算（删换景点后）。 */
-  const recompute = useCallback(
-    async (overrides: apiEndpoints.RecomputeOverrides) => {
-      if (!getToken() || condition?.preference.status !== 'CONFIRMED') {
-        setError('请先确认出行条件，再调整行程');
-        return false;
-      }
-      const epoch = beginRequest();
-      conditionRevision.current += 1;
-      setError(null);
-      try {
-        const result = await apiEndpoints.recomputeItinerary({ ...overrides, baseActivities: itinerary?.activities, basePreference: condition.preference, destinationLegMode: itinerary?.legs?.[itinerary.legs.length - 1]?.mode });
-        if (!isCurrentSession(epoch)) return false;
-        planConditionKey.current = planningConditionKey(result.afterPreference ?? adjustedPreference(condition.preference, overrides));
-        undoPreference.current = result.beforePreference ?? condition.preference;
-        setItinerary(result.after);
-        setPreviousPlan(itinerary ?? result.before);
-        setUndoToken(result.undoToken ?? null);
-        setSavedReceipt(null);
-        setPlanDirty(true);
-        setNoticeSeverity(result.after.status === 'OK' && !result.after.estimated && !result.after.warnings.length && !result.after.validation.uncertainties?.length ? 'success' : 'warning');
-        setLastChanges(result.changes);
-        setNotice(`已重算：${result.changes.join('；') || '无变化'}`);
-        if (result.afterPreference) acceptCondition({ preference: result.afterPreference, missing: [], conflicts: [] });
-        else {
-          const refreshed = await readCondition();
-          if (!isCurrentSession(epoch)) return false;
-          if (!refreshed && planConditionKey.current !== (currentCondition.current ? planningConditionKey(currentCondition.current.preference) : null)) invalidatePlan();
-        }
-        return isCurrentSession(epoch) && planConditionKey.current !== null;
-      } catch (err) {
-        if (!isCurrentSession(epoch)) return false;
-        // 重算后可能变为无解（3001）——载荷仍是 RecomputeResult（before/after/changes）。
-        if (isPlanPayloadError(err)) {
-          const payload = err.data as RecomputeResult;
-          planConditionKey.current = planningConditionKey(payload.afterPreference ?? adjustedPreference(condition.preference, overrides));
-          undoPreference.current = payload.beforePreference ?? condition.preference;
-          setItinerary(payload.after);
-          setPreviousPlan(itinerary ?? payload.before);
-          setUndoToken(payload.undoToken ?? null);
-          setSavedReceipt(null);
-          setPlanDirty(true);
-          setNoticeSeverity('warning');
-          setLastChanges(payload.changes);
-          setNotice(err.code === ErrorCode.SOLVE_TIMEOUT_WITH_CANDIDATE
-            ? '重算已返回通过校验的候选（未找到更优解）'
-            : `重算后暂无可行行程：${payload.changes.join('；') || '请参考调整建议'}`);
-          if (payload.afterPreference) acceptCondition({ preference: payload.afterPreference, missing: [], conflicts: [] });
-          else {
-            const refreshed = await readCondition();
-            if (!isCurrentSession(epoch)) return false;
-            if (!refreshed && planConditionKey.current !== (currentCondition.current ? planningConditionKey(currentCondition.current.preference) : null)) invalidatePlan();
-          }
-          return isCurrentSession(epoch) && planConditionKey.current !== null;
-        } else {
-          handleError(err);
-          return false;
-        }
-      } finally {
-        finishRequest(epoch);
-      }
-    },
-    [condition, itinerary, beginRequest, finishRequest, isCurrentSession, handleError, readCondition, acceptCondition, invalidatePlan]
-  );
+  const handleWorkflowError = useCallback((err: unknown, saving = false) => {
+    setWorkflowError(handleError(err));
+    if (err instanceof ApiError && (err.code === ErrorCode.CONDITION_MISSING || (saving && err.code === ErrorCode.CONDITION_CONFLICT) || (err.data as { reason?: string } | undefined)?.reason === 'PLAN_REGENERATION_REQUIRED')) {
+      setPlanNeedsRegeneration(true);
+    }
+  }, [handleError]);
 
-  const undoRecompute = useCallback(async () => {
-    if (!undoToken || !condition || !getToken()) return false;
-    const epoch = beginRequest();
-    conditionRevision.current += 1;
-    const restoredPreference = undoPreference.current;
-    setError(null);
+  /** A preview never changes the active route, saved state, or confirmed conditions. */
+  const recompute = useCallback(async (overrides: apiEndpoints.RecomputeOverrides) => {
+    if (!getToken() || condition?.preference.status !== 'CONFIRMED' || !itinerary?.planReceipt || planNeedsRegeneration || adoptionUncertain || undoUncertain) {
+      setError('当前方案需要重新生成，再预览调整。');
+      return false;
+    }
+    const epoch = beginRequest(), revision = conditionRevision.current;
+    const current = () => isCurrentSession(epoch) && revision === conditionRevision.current;
+    adjustmentRequest.current = overrides;
+    setError(null); setWorkflowError(null); setSaveReview(null);
     try {
-      const result = await apiEndpoints.undoRecompute({ undoToken, basePreference: condition.preference });
-      if (!isCurrentSession(epoch)) return false;
-      planConditionKey.current = result.afterPreference || restoredPreference ? planningConditionKey(result.afterPreference ?? restoredPreference!) : null;
-      undoPreference.current = null;
-      setItinerary(result.after);
-      setPreviousPlan(null);
-      setUndoToken(null);
-      setLastChanges(result.changes);
-      setSavedReceipt(null);
-      setPlanDirty(true);
-      if (result.afterPreference) acceptCondition({ preference: result.afterPreference, missing: [], conflicts: [] });
-      else {
-        const refreshed = await readCondition();
-        if (!isCurrentSession(epoch)) return false;
-        if (!refreshed && planConditionKey.current !== (currentCondition.current ? planningConditionKey(currentCondition.current.preference) : null)) invalidatePlan();
-      }
-      if (!isCurrentSession(epoch)) return false;
-      if (planConditionKey.current === null) { invalidatePlan(); return false; }
-      setNotice('已撤销上次调整，路线已重新核算；当前方案未保存。');
-      setNoticeSeverity(result.after.estimated || result.after.warnings.length || result.after.validation.uncertainties?.length || !result.after.validation.passed ? 'warning' : 'info');
+      const result = await apiEndpoints.recomputeItinerary({ ...overrides, basePlanReceipt: itinerary.planReceipt });
+      if (!current()) return false;
+      setAdjustmentPreview(result);
       return true;
     } catch (err) {
-      if (isCurrentSession(epoch)) handleError(err);
+      if (!current()) return false;
+      if (isPlanPayloadError(err)) {
+        const preview = err.data as RecomputeResult;
+        if (preview.before && preview.after) setAdjustmentPreview({ ...preview, proposalToken: undefined });
+      }
+      handleWorkflowError(err);
       return false;
     } finally { finishRequest(epoch); }
-  }, [undoToken, condition, beginRequest, finishRequest, isCurrentSession, handleError, readCondition, acceptCondition, invalidatePlan]);
+  }, [condition, itinerary, planNeedsRegeneration, adoptionUncertain, undoUncertain, beginRequest, finishRequest, isCurrentSession, handleWorkflowError]);
+
+  const discardAdjustment = useCallback(() => {
+    if (adoptionUncertain) return;
+    setAdjustmentPreview(null); setWorkflowError(null); adjustmentRequest.current = null;
+  }, [adoptionUncertain]);
+  const reconcileAdjustment = useCallback(async () => {
+    const latest = await readCondition();
+    if (!latest) return;
+    invalidatePlan();
+    setNotice('已读取最新条件，请重新生成路线；已保存版本仍可在「我的行程」查看。');
+    setNoticeSeverity('info');
+  }, [readCondition, invalidatePlan]);
+  const retryAdjustment = useCallback(async () => adjustmentRequest.current ? recompute(adjustmentRequest.current) : false, [recompute]);
+
+  const adoptAdjustment = useCallback(async () => {
+    if (!adjustmentPreview?.proposalToken || planNeedsRegeneration) return false;
+    const epoch = beginRequest(), revision = ++conditionRevision.current;
+    const current = () => isCurrentSession(epoch) && revision === conditionRevision.current;
+    setWorkflowError(null); setError(null);
+    try {
+      const result = await apiEndpoints.adoptAdjustment(adjustmentPreview.proposalToken);
+      if (!current()) return false;
+      planConditionKey.current = planningConditionKey(result.afterPreference);
+      setPreviousPlan(itinerary);
+      setItinerary({ ...result.after, planReceipt: result.planReceipt });
+      setUndoToken(result.undoToken);
+      setLastChanges(adjustmentPreview.changes);
+      setSavedReceipt(null); setPlanDirty(true); setAdjustmentPreview(null);
+      setAdoptionUncertain(false);
+      setUndoUncertain(false);
+      adjustmentRequest.current = null;
+      acceptCondition({ preference: result.afterPreference, missing: [], conflicts: [] });
+      setNotice('已采用调整；当前方案未保存。'); setNoticeSeverity('info');
+      return true;
+    } catch (err) {
+      if (current()) { if (outcomeUncertain(err)) setAdoptionUncertain(true); handleWorkflowError(err); }
+      return false;
+    } finally { finishRequest(epoch); }
+  }, [adjustmentPreview, planNeedsRegeneration, itinerary, beginRequest, finishRequest, isCurrentSession, acceptCondition, handleWorkflowError]);
+
+  const undoRecompute = useCallback(async () => {
+    if (!undoToken || !itinerary?.planReceipt || !getToken() || planNeedsRegeneration) return false;
+    const epoch = beginRequest(), revision = ++conditionRevision.current;
+    const current = () => isCurrentSession(epoch) && revision === conditionRevision.current;
+    setError(null); setWorkflowError(null);
+    try {
+      const result = await apiEndpoints.undoRecompute({ undoToken, basePlanReceipt: itinerary.planReceipt });
+      if (!current()) return false;
+      if (!result.afterPreference || !(result.planReceipt ?? result.after.planReceipt)) throw new Error('撤销响应不完整，请刷新条件后重新生成。');
+      planConditionKey.current = planningConditionKey(result.afterPreference);
+      setItinerary({ ...result.after, planReceipt: result.planReceipt ?? result.after.planReceipt });
+      setPreviousPlan(null); setUndoToken(null); setAdjustmentPreview(null); setSaveReview(null);
+      setUndoUncertain(false);
+      setLastChanges(result.changes); setSavedReceipt(null); setPlanDirty(true);
+      acceptCondition({ preference: result.afterPreference, missing: [], conflicts: [] });
+      setNotice('已撤销上次调整，路线已重新核算；当前方案未保存。');
+      setNoticeSeverity(result.after.estimated || result.after.warnings.length || !result.after.validation.passed ? 'warning' : 'info');
+      return true;
+    } catch (err) {
+      if (current()) { if (outcomeUncertain(err)) setUndoUncertain(true); handleWorkflowError(err); }
+      return false;
+    } finally { finishRequest(epoch); }
+  }, [undoToken, itinerary, planNeedsRegeneration, beginRequest, finishRequest, isCurrentSession, acceptCondition, handleWorkflowError]);
 
   /** 保存为新版本（乐观锁冲突不静默覆盖，交由 UI 选择）。 */
-  const persistTrip = useCallback(
-    async (expectedVersionNo?: number): Promise<SaveResult | null> => {
-      if (!getToken() || condition?.preference.status !== 'CONFIRMED' || !itinerary?.validation.passed || itinerary.activities.length === 0) {
+  const performSave = useCallback(
+    async (expectedVersionNo?: number, reviewed?: SaveReview): Promise<SaveResult | null> => {
+      if (undoUncertain) { setError('撤销结果尚未确认，请先重试撤销并同步，或刷新最新条件后重新生成。'); return null; }
+      if (!getToken() || condition?.preference.status !== 'CONFIRMED' || !itinerary?.validation.passed || itinerary.activities.length === 0 || !itinerary.planReceipt || planNeedsRegeneration) {
         setError('请先确认条件并生成通过校验的行程，再保存版本');
         return null;
       }
@@ -708,16 +773,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setError(blockedReason);
         return null;
       }
-      const epoch = beginRequest();
-      setError(null);
+      if (reviewed && (!reviewed.canSave || !reviewed.reviewToken)) return null;
+      const epoch = beginRequest(), revision = conditionRevision.current;
+      const current = () => isCurrentSession(epoch) && revision === conditionRevision.current;
+      setError(null); setWorkflowError(null);
       try {
-        const payload: apiEndpoints.SaveTripPayload = {
-          activities: itinerary?.activities,
-          destinationLegMode: itinerary.legs?.[itinerary.legs.length - 1]?.mode,
-          expectedVersionNo,
-        };
+        const payload: apiEndpoints.SaveTripPayload = reviewed?.reviewToken
+          ? { reviewToken: reviewed.reviewToken, expectedVersionNo }
+          : { planReceipt: itinerary.planReceipt, expectedVersionNo };
         const result = await apiEndpoints.saveTrip(payload);
-        if (!isCurrentSession(epoch)) return null;
+        if (!current()) return null;
+        if (result.status === 'REVIEW_REQUIRED') {
+          saveExpectedVersion.current = expectedVersionNo;
+          setSaveReview(result);
+          setNotice(result.canSave ? '交通信息已变化，请核对后确认保存。' : '最新路线暂不能保存，请查看冲突或重新查询。');
+          setNoticeSeverity('warning');
+          return null;
+        }
+        if (reviewed) {
+          setItinerary(reviewed.refreshedPlan);
+          setLastChanges(reviewed.changes);
+        }
+        setSaveReview(null); saveExpectedVersion.current = undefined;
+        setSaveUncertain(false);
         setVersionConflict(false);
         setSavedReceipt(result);
         setPlanDirty(false);
@@ -725,6 +803,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const savedMessage = result.created ? `已保存为 V${result.versionNo}` : `内容无变化，仍为 V${result.versionNo}`;
         setNotice([savedMessage, ...(result.warnings ?? [])].join('；'));
         // 保存后刷新「已保存安排」「最新查询结果」与版本列表
+        latestRead.current += 1;
+        versionsRead.current += 1;
+        setLatestLoading(false); setVersionsLoading(false);
         try {
           const detail = await apiEndpoints.getTripById(result.versionId);
           if (!isCurrentSession(epoch)) return null;
@@ -745,38 +826,53 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return isCurrentSession(epoch) ? result : null;
       } catch (err) {
         if (!isCurrentSession(epoch)) return null;
-        if (err instanceof ApiError && err.code === ErrorCode.VERSION_CONFLICT) {
+        if (err instanceof ApiError && err.code === ErrorCode.VERSION_CONFLICT && (err.data as { reason?: string } | undefined)?.reason === 'VERSION_CONFLICT') {
           // 版本冲突：不弹通用错误，改为让用户选择（刷新 / 强制新版本）
           setVersionConflict(true);
         } else {
-          handleError(err);
+          if (outcomeUncertain(err)) setSaveUncertain(true);
+          handleWorkflowError(err, true);
         }
         return null;
       } finally {
         finishRequest(epoch);
       }
     },
-    [condition, itinerary, beginRequest, finishRequest, isCurrentSession, handleAuthFailure, handleError]
+    [condition, itinerary, planNeedsRegeneration, undoUncertain, beginRequest, finishRequest, isCurrentSession, handleAuthFailure, handleWorkflowError]
   );
+
+  const persistTrip = useCallback(async (expectedVersionNo?: number) => performSave(expectedVersionNo, saveReview ?? undefined), [performSave, saveReview]);
+  const acceptSaveReview = useCallback(async () => saveReview ? performSave(saveExpectedVersion.current, saveReview) : null, [performSave, saveReview]);
+  const retrySaveReview = useCallback(async () => performSave(saveExpectedVersion.current), [performSave]);
+  const discardSaveReview = useCallback(() => { if (saveUncertain) return; setSaveReview(null); setWorkflowError(null); saveExpectedVersion.current = undefined; }, [saveUncertain]);
 
   /** 读取最新行程（GET /trips/latest）。 */
   const loadLatest = useCallback(async () => {
-    const detail = await run(() => apiEndpoints.getLatestTrip(true));
-    if (detail) {
-      setLatestTrip(detail);
+    const epoch = sessionEpoch.current, request = ++latestRead.current;
+    const current = () => isCurrentSession(epoch) && request === latestRead.current;
+    setLatestLoading(true);
+    try {
+      const detail = await apiEndpoints.getLatestTrip(true);
+      if (!current()) return;
+      setLatestTrip(previous => previous && previous.version.versionNo > detail.version.versionNo ? previous : detail);
       setNotice(`已加载最新查询结果 V${detail.version.versionNo}`);
       setNoticeSeverity(detail.onlineStatus === 'unavailable' ? 'warning' : 'info');
-    }
-  }, [run]);
+    } catch (err) { if (current()) handleError(err); }
+    finally { if (current()) setLatestLoading(false); }
+  }, [isCurrentSession, handleError]);
 
   /** 读取版本列表。 */
   const loadVersions = useCallback(async () => {
-    const epoch = sessionEpoch.current;
-    const list = await run(() => apiEndpoints.listTrips());
-    if (!isCurrentSession(epoch)) return;
-    if (list) { setVersions(list.items); setVersionsError(null); }
-    else setVersionsError('版本列表加载失败，请重试。');
-  }, [run, isCurrentSession]);
+    const epoch = sessionEpoch.current, request = ++versionsRead.current;
+    const current = () => isCurrentSession(epoch) && request === versionsRead.current;
+    setVersionsLoading(true);
+    try {
+      const list = await apiEndpoints.listTrips();
+      if (current()) { setVersions(list.items); setVersionsError(null); }
+    } catch (err) {
+      if (current()) { handleError(err); setVersionsError('版本列表加载失败，请重试。'); }
+    } finally { if (current()) setVersionsLoading(false); }
+  }, [handleError, isCurrentSession]);
 
   /** 按版本 ID 读取详情。 */
   const loadTripById = useCallback(
@@ -817,11 +913,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
       lastChanges,
       previousPlan,
       canUndo: Boolean(undoToken),
+      adjustmentPreview,
+      saveReview,
+      workflowError,
+      adoptionUncertain,
+      undoUncertain,
+      saveUncertain,
+      planNeedsRegeneration,
       savedTrip,
       savedReceipt,
       planDirty,
       latestTrip,
       versions,
+      versionsLoading,
+      latestLoading,
       busy,
       sending,
       error,
@@ -839,8 +944,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       confirmCondition,
       generate,
       recompute,
+      adoptAdjustment,
+      discardAdjustment,
+      reconcileAdjustment,
+      retryAdjustment,
       undoRecompute,
       persistTrip,
+      acceptSaveReview,
+      retrySaveReview,
+      discardSaveReview,
       loadLatest,
       loadVersions,
       loadTripById,
@@ -866,11 +978,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
       lastChanges,
       previousPlan,
       undoToken,
+      adjustmentPreview,
+      saveReview,
+      workflowError,
+      adoptionUncertain,
+      undoUncertain,
+      saveUncertain,
+      planNeedsRegeneration,
       savedTrip,
       savedReceipt,
       planDirty,
       latestTrip,
       versions,
+      versionsLoading,
+      latestLoading,
       busy,
       sending,
       error,
@@ -885,8 +1006,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       confirmCondition,
       generate,
       recompute,
+      adoptAdjustment,
+      discardAdjustment,
+      reconcileAdjustment,
+      retryAdjustment,
       undoRecompute,
       persistTrip,
+      acceptSaveReview,
+      retrySaveReview,
+      discardSaveReview,
       loadLatest,
       loadVersions,
       loadTripById,

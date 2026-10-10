@@ -13,13 +13,11 @@ import type {
   HealthData,
   Itinerary,
   RecomputeResult,
-  SaveResult,
+  SaveResponse,
+  AdoptResult,
   TripDetail,
   TripVersion,
-  TravelMode,
   User,
-  PlannedActivity,
-  Preference,
 } from './types';
 
 // ============ 认证 ============
@@ -108,9 +106,6 @@ export function generateItinerary(): Promise<Itinerary> {
 }
 
 export interface RecomputeOverrides {
-  baseActivities?: PlannedActivity[];
-  basePreference?: Preference;
-  destinationLegMode?: TravelMode;
   addMust?: string[];
   addAvoid?: string[];
   removeAvoid?: string[];
@@ -118,23 +113,25 @@ export interface RecomputeOverrides {
   replace?: { fromAttractionId: string; toAttractionId: string };
 }
 
-export function recomputeItinerary(overrides: RecomputeOverrides): Promise<RecomputeResult> {
+export function recomputeItinerary(overrides: RecomputeOverrides & { basePlanReceipt: string }): Promise<RecomputeResult> {
   return api.post<RecomputeResult>('/api/plan/recompute', overrides);
 }
 
-export function undoRecompute(payload: { undoToken: string; basePreference: Preference }): Promise<RecomputeResult> {
+export function adoptAdjustment(proposalToken: string): Promise<AdoptResult> {
+  return api.post<AdoptResult>('/api/plan/adopt', { proposalToken });
+}
+
+export function undoRecompute(payload: { undoToken: string; basePlanReceipt: string }): Promise<RecomputeResult> {
   return api.post<RecomputeResult>('/api/plan/undo', payload);
 }
 
 // ============ 行程 ============
-export interface SaveTripPayload {
-  activities?: unknown[];
-  destinationLegMode?: TravelMode;
+export type SaveTripPayload = ({ planReceipt: string; reviewToken?: never } | { reviewToken: string; planReceipt?: never }) & {
   expectedVersionNo?: number;
 }
 
-export function saveTrip(payload: SaveTripPayload): Promise<SaveResult> {
-  return api.post<SaveResult>('/api/trips/save', payload);
+export function saveTrip(payload: SaveTripPayload): Promise<SaveResponse> {
+  return api.post<SaveResponse>('/api/trips/save', payload);
 }
 
 export function getLatestTrip(refreshRoute = false): Promise<TripDetail> {

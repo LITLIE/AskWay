@@ -31,6 +31,9 @@ export interface RouteStep {
  * 约定（§5.4）：耗时统一以「秒」为整数单位；距离以「米」。
  */
 export interface RouteEstimate {
+  /** Bounded alternatives for the same mode, consumed before joint journey constraints. */
+  alternatives?: RouteEstimate[];
+  noMovement?: boolean;
   /** 耗时（秒）。 */
   seconds: number;
   /** 距离（米）。 */

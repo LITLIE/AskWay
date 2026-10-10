@@ -15,6 +15,7 @@ import com.amap.api.maps.model.LatLngBounds
 import com.amap.api.maps.model.MarkerOptions
 import com.amap.api.maps.model.Marker
 import com.amap.api.maps.model.PolylineOptions
+import com.amap.api.maps.model.Polyline
 import com.askway.app.trip.Spot
 
 /**
@@ -51,6 +52,8 @@ class AmapViewWrapper(context: Context) : FrameLayout(context) {
     private var mapView: MapView? = null
     private var aMap: AMap? = null
     private var locationMarker: Marker? = null
+    private var routeLine: Polyline? = null
+    private var scene: MapScene? = null
 
     /**
      * 初始化高德地图。
@@ -79,6 +82,40 @@ class AmapViewWrapper(context: Context) : FrameLayout(context) {
             map.uiSettings.isCompassEnabled = true
             mapView = view
             aMap = map
+            scene = MapScene(object : MapScene.Surface {
+                override fun add(spot: Spot): MapScene.Marker {
+                    val marker = map.addMarker(MarkerOptions().position(LatLng(spot.lat,spot.lng))
+                        .title("${spot.seq}. ${spot.name}").snippet(spot.reason)) ?: error("地图标记创建失败")
+                    return object : MapScene.Marker {
+                        override fun update(spot: Spot) {
+                            val selected = marker.isInfoWindowShown
+                            marker.position = LatLng(spot.lat,spot.lng)
+                            marker.title = "${spot.seq}. ${spot.name}"
+                            marker.snippet = spot.reason
+                            if (selected) marker.showInfoWindow()
+                        }
+                        override fun remove() { marker.remove() }
+                    }
+                }
+                override fun route(spots: List<Spot>) {
+                    val points = spots.map { LatLng(it.lat,it.lng) }
+                    if (points.size < 2) { routeLine?.remove(); routeLine = null }
+                    else {
+                        val line = routeLine
+                        if (line == null) routeLine = map.addPolyline(PolylineOptions().addAll(points)
+                            .width(10f).color(Color.parseColor("#0B6E99")))
+                        else line.points = points
+                    }
+                }
+                override fun fit(spots: List<Spot>) {
+                    val points = spots.map { LatLng(it.lat,it.lng) }
+                    if (points.size >= 2) {
+                        val bounds = LatLngBounds.Builder()
+                        points.forEach { bounds.include(it) }
+                        map.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds.build(),100))
+                    } else map.moveCamera(CameraUpdateFactory.newLatLngZoom(points.first(),16f))
+                }
+            })
             map.setOnMapLoadedListener {
                 if (!destroyed) {
                     loaded = true
@@ -104,35 +141,14 @@ class AmapViewWrapper(context: Context) : FrameLayout(context) {
      * @param current 当前位置（纬度, 经度），可为 null
      */
     fun renderSpots(spots: List<Spot>, current: Pair<Double, Double>?) {
-        val map = aMap ?: return
+        updateSpots(spots)
+        current?.let { (lat,lng) -> updateLocation(lat,lng) }
+    }
+
+    /** Metadata refresh updates markers in place, keeping camera, selection and GPS marker. */
+    fun updateSpots(spots: List<Spot>) {
         try {
-            map.clear()
-            locationMarker = null
-            val points = mutableListOf<LatLng>()
-            spots.filter { it.hasCoordinate }.sortedBy { it.seq }.forEach { spot ->
-                val latLng = LatLng(spot.lat, spot.lng)
-                points.add(latLng)
-                map.addMarker(
-                    MarkerOptions()
-                        .position(latLng)
-                        .title("${spot.seq}. ${spot.name}")
-                        .snippet(spot.reason)
-                )
-            }
-            if (points.size >= 2) {
-                map.addPolyline(
-                    PolylineOptions()
-                        .addAll(points)
-                        .width(10f)
-                        .color(Color.parseColor("#0B6E99"))
-                )
-                val builder = LatLngBounds.Builder()
-                points.forEach { builder.include(it) }
-                map.moveCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 100))
-            } else if (points.size == 1) {
-                map.moveCamera(CameraUpdateFactory.newLatLngZoom(points.first(), 16f))
-            }
-            current?.let { (lat, lng) -> updateLocation(lat,lng) }
+            scene?.sync(spots)
         } catch (t: Throwable) {
             Log.w(TAG, "renderSpots 失败", t)
             loadState = State.FAILED
@@ -189,6 +205,7 @@ class AmapViewWrapper(context: Context) : FrameLayout(context) {
         } catch (t: Throwable) {
             Log.w(TAG, "onDestroy 失败", t)
         }
+        scene = null; routeLine = null; locationMarker = null; aMap = null; mapView = null
     }
 
     /** 转发 MapView.onSaveInstanceState。 */

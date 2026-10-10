@@ -12,7 +12,8 @@ object OwnedSnapshotCodec {
         val schema: Int = 2, val versionId: String, val versionNo: Int, val status: String,
         val userId: String, val createdAt: String, val fetchedAtMillis: Long,
         val spots: List<OwnSpot>, val origin: RoutePointDto?, val destination: RoutePointDto?,
-        val timeZone: String?, val warnings: List<String>, val localEstimate: OwnEstimate? = null
+        val timeZone: String?, val warnings: List<String>, val localEstimate: OwnEstimate? = null,
+        val contentWarnings: List<String>? = null
     )
     private data class OwnSpot(
         val activityId: String, val seq: Int, val attractionId: String, val name: String,
@@ -23,6 +24,8 @@ object OwnedSnapshotCodec {
         val plannedArrive: String? = null, val plannedLeave: String? = null,
         val waitMinutes: Int = 0, val legSeconds: Int = 0
     )
+    // The owned summary includes optional walkComplete; legacy rows retain null rather than
+    // claiming unknown BUS transfers are zero. Live provider summaries remain excluded.
     private data class OwnEstimate(val summary: SummaryDto, val legs: List<OwnLeg>)
     // Geometry cannot be serialized: this projection deliberately has no polyline/raw-response field.
     private data class OwnLeg(
@@ -44,7 +47,7 @@ object OwnedSnapshotCodec {
                 if (retainEstimate) s.plannedArrive else null,if (retainEstimate) s.plannedLeave else null,
                 if (retainEstimate) s.waitMinutes else 0,if (retainEstimate) s.legRouteTimeSec else 0) },
             origin = snapshot.origin, destination = snapshot.destination, timeZone = snapshot.timeZone,
-            warnings = snapshot.warnings, localEstimate = estimate
+            warnings = snapshot.warnings, localEstimate = estimate, contentWarnings = snapshot.contentWarnings
         ))
     }
     fun decode(json: String): TripSnapshot? = try {
@@ -68,7 +71,7 @@ object OwnedSnapshotCodec {
                         s.openText,s.openUnknown,s.feeText,s.feeState,s.notices,
                         if (estimate != null) s.waitMinutes else 0,s.safety,s.busSchedule,s.verified)
                 },row.createdAt,row.fetchedAtMillis,row.userId,row.origin,row.destination,legs,
-                timeZone=row.timeZone,warnings=row.warnings,offline=true)
+                timeZone=row.timeZone,warnings=row.warnings,offline=true,contentWarnings=row.contentWarnings.orEmpty())
         }
     } catch (_: Exception) { null }
 }

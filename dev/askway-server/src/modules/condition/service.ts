@@ -264,7 +264,8 @@ function persist(pref: Preference): Preference {
   const db = getDb();
   const conflicts = detectConflicts(pref);
   const fieldStates = recomputeFieldStates(pref, conflicts);
-  const updatedAt = new Date().toISOString();
+  // Every condition transition has a distinct revision, including two actions in one millisecond.
+  const updatedAt = new Date(Math.max(Date.now(), (Date.parse(pref.updatedAt) || 0) + 1)).toISOString();
 
   db.prepare(
     `UPDATE PREFERENCE SET

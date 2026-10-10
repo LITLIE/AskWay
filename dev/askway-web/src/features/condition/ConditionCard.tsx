@@ -98,6 +98,7 @@ function FieldEditor({
           value={(draft as string) ?? ''}
           onChange={(e) => setDraft(e.target.value)}
           InputLabelProps={{ shrink: true }}
+          inputProps={{ 'aria-label': fieldLabel(field) }}
         />
       )}
       {field === 'departTime' && (
@@ -108,6 +109,7 @@ function FieldEditor({
           value={(draft as string) ?? ''}
           onChange={(e) => setDraft(e.target.value)}
           InputLabelProps={{ shrink: true }}
+          inputProps={{ 'aria-label': fieldLabel(field) }}
         />
       )}
       {['origin', 'destination'].includes(field) && (
@@ -118,7 +120,7 @@ function FieldEditor({
             value={(draft as string) ?? ''}
             onChange={(e) => setDraft(e.target.value)}
             placeholder={field === 'origin' ? '如：海滨泳场' : '如：野狸岛'}
-            inputProps={{ list: `askway-${field}-places` }}
+            inputProps={{ list: `askway-${field}-places`, 'aria-label': fieldLabel(field) }}
             helperText="跨端保存需使用景点库内的起终点，可输入景点名或从提示中选择；酒店等库外地址仅可在线预览。"
           />
           <datalist id={`askway-${field}-places`}>
@@ -133,6 +135,7 @@ function FieldEditor({
           fullWidth
           value={draft === null || draft === undefined ? '' : String(draft)}
           onChange={(e) => setDraft(e.target.value)}
+          inputProps={{ 'aria-label': fieldLabel(field) }}
           InputProps={{
             endAdornment: (
               <Typography variant="caption" color="text.secondary">
@@ -143,7 +146,7 @@ function FieldEditor({
         />
       )}
       {field === 'budgetScope' && (
-        <TextField select size="small" fullWidth value={(draft as string) ?? ''} onChange={(e) => setDraft(e.target.value)}>
+        <TextField select size="small" fullWidth label={fieldLabel(field)} value={(draft as string) ?? ''} onChange={(e) => setDraft(e.target.value)}>
           <MenuItem value="PER_PERSON">每人</MenuItem>
           <MenuItem value="PER_GROUP">整单</MenuItem>
         </TextField>
@@ -158,11 +161,11 @@ function FieldEditor({
           isOptionEqualToValue={(a, b) => a.attractionId === b.attractionId}
           value={attractions.filter((a) => ((draft as string[]) ?? []).includes(a.attractionId))}
           onChange={(_e, v) => setDraft(v.map((a) => a.attractionId))}
-          renderInput={(params) => <TextField {...params} placeholder="选择景点" />}
+          renderInput={(params) => <TextField {...params} label={fieldLabel(field)} placeholder="选择景点" />}
         />
       )}
       {field === 'petNeed' && (
-        <Switch checked={Boolean(draft)} onChange={(e) => setDraft(e.target.checked)} />
+        <Switch inputProps={{ 'aria-label': fieldLabel(field) }} checked={Boolean(draft)} onChange={(e) => setDraft(e.target.checked)} />
       )}
       {field === 'allowedModes' && (
         <Box sx={{ flexGrow: 1 }}>

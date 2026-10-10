@@ -158,6 +158,7 @@ export function buildSummary(
     totalMinutes: validation.metrics.totalMinutes,
     totalFee: validation.metrics.totalFee,
     walkMeters: validation.metrics.walkMeters,
+    walkComplete: legs.length === activities.length + 1 && !(validation.uncertainties ?? []).some(v => v.code === 'TRANSIT_WALK_UNKNOWN'),
     spotCount: activities.length,
     travelModes: [...modes],
     feeComplete: !(validation.uncertainties ?? []).some(v => v.field === 'feeInfo'),

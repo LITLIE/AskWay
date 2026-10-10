@@ -12,13 +12,15 @@ Object.assign(process.env,{DB_PATH:resolve(run,'test.db'),MAP_PROVIDER:'local',A
   LLM_API_KEY:'',LLM_BASE_URL:'',LLM_MODEL:'',NODE_ENV:'test',TEMP:run,TMP:run,NODE_DISABLE_COMPILE_CACHE:'1'});
 const {getDb,closeDatabase}=await import('../dist/db/index.js');
 const condition=await import('../dist/modules/condition/service.js');
-const service=await import('../dist/modules/planner/service.js');
+const rawService=await import('../dist/modules/planner/service.js');
+const {adoptSelectionEdit,undoSelectionEdit}=await import('./helpers/receipt-flow.mjs');
+const service={...rawService,recomputeItinerary:adoptSelectionEdit,undoRecomputeItinerary:undoSelectionEdit};
 const {rebuildJourney}=await import('../dist/modules/planner/order.js');
 const {validate}=await import('../dist/modules/validator/service.js');
 const {AppError,ErrorCode}=await import('../dist/shared/errors.js');
 const db=getDb();
 const insert=db.prepare('INSERT INTO ATTRACTION(attraction_id,name,lat,lng,stay_duration_min,open_info,fee_info,bus_reachable,bus_schedule,verify_status,pet_policy) VALUES(?,?,?,?,?,?,?,?,?,?,?)');
-const facts=Array.from({length:8},(_,i)=>({attractionId:`S${i+1}`,name:`S${i+1}`,lat:22.3+i*.001,lng:113.5,stayDurationMin:10,
+const facts=Array.from({length:9},(_,i)=>({attractionId:`S${i+1}`,name:`S${i+1}`,lat:22.3+i*.001,lng:113.5,stayDurationMin:10,
   openInfo:{state:'KNOWN',text:'fixture',windows:[{start:'00:00',end:'24:00'}]},feeInfo:{state:'KNOWN',amount:0,scope:'PER_PERSON'},
   busReachable:false,busSchedule:{known:false,text:'unknown'},verifyStatus:'VERIFIED',petPolicy:'ALLOWED'}));
 facts.forEach(a=>insert.run(a.attractionId,a.name,a.lat,a.lng,a.stayDurationMin,JSON.stringify(a.openInfo),JSON.stringify(a.feeInfo),0,JSON.stringify(a.busSchedule),a.verifyStatus,a.petPolicy));
@@ -45,9 +47,9 @@ test('deleting one of seven displayed stops leaves exactly six in their displaye
 
 test('local replacement occupies the removed stop slot and undo restores original selection and constraints',async()=>{
   const id=user({mustVisit:['S6']}),basePreference=condition.getConfirmedPreference(id),baseActivities=selection();
-  const result=await service.recomputeItinerary(id,{basePreference,baseActivities,replace:{fromAttractionId:'S6',toAttractionId:'S8'}});
-  assert.deepEqual(ids(result.after),baseActivities.map(a=>a.attractionId==='S6'?'S8':a.attractionId));
-  assert.deepEqual(result.afterPreference.mustVisit,['S8']);
+  const result=await service.recomputeItinerary(id,{basePreference,baseActivities,replace:{fromAttractionId:'S6',toAttractionId:'S9'}});
+  assert.deepEqual(ids(result.after),baseActivities.map(a=>a.attractionId==='S6'?'S9':a.attractionId));
+  assert.deepEqual(result.afterPreference.mustVisit,['S9']);
   const restored=await service.undoRecomputeItinerary(id,{undoToken:result.undoToken,basePreference:result.afterPreference});
   assert.deepEqual(ids(restored.after),baseActivities.map(a=>a.attractionId));
   assert.deepEqual(condition.getConfirmedPreference(id).mustVisit,['S6']);

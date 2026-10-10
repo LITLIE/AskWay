@@ -79,6 +79,7 @@ class TripDetailFragment : Fragment() {
     private var progressLoaded = false
     private val pendingPlayed = mutableSetOf<String>()
     private var primarySpot: Spot? = null
+    private var lastMapLocation: Pair<Double,Double>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -112,6 +113,7 @@ class TripDetailFragment : Fragment() {
         binding.tvDetailHeader.text = "正在恢复执行安排…"
         binding.btnTrack.isEnabled = false
         binding.btnPlayPause.isEnabled = false
+        binding.btnStop.isEnabled = false
         binding.btnManualSelect.isEnabled = false
         binding.btnManualArrive.isEnabled = false
         binding.btnPrimary.isEnabled = false
@@ -183,6 +185,7 @@ class TripDetailFragment : Fragment() {
         amapView?.onDestroy()
         amapView = null
         simpleMap = null
+        lastMapLocation = null
         _binding = null
     }
 
@@ -199,8 +202,8 @@ class TripDetailFragment : Fragment() {
         binding.tvDetailSummary.text = (if (!snapshot.routeEstimatesAvailable) {
             "已保存活动选择 · 路线时间、距离和交通票价待在线查询"
         } else {
-            "已保存自有估算 · ${snapshot.summary.totalMinutes} 分钟 · 估计 ${snapshot.summary.totalFee} 元 · 步行 ${snapshot.summary.walkMeters} 米"
-        }) + (snapshot.liveJourney?.let { "\n本次在线参考 · ${it.summary.totalMinutes} 分钟 · 估计 ${it.summary.totalFee} 元 · 步行 ${it.summary.walkMeters} 米" }.orEmpty()) +
+            "已保存自有估算 · ${snapshot.summary.totalMinutes} 分钟 · 估计 ${snapshot.summary.totalFee} 元 · ${RouteDetails.walkingSummary(snapshot.summary,snapshot.legs.map { it.mode } + snapshot.spots.map { it.legMode })}"
+        }) + (snapshot.liveJourney?.let { "\n本次在线参考 · ${it.summary.totalMinutes} 分钟 · 估计 ${it.summary.totalFee} 元 · ${RouteDetails.walkingSummary(it.summary,it.legs.map { leg -> leg.mode } + it.activities.map { activity -> activity.legMode })}" }.orEmpty()) +
             (snapshot.liveJourney?.queriedAt?.let { "\n路线查询（上海）：${TimeFormat.isoToLocalDateTime(it)}" }.orEmpty()) +
             (if (snapshot.onlineStatus == "unavailable") "\n在线路线暂不可用，已保存活动继续保留" else "") +
             (snapshot.origin?.let { "\n起点：${it.name}" }.orEmpty()) +
@@ -244,6 +247,7 @@ class TripDetailFragment : Fragment() {
             progressLoaded = true
             binding.btnTrack.isEnabled = true
             binding.btnPlayPause.isEnabled = true
+            binding.btnStop.isEnabled = true
             binding.btnManualSelect.isEnabled = true
             binding.btnManualArrive.isEnabled = true
             if (tracking && isResumed) startTracking()
@@ -319,6 +323,7 @@ class TripDetailFragment : Fragment() {
         val snapshot = snapshot ?: return
         amapView?.onDestroy()
         amapView = null
+        simpleMap = null
         if (!prefs.onlineMapConsent) { showSchematicMap(); return }
         val container = binding.mapContainer
         container.removeAllViews()
@@ -352,7 +357,7 @@ class TripDetailFragment : Fragment() {
                     }
                 }
             }
-            active.renderSpots(snapshot.mapSpots, null)
+            active.renderSpots(snapshot.mapSpots,lastMapLocation)
             if (active.loadState == AmapViewWrapper.State.FAILED && amapView === active) showSchematicMap()
         } else {
             amap?.onDestroy()
@@ -368,11 +373,13 @@ class TripDetailFragment : Fragment() {
         simpleMap = simple
         binding.mapContainer.addView(simple)
         simple.setSpots(snapshot?.mapSpots.orEmpty())
+        lastMapLocation?.let { (lat,lng) -> simple.setCurrentLocation(lat,lng) }
         binding.tvMapMode.text = "本地景点顺序示意 · 不代表导航道路"
     }
 
     private fun renderMap(lat: Double, lng: Double) {
         if (snapshot == null) return
+        lastMapLocation = lat to lng
         amapView?.updateLocation(lat, lng)
         simpleMap?.setCurrentLocation(lat, lng)
     }
@@ -384,6 +391,12 @@ class TripDetailFragment : Fragment() {
             if (tracking) stopTracking() else startTracking()
         }
         binding.btnPlayPause.setOnClickListener { onPlayPauseClicked() }
+        binding.btnStop.setOnClickListener {
+            audioPlayer.stop()
+            triggerEngine.reset()
+            binding.pbAudio.progress = 0
+            binding.tvAudioSource.text = "已停止，可重新播放或选择讲解"
+        }
         binding.btnManualSelect.setOnClickListener { showSpotPicker() }
         binding.btnManualArrive.setOnClickListener { showArrivePicker() }
         binding.btnNavigate.setOnClickListener { navigateNext() }
@@ -445,6 +458,7 @@ class TripDetailFragment : Fragment() {
     private fun onPlayPauseClicked() {
         val snapshot = snapshot ?: return
         when {
+            audioPlayer.currentState == AudioPlayer.State.PREPARING -> audioPlayer.stop()
             audioPlayer.isPlaying -> audioPlayer.pause()
             audioPlayer.currentState == AudioPlayer.State.PAUSED -> audioPlayer.resume()
             else -> {
@@ -464,6 +478,8 @@ class TripDetailFragment : Fragment() {
             binding.btnPlayPause.text = when (state) {
                 AudioPlayer.State.PLAYING -> getString(R.string.detail_pause)
                 AudioPlayer.State.PAUSED -> getString(R.string.detail_resume)
+                AudioPlayer.State.PREPARING -> "取消准备"
+                AudioPlayer.State.ERROR -> "重试讲解"
                 else -> getString(R.string.detail_play)
             }
         }
@@ -715,14 +731,39 @@ class TripDetailFragment : Fragment() {
         binding.btnRefreshRoute.isEnabled = false
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val result = TripRepository(ApiClient.createService(active),active.scope.userId).fetchLatest(baseline.versionId)
+                val cache = TripCacheRepository(requireContext(),active.scope)
+                val repository = TripRepository(ApiClient.createService(active),active.scope.userId) { cache.cached(it) }
+                val result = repository.fetchLatest(baseline.versionId)
                 if (_binding == null || !prefs.isCurrent(active)) return@launch
                 when (result) {
                     is ApiResult.Success -> {
                         val fresh = result.data
-                        if (fresh?.versionId != baseline.versionId) { toast("返回版本不一致，已保留执行安排"); return@launch }
-                        val updated = baseline.copy(onlineJourney=fresh.onlineJourney,onlineStatus=fresh.onlineStatus,offline=false)
+                        if (fresh == null || !baseline.sameSelectionAs(fresh)) { toast("返回版本或活动不一致，已保留执行安排"); return@launch }
+                        // Persist only owned fields through the codec. Progress remains keyed to
+                        // the unchanged execution identity; live provider data stays in memory.
+                        val updated = cache.select(fresh)
+                        if (_binding == null || !prefs.isCurrent(active)) return@launch
                         snapshot = updated
+                        ExecutionRefresh.apply(baseline,updated,currentSpot,
+                            updateMap = { spots ->
+                                amapView?.updateSpots(spots)
+                                simpleMap?.setSpots(spots)
+                            },
+                            updateSelected = { refreshed ->
+                                currentSpot?.let { old ->
+                                    if (refreshed?.guideText != old.guideText) {
+                                        audioPlayer.stop()
+                                        binding.tvAudioSource.text = "讲解内容已更新，可播放新版"
+                                    }
+                                }
+                                currentSpot = refreshed
+                                refreshed?.let { binding.tvNowPlaying.text = getString(R.string.detail_now_playing,it.name) }
+                            },
+                            resetObservations = {
+                                triggerEngine.reset(); fixGate.reset()
+                                binding.tvTriggerStatus.text = "景点位置或半径已更新，等待新的连续定位确认"
+                                binding.tvNearest.text = ""
+                            })
                         TripSession.select(active.scope.key,updated)
                         setupHeader()
                         adapter.timeZone = updated.displayTimeZone
@@ -731,7 +772,9 @@ class TripDetailFragment : Fragment() {
                         val progress = progressRepository.progress.value
                         adapter.submit(updated.displaySpots,progress.filterValues { it.arrived }.keys,progress.filterValues { it.played }.keys,progress.filterValues { it.completed }.keys)
                         updatePrimary()
-                        toast(if (updated.liveJourney != null) "本次在线路线已更新，执行版和本机历史保持不变" else "在线路线暂不可用，继续使用已保存活动")
+                        toast(if (updated.contentWarnings.isNotEmpty()) "部分内容更新失败，已保留本机资料；可重试刷新"
+                            else if (updated.liveJourney != null) "本次路线与内容已更新，执行版和进度保持不变"
+                            else "内容已更新，在线路线暂不可用；可继续已保存活动")
                     }
                     is ApiResult.Business -> toast(result.message + "；本地执行可继续")
                     is ApiResult.Transport -> toast("网络不可用，已保存活动和进度继续保留")

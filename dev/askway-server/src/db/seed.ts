@@ -9,6 +9,7 @@
 import { initDatabase, closeDatabase } from './index.js';
 import { logger } from '../shared/logger.js';
 import type { InfoState, VerifyStatus } from '../shared/types.js';
+import {publicCoordinateRecords,publicReferenceSources} from './public-coordinates.js';
 
 /** 种子景点定义。 */
 interface SeedSpot {
@@ -81,12 +82,13 @@ export function runSeed(): void {
 
   const tx = db.transaction((spots: SeedSpot[]) => {
     for (const spot of spots) {
+      const reference=publicCoordinateRecords.find(r=>r.attractionId===spot.id);
       upsertAttraction.run({
         attractionId: spot.id,
         name: spot.name,
         type: spot.type,
-        lat: spot.lat,
-        lng: spot.lng,
+        lat: reference?.convertedReference.lat??spot.lat,
+        lng: reference?.convertedReference.lng??spot.lng,
         stay: spot.stay,
         openInfo: JSON.stringify({ state: spot.openState, text: spot.openText }),
         feeInfo: JSON.stringify({ state: 'UNKNOWN', amount: 0, text: '收费规则尚未核验，暂未计入未知费用，不代表免费' }),
@@ -96,7 +98,7 @@ export function runSeed(): void {
         busReachable: spot.busReachable ? 1 : 0,
         busSchedule: JSON.stringify({ known: false, text: '班次以运营方为准' }),
         verifyStatus,
-        sourceRefs,
+        sourceRefs:reference?JSON.stringify(publicReferenceSources(reference)):sourceRefs,
       });
       upsertGuide.run({
         contentId: `GC-${spot.id}`,

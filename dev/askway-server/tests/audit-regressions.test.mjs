@@ -20,13 +20,14 @@ const { getDb, closeDatabase } = await import('../dist/db/index.js');
 const { register } = await import('../dist/modules/auth/service.js');
 const { getPreference, updatePreference, mergeField, confirmPreference, getConfirmedPreference } = await import('../dist/modules/condition/service.js');
 const { conditionPatchSchema } = await import('../dist/shared/validation.js');
-const { saveTrip, getTripById } = await import('../dist/modules/tripplan/service.js');
-const { generateFromPreference, recomputeItinerary } = await import('../dist/modules/planner/service.js');
+const { saveTrip: rawSaveTrip, getTripById } = await import('../dist/modules/tripplan/service.js');
+const { generateFromPreference, recomputeItinerary: rawRecomputeItinerary } = await import('../dist/modules/planner/service.js');
 const { order } = await import('../dist/modules/planner/order.js');
 const { LocalMapProvider } = await import('../dist/modules/map/local.js');
 const { mapProvider } = await import('../dist/modules/map/index.js');
 const { modelService } = await import('../dist/modules/model/adapter.js');
 const { createApp } = await import('../dist/app.js');
+const {saveSelection:saveTrip,adoptSelectionEdit:recomputeItinerary,displayedSelection}=await import('./helpers/receipt-flow.mjs');
 
 const db = getDb();
 const insert = db.prepare(`INSERT INTO ATTRACTION
@@ -90,7 +91,7 @@ test('condition schema rejects impossible dates and times while accepting leap d
 test('save rejects a forged zero-cost zero-duration client itinerary', async () => {
   const {user:{userId}} = await user({durationLimit:1});
   await assert.rejects(() => saveTrip(userId, {activities:[activity({stayDurationMin:0,plannedLeave:null})]}),
-    e => e.code === 3001 || e.code === 1001);
+    e => [3001,1001,4001].includes(e.code));
 });
 
 test('same route on a different date creates a new version and persists the new snapshot', async () => {
@@ -110,6 +111,7 @@ test('optimistic locking rejects stale versions and trip ownership is enforced',
   const owner = await user();
   const other = await user();
   const first = await saveTrip(owner.user.userId, {activities:[activity()]});
+  updatePreference(owner.user.userId,{tripDate:'2026-10-12'});confirmPreference(owner.user.userId);
   await assert.rejects(() => saveTrip(owner.user.userId,{activities:[activity()],expectedVersionNo:0}), e => e.code === 4001);
   assert.throws(() => getTripById(other.user.userId, first.versionId), e => e.code === 1003);
 });
@@ -176,8 +178,8 @@ test('recompute normalizes names before replacing a mandatory stop with an exclu
 });
 
 test('save preserves the confirmed travel mode while recalculating its fare', async () => {
-  const {user:{userId}} = await user();
-  const saved = await saveTrip(userId, {activities:[activity({legMode:'BUS'})]});
+  const {user:{userId}} = await user({destination:'TEST-B'});
+  const saved = await saveTrip(userId, {activities:[activity({legMode:'BUS'})],destinationLegMode:'BUS'});
   const detail = getTripById(userId, saved.versionId);
   assert.equal(detail.activities[0].legMode, 'BUS');
   assert.equal(detail.version.summary.totalFee, 20);
@@ -220,10 +222,11 @@ test('HTTP flow: register, discuss, confirm, generate, save, recompute and read 
   const plan = await request('/api/plan/generate','POST',{});
   assert.equal(plan.status, 'OK');
   assert.equal(plan.validation.passed, true);
-  const first = await request('/api/trips/save','POST',{activities:plan.activities});
-  const revised = await request('/api/plan/recompute','POST',{addAvoid:['TEST-B']});
+  const first = await request('/api/trips/save','POST',{planReceipt:plan.planReceipt});
+  const preview = await request('/api/plan/recompute','POST',{basePlanReceipt:plan.planReceipt,addAvoid:['TEST-B']});
+  const revised = await request('/api/plan/adopt','POST',{proposalToken:preview.proposalToken});
   assert.equal(revised.after.activities.some(a=>a.attractionId==='TEST-B'), false);
-  const second = await request('/api/trips/save','POST',{activities:revised.after.activities,expectedVersionNo:first.versionNo});
+  const second = await request('/api/trips/save','POST',{planReceipt:revised.planReceipt,expectedVersionNo:first.versionNo});
   assert.equal(second.versionNo, 2);
   const latest = await request('/api/trips/latest');
   assert.equal(latest.version.versionId, second.versionId);

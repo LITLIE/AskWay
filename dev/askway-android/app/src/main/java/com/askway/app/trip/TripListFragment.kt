@@ -88,6 +88,7 @@ class TripListFragment : Fragment() {
                 latest = latest ?: saved.latest
                 execution?.let { TripSession.select(session.scope.key,it) }
                 TripSession.offer(session.scope.key,latest)
+                execution = TripSession.execution(session.scope.key)
                 render(if (execution != null) "本地安排已恢复，可继续执行" else null)
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) { if (valid(session,request)) render("本地安排读取失败，可重试云端读取") }
@@ -145,15 +146,20 @@ class TripListFragment : Fragment() {
         binding.btnRefresh.isEnabled = false
         binding.tvVersionStatus.text = "正在查询云端最新版本，已选执行版保持不变"
         try {
-            when (val result = TripRepository(ApiClient.createService(session),session.scope.userId).fetchLatest()) {
+            val cache = TripCacheRepository(requireContext(),session.scope)
+            val repository = TripRepository(ApiClient.createService(session),session.scope.userId) { cache.cached(it) }
+            when (val result = repository.fetchLatest()) {
                 is ApiResult.Success -> {
                     if (!valid(session,request)) return
                     // Persist first, then publish. A failed disk write must not pretend recovery is available.
-                    TripCacheRepository(requireContext(),session.scope).cacheLatest(result.data)
+                    val accepted = cache.cacheLatest(result.data)
                     if (!valid(session,request)) return
-                    latest = result.data
+                    latest = accepted
                     TripSession.offer(session.scope.key,latest)
-                    render(if (latest == null) "云端暂无行程；本地执行安排仍保留" else "云端查询完成")
+                    execution = TripSession.execution(session.scope.key)
+                    render(if (latest == null) "云端暂无行程；本地执行安排仍保留"
+                        else if (latest?.contentWarnings?.isNotEmpty() == true) "部分内容更新失败，请查看提示；可点刷新重试"
+                        else "云端查询完成")
                 }
                 is ApiResult.Business -> if (valid(session,request)) {
                     if (result.code == ErrorCodes.UNAUTHORIZED) {
@@ -241,13 +247,14 @@ class TripListFragment : Fragment() {
     }
     private fun selectAndEnter(session: SessionContext, snapshot: TripSnapshot) {
         if (!prefs.isCurrent(session)) return
+        val selected = TripSession.freshest(session.scope.key,snapshot)
         binding.btnEnter.isEnabled = false
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                TripCacheRepository(requireContext(),session.scope).select(snapshot)
+                val accepted = TripCacheRepository(requireContext(),session.scope).select(selected)
                 if (_binding == null || !prefs.isCurrent(session)) return@launch
-                TripSession.select(session.scope.key,snapshot)
-                execution = snapshot
+                TripSession.select(session.scope.key,accepted)
+                execution = accepted
                 (activity as? MainActivity)?.showTripDetail()
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) { if (_binding != null) { render("执行选择保存失败，请重试"); toast("没有切换执行版本") } }

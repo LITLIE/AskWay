@@ -201,6 +201,7 @@ export function parseTripDate(text: string): string | null {
  * @returns "HH:mm" 或 null
  */
 export function parseDepartTime(text: string): string | null {
+  text=text.split(/[，,。；;\n]/).filter(clause=>!/关门|闭馆|开门|开放|营业|演出|到达|抵达|结束|末班|首班/.test(clause)||/出发|启程|出门/.test(clause)).join('，');
   const colon = text.match(/(\d{1,2})\s*[:：]\s*(\d{2})/);
   if (colon) {
     const hh = Number.parseInt(colon[1] ?? '0', 10);
@@ -258,6 +259,7 @@ export function parseDurationMinutes(text: string): number | null {
  * @returns 人数或 null
  */
 export function parsePartySize(text: string): number | null {
+  text=text.replace(/情侣路(?:线)?/g,'');
   // (1) 显式人数：「3个人」「我们5人」「两个人」「2 位」
   const explicit = text.match(new RegExp(`(\\d+|${CN_NUM_RE})\\s*(?:个|位|名)?\\s*人`));
   if (explicit) {
@@ -297,6 +299,7 @@ export function parsePartySize(text: string): number | null {
  * @returns { amount, scope } 或 null（完全未提及预算时返回 null，不臆造）
  */
 export function parseBudget(text: string): { amount: number; scope: 'PER_PERSON' | 'PER_GROUP' } | null {
+  text=text.split(/[，,。；;\n]/).filter(clause=>!/票价|门票|车费|打车|出租|收费|价格|租赁/.test(clause)||/预算|最多花|总共花|花费上限/.test(clause)).join('，');
   const perPerson = text.match(new RegExp(`(?:人均|每人)\\s*(\\d+(?:\\.\\d+)?|${CN_NUM_RE})`));
   const perGroup = text.match(new RegExp(`(?:总共|一共|合计|总预算|预算总额)\\s*(\\d+(?:\\.\\d+)?|${CN_NUM_RE})`));
   const budgetKw = text.match(new RegExp(`预算\\s*(?:是|大概|大约|在)?\\s*(\\d+(?:\\.\\d+)?|${CN_NUM_RE})`));
@@ -332,6 +335,7 @@ const WALK_LIMIT_FUZZY_SMALL = 3000;
  * @returns 米数或 null
  */
 export function parseWalkLimitMeters(text: string): number | null {
+  text=text.split(/[，,。；;\n]/).filter(clause=>!/距离|路程|骑行|骑车|开车|打车|海拔|半径/.test(clause)||/步行|走路|最多走|走.{0,6}(?:上限|不超过)/.test(clause)).join('，');
   const km = text.match(/(\d+(?:\.\d+)?)\s*(?:公里|千米|km|KM)/);
   if (km) return Math.round(Number.parseFloat(km[1] ?? '0') * 1000);
   const m = text.match(/(\d+)\s*米/);
@@ -542,26 +546,29 @@ function uniqueNames(list: string[]): string[] {
  */
 export function extractByRules(text: string, attractions: Attraction[]): PartialPreferenceFields {
   const out: PartialPreferenceFields = {};
+  // Place entities are not scalar evidence (e.g. 情侣路线 does not mean two travelers).
+  let scalarText=text;
+  for(const a of [...attractions].sort((a,b)=>b.name.length-a.name.length)) scalarText=scalarText.split(a.name).join(' ');
 
-  const duration = parseDurationMinutes(text);
+  const duration = parseDurationMinutes(scalarText);
   if (duration !== null) out.durationLimit = duration;
 
-  const walk = parseWalkLimitMeters(text);
+  const walk = parseWalkLimitMeters(scalarText);
   if (walk !== null) out.walkLimit = walk;
 
-  const budget = parseBudget(text);
+  const budget = parseBudget(scalarText);
   if (budget) {
     out.budgetAmount = budget.amount;
     out.budgetScope = budget.scope;
   }
 
-  const party = parsePartySize(text);
+  const party = parsePartySize(scalarText);
   if (party !== null) out.partySize = party;
 
-  const depart = parseDepartTime(text);
+  const depart = parseDepartTime(scalarText);
   if (depart !== null) out.departTime = depart;
 
-  const date = parseTripDate(text);
+  const date = parseTripDate(scalarText);
   if (date !== null) out.tripDate = date;
 
   // 必去 / 不去：按标点切分子句，逐句判定（支持「必去A和B」「不去C」）

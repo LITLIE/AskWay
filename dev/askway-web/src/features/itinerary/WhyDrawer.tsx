@@ -54,7 +54,7 @@ export default function WhyDrawer({ open, onClose, explanations, warnings, adjus
               label={validation.passed ? validation.verdict === 'ESTIMATED' ? '估算可行 · 有待核实项' : '已知约束检查通过' : '存在违规'}
             />
             <Chip size="small" variant="outlined" label={`总时长 ${validation.metrics.totalMinutes} 分`} />
-            <Chip size="small" variant="outlined" label={`步行 ${validation.metrics.walkMeters} 米`} />
+            <Chip size="small" variant="outlined" label={`${validation.uncertainties?.some(item => item.code === 'TRANSIT_WALK_UNKNOWN') ? '已知步行' : '步行'} ${validation.metrics.walkMeters} 米`} />
           </Stack>
         ) : (
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>

@@ -53,7 +53,7 @@ export function createApp(): Express {
       ok({
         status: 'up',
         service: 'askway-server',
-        version: '0.3.0',
+        version: '0.3.1',
         nodeEnv: appConfig.nodeEnv,
         mapProvider: appConfig.mapProvider,
         modelAvailable: getModelStatus().available,
@@ -92,7 +92,7 @@ export function createApp(): Express {
     }
     if (err instanceof AppError) {
       logger.warn(`AppError[${err.code}]: ${err.message}`);
-      res.status(err.httpStatus).json(fail(err.code, err.message));
+      res.status(err.httpStatus).json({...fail(err.code, err.message), ...(err.reason ? {data:{reason:err.reason}} : {})});
       return;
     }
     const message = err instanceof Error ? err.message : '服务器内部错误';

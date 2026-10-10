@@ -32,7 +32,10 @@ function summaryLine(summary: Record<string, unknown>): string {
   const parts: string[] = [];
   if (typeof summary.totalMinutes === 'number') parts.push(`时长 ${summary.totalMinutes} 分`);
   if (typeof summary.totalFee === 'number') parts.push(`${summary.feeComplete === false ? '已计入的估计费用' : '记录费用'} ¥${summary.totalFee}`);
-  if (typeof summary.walkMeters === 'number') parts.push(`步行 ${summary.walkMeters} 米`);
+  if (typeof summary.walkMeters === 'number') {
+    const incomplete = summary.walkComplete === false || (summary.walkComplete !== true && Array.isArray(summary.travelModes) && summary.travelModes.includes('BUS'));
+    parts.push(incomplete ? `已知步行 ${summary.walkMeters} 米（接驳待查询）` : `步行 ${summary.walkMeters} 米`);
+  }
   if (typeof summary.spotCount === 'number') parts.push(`${summary.spotCount} 个景点`);
   return parts.join(' · ') || '（无汇总）';
 }
@@ -43,7 +46,7 @@ function summaryLine(summary: Record<string, unknown>): string {
  * 语义区分：「最新查询结果」（GET latest）与「历史版本」（点击列表项按版本读取）。
  */
 export default function TripsPage() {
-  const { token, versions, versionsError, latestTrip, loadVersions, loadLatest, loadTripById, openAuth, busy } =
+  const { token, versions, versionsError, versionsLoading, latestLoading, latestTrip, loadVersions, loadLatest, loadTripById, openAuth } =
     useAppContext();
 
   const [detail, setDetail] = useState<TripDetail | null>(null);
@@ -77,13 +80,8 @@ export default function TripsPage() {
 
   useEffect(() => () => { detailRequest.current += 1; }, []);
 
-  useEffect(() => {
-    detailRequest.current += 1;
-    setDetail(null);
-    setDetailError(null);
-    setLoadingDetail(false);
-  }, [latestTrip]);
-
+  // Background latest reads update the fallback only. An explicit history selection
+  // (including its pending request or retry error) remains the user's current view.
   useEffect(() => { setJourneyTab('baseline'); }, [shown?.version.versionId]);
 
   const openVersion = async (versionId: string) => {
@@ -130,13 +128,14 @@ export default function TripsPage() {
             <Typography variant="subtitle1" sx={{ fontWeight: 600, flexGrow: 1 }}>
               行程版本（{versions.length}）
             </Typography>
-            <Button size="small" disabled={busy} startIcon={<RefreshIcon />} onClick={() => void loadVersions()}>
+            <Button size="small" disabled={versionsLoading} startIcon={<RefreshIcon />} onClick={() => void loadVersions()}>
               刷新
             </Button>
           </Box>
           <Divider sx={{ mb: 1 }} />
-          {versionsError && <Alert severity="error" action={<Button size="small" disabled={busy} onClick={() => void loadVersions()}>重试</Button>}>{versionsError}</Alert>}
-          {versions.length === 0 && !versionsError ? (
+          {versionsLoading && <Typography role="status" variant="body2">正在读取版本列表…</Typography>}
+          {versionsError && <Alert severity="error" action={<Button size="small" disabled={versionsLoading} onClick={() => void loadVersions()}>重试</Button>}>{versionsError}</Alert>}
+          {versions.length === 0 && !versionsError && !versionsLoading ? (
             <Typography variant="body2" color="text.secondary">
               尚无已保存版本。到「规划」页生成行程后点击「保存为新版本」。
             </Typography>
@@ -166,14 +165,15 @@ export default function TripsPage() {
           <Divider sx={{ my: 1.5 }} />
           <Stack spacing={1}>
             <Typography variant="caption" color="text.secondary">此页查看已保存版本。需要调整或保存新方案，请回到顶部「规划」。</Typography>
-            <Button startIcon={<CloudDownloadIcon />} disabled={busy} onClick={() => {
+            <Button startIcon={<CloudDownloadIcon />} disabled={latestLoading} onClick={() => {
               detailRequest.current += 1;
               setDetail(null);
               setDetailError(null);
               setLoadingDetail(false);
+              setRequestedVersion(null);
               void loadLatest();
             }}>
-              读取最新查询结果
+              {latestLoading ? '正在读取最新结果…' : '读取最新查询结果'}
             </Button>
           </Stack>
         </Paper>
@@ -211,7 +211,7 @@ export default function TripsPage() {
                 {!online.validation.passed && <Alert severity="warning" sx={{ my: 1 }}>当前在线交通不满足原定约束，请核对冲突并重新规划。</Alert>}
                 <SummaryBar summary={online.summary} estimated={Boolean(online.validation.uncertainties?.length) || Boolean(online.legs?.some(leg => leg.source === 'estimate'))} />
               </> : <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{selectionOnly ? '已保存选择；交通耗时、费用和到达时刻待在线查询。' : summaryLine(shown.version.summary)}</Typography>}
-              {shown.onlineStatus === 'unavailable' && <Alert severity="info" sx={{ mb: 1 }} action={<Button size="small" disabled={busy} onClick={() => void openVersion(shown.version.versionId)}>重新查询</Button>}>当前在线交通不可用，仍保留已保存的执行基准。</Alert>}
+              {shown.onlineStatus === 'unavailable' && <Alert severity="info" sx={{ mb: 1 }} action={<Button size="small" disabled={loadingDetail} onClick={() => void openVersion(shown.version.versionId)}>重新查询</Button>}>当前在线交通不可用，仍保留已保存的执行基准。</Alert>}
               {!route?.routeComplete && !selectionOnly && <Alert severity="info" sx={{ mb: 1 }}>该历史版本未记录完整起终点路线，保留原安排供查阅。</Alert>}
               <ValidationNotice validation={route?.validation} warnings={[
                 ...(route?.warnings ?? []),

@@ -107,7 +107,7 @@ try {
   await waitUntilReady('http://127.0.0.1:3000/api/health');
   await waitUntilReady('http://127.0.0.1:5173/', 'http://127.0.0.1:5173/');
   const directHealth = await request('/api/health', { base: 'http://127.0.0.1:3000' });
-  assert.equal(directHealth.version, '0.3.0');
+  assert.equal(directHealth.version, '0.3.1');
   assert.equal(directHealth.mapProvider, 'local');
   assert.equal((await request('/api/health')).version, directHealth.version);
   const html = await (await fetch('http://127.0.0.1:5173/')).text();
@@ -139,17 +139,26 @@ try {
   assert.equal(itinerary.routeComplete, true);
   assert.equal(itinerary.legs.length, itinerary.activities.length + 1);
   assert.equal(itinerary.destination.attractionId, 'ZS-005');
-  const payload = { activities: itinerary.activities, destinationLegMode: itinerary.legs.at(-1).mode };
-  const saved = await request('/api/trips/save', { method: 'POST', body: payload });
+  assert.equal(typeof itinerary.planReceipt, 'string');
+  const payload = { planReceipt: itinerary.planReceipt };
+  const initialSave = await request('/api/trips/save', { method: 'POST', body: payload });
+  const acceptedPayload = initialSave.status === 'REVIEW_REQUIRED' ? { reviewToken: initialSave.reviewToken } : payload;
+  if (initialSave.status === 'REVIEW_REQUIRED') {
+    assert.equal(initialSave.canSave, true);
+    assert.equal(typeof initialSave.reviewToken, 'string');
+    assert.equal((await request('/api/trips')).total, 0, 'No version may be created before quote acceptance');
+  }
+  const saved = initialSave.status === 'SAVED' ? initialSave : await request('/api/trips/save', { method: 'POST', body: acceptedPayload });
+  assert.equal(saved.status, 'SAVED');
   assert.equal(saved.created, true);
   const detail = await request(`/api/trips/${encodeURIComponent(saved.versionId)}`, { base: 'http://127.0.0.1:3000' });
   assert.equal(detail.version.userId, session.user.userId);
   assert.equal(detail.legs.length, detail.activities.length + 1);
-  assert.equal(detail.legs.at(-1).mode, payload.destinationLegMode);
+  assert.equal(detail.legs.at(-1).mode, itinerary.legs.at(-1).mode);
   assert.equal(detail.destination.attractionId, 'ZS-005');
   assert.equal(detail.validation.passed, true);
   assert.equal((await request('/api/trips/latest')).version.versionId, saved.versionId);
-  const repeated = await request('/api/trips/save', { method: 'POST', body: payload });
+  const repeated = await request('/api/trips/save', { method: 'POST', body: acceptedPayload });
   assert.equal(repeated.created, false);
   assert.equal(repeated.versionId, saved.versionId);
   passed('generate, save, direct phone-API read and repeat-save idempotency', {

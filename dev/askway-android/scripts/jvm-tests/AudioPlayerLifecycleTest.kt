@@ -181,4 +181,24 @@ class AudioPlayerLifecycleTest {
         assertEquals(AudioPlayer.State.PLAYING, player.currentState)
         assertEquals(listOf("retry"), startedGuides)
     }
+
+    @Test fun eachQueuedSentenceMustStartBeforeTimeoutAndLateCallbackCannotReplaceRetry() {
+        player.play("first", "第一句。第二句。")
+        val engine = TextToSpeech.instances().single()
+        engine.completeInit(TextToSpeech.SUCCESS); Looper.idle(); engine.startLastUtterance()
+        val listenerField = engine.javaClass.getDeclaredField("progressListener").apply { isAccessible = true }
+        val firstCallback = listenerField.get(engine) as android.speech.tts.UtteranceProgressListener
+        firstCallback.onDone(engine.utterances.last().id())
+        val lateCallback = listenerField.get(engine) as android.speech.tts.UtteranceProgressListener
+        val lateId = engine.utterances.last().id()
+        Looper.advanceBy(15_000)
+        assertEquals(AudioPlayer.State.ERROR,player.currentState)
+        assertFalse(player.isBusy)
+        assertTrue(errors.last().contains("超时"))
+        player.play("retry", "重新播放。")
+        engine.startLastUtterance()
+        lateCallback.onStart(lateId); lateCallback.onError(lateId); lateCallback.onDone(lateId)
+        assertEquals(AudioPlayer.State.PLAYING,player.currentState)
+        assertEquals(listOf("first","retry"),startedGuides)
+    }
 }

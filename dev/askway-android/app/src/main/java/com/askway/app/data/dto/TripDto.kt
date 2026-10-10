@@ -13,7 +13,9 @@ data class SummaryDto(
     val travelModes: List<String> = emptyList(),
     val feeComplete: Boolean = false,
     val timeZone: String? = null,
-    val routeSnapshotKind: String? = null
+    val routeSnapshotKind: String? = null,
+    /** Null identifies older responses that did not report whether BUS transfers were counted. */
+    val walkComplete: Boolean? = null
 )
 
 /** 行程版本（后端 TripVersion，§5.1 枚举 TripStatus）。 */

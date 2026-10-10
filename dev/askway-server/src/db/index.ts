@@ -13,6 +13,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { appConfig } from '../config.js';
 import { logger } from '../shared/logger.js';
+import { migratePublicCoordinates } from './public-coordinates.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -63,6 +64,7 @@ export function initDatabase(): Database.Database {
     addColumn('PREFERENCE', 'unresolved_places', `TEXT NOT NULL DEFAULT '{"mustVisit":[],"avoidVisit":[]}'`);
     addColumn('ATTRACTION', 'pet_policy', `TEXT NOT NULL DEFAULT 'UNKNOWN'`);
     addColumn('TRIP_VERSION', 'journey_snapshot', `TEXT NOT NULL DEFAULT '{}'`);
+    migratePublicCoordinates(connection);
     connection.pragma('user_version = 3');
   })();
 

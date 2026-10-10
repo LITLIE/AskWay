@@ -1,9 +1,17 @@
 package com.askway.app.trip
 
 import com.askway.app.data.dto.TripLegDto
+import com.askway.app.data.dto.SummaryDto
 import java.math.BigDecimal
 
 object RouteDetails {
+    fun walkingSummary(summary: SummaryDto, legModes: List<String> = emptyList()): String {
+        val hasBus = (summary.travelModes.orEmpty() + legModes).any { it.equals("BUS",ignoreCase=true) }
+        val complete = summary.walkComplete ?: !hasBus
+        return if (complete) "步行 ${summary.walkMeters} 米"
+        else "已知步行 ${summary.walkMeters} 米（接驳步行待查询）"
+    }
+
     fun describe(snapshot: TripSnapshot): String = buildList {
         val online = snapshot.liveJourney
         add(if (online != null) "本次在线路线参考" else "已保存安排")

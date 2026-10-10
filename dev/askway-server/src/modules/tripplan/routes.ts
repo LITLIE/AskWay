@@ -50,11 +50,12 @@ tripRouter.post(
     })) as PlannedActivity[];
 
     const result = await withOperationLimit(userId, () => saveTrip(userId, {
+      planReceipt:body.planReceipt,reviewToken:body.reviewToken,
       activities: activities.length > 0 ? activities : undefined,
       destinationLegMode: body.destinationLegMode,
       expectedVersionNo: body.expectedVersionNo,
     }));
-    res.success(result, result.created ? '已保存为新版本' : '内容无变化，返回既有版本');
+    res.success(result, result.status==='REVIEW_REQUIRED'?'交通信息发生变化，请先核对':result.created ? '已保存为新版本' : '内容无变化，返回既有版本');
   })
 );
 

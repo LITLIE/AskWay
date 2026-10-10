@@ -102,7 +102,7 @@ export default function DialogPanel() {
 
   return (
     <Paper variant="outlined" sx={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
-      <Box sx={{ px: 2, py: 1.25, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1 }}>
+      <Box sx={{ px: 2, py: 1.25, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
         <Box sx={{ flex: 1 }}>
         <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
           ① 说说你的出行想法
@@ -129,7 +129,7 @@ export default function DialogPanel() {
         </Box>
       )}
 
-      <Box sx={{ flexGrow: 1, overflowY: 'auto', p: 2 }}>
+      <Box sx={{ flexGrow: 1, minHeight: 0, overflowY: 'auto', p: 2 }}>
         {messages.length === 0 ? (
           <Box sx={{ color: 'text.secondary', textAlign: 'center', mt: 4 }}>
             <SmartToyIcon sx={{ fontSize: 44, opacity: 0.4 }} />
@@ -161,7 +161,7 @@ export default function DialogPanel() {
       </Box>
 
       <Divider />
-      <Box sx={{ p: 1.5 }}>
+      <Box sx={{ p: 1.5, flexShrink: 0 }}>
         <Stack direction="row" spacing={0.75} sx={{ mb: 1, flexWrap: 'wrap', gap: 0.75 }}>
           {QUICK_PROMPTS.map((p) => (
             <Chip

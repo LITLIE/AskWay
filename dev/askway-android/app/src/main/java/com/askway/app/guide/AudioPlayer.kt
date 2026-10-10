@@ -158,6 +158,9 @@ class AudioPlayer(private val context: Context) {
         val engine = tts ?: run { fail("系统语音未准备完成"); return }
         val utterance = "$request:${++utteranceSerial}"
         activeUtteranceId = utterance
+        // Every sentence has its own queued-to-start boundary, including resumed sentences.
+        state(State.PREPARING)
+        armTimeout(request)
         engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) = onMain {
                 if (utteranceId == activeUtteranceId && sequence.accepts(request)) started(request)

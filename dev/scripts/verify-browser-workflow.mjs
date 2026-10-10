@@ -8,7 +8,8 @@ import { createServer as createPortProbe } from 'node:net';
 const project = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const workspace = resolve(project, '../..');
 const runName = process.argv.includes('--baseline') ? 'baseline' : 'current';
-const evidence = resolve(project, 'docs/upgrade-2026-10-09/browser', runName);
+const evidence = resolve(project, process.env.ASKWAY_EVIDENCE_DIR || 'docs/upgrade-2026-10-09/browser', runName);
+if (!evidence.startsWith(project + sep)) throw Error('Evidence must remain inside the project');
 const scratchRoot = resolve(workspace, '.agent_tmp/askway-browser');
 mkdirSync(scratchRoot, { recursive: true });mkdirSync(evidence, { recursive: true });
 const scratch = mkdtempSync(resolve(scratchRoot, 'run-'));
@@ -62,6 +63,7 @@ try{
   const generatedResponse=page.waitForResponse(response=>response.url().endsWith('/api/plan/generate')&&response.request().method()==='POST');
   const [generatedHttp]=await Promise.all([generatedResponse,page.getByRole('button',{name:'生成行程',exact:true}).click()]);
   const generated=(await generatedHttp.json()).data;
+  if(runName!=='baseline')assert.equal(typeof generated.planReceipt,'string');
   assert.ok(generated.activities.length>1,'The fixture must offer a stop to remove');
   await page.getByRole('button',{name:/保存.*版本|保存.*手机/}).first().waitFor({state:'visible'});
   if(runName!=='baseline')await input.waitFor({state:'hidden'});
@@ -103,6 +105,19 @@ try{
     const removed=removedPayload.data;
     const afterPlan=removed.after;
     assert.deepEqual(afterPlan.activities.map(a=>a.attractionId),original.filter(id=>id!==stop.attractionId));
+    await page.getByRole('button',{name:'保留原方案',exact:true}).waitFor({state:'visible'});
+    assert.deepEqual(await page.locator('[data-selected]:not([role="dialog"] [data-selected]) button[aria-pressed]').allTextContents(),originalNames);
+    await page.getByRole('button',{name:'保留原方案',exact:true}).click();
+    await page.getByRole('button',{name:'保留原方案',exact:true}).waitFor({state:'hidden'});
+    assert.deepEqual(await page.locator('[data-selected] button[aria-pressed]').allTextContents(),originalNames);
+    check('adjustment preview and cancellation keep the displayed plan unchanged');
+    await row.getByRole('button',{name:/移出/}).click();
+    const adoptedResponse=page.waitForResponse(response=>response.url().endsWith('/api/plan/adopt')&&response.request().method()==='POST');
+    const [adoptedHttp]=await Promise.all([adoptedResponse,page.getByRole('button',{name:'采用调整',exact:true}).click()]);
+    const adoptedPayload=await adoptedHttp.json();
+    assert.equal(adoptedPayload.code,0,adoptedPayload.message);
+    assert.deepEqual(adoptedPayload.data.after.activities.map(a=>a.attractionId),afterPlan.activities.map(a=>a.attractionId));
+    await page.getByRole('button',{name:'采用调整',exact:true}).waitFor({state:'hidden'});
     await page.getByRole('button',{name:stop.attractionName,exact:true}).waitFor({state:'hidden'});
     assert.deepEqual(await page.locator('[data-selected] button[aria-pressed]').allTextContents(),originalNames.filter(name=>name!==stop.attractionName));
     check('remove exactly one stop and preserve displayed order',{before:original.length,after:afterPlan.activities.length});
@@ -116,7 +131,15 @@ try{
     assert.deepEqual(await page.locator('[data-selected] button[aria-pressed]').allTextContents(),originalNames);
     check('undo restores the original displayed selection');
   }
-  const save=page.getByRole('button',{name:/保存.*版本|保存.*手机/}).first();await save.click();
+  const save=page.getByRole('button',{name:/保存.*版本|保存.*手机/}).first();
+  const savedResponse=page.waitForResponse(response=>response.url().endsWith('/api/trips/save')&&response.request().method()==='POST');
+  const [savedHttp]=await Promise.all([savedResponse,save.click()]);
+  const savedPayload=await savedHttp.json();assert.equal(savedPayload.code,0,savedPayload.message);
+  if(savedPayload.data.status==='REVIEW_REQUIRED'){
+    assert.equal(savedPayload.data.canSave,true);
+    await page.getByRole('button',{name:'确认变化并保存',exact:true}).click();
+    check('save waits for explicit changed-quote acceptance');
+  }
   await page.waitForFunction(()=>/已保存.*V1|保存成功.*V1|V1.*已保存/.test(document.body.innerText));
   check('save version through real UI');
   if(runName!=='baseline'){

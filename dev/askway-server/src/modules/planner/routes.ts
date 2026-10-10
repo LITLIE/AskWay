@@ -12,9 +12,9 @@
 import { Router } from 'express';
 import { AppError, ErrorCode } from '../../shared/errors.js';
 import { asyncHandler } from '../../shared/response.js';
-import { recomputeSchema, undoRecomputeSchema, validate } from '../../shared/validation.js';
+import { adoptPlanSchema, recomputeSchema, undoRecomputeSchema, validate } from '../../shared/validation.js';
 import { requireAuth } from '../auth/middleware.js';
-import { generateItinerary, recomputeItinerary, undoRecomputeItinerary, statusToCode } from './service.js';
+import { adoptItinerary, generateItinerary, recomputeItinerary, undoRecomputeItinerary, statusToCode } from './service.js';
 import { rateLimit, withOperationLimit } from '../../shared/resource-limits.js';
 
 /** 规划路由。 */
@@ -48,6 +48,7 @@ plannerRouter.post(
     const userId = currentUserId(req);
     const body = validate(recomputeSchema, req.body);
     const result = await withOperationLimit(userId, () => recomputeItinerary(userId, {
+      basePlanReceipt:body.basePlanReceipt,
       addMust: body.addMust,
       addAvoid: body.addAvoid,
       removeAvoid: body.removeAvoid,
@@ -59,12 +60,17 @@ plannerRouter.post(
     }));
     const code = statusToCode(result.after.status);
     if (code === 0) {
-      res.success(result, '已重算');
+      res.success(result, '调整预览已生成，采用后才会更新当前方案');
       return;
     }
     res.business(code, businessMessage(result.after.status), result);
   })
 );
+
+plannerRouter.post('/adopt',asyncHandler(async(req,res)=>{
+  const userId=currentUserId(req),body=validate(adoptPlanSchema,req.body);
+  res.success(await withOperationLimit(userId,async()=>adoptItinerary(userId,body)),'已采用调整');
+}));
 
 plannerRouter.post('/undo', asyncHandler(async (req, res) => {
   const userId = currentUserId(req), body = validate(undoRecomputeSchema, req.body);

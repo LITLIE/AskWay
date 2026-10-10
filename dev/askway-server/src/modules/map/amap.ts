@@ -159,7 +159,8 @@ export class AmapMapProvider implements MapProvider {
         const routes = json.route.transits.map(parseTransit).filter((r): r is RouteEstimate => r !== null);
         routes.sort((a, b) => (options?.routePreference === 'cheap' ? (a.fare?.amount ?? Infinity) - (b.fare?.amount ?? Infinity) : 0)
           || a.seconds - b.seconds || (a.walkingMeters ?? Infinity) - (b.walkingMeters ?? Infinity));
-        const route = routes[0];
+        const selected = routes[0];
+        const route = selected ? {...selected,alternatives:routes.slice(1,4)} : undefined;
         if (!route) throw new Error('高德公交返回缺少有效距离或耗时');
         if (this.cacheEnabled) this.routeCache.set(cacheKey, route);
         return route;
@@ -284,7 +285,8 @@ export class AmapMapProvider implements MapProvider {
     if (cached) return cached;
     try {
       const params: Record<string, string> = { keywords: keyword, offset: '20', page: '1' };
-      if (region) params.region = region;
+      // v3 text search uses city + citylimit; region belongs to other API versions.
+      if (region) { params.city = region; params.citylimit = 'true'; }
       const json = await this.getJson<AmapBaseResponse & {
         pois?: Array<{
           id?: string;
@@ -297,9 +299,10 @@ export class AmapMapProvider implements MapProvider {
         }>;
       }>('/v3/place/text', params, options);
 
-      const pois: Poi[] = (json.pois ?? []).map((p) => {
-        const coord = parseAmapLocation(p.location) ?? { lat: 0, lng: 0 };
-        return {
+      const pois: Poi[] = (json.pois ?? []).flatMap((p) => {
+        const coord = parseAmapLocation(p.location);
+        if(!coord)return [];
+        return [{
           id: p.id ?? '',
           name: p.name ?? '',
           type: p.type ?? '',
@@ -309,7 +312,7 @@ export class AmapMapProvider implements MapProvider {
           rating: p.biz_ext?.rating ?? '',
           openTime: p.biz_ext?.open_time ?? '',
           source: 'amap' as const,
-        };
+        }];
       });
       if (this.cacheEnabled) this.poiCache.set(cacheKey, pois);
       return pois;

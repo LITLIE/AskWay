@@ -23,6 +23,7 @@ function harness(entry, app = {}) {
     const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
     vm.runInNewContext(compiled, { exports: module.exports, module, require(name) {
       if (name === 'react') return react;
+      if (name === 'react-router-dom') return { useNavigate: () => () => {} };
       if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
       if (name === '@mui/material') return new Proxy({}, { get: (_o, key) => key });
       if (name.startsWith('@mui/icons-material/')) return { default: name.split('/').pop() };
@@ -62,6 +63,44 @@ const legs = [
   { seq: 2, from: spotPoint, to: destination, mode: 'BIKE', seconds: 1200, meters: 1800, source: 'estimate', plannedDepart: '2026-10-11T01:40:00Z', plannedArrive: '2026-10-11T02:00:00Z' },
 ];
 const cases = [
+  ['history summaries and validation explanation mark unknown transit walking as known subtotal', () => {
+    for (const walkComplete of [false, undefined, true]) {
+      const summary = { totalMinutes: 60, totalFee: 0, walkMeters: 0, travelModes: ['BUS'], walkComplete };
+      const tree = harness('src/features/trips/TripsPage.tsx', { token: 'A', versions: [{ versionId: 'v1', versionNo: 1, status: 'CONFIRMED', createdAt: '2026-10-08T00:00:00Z', summary }] }).render();
+      const secondary = all(tree, 'ListItemText')[0].props.secondary;
+      if (walkComplete !== true) assert.match(secondary, /已知步行 0 米.*待查询/); else assert.doesNotMatch(secondary, /已知步行|待查询/);
+    }
+    const drawer = harness('src/features/itinerary/WhyDrawer.tsx').render({ open: true, onClose() {}, explanations: [], warnings: [], adjustments: [], validation: { passed: true, metrics: { totalMinutes: 60, walkMeters: 0 }, violations: [], uncertainties: [{ code: 'TRANSIT_WALK_UNKNOWN', message: '接驳步行待查询' }] } });
+    assert.match(texts(drawer), /已知步行 0 米/);
+  }],
+  ['unknown transit walking is a subtotal in summary and comparison while verified zero remains total', () => {
+    const base = { totalMinutes: 60, totalFee: 0, walkMeters: 0, spotCount: 1, travelModes: ['BUS'] };
+    for (const walkComplete of [false, undefined, true]) {
+      const summary = { ...base, walkComplete };
+      const tree = harness('src/features/itinerary/SummaryBar.tsx').render({ summary, estimated: true });
+      const labels = nodes(tree).filter(node => node.type?.name === 'Metric').map(node => node.props.label);
+      assert.equal(labels.includes('总步行'), walkComplete === true); assert.equal(labels.includes('已知步行'), walkComplete !== true);
+      if (walkComplete !== true) assert.match(texts(tree), /接驳步行待查询.*合计尚不完整/);
+      else assert.doesNotMatch(texts(tree), /合计尚不完整/);
+      const before = { summary, activities: [activity], validation: { passed: true }, warnings: [], legs };
+      const after = { ...before, summary: { ...base, travelModes: ['WALK'], walkMeters: 100 } };
+      const comparison = harness('src/features/itinerary/PlanComparison.tsx').render({ before, after, changes: [], afterLabel: '调整后', attractions: [attraction] });
+      if (walkComplete !== true) { assert.match(texts(comparison), /已知步行/); assert.match(texts(comparison), /接驳步行待查询.*合计尚不完整/); }
+      else assert.doesNotMatch(texts(comparison), /合计尚不完整/);
+    }
+    const ordinary = harness('src/features/itinerary/SummaryBar.tsx').render({ summary: { ...base, travelModes: ['WALK', 'BIKE'] }, estimated: true });
+    assert.ok(nodes(ordinary).some(node => node.type?.name === 'Metric' && node.props.label === '总步行'));
+  }],
+  ['uncertain undo exposes truthful retry and disables save until synchronization', () => {
+    const plan = { status: 'OK', planReceipt: 'signed-plan', activities: [activity], summary: {}, validation: { passed: true }, warnings: [], adjustments: [], origin: { ...origin, attractionId: 'start' }, destination: { ...destination, attractionId: 'end' }, legs };
+    let retries = 0;
+    const app = { token: 'A', condition: { preference: { status: 'CONFIRMED' } }, attractions: [attraction], itinerary: plan, undoUncertain: true, canUndo: true, savedReceipt: { versionNo: 1 }, planDirty: false, busy: false, undoRecompute: () => { retries++; } };
+    const panel = harness('src/features/itinerary/ItineraryPanel.tsx', app).render();
+    assert.match(texts(panel), /撤销结果尚未确认.*服务端可能已经撤销/);
+    assert.equal(all(panel, 'Button').find(item => texts(item) === '保存为新版本').props.disabled, true);
+    all(panel, 'Button').find(item => texts(item) === '重试撤销并同步').props.onClick(); assert.equal(retries, 1);
+    const page = harness('src/features/plan/PlanPage.tsx', app).render(); assert.match(texts(page), /撤销结果待确认/); assert.doesNotMatch(texts(page), /当前方案已保存 V1/);
+  }],
   ['constraint violations stay visible and distinct from uncertainty warnings', () => {
     const tree = harness('src/features/itinerary/ValidationNotice.tsx').render({ validation: {
       passed: false, violations: [{ code: 'TIME_LIMIT', message: '超出确认的 240 分钟上限' }, { code: 'BUDGET_LIMIT', message: '超出每人 100 元预算' }],
@@ -207,7 +246,7 @@ const cases = [
   }],
   ['catalog-external endpoints disable plan saving and history never saves the hidden draft', () => {
     for (const field of ['origin', 'destination']) {
-      const plan = { status: 'OK', activities: [activity], summary: { totalMinutes: 60, totalFee: 0, walkMeters: 800, spotCount: 1, travelModes: ['WALK'] }, validation: { passed: true }, warnings: [], adjustments: [], explanations: [], estimated: true,
+      const plan = { status: 'OK', planReceipt: 'signed-plan', activities: [activity], summary: { totalMinutes: 60, totalFee: 0, walkMeters: 800, spotCount: 1, travelModes: ['WALK'] }, validation: { passed: true }, warnings: [], adjustments: [], explanations: [], estimated: true,
         origin: { ...origin, attractionId: 'start' }, destination: { ...destination, attractionId: 'end' }, legs, routeComplete: true, timeZone: 'Asia/Shanghai' };
       plan[field] = { name: '合成测试酒店', coord: { lat: 22.3, lng: 113.6 } };
       const app = { token: 'A', condition: { preference: { status: 'CONFIRMED' } }, attractions: [attraction], itinerary: plan, versions: [], busy: false };
@@ -222,7 +261,7 @@ const cases = [
     }
   }],
   ['catalog-owned endpoints enable saving only in the current-plan workspace', () => {
-    const plan = { status: 'OK', activities: [activity], summary: { totalMinutes: 60, totalFee: 0, walkMeters: 800, spotCount: 1, travelModes: ['WALK'] }, validation: { passed: true }, warnings: [], adjustments: [], explanations: [],
+    const plan = { status: 'OK', planReceipt: 'signed-plan', activities: [activity], summary: { totalMinutes: 60, totalFee: 0, walkMeters: 800, spotCount: 1, travelModes: ['WALK'] }, validation: { passed: true }, warnings: [], adjustments: [], explanations: [],
       origin: { ...origin, attractionId: 'start' }, destination: { ...destination, attractionId: 'end' }, legs, routeComplete: true };
     const app = { token: 'A', condition: { preference: { status: 'CONFIRMED' } }, attractions: [attraction], itinerary: plan, versions: [], busy: false };
     const panel = harness('src/features/itinerary/ItineraryPanel.tsx', app).render();
@@ -243,10 +282,10 @@ const cases = [
     const h = harness('src/features/itinerary/ItineraryPanel.tsx', { token: 'A', condition: { preference: { status: 'CONFIRMED' } }, attractions: [attraction, newSpot], itinerary: plan, recompute: async payload => { requests.push(payload); return false; }, busy: false });
     nodes(h.render()).find(item => item.type?.name === 'Timeline').props.onReplace('s1', '景点');
     all(h.render(), 'Autocomplete')[0].props.onChange(null, newSpot);
-    all(h.render(), 'Button').find(item => texts(item) === '替换并重算').props.onClick();
+    all(h.render(), 'Button').find(item => texts(item) === '预览替换').props.onClick();
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(requests.length, 1); assert.equal(JSON.stringify(requests[0]), '{"replace":{"fromAttractionId":"s1","toAttractionId":"s2"}}');
-    assert.equal(all(h.render(), 'Dialog')[0].props.open, true); assert.equal(all(h.render(), 'Autocomplete')[0].props.value.attractionId, 's2');
+    assert.equal(all(h.render(), 'Dialog').find(item => texts(item).includes('预览替换')).props.open, true); assert.equal(all(h.render(), 'Autocomplete')[0].props.value.attractionId, 's2');
   }],
   ['saved trip retains uncertainty details alongside its activities', () => {
     const detail = { version: { versionId: 'v1', versionNo: 1, createdAt: '2026-10-08T00:00:00Z', status: 'CONFIRMED', summary: { timeZone: 'Asia/Shanghai' } }, activities: [activity], origin, destination, legs, routeComplete: true, timeZone: 'Asia/Shanghai', validation: { passed: true, verdict: 'ESTIMATED', uncertainties: [{ code: 'PET_UNKNOWN', field: 'petNeed', message: '景点携宠规则未知' }] } };

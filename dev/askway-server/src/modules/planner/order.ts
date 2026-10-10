@@ -94,13 +94,19 @@ export async function resolvePlace(token: string | null, attractions: Attraction
 
 function walking(route: RouteEstimate): number { return route.mode === 'WALK' ? route.meters : route.walkingMeters ?? 0; }
 function fare(route: RouteEstimate, pref: Preference, localPassUsed: boolean): number | undefined {
+  if(route.noMovement) return 0;
   if (route.mode === 'BUS' && route.source === 'estimate') return localPassUsed ? 0 : BUS_DAY_PASS_FEE * (pref.partySize ?? 1);
   if (route.fare) return route.fare.amount * (route.fare.scope === 'PER_PERSON' ? pref.partySize ?? 1 : 1);
   return route.mode === 'WALK' ? 0 : undefined;
 }
-async function chooseLeg(from: RoutePoint, to: RoutePoint, pref: Preference, cache: RouteCache, walkUsed: number,
+async function chooseLegs(from: RoutePoint, to: RoutePoint, pref: Preference, cache: RouteCache, walkUsed: number,
   facts: Map<string, Attraction>, clock: number, feeUsed: number, localPassUsed: boolean,
-  fixedMode?: TravelMode, strategy: 'normal' | 'fast' | 'cheap' = 'normal'): Promise<RouteEstimate> {
+  fixedMode?: TravelMode, strategy: 'normal' | 'fast' | 'cheap' = 'normal'): Promise<RouteEstimate[]> {
+  if(from.coord.lat===to.coord.lat && from.coord.lng===to.coord.lng){
+    const mode=fixedMode ?? pref.allowedModes?.[0] ?? 'WALK';
+    if(!(pref.allowedModes??modes).includes(mode)) throw new AppError(ErrorCode.NO_FEASIBLE_PLAN,'交通方式不在允许列表中');
+    return [{seconds:0,meters:0,walkingMeters:0,mode,source:'estimate',noMovement:true}];
+  }
   const distance = haversineMeters(from.coord, to.coord);
   const normal: TravelMode[] = distance < 1500 ? ['WALK', 'BIKE', 'BUS'] : distance <= 5000 ? ['BIKE', 'WALK', 'BUS'] : ['BUS', 'BIKE', 'WALK'];
   const preferred = strategy === 'fast' ? (distance < 1500 ? ['BIKE', 'BUS', 'WALK'] : ['BUS', 'BIKE', 'WALK']) as TravelMode[] : strategy === 'cheap' ? ['WALK', 'BIKE', 'BUS'] as TravelMode[] : normal;
@@ -119,8 +125,7 @@ async function chooseLeg(from: RoutePoint, to: RoutePoint, pref: Preference, cac
       if (fixedMode) throw new AppError(ErrorCode.NO_FEASIBLE_PLAN, `「${from.name}」到「${to.name}」不具备巴士接驳条件`);
       continue;
     }
-    if (fixedMode) return leg;
-    routes.push(leg);
+    routes.push(leg,...(leg.alternatives??[]).filter(r=>r.mode===mode));
   }
   const limit = pref.budgetAmount === null ? null : pref.budgetAmount * (pref.budgetScope === 'PER_PERSON' ? pref.partySize ?? 1 : 1);
   const feasible = routes.filter(route => (pref.walkLimit === null || walkUsed + walking(route) <= pref.walkLimit) &&
@@ -136,42 +141,71 @@ async function chooseLeg(from: RoutePoint, to: RoutePoint, pref: Preference, cac
     }
     return a.seconds - b.seconds || walking(a) - walking(b) || preferred.indexOf(a.mode) - preferred.indexOf(b.mode);
   });
-  if (candidates[0]) return candidates[0];
+  if (candidates[0]) return candidates.slice(0,8);
   throw new AppError(ErrorCode.NO_FEASIBLE_PLAN, `「${from.name}」到「${to.name}」没有允许且可用的交通方式`);
 }
 
 async function buildJourney(pref: Preference, spots: Attraction[], origin: RoutePoint, destination: RoutePoint,
   cache: RouteCache, facts: Map<string, Attraction>, confirmedModes?: TravelMode[], strategy: 'normal' | 'fast' | 'cheap' = 'normal'): Promise<RebuiltJourney> {
-  const activities: PlannedActivity[] = [], legs: TripLeg[] = [];
-  let cursor = origin, clock = departure(pref), walkUsed = 0, feeUsed = spots.reduce((sum, a) => sum + amount(a, pref), 0), localPassUsed = false;
+  interface State {activities:PlannedActivity[];legs:TripLeg[];cursor:RoutePoint;clock:number;walkUsed:number;feeUsed:number;localPassUsed:boolean;unknownFares:number}
+  const started=departure(pref),budget=pref.budgetAmount===null?null:pref.budgetAmount*(pref.budgetScope==='PER_PERSON'?pref.partySize??1:1);
+  let states:State[]=[{activities:[],legs:[],cursor:origin,clock:started,walkUsed:0,feeUsed:spots.reduce((n,a)=>n+amount(a,pref),0),localPassUsed:false,unknownFares:0}];
+  let lastError:unknown;
+  const penalty=(s:State)=>Number(pref.walkLimit!==null && s.walkUsed>pref.walkLimit)+Number(budget!==null&&s.feeUsed>budget)+Number(pref.durationLimit!==null&&(s.clock-started)/60000>pref.durationLimit);
+  const rank=(x:State,y:State)=>penalty(x)-penalty(y)||((strategy==='cheap'||(budget!==null&&Math.min(x.feeUsed,y.feeUsed)>=budget))?x.unknownFares-y.unknownFares:0)||x.clock-y.clock||x.walkUsed-y.walkUsed||x.feeUsed-y.feeUsed;
   for (let index = 0; index <= spots.length; index++) {
     checkDeadline(cache.deadlineMs);
     const a = spots[index], target = a ? point(a) : destination;
-    const route = await chooseLeg(cursor, target, pref, cache, walkUsed, facts, clock, feeUsed, localPassUsed, confirmedModes?.[index], strategy);
+    const next:State[]=[];
+    for(const state of states){
+    const {cursor,clock}=state;
+    let routes:RouteEstimate[];
+    try{routes=await chooseLegs(cursor,target,pref,cache,state.walkUsed,facts,clock,state.feeUsed,state.localPassUsed,confirmedModes?.[index],strategy);}
+    catch(error){if(error instanceof AppError&&error.code===ErrorCode.NO_FEASIBLE_PLAN){lastError=error;continue}throw error}
+    for(const route of routes){
+    if(!Number.isFinite(route.seconds)||route.seconds<0||!Number.isFinite(route.meters)||route.meters<0||
+      (route.walkingMeters!==undefined&&(!Number.isFinite(route.walkingMeters)||route.walkingMeters<0))||
+      (route.fare&&(!Number.isFinite(route.fare.amount)||route.fare.amount<0)))throw new Error('地图候选数据无效');
     const arrive = clock + Math.ceil(route.seconds / 60) * 60000;
     const leg: TripLeg = { seq: index + 1, from: cursor, to: target, mode: route.mode, seconds: route.seconds, meters: route.meters,
       source: route.source, plannedDepart: new Date(clock).toISOString(), plannedArrive: new Date(arrive).toISOString(),
       ...(route.polyline ? { polyline: route.polyline } : {}), ...(route.fallbackReason ? { warnings: [route.fallbackReason] } : {}),
       ...(route.walkingMeters !== undefined ? { walkingMeters: route.walkingMeters } : {}), ...(route.fare ? { fare: route.fare } : {}),
       ...(route.steps ? { steps: route.steps } : {}), ...(route.transitLines ? { transitLines: route.transitLines } : {}),
-      ...(route.queriedAt ? { queriedAt: route.queriedAt } : {}) };
-    legs.push(leg); walkUsed += walking(route);
-    feeUsed += fare(route, pref, localPassUsed) ?? 0;
-    if (route.mode === 'BUS' && route.source === 'estimate') localPassUsed = true;
-    if (!a) break;
-    const start = visitStart(a, arrive, pref), leave = start + a.stayDurationMin * 60000;
+      ...(route.queriedAt ? { queriedAt: route.queriedAt } : {}),...(route.noMovement?{noMovement:true}: {}) };
+    const branch:State={...state,activities:[...state.activities],legs:[...state.legs,leg],clock:arrive,cursor:target,
+      walkUsed:state.walkUsed+walking(route),feeUsed:state.feeUsed+(fare(route,pref,state.localPassUsed)??0),
+      unknownFares:state.unknownFares+Number(fare(route,pref,state.localPassUsed)===undefined),
+      localPassUsed:state.localPassUsed||(!route.noMovement&&route.mode==='BUS'&&route.source==='estimate')};
+    if (!a){next.push(branch);continue}
+    let start:number;
+    try{start=visitStart(a,arrive,pref)}catch(error){if(error instanceof AppError&&error.code===ErrorCode.NO_FEASIBLE_PLAN){lastError=error;continue}throw error}
+    const leave = start + a.stayDurationMin * 60000;
     const notices: string[] = [];
     if (a.openInfo?.state !== 'KNOWN' || !a.openInfo.windows) notices.push('开放时间待核实');
     if (a.feeInfo?.state !== 'KNOWN') notices.push('费用待核实；暂估金额不代表免费');
     if (a.verifyStatus !== 'VERIFIED') notices.push('景点信息待现场核验');
-    activities.push({ seq: index + 1, attractionId: a.attractionId, attractionName: a.name,
+    branch.activities.push({ seq: index + 1, attractionId: a.attractionId, attractionName: a.name,
       plannedArrive: new Date(start).toISOString(), plannedLeave: new Date(leave).toISOString(), stayDurationMin: a.stayDurationMin,
       estFee: amount(a, pref), legRouteTime: route.seconds, legMode: route.mode, legMeters: route.meters, legSource: route.source,
       waitMinutes: (start - arrive) / 60000, feeState: a.feeInfo?.state ?? 'UNKNOWN', notices,
       reason: pref.mustVisit.includes(a.attractionId) || pref.mustVisit.includes(a.name) ? '按必去要求安排' : '按顺路程度与完整行程约束安排' });
-    clock = leave; cursor = target;
+    branch.clock=leave;next.push(branch);
+    }}
+    if(!next.length)throw lastError??new AppError(ErrorCode.NO_FEASIBLE_PLAN,'有界候选中暂未找到完整可行路径');
+    // Keep a small Pareto frontier across time, walking and known money. A slower
+    // early leg may be necessary to leave walking/fare capacity for later legs.
+    next.sort(rank);
+    const frontier=next.filter((s,i)=>!next.some((o,j)=>j!==i&&o.localPassUsed===s.localPassUsed&&o.clock<=s.clock&&o.walkUsed<=s.walkUsed&&o.feeUsed<=s.feeUsed&&o.unknownFares<=s.unknownFares&&
+      (o.clock<s.clock||o.walkUsed<s.walkUsed||o.feeUsed<s.feeUsed||o.unknownFares<s.unknownFares||j<i)));
+    const byWalk=[...frontier].sort((x,y)=>penalty(x)-penalty(y)||x.walkUsed-y.walkUsed||x.clock-y.clock);
+    const byFee=[...frontier].sort((x,y)=>penalty(x)-penalty(y)||x.feeUsed-y.feeUsed||x.clock-y.clock);
+    const known=[...frontier].sort((x,y)=>penalty(x)-penalty(y)||x.unknownFares-y.unknownFares||x.clock-y.clock);
+    states=[...new Set([frontier[0]!,byWalk[0]!,byFee[0]!,known[0]!,...frontier])].slice(0,8);
   }
-  return { activities, legs, origin, destination, routeComplete: true, timeZone: 'Asia/Shanghai' };
+  states.sort(rank);
+  const best=states.find(s=>validate(s.activities,pref,{attractions:[...facts.values()],legs:s.legs,origin,destination}).passed)??states[0]!;
+  return { activities:best.activities, legs:best.legs, origin, destination, routeComplete: true, timeZone: 'Asia/Shanghai' };
 }
 
 /** Server-owned route, time and fee rebuilding, including the final destination leg. */
@@ -208,7 +242,9 @@ export async function order(input: OrderInput): Promise<OrderResult> {
   const cache = new RouteCache(provider, deadlineMs), excluded = new Map<string, ExcludedSpot>();
   const matches = (a: Attraction, refs: string[]) => refs.includes(a.attractionId) || refs.includes(a.name);
   const mandatory = input.candidates.filter(a => matches(a, pref.mustVisit));
-  const optional = input.candidates.filter(a => !matches(a, pref.mustVisit) && !matches(a, pref.avoidVisit));
+  const first=mandatory.find(a=>a.attractionId===origin.attractionId),last=mandatory.find(a=>a.attractionId===destination.attractionId&&a!==first);
+  const middle=mandatory.filter(a=>a!==first&&a!==last);
+  const optional = input.candidates.filter(a => !matches(a, pref.mustVisit) && !matches(a, pref.avoidVisit)&&a.attractionId!==origin.attractionId&&a.attractionId!==destination.attractionId);
   let selected: Attraction[] = [], best: RebuiltJourney | undefined, fallback: RebuiltJourney | undefined, timedOut = false;
   const record = (a: Attraction, reason: string) => excluded.set(a.attractionId, { attractionId: a.attractionId, name: a.name, reason });
   async function attempt(spots: Attraction[]): Promise<RebuiltJourney | undefined> {
@@ -230,7 +266,8 @@ export async function order(input: OrderInput): Promise<OrderResult> {
     return undefined;
   }
   try {
-    for (const seq of variants(nearby(origin, mandatory))) {
+    for (const middleOrder of variants(nearby(origin, middle))) {
+      const seq=[...(first?[first]:[]),...middleOrder,...(last?[last]:[])];
       const candidate = await attempt(seq);
       if (candidate) { selected = seq; best = candidate; break; }
     }
@@ -243,8 +280,9 @@ export async function order(input: OrderInput): Promise<OrderResult> {
         let added = false;
         for (let i = 0; i < remaining.length; i++) {
           const a = remaining[i]; if (!a) continue;
-          const candidate = await attempt([...selected, a]);
-          if (candidate) { selected.push(a); best = candidate; remaining.splice(i, 1); added = true; break; }
+          const next=last?[...selected.slice(0,-1),a,last]:[...selected,a];
+          const candidate = await attempt(next);
+          if (candidate) { selected=next; best = candidate; remaining.splice(i, 1); added = true; break; }
         }
         if (!added) break;
       }
@@ -256,7 +294,7 @@ export async function order(input: OrderInput): Promise<OrderResult> {
   // No further provider calls occur after the deadline; only an already complete candidate is returned.
   const result = best ?? fallback ?? { activities: [], legs: [], origin, destination, routeComplete: false, timeZone: 'Asia/Shanghai' as const };
   for (const a of result.activities) excluded.delete(a.attractionId);
-  const estimated = result.legs.some(l => l.source === 'estimate');
+  const estimated = result.legs.some(l => l.source === 'estimate'&&!l.noMovement);
   const warnings = [...new Set(result.legs.flatMap(l => l.warnings ?? []))];
   if (estimated) warnings.push('路线采用合理估算，请为现场路况、等待和接驳预留余量');
   if (timedOut) warnings.push('求解已在截止时间停止，返回截止前构建的完整候选');

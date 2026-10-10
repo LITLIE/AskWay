@@ -108,3 +108,43 @@ CREATE TABLE IF NOT EXISTS TRIP_ACTIVITY (
   FOREIGN KEY (attraction_id) REFERENCES ATTRACTION(attraction_id)
 );
 CREATE INDEX IF NOT EXISTS idx_activity_version ON TRIP_ACTIVITY(version_id, seq);
+
+-- Retry identity for adopted choices. Only user-owned condition snapshots and a
+-- token hash are retained; no ticket, provider route, metric, instruction or geometry.
+CREATE TABLE IF NOT EXISTS PLAN_ADOPTION (
+  token_id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  before_pref TEXT NOT NULL,
+  after_pref TEXT NOT NULL,
+  issued_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL,
+  FOREIGN KEY(user_id) REFERENCES USER(user_id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_adoption_expiry ON PLAN_ADOPTION(expires_at);
+-- Undo recovery stores only owned condition revisions and the original request hash.
+CREATE TABLE IF NOT EXISTS PLAN_UNDO (
+  token_id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  before_pref TEXT NOT NULL,
+  after_pref TEXT NOT NULL,
+  issued_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL,
+  FOREIGN KEY(user_id) REFERENCES USER(user_id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_undo_expiry ON PLAN_UNDO(expires_at);
+-- Committed save identity only: no receipt payload, provider metrics or route data.
+CREATE TABLE IF NOT EXISTS TRIP_SAVE_RECEIPT (
+  token_id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  version_id TEXT NOT NULL,
+  condition_key TEXT NOT NULL,
+  issued_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL,
+  FOREIGN KEY(user_id) REFERENCES USER(user_id) ON DELETE CASCADE,
+  FOREIGN KEY(version_id) REFERENCES TRIP_VERSION(version_id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_save_receipt_expiry ON TRIP_SAVE_RECEIPT(expires_at);
+CREATE TABLE IF NOT EXISTS DATA_MIGRATION (
+  migration_id TEXT PRIMARY KEY,
+  applied_at TEXT NOT NULL
+);
