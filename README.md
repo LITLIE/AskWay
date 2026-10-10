@@ -1,13 +1,13 @@
 # 问途 AskWay
 
-商讨式 AI 导游。本仓库是课程小组的交付包：立项材料在根目录，可运行的三端代码在 [`开发/`](开发/README.md)。
+商讨式 AI 导游。本仓库是课程小组的交付包：立项材料在根目录，可运行的三端代码在 [`dev/`](dev/README.md)。
 
 ## 从这里开始
 
 | 要做的事 | 文档 |
 |---|---|
-| 第一次拉代码、配 Key、在本机跑起来 | [开发/组员共创指南.md](开发/组员共创指南.md) |
-| 当前能力、构建与验证 | [开发/README.md](开发/README.md) |
+| 第一次拉代码、配 Key、在本机跑起来 | [dev/组员共创指南.md](dev/组员共创指南.md) |
+| 当前能力、构建与验证 | [dev/README.md](dev/README.md) |
 | 分工与协作 | [01_团队章程.md](01_团队章程.md) |
 | 怎么参与改动 | [CONTRIBUTING.md](CONTRIBUTING.md) |
 
@@ -18,18 +18,18 @@
 ```text
 01_ … 06_、资料依据/     立项文档、汇报 PPT、核查材料
 make_ppt.py、make_ppt.mjs、check_gate.py
-开发/askway-server/      Node 22 + Express + SQLite
-开发/askway-web/         Vite + React
-开发/askway-android/     Gradle / Kotlin
-开发/scripts/            本地启动、构建、校验
+dev/askway-server/      Node 22 + Express + SQLite
+dev/askway-web/         Vite + React
+dev/askway-android/     Gradle / Kotlin
+dev/scripts/            本地启动、构建、校验
 ```
 
-安装包不在 Git 里。当前 0.3.0 的取包和校验见 [开发/交付/AskWay-0.3.0/](开发/交付/AskWay-0.3.0/)，0.2.0 记录保留供升级对照。
+安装包不在 Git 里。当前 0.3.0 的取包和校验见 [dev/交付/AskWay-0.3.0/](dev/交付/AskWay-0.3.0/)，0.2.0 记录保留供升级对照。
 
 ## 环境
 
-- Node.js 22，版本见 [`开发/.nvmrc`](开发/.nvmrc)
+- Node.js 22，版本见 [`dev/.nvmrc`](dev/.nvmrc)
 - 构建 Android 时另需 JDK 21、Android compileSdk 34
 - 凭据只留在本机。从各端的 `.env.example`、`local.properties.example`、`keystore.properties.example` 复制，不要提交填好的文件
 
-具体命令写在 [开发/README.md](开发/README.md)。
+具体命令写在 [dev/README.md](dev/README.md)。

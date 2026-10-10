@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-10-09T14:53:49.723Z",
+  "checkedAt": "2026-10-10T02:12:14.136Z",
   "deviceTested": false,
   "note": "Signatures and embedded metadata verified on the computer. Redmi device installation and runtime behavior remain to be checked.",
   "artifacts": [
@@ -37,7 +37,7 @@
       ],
       "audioFileCount": 20,
       "bytes": 45410815,
-      "sha256": "2f49d3dc47ba43a5add7decd6d84e52fe4a39c984c1ce155cb2baedbb5f11f77",
+      "sha256": "d0c98072abef5452a8585ad2e6ff4e100238021b8f6f99a9576633e2847c77ee",
       "certificateSha256": "5b03d36b76e83db2b8e4b504d2d1ad0d4cac8d7b222d31f963b07634e8afda91",
       "certificateSha1": "325b14be30346ef10e79251bc7a12cf985e4fe66",
       "signatureVerified": true
