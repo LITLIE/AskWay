@@ -77,7 +77,7 @@ assert.equal(feasible.validation.passed, true); // two 50m transit legs under150
 - [ ] **Deferred by the user after INSTALL_FAILED_USER_RESTRICTED; do not retry.** On the phone, establish baseline with the existing verified APK, isolated backend, temporary account and workspace-controlled ADB server. Observe actual install, launch, scroll/player, content/offline/force-stop restore, permission and navigation behavior. Do not fabricate on-site GPS arrival or listening quality from stubs/hashes.
 - [x] Exercise bounded live AMap/LLM and data sanity scenarios through the real application where configured; keep raw provider responses and keys out of artifacts. Distinguish controlled-provider proofs from online evidence.
 - [x] Re-run independent acceptance after fixes; use fresh reviewers for material contract/lifecycle changes. Update acceptance coverage and remaining hardware/site limitations rather than just test totals.
-- [ ] Version0.3.1/code4; build and verify matching APK signatures/metadata/hashes, update install guide/report, commit and push only the existing feature branch. Restore/remove temporary phone forwarding and self-created device test files; preserve pre-existing application data.
+- [x] Version0.3.1/code4; build and verify matching APK signatures/metadata/hashes, update install guide/report, commit and push only the existing feature branch. No phone forwarding or test files were created; pre-existing application data was preserved.
 
 ## Progress
 
@@ -107,4 +107,6 @@ Both0.3.1/code4 APKs were force-built after the final source change, vital lint 
 
 Continuation review closed three additional defects: undo retry, direct-save retry before quote refresh, and online-summary leakage into selection-only persistence. Web now exposes an uncertain undo outcome before allowing further mutations. `summary.walkComplete?:boolean` distinguishes a known subtotal from complete walking distance on all three clients; legacy BUS summaries without the flag are treated cautiously, explicit complete zero remains valid.
 
-A fresh scoped server review and final whole-branch review approved spec compliance and code quality with no new P1/P2. One non-blocking P3 remains documented: noMovement BUS segments still show fare-unknown copy and a Web navigation link, while zero movement totals/validation/persistence are correct. Authorized feature-only Git publication is the final remaining step. Phone installation/runtime remains deferred by the user; no device test is claimed.
+A fresh scoped server review and final whole-branch review approved spec compliance and code quality with no new P1/P2. One non-blocking P3 remains documented: noMovement BUS segments still show fare-unknown copy and a Web navigation link, while zero movement totals/validation/persistence are correct. Software acceptance, local packaging and authorized feature-only Git publication are complete. Phone installation/runtime remains deferred by the user; no device test is claimed.
+
+Code and delivery metadata committed as `2153186d995af38e1740d5df09935032b97ccc2f` and pushed to `feat/askway-0.3-experience`; authenticated remote read confirmed that exact commit. Main remains local `6fd5e39` and remote `04a4d41`. The follow-up record commit only closes this ledger and documents delivery; it does not alter tested source or APKs.
