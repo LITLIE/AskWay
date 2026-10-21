@@ -11,7 +11,7 @@ object ApiClient {
         .connectTimeout(10, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS)
         .writeTimeout(20, TimeUnit.SECONDS).followRedirects(false).followSslRedirects(false).build()
 
-    fun createService(origin: String, token: String? = null): AskWayApi {
+    private fun <T> create(origin: String, token: String?, service: Class<T>): T {
         val normalized = SessionScope.normalizeOrigin(origin)
         val client = transport.newBuilder().addInterceptor { chain ->
             val builder = chain.request().newBuilder().header("Accept", "application/json")
@@ -19,7 +19,13 @@ object ApiClient {
             chain.proceed(builder.build())
         }.build()
         return Retrofit.Builder().baseUrl(normalized).client(client)
-            .addConverterFactory(GsonConverterFactory.create()).build().create(AskWayApi::class.java)
+            .addConverterFactory(GsonConverterFactory.create()).build().create(service)
     }
+    fun createService(origin: String, token: String? = null): AskWayApi =
+        create(origin, token, AskWayApi::class.java)
     fun createService(session: SessionContext): AskWayApi = createService(session.scope.origin, session.token)
+    fun createPlanningService(session: SessionContext): PlanningApi =
+        create(session.scope.origin, session.token, PlanningApi::class.java)
+    fun createJourneyService(session: SessionContext): JourneyApi =
+        create(session.scope.origin, session.token, JourneyApi::class.java)
 }

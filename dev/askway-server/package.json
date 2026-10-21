@@ -1,6 +1,6 @@
 {
   "name": "askway-server",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "private": true,
   "description": "问途 AskWay 模块化后端（Node22 + Express + SQLite）",
   "type": "module",

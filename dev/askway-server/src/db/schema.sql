@@ -42,6 +42,39 @@ CREATE TABLE IF NOT EXISTS PREFERENCE (
 );
 CREATE INDEX IF NOT EXISTS idx_preference_user ON PREFERENCE(user_id);
 
+-- ============ 旅行组与当前草稿（仅自有条件，不含在线方案凭证） ============
+CREATE TABLE IF NOT EXISTS JOURNEY_GROUP (
+  journey_id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  pref_id TEXT UNIQUE,
+  title TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  FOREIGN KEY(user_id) REFERENCES USER(user_id) ON DELETE CASCADE,
+  FOREIGN KEY(pref_id) REFERENCES PREFERENCE(pref_id) ON DELETE SET NULL
+);
+CREATE INDEX IF NOT EXISTS idx_journey_group_user ON JOURNEY_GROUP(user_id);
+CREATE TABLE IF NOT EXISTS PLANNING_DRAFT (
+  user_id TEXT PRIMARY KEY,
+  journey_id TEXT NOT NULL UNIQUE,
+  FOREIGN KEY(user_id) REFERENCES USER(user_id) ON DELETE CASCADE,
+  FOREIGN KEY(journey_id) REFERENCES JOURNEY_GROUP(journey_id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS PLANNING_MESSAGE (
+  message_order INTEGER PRIMARY KEY AUTOINCREMENT,
+  message_id TEXT NOT NULL UNIQUE,
+  user_id TEXT NOT NULL,
+  journey_id TEXT NOT NULL,
+  pref_id TEXT NOT NULL,
+  role TEXT NOT NULL CHECK(role IN ('user','assistant')),
+  text TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY(user_id) REFERENCES USER(user_id) ON DELETE CASCADE,
+  FOREIGN KEY(journey_id) REFERENCES JOURNEY_GROUP(journey_id) ON DELETE CASCADE,
+  FOREIGN KEY(pref_id) REFERENCES PREFERENCE(pref_id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_planning_message_draft ON PLANNING_MESSAGE(user_id,journey_id,message_order);
+
 -- ============ 景点（自有数据） ============
 CREATE TABLE IF NOT EXISTS ATTRACTION (
   attraction_id     TEXT PRIMARY KEY,   -- 如 ZS-001
@@ -80,6 +113,7 @@ CREATE INDEX IF NOT EXISTS idx_guide_attraction ON GUIDE_CONTENT(attraction_id);
 CREATE TABLE IF NOT EXISTS TRIP_VERSION (
   version_id                TEXT PRIMARY KEY,
   user_id                   TEXT NOT NULL,
+  journey_id                TEXT,
   version_no                INTEGER NOT NULL,
   status                    TEXT NOT NULL DEFAULT 'DRAFT',  -- DRAFT | CONFIRMED | READ
   summary                   TEXT NOT NULL DEFAULT '{}',     -- JSON
@@ -87,7 +121,8 @@ CREATE TABLE IF NOT EXISTS TRIP_VERSION (
   journey_snapshot          TEXT NOT NULL DEFAULT '{}',     -- self-owned estimates only
   created_at                TEXT NOT NULL,
   updated_at                TEXT NOT NULL,
-  FOREIGN KEY (user_id) REFERENCES USER(user_id) ON DELETE CASCADE
+  FOREIGN KEY (user_id) REFERENCES USER(user_id) ON DELETE CASCADE,
+  FOREIGN KEY (journey_id) REFERENCES JOURNEY_GROUP(journey_id)
 );
 CREATE INDEX IF NOT EXISTS idx_tripversion_user ON TRIP_VERSION(user_id, version_no);
 

@@ -9,11 +9,12 @@ import com.google.gson.Gson
 object OwnedSnapshotCodec {
     private val gson = Gson()
     private data class Owned(
-        val schema: Int = 2, val versionId: String, val versionNo: Int, val status: String,
+        val schema: Int = 3, val versionId: String, val versionNo: Int, val status: String,
         val userId: String, val createdAt: String, val fetchedAtMillis: Long,
         val spots: List<OwnSpot>, val origin: RoutePointDto?, val destination: RoutePointDto?,
         val timeZone: String?, val warnings: List<String>, val localEstimate: OwnEstimate? = null,
-        val contentWarnings: List<String>? = null
+        val contentWarnings: List<String>? = null,
+        val journeyId: String? = null, val journeyTitle: String? = null
     )
     private data class OwnSpot(
         val activityId: String, val seq: Int, val attractionId: String, val name: String,
@@ -47,15 +48,16 @@ object OwnedSnapshotCodec {
                 if (retainEstimate) s.plannedArrive else null,if (retainEstimate) s.plannedLeave else null,
                 if (retainEstimate) s.waitMinutes else 0,if (retainEstimate) s.legRouteTimeSec else 0) },
             origin = snapshot.origin, destination = snapshot.destination, timeZone = snapshot.timeZone,
-            warnings = snapshot.warnings, localEstimate = estimate, contentWarnings = snapshot.contentWarnings
+            warnings = snapshot.warnings, localEstimate = estimate, contentWarnings = snapshot.contentWarnings,
+            journeyId = snapshot.journeyId, journeyTitle = snapshot.journeyTitle
         ))
     }
     fun decode(json: String): TripSnapshot? = try {
         val row = gson.fromJson(json, Owned::class.java)
-        if (row.schema !in 1..2 || row.versionId.isBlank() || row.userId.isBlank()) null
+        if (row.schema !in 1..3 || row.versionId.isBlank() || row.userId.isBlank()) null
         else {
             // Schema 1 rows did not retain schedules. Missing provenance never gains trust during migration.
-            val estimate = if (row.schema == 2) row.localEstimate?.takeIf {
+            val estimate = if (row.schema >= 2) row.localEstimate?.takeIf {
                 it.summary.routeSnapshotKind == "LOCAL_ESTIMATE" && it.legs.isNotEmpty() &&
                     it.legs.all { leg -> leg.source == "estimate" && leg.seconds >= 0 && leg.meters >= 0 }
             } else null
@@ -71,7 +73,8 @@ object OwnedSnapshotCodec {
                         s.openText,s.openUnknown,s.feeText,s.feeState,s.notices,
                         if (estimate != null) s.waitMinutes else 0,s.safety,s.busSchedule,s.verified)
                 },row.createdAt,row.fetchedAtMillis,row.userId,row.origin,row.destination,legs,
-                timeZone=row.timeZone,warnings=row.warnings,offline=true,contentWarnings=row.contentWarnings.orEmpty())
+                timeZone=row.timeZone,warnings=row.warnings,offline=true,contentWarnings=row.contentWarnings.orEmpty(),
+                journeyId=row.journeyId,journeyTitle=row.journeyTitle)
         }
     } catch (_: Exception) { null }
 }

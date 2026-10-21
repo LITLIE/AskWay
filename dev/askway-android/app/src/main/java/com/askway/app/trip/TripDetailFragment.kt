@@ -193,17 +193,13 @@ class TripDetailFragment : Fragment() {
 
     private fun setupHeader() {
         val snapshot = snapshot ?: return
-        binding.tvDetailHeader.text = getString(
-            R.string.detail_header,
-            snapshot.versionNo,
-            snapshot.status,
-            snapshot.spots.size
-        )
+        binding.tvDetailHeader.text = snapshot.journeyTitle?.takeIf { it.isNotBlank() }
+            ?: "${snapshot.origin?.name ?: "珠海"} · 一日游"
         binding.tvDetailSummary.text = (if (!snapshot.routeEstimatesAvailable) {
             "已保存活动选择 · 路线时间、距离和交通票价待在线查询"
         } else {
-            "已保存自有估算 · ${snapshot.summary.totalMinutes} 分钟 · 估计 ${snapshot.summary.totalFee} 元 · ${RouteDetails.walkingSummary(snapshot.summary,snapshot.legs.map { it.mode } + snapshot.spots.map { it.legMode })}"
-        }) + (snapshot.liveJourney?.let { "\n本次在线参考 · ${it.summary.totalMinutes} 分钟 · 估计 ${it.summary.totalFee} 元 · ${RouteDetails.walkingSummary(it.summary,it.legs.map { leg -> leg.mode } + it.activities.map { activity -> activity.legMode })}" }.orEmpty()) +
+            "离线参考 · ${snapshot.summary.totalMinutes} 分钟 · ${if (snapshot.summary.feeComplete == false) "已知费用 ${snapshot.summary.totalFee} 元，另有待核实费用" else "约 ${snapshot.summary.totalFee} 元"} · ${RouteDetails.walkingSummary(snapshot.summary,snapshot.legs.map { it.mode } + snapshot.spots.map { it.legMode })}"
+        }) + (snapshot.liveJourney?.let { "\n在线参考 · ${it.summary.totalMinutes} 分钟 · ${if (it.summary.feeComplete == false) "已知费用 ${it.summary.totalFee} 元，另有待核实费用" else "约 ${it.summary.totalFee} 元"} · ${RouteDetails.walkingSummary(it.summary,it.legs.map { leg -> leg.mode } + it.activities.map { activity -> activity.legMode })}" }.orEmpty()) +
             (snapshot.liveJourney?.queriedAt?.let { "\n路线查询（上海）：${TimeFormat.isoToLocalDateTime(it)}" }.orEmpty()) +
             (if (snapshot.onlineStatus == "unavailable") "\n在线路线暂不可用，已保存活动继续保留" else "") +
             (snapshot.origin?.let { "\n起点：${it.name}" }.orEmpty()) +
@@ -389,6 +385,11 @@ class TripDetailFragment : Fragment() {
     private fun setupControls() {
         binding.btnTrack.setOnClickListener {
             if (tracking) stopTracking() else startTracking()
+        }
+        binding.btnLocationDetails.setOnClickListener {
+            val expanded = binding.locationDetails.visibility != View.VISIBLE
+            binding.locationDetails.visibility = if (expanded) View.VISIBLE else View.GONE
+            binding.btnLocationDetails.text = if (expanded) "收起定位设置" else "定位与手动操作"
         }
         binding.btnPlayPause.setOnClickListener { onPlayPauseClicked() }
         binding.btnStop.setOnClickListener {
@@ -652,6 +653,8 @@ class TripDetailFragment : Fragment() {
         binding.tvTrackStatus.text = getString(R.string.detail_track_unavailable)
         binding.tvFallback.text = message
         binding.tvFallback.visibility = View.VISIBLE
+        binding.locationDetails.visibility = View.VISIBLE
+        binding.btnLocationDetails.text = "收起定位设置"
     }
 
     // ---------------- 手动兜底 ----------------

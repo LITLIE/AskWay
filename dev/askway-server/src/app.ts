@@ -25,6 +25,7 @@ import { mapRouter } from './modules/map/routes.js';
 import { dialogRouter } from './modules/dialog/routes.js';
 import { plannerRouter } from './modules/planner/routes.js';
 import { tripRouter } from './modules/tripplan/routes.js';
+import { planningRouter, journeysRouter } from './modules/planning/routes.js';
 import { getModelStatus } from './modules/model/status.js';
 import { getBreakerSnapshot, getModelChain } from './modules/model/adapter.js';
 
@@ -53,7 +54,7 @@ export function createApp(): Express {
       ok({
         status: 'up',
         service: 'askway-server',
-        version: '0.3.1',
+        version: '0.4.0',
         nodeEnv: appConfig.nodeEnv,
         mapProvider: appConfig.mapProvider,
         modelAvailable: getModelStatus().available,
@@ -75,6 +76,8 @@ export function createApp(): Express {
   app.use('/api/dialog', dialogRouter);
   app.use('/api/plan', plannerRouter);
   app.use('/api/trips', tripRouter);
+  app.use('/api/planning', planningRouter);
+  app.use('/api/journeys', journeysRouter);
 
   // 404 兜底
   app.use((_req: Request, res: Response) => {

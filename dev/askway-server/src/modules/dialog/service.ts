@@ -8,6 +8,7 @@
 
 import type { Preference, FieldState } from '../../shared/types.js';
 import { AppError, ErrorCode } from '../../shared/errors.js';
+import { getDb } from '../../db/index.js';
 import { listAttractions } from '../content/service.js';
 import {
   buildView,
@@ -23,6 +24,7 @@ import { buildExtractedEcho, buildQuestions, buildUnmatchedQuestions, FIELD_LABE
 import type { PartialPreferenceFields } from '../model/adapter.js';
 import { applyPlaceIntent } from './intent-edits.js';
 import { extractByRules } from './rules-engine.js';
+import { appendDialogMessages } from '../planning/store.js';
 
 /** 对话回复。 */
 export interface DialogReply {
@@ -58,8 +60,9 @@ export async function handleMessage(userId: string, text: string): Promise<Dialo
   const attractions = listAttractions();
   const { fields, source, modelUsed } = await extract(text, attractions);
 
+  return getDb().transaction(() => {
   const current = getPreference(userId);
-  if (JSON.stringify(current) !== JSON.stringify(base)) {
+  if (current.prefId !== base.prefId || JSON.stringify(current) !== JSON.stringify(base)) {
     throw new AppError(ErrorCode.VERSION_CONFLICT, '理解消息期间条件已更新，请核对当前条件后重试');
   }
   const edit = applyPlaceIntent(text, current, buildPatch(fields, current), attractions);
@@ -104,9 +107,12 @@ export async function handleMessage(userId: string, text: string): Promise<Dialo
     mustVisit: unresolved.mustVisit,
     avoidVisit: unresolved.avoidVisit,
   };
-  const messages = composeMessages(fields, view, unmatched);
+  // Echo validated owned conditions rather than retaining model/provider response fields.
+  const ownedFields = Object.fromEntries(Object.keys(patch).map(key => [key, view.preference[key as keyof Preference]])) as PartialPreferenceFields;
+  const messages = composeMessages(ownedFields, view, unmatched);
   messages.unshift(...edit.changes);
   if (patch.allowedModes) messages.unshift(`允许交通方式：${patch.allowedModes.map(m => ({WALK:'步行',BIKE:'骑行',BUS:'巴士'}[m])).join('、') || '无，请至少选择一种'}`);
+  appendDialogMessages(userId, base.prefId, text, messages);
 
   return {
     preference: view.preference,
@@ -118,6 +124,7 @@ export async function handleMessage(userId: string, text: string): Promise<Dialo
     modelUsed,
     unmatched,
   };
+  }).immediate();
 }
 
 /**

@@ -1,19 +1,23 @@
 package com.askway.app
 
 import android.os.Bundle
+import android.view.View
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.Lifecycle
+import com.askway.app.account.AccountFragment
 import com.askway.app.databinding.ActivityMainBinding
+import com.askway.app.planning.PlanningFragment
 import com.askway.app.trip.TripDetailFragment
 import com.askway.app.trip.TripListFragment
 
-/**
- * MainActivity —— 单 Activity 入口，承载行程列表与行程执行两个 Fragment。
- *
- * 导航方式：手动 FragmentTransaction（列表 ⇄ 执行），执行页入返回栈。
- */
+/** Three destinations with a focused tour page that returns to its original destination. */
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private var selectedRoot = R.id.nav_planning
+    private var updatingNavigation = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -21,44 +25,82 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
         setSupportActionBar(binding.toolbar)
 
-        supportFragmentManager.addOnBackStackChangedListener { updateSubtitle() }
-
-        if (savedInstanceState == null) {
-            showTripList()
+        selectedRoot = savedInstanceState?.getInt(KEY_ROOT, R.id.nav_planning) ?: R.id.nav_planning
+        binding.bottomNavigation.setOnItemSelectedListener { item ->
+            if (!updatingNavigation) showRoot(item.itemId)
+            true
         }
+        binding.toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        supportFragmentManager.addOnBackStackChangedListener { updateChrome() }
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (supportFragmentManager.backStackEntryCount > 0) supportFragmentManager.popBackStack()
+                else if (selectedRoot != R.id.nav_planning) showPlanning()
+                else { isEnabled = false; onBackPressedDispatcher.onBackPressed(); isEnabled = true }
+            }
+        })
+        if (savedInstanceState == null) showPlanning() else updateChrome()
     }
 
-    /** 展示行程列表页。 */
-    fun showTripList() {
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.fragment_container, TripListFragment())
-            .commit()
-    }
+    fun showPlanning() = showRoot(R.id.nav_planning)
+    fun showTripList() = showRoot(R.id.nav_trips)
+    fun showAccount() = showRoot(R.id.nav_account)
 
-    /** 展示行程执行页（入返回栈）。 */
     fun showTripDetail() {
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.fragment_container, TripDetailFragment())
+        if (supportFragmentManager.isStateSaved || supportFragmentManager.backStackEntryCount > 0) return
+        val transaction = supportFragmentManager.beginTransaction()
+        supportFragmentManager.findFragmentByTag(rootTag(selectedRoot))?.let {
+            transaction.hide(it).setMaxLifecycle(it, Lifecycle.State.STARTED)
+        }
+        transaction.add(R.id.fragment_container, TripDetailFragment(), TAG_DETAIL)
             .addToBackStack(TAG_DETAIL)
             .commit()
     }
 
-    private fun updateSubtitle() {
-        val onDetail = supportFragmentManager.backStackEntryCount > 0
-        supportActionBar?.subtitle = if (onDetail) "行程执行" else "行程列表"
+    private fun showRoot(id: Int) {
+        if (supportFragmentManager.isStateSaved) return
+        supportFragmentManager.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+        selectedRoot = if (id in listOf(R.id.nav_planning, R.id.nav_trips, R.id.nav_account)) id else R.id.nav_planning
+        val tag = rootTag(selectedRoot)
+        val fragment = supportFragmentManager.findFragmentByTag(tag) ?: when (selectedRoot) {
+            R.id.nav_trips -> TripListFragment()
+            R.id.nav_account -> AccountFragment()
+            else -> PlanningFragment()
+        }
+        val transaction = supportFragmentManager.beginTransaction()
+        supportFragmentManager.fragments.filter { it.tag?.startsWith("root_") == true && it != fragment }.forEach {
+            transaction.hide(it).setMaxLifecycle(it, Lifecycle.State.STARTED)
+        }
+        if (fragment.isAdded) transaction.show(fragment) else transaction.add(R.id.fragment_container, fragment, tag)
+        transaction.setMaxLifecycle(fragment, Lifecycle.State.RESUMED)
+            .setPrimaryNavigationFragment(fragment).commitNow()
+        updateChrome()
     }
 
-    @Deprecated("Deprecated in Java", ReplaceWith("onBackPressedDispatcher.onBackPressed()"))
-    override fun onBackPressed() {
-        if (supportFragmentManager.backStackEntryCount > 0) {
-            supportFragmentManager.popBackStack()
-        } else {
-            @Suppress("DEPRECATION")
-            super.onBackPressed()
+    private fun rootTag(id: Int) = "root_$id"
+
+    private fun updateChrome() {
+        val tour = supportFragmentManager.backStackEntryCount > 0
+        supportActionBar?.title = if (tour) "现场游览" else when (selectedRoot) {
+            R.id.nav_trips -> "我的行程"
+            R.id.nav_account -> "我的"
+            else -> "问途"
         }
+        supportActionBar?.subtitle = null
+        binding.toolbar.navigationIcon = if (tour) getDrawable(R.drawable.ic_askway_back) else null
+        binding.bottomNavigation.visibility = if (tour) View.GONE else View.VISIBLE
+        updatingNavigation = true
+        binding.bottomNavigation.selectedItemId = selectedRoot
+        updatingNavigation = false
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt(KEY_ROOT, selectedRoot)
+        super.onSaveInstanceState(outState)
     }
 
     companion object {
         private const val TAG_DETAIL = "trip_detail"
+        private const val KEY_ROOT = "selected_root"
     }
 }

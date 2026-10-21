@@ -107,7 +107,7 @@ try {
   await waitUntilReady('http://127.0.0.1:3000/api/health');
   await waitUntilReady('http://127.0.0.1:5173/', 'http://127.0.0.1:5173/');
   const directHealth = await request('/api/health', { base: 'http://127.0.0.1:3000' });
-  assert.equal(directHealth.version, '0.3.1');
+  assert.equal(directHealth.version, '0.4.0');
   assert.equal(directHealth.mapProvider, 'local');
   assert.equal((await request('/api/health')).version, directHealth.version);
   const html = await (await fetch('http://127.0.0.1:5173/')).text();

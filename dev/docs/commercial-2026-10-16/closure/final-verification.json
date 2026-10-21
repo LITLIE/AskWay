@@ -1,0 +1,64 @@
+{
+  "checkedAt": "2026-10-17T02:45:02.845590+00:00",
+  "passed": true,
+  "deviceTested": false,
+  "androidStandard": {
+    "tests": 92,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "taskActuallyExecuted": true
+  },
+  "androidPureJvm": {
+    "tests": 107,
+    "failures": 0,
+    "originalNotificationRegressionFailures": 4
+  },
+  "androidAssemble": {
+    "exitCode": 0,
+    "variants": [
+      "debug",
+      "release"
+    ],
+    "releaseVitalLintPassed": true
+  },
+  "previousServerWebVerification": {
+    "checkedAt": "2026-10-16T11:21:11.728Z",
+    "checks": 9,
+    "allExitCodesZero": true,
+    "serverTests": 197,
+    "rerunOn20261017": false
+  },
+  "review": {
+    "report": "../final-code-review.md",
+    "confirmedAndroidP2Resolved": 1,
+    "newConfirmedP1P2InBoundedRecheck": 0,
+    "method": "independent static review"
+  },
+  "artifacts": [
+    {
+      "file": "AskWay-0.4.0-debug.apk",
+      "bytes": 47399276,
+      "sha256": "bd4b21eebcc284988b92e8026955bd9650aeae160898b39f5ec8d66f6cf37b93",
+      "signatureMatches031": true,
+      "zipCrcValid": true,
+      "sessionEpochAccessorPresent": true
+    },
+    {
+      "file": "AskWay-0.4.0-release.apk",
+      "bytes": 45506766,
+      "sha256": "b23b8251c99f09ca68195ec440fda50cb32b5b897947330e43b9210502bc64e0",
+      "signatureMatches031": true,
+      "zipCrcValid": true,
+      "sessionEpochAccessorPresent": true
+    }
+  ],
+  "planItemsCompleted": 17,
+  "localDocumentationLinksChecked": 28,
+  "sessionFixSourceSha256": {
+    "askway-android/app/src/main/java/com/askway/app/data/AppPrefs.kt": "6e7420ca140e67a37aba48f8f56d456838347f86e38be268431a1d9c364afaee",
+    "askway-android/app/src/main/java/com/askway/app/planning/PlanningFragment.kt": "fdeb5cab8170b5cfde82f205ef82188e1227640d0afcefd9d3de875edc0e41aa",
+    "askway-android/app/src/main/java/com/askway/app/trip/TripListFragment.kt": "03b67ccff7a00d35c15b7dbf677fe8790df0e5cfa956c5b2269a27b21e340770",
+    "askway-android/scripts/jvm-tests/SessionContinuityTest.kt": "d5b0acabcb86026eaaa49a6652cdcc4481e5fdce9dcd109f798f638e9d74666e"
+  }
+}

@@ -15,7 +15,10 @@ data class SummaryDto(
     val timeZone: String? = null,
     val routeSnapshotKind: String? = null,
     /** Null identifies older responses that did not report whether BUS transfers were counted. */
-    val walkComplete: Boolean? = null
+    val walkComplete: Boolean? = null,
+    /** Owned travel identity; optional for snapshots saved before travel grouping existed. */
+    val journeyId: String? = null,
+    val journeyTitle: String? = null
 )
 
 /** 行程版本（后端 TripVersion，§5.1 枚举 TripStatus）。 */

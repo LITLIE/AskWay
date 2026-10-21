@@ -12,7 +12,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { getDb } from '../../db/index.js';
 import { AppError, ErrorCode } from '../../shared/errors.js';
 import { logger } from '../../shared/logger.js';
-import type { Attraction, Itinerary, Journey, OnlineJourney, PlannedActivity, Preference, RoutePoint, TripLeg, TripStatus, TripVersion, TravelMode, ValidationResult } from '../../shared/types.js';
+import type { Attraction, Itinerary, Journey, JourneyGroup, OnlineJourney, PlannedActivity, Preference, RoutePoint, TripLeg, TripStatus, TripVersion, TravelMode, ValidationResult } from '../../shared/types.js';
 import { getConfirmedPreference, TRACKED_FIELDS } from '../condition/service.js';
 import { listAttractions } from '../content/service.js';
 import { LocalMapProvider } from '../map/local.js';
@@ -23,6 +23,7 @@ import { rebuildJourney, resolveRoutePoint } from '../planner/order.js';
 import { ensureOwnership } from '../auth/service.js';
 import { validate } from '../validator/service.js';
 import { canonicalJson, conditionKey, planChanges, planKey, readTicket, receiptFor, receiptPreference, signTicket, withoutReceipt } from '../planner/receipt.js';
+import { ensureCurrentJourney } from '../planning/store.js';
 
 /** 内容哈希所需的最小活动形状。 */
 interface HashableActivity {
@@ -35,6 +36,7 @@ interface HashableActivity {
 interface VersionRow {
   version_id: string;
   user_id: string;
+  journey_id: string | null;
   version_no: number;
   status: string;
   summary: string;
@@ -389,6 +391,9 @@ export async function saveTrip(userId: string, options: SaveOptions = {}): Promi
     const completed=committedSave(userId,pref,tokenId);
     if(completed)return completed;
     const latest = latestVersionRow(userId);
+    const group = ensureCurrentJourney(userId, pref.prefId);
+    const groupLatest = db.prepare('SELECT * FROM TRIP_VERSION WHERE user_id=? AND journey_id=? ORDER BY version_no DESC LIMIT 1')
+      .get(userId, group.journeyId) as VersionRow | undefined;
     const terminalMode = authoritative.legs.at(-1)!.mode;
     const hash = contentHash(activities, pref, terminalMode);
     const warnings = [...new Set([
@@ -398,24 +403,24 @@ export async function saveTrip(userId: string, options: SaveOptions = {}): Promi
     ])];
 
     // 4) 幂等：与最新版本内容一致 → 直接返回
-    if (latest) {
-      const latestActivities: HashableActivity[] = readActivities(latest.version_id).map((a) => ({
+    if (groupLatest) {
+      const latestActivities: HashableActivity[] = readActivities(groupLatest.version_id).map((a) => ({
         seq: a.seq,
         attractionId: a.attractionId,
         legMode: a.legMode,
       }));
-      const snapshot = JSON.parse(latest.journey_snapshot || '{}') as Partial<Journey> & { selectionTerminalMode?: TravelMode;ownedFacts?:OwnedFact[] };
+      const snapshot = JSON.parse(groupLatest.journey_snapshot || '{}') as Partial<Journey> & { selectionTerminalMode?: TravelMode;ownedFacts?:OwnedFact[] };
       const terminalLeg = snapshot.legs?.[latestActivities.length];
       // Missing historical terminal data cannot establish equality with a complete current journey.
       const hasRecordedTerminal = snapshot.routeComplete === true &&
         snapshot.legs?.length === latestActivities.length + 1 &&
         terminalLeg?.seq === latestActivities.length + 1 && ['WALK', 'BIKE', 'BUS'].includes(terminalLeg.mode);
-      const selectionOnly = snapshot.routeComplete === false && JSON.parse(latest.summary).routeSnapshotKind === 'SELECTION_ONLY';
+      const selectionOnly = snapshot.routeComplete === false && JSON.parse(groupLatest.summary).routeSnapshotKind === 'SELECTION_ONLY';
       const recordedMode = hasRecordedTerminal ? terminalLeg?.mode : selectionOnly ? snapshot.selectionTerminalMode : undefined;
-      if (recordedMode && ownedFactsMatch(snapshot,ownedFacts) && contentHash(latestActivities, JSON.parse(latest.confirmed_pref_snapshot) as Preference, recordedMode) === hash) {
-        rememberSave(userId,pref,tokenId,latest.version_id);
-        return { status:'SAVED',versionId: latest.version_id, versionNo: latest.version_no, created: false, warnings,
-          onlineJourney: attachActivityIdentity(online, readActivities(latest.version_id)) };
+      if (recordedMode && ownedFactsMatch(snapshot,ownedFacts) && contentHash(latestActivities, JSON.parse(groupLatest.confirmed_pref_snapshot) as Preference, recordedMode) === hash) {
+        rememberSave(userId,pref,tokenId,groupLatest.version_id);
+        return { status:'SAVED',versionId: groupLatest.version_id, versionNo: groupLatest.version_no, created: false, warnings,
+          onlineJourney: attachActivityIdentity(online, readActivities(groupLatest.version_id)) };
       }
     }
 
@@ -430,6 +435,8 @@ export async function saveTrip(userId: string, options: SaveOptions = {}): Promi
     const versionId = `V-${randomUUID()}`;
     const versionNo = (latest?.version_no ?? 0) + 1;
     const summary = {
+      journeyId: group.journeyId,
+      journeyTitle: group.title,
       totalMinutes: validation.metrics.totalMinutes,
       totalFee: validation.metrics.totalFee,
       walkMeters: validation.metrics.walkMeters,
@@ -451,9 +458,9 @@ export async function saveTrip(userId: string, options: SaveOptions = {}): Promi
 
     db.prepare(
       `INSERT INTO TRIP_VERSION
-        (version_id, user_id, version_no, status, summary, confirmed_pref_snapshot, journey_snapshot, created_at, updated_at)
-       VALUES (?, ?, ?, 'CONFIRMED', ?, ?, ?, ?, ?)`
-    ).run(versionId, userId, versionNo, JSON.stringify(summary), JSON.stringify(pref), JSON.stringify(storedJourney), now, now);
+        (version_id, user_id, journey_id, version_no, status, summary, confirmed_pref_snapshot, journey_snapshot, created_at, updated_at)
+       VALUES (?, ?, ?, ?, 'CONFIRMED', ?, ?, ?, ?, ?)`
+    ).run(versionId, userId, group.journeyId, versionNo, JSON.stringify(summary), JSON.stringify(pref), JSON.stringify(storedJourney), now, now);
 
     const insertActivity = db.prepare(
       `INSERT INTO TRIP_ACTIVITY
@@ -546,4 +553,21 @@ export function listTrips(userId: string): TripVersion[] {
     .prepare('SELECT * FROM TRIP_VERSION WHERE user_id = ? ORDER BY version_no DESC')
     .all(userId) as VersionRow[];
   return rows.map(toVersion);
+}
+
+/** Saved journeys only: empty current planning lives in the separate draft endpoint. */
+export function listJourneys(userId: string): JourneyGroup[] {
+  const db = getDb();
+  const rows = db.prepare(`SELECT j.journey_id,j.title FROM JOURNEY_GROUP j
+    JOIN TRIP_VERSION v ON v.journey_id=j.journey_id AND v.user_id=j.user_id
+    WHERE j.user_id=? GROUP BY j.journey_id ORDER BY MAX(v.version_no) DESC`).all(userId) as { journey_id: string; title: string }[];
+  return rows.map(row => {
+    const versions = (db.prepare('SELECT * FROM TRIP_VERSION WHERE user_id=? AND journey_id=? ORDER BY version_no DESC')
+      .all(userId, row.journey_id) as VersionRow[]).map(toVersion);
+    const latest = versions[0]!;
+    return { journeyId: row.journey_id,
+      title: typeof latest.summary.journeyTitle === 'string' ? latest.summary.journeyTitle : row.title,
+      tripDate: typeof latest.confirmedPrefSnapshot.tripDate === 'string' ? latest.confirmedPrefSnapshot.tripDate : null,
+      versions, latestVersionId: latest.versionId, latestVersionNo: latest.versionNo };
+  });
 }

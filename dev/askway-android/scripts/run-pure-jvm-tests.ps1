@@ -48,12 +48,18 @@ $sources = @(
     'app\src\main\java\com\askway\app\location\CoordinateTransform.kt',
     'app\src\main\java\com\askway\app\guide\TriggerEngine.kt',
     'app\src\main\java\com\askway\app\data\AskWayApi.kt',
+    'app\src\main\java\com\askway\app\data\PlanningApi.kt',
+    'app\src\main\java\com\askway\app\data\dto\PlanningDto.kt',
+    'app\src\main\java\com\askway\app\data\dto\JourneyDto.kt',
+    'app\src\main\java\com\askway\app\planning\PlanningState.kt',
+    'app\src\main\java\com\askway\app\planning\PlanningRepository.kt',
     'app\src\main\java\com\askway\app\data\ApiResult.kt',
     'app\src\main\java\com\askway\app\data\dto\ApiResponse.kt',
     'app\src\main\java\com\askway\app\data\dto\AuthDto.kt',
     'app\src\main\java\com\askway\app\data\dto\ContentDto.kt',
     'app\src\main\java\com\askway\app\data\dto\TripDto.kt',
     'app\src\main\java\com\askway\app\trip\TripModels.kt',
+    'app\src\main\java\com\askway\app\trip\JourneyGrouping.kt',
     'app\src\main\java\com\askway\app\trip\TripRepository.kt',
     'app\src\main\java\com\askway\app\trip\TripSession.kt',
     'app\src\main\java\com\askway\app\trip\ExecutionRefresh.kt',
@@ -71,6 +77,8 @@ $sources = @(
     'app\src\test\java\com\askway\app\trip\ContentRefreshTest.kt',
     'app\src\test\java\com\askway\app\trip\ExecutionRefreshTest.kt',
     'app\src\test\java\com\askway\app\trip\ReliabilityTest.kt',
+    'app\src\test\java\com\askway\app\trip\JourneyGroupingTest.kt',
+    'app\src\test\java\com\askway\app\planning\PlanningRepositoryTest.kt',
     'app\src\test\java\com\askway\app\location\GeoUtilsTest.kt',
     'app\src\test\java\com\askway\app\location\CoordinateTransformTest.kt',
     'app\src\test\java\com\askway\app\guide\TriggerEngineTest.kt',
@@ -98,7 +106,7 @@ try {
     }
     if ($runExitCode -eq 0) {
         $runtimeClasspath = @($outputRoot,$testClasspath) -join [IO.Path]::PathSeparator
-        & $resolvedJava @jvmOptions -cp $runtimeClasspath org.junit.runner.JUnitCore com.askway.app.location.CoordinateTransformTest com.askway.app.location.GeoUtilsTest com.askway.app.guide.TriggerEngineTest com.askway.app.trip.TripRepositoryTest com.askway.app.trip.ContentRefreshTest com.askway.app.trip.ExecutionRefreshTest com.askway.app.trip.ReliabilityTest com.askway.app.guide.AudioPlayerLifecycleTest com.askway.app.data.SessionContinuityTest 2>&1 | Tee-Object -FilePath (Join-Path $testRoot 'tests.log')
+        & $resolvedJava @jvmOptions -cp $runtimeClasspath org.junit.runner.JUnitCore com.askway.app.location.CoordinateTransformTest com.askway.app.location.GeoUtilsTest com.askway.app.guide.TriggerEngineTest com.askway.app.trip.TripRepositoryTest com.askway.app.trip.ContentRefreshTest com.askway.app.trip.ExecutionRefreshTest com.askway.app.trip.ReliabilityTest com.askway.app.trip.JourneyGroupingTest com.askway.app.planning.PlanningRepositoryTest com.askway.app.guide.AudioPlayerLifecycleTest com.askway.app.data.SessionContinuityTest 2>&1 | Tee-Object -FilePath (Join-Path $testRoot 'tests.log')
         $runExitCode = $LASTEXITCODE
     }
 } finally {

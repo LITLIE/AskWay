@@ -92,7 +92,9 @@ data class TripSnapshot(
     val onlineJourney: OnlineJourneyDto? = null,
     val onlineStatus: String? = null,
     /** Owned download-state notices; persist so offline recovery never conceals a partial refresh. */
-    val contentWarnings: List<String> = emptyList()
+    val contentWarnings: List<String> = emptyList(),
+    val journeyId: String? = summary.journeyId,
+    val journeyTitle: String? = summary.journeyTitle
 ) {
     fun sameSelectionAs(other: TripSnapshot): Boolean = userId == other.userId && versionId == other.versionId &&
         spots.map { it.activityId to it.attractionId } == other.spots.map { it.activityId to it.attractionId }

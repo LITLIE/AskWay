@@ -1,24 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:fitsSystemWindows="true"
-    android:background="@color/askway_bg">
-
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:fitsSystemWindows="true" android:background="@color/askway_bg">
     <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
-        android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/brand"
-        app:title="@string/app_name"
-        app:titleTextColor="@color/white" />
-
+        android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="56dp"
+        android:background="@color/white" app:title="问途" app:titleTextColor="@color/ink_primary"
+        app:subtitleTextColor="@color/ink_secondary" app:navigationIconTint="@color/ink_primary" />
     <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/fragment_container"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-
+        android:id="@+id/fragment_container" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" />
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/outline_soft" />
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottom_navigation" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:minHeight="64dp" android:background="@color/white" app:menu="@menu/main_navigation"
+        app:itemIconTint="@color/nav_item_tint" app:itemTextColor="@color/nav_item_tint"
+        app:itemActiveIndicatorStyle="@style/AskWay.NavigationIndicator" app:labelVisibilityMode="labeled" />
 </LinearLayout>

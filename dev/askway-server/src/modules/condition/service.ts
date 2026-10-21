@@ -24,6 +24,7 @@ import type {
 } from '../../shared/types.js';
 import { listAttractions } from '../content/service.js';
 import { detectConflicts, type Conflict } from './conflict.js';
+import { ensureCurrentJourney, updateJourneyTitle } from '../planning/store.js';
 
 /**
  * 将「地点标识」（景点 ID 或名称）归一化为景点 ID。
@@ -212,12 +213,27 @@ export function computeMissing(pref: Preference): string[] {
  */
 export function getPreference(userId: string): Preference {
   const db = getDb();
-  const row = db
-    .prepare('SELECT * FROM PREFERENCE WHERE user_id = ? ORDER BY updated_at DESC LIMIT 1')
+  const active = db.prepare(`SELECT p.* FROM PREFERENCE p JOIN JOURNEY_GROUP j ON j.pref_id=p.pref_id AND j.user_id=p.user_id
+    JOIN PLANNING_DRAFT d ON d.journey_id=j.journey_id AND d.user_id=j.user_id WHERE p.user_id=?`).get(userId) as PrefRow | undefined;
+  const row = active ?? db
+    .prepare('SELECT * FROM PREFERENCE WHERE user_id = ? ORDER BY updated_at DESC, rowid DESC LIMIT 1')
     .get(userId) as PrefRow | undefined;
 
-  if (row) return toPreference(row);
+  if (row) {
+    ensureCurrentJourney(userId, row.pref_id);
+    return toPreference(row);
+  }
 
+  return db.transaction(() => {
+    const pref = createPreference(userId);
+    ensureCurrentJourney(userId, pref.prefId);
+    return pref;
+  })();
+}
+
+/** Create a fresh blank condition without selecting or overwriting a historical preference. */
+export function createPreference(userId: string): Preference {
+  const db = getDb();
   const now = new Date().toISOString();
   const prefId = `P-${randomUUID()}`;
   const emptyStates = recomputeFieldStates(
@@ -252,7 +268,7 @@ export function getPreference(userId: string): Preference {
      VALUES (?, ?, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '[]', '[]', 0, ?, 'DRAFT', ?, ?)`
   ).run(prefId, userId, JSON.stringify(emptyStates), now, now);
 
-  return getPreference(userId);
+  return toPreference(db.prepare('SELECT * FROM PREFERENCE WHERE pref_id=? AND user_id=?').get(prefId, userId) as PrefRow);
 }
 
 /**
@@ -262,6 +278,7 @@ export function getPreference(userId: string): Preference {
  */
 function persist(pref: Preference): Preference {
   const db = getDb();
+  ensureCurrentJourney(pref.userId, pref.prefId);
   const conflicts = detectConflicts(pref);
   const fieldStates = recomputeFieldStates(pref, conflicts);
   // Every condition transition has a distinct revision, including two actions in one millisecond.
@@ -295,7 +312,9 @@ function persist(pref: Preference): Preference {
     pref.prefId
   );
 
-  return { ...pref, fieldStates, updatedAt };
+  const saved = { ...pref, fieldStates, updatedAt };
+  updateJourneyTitle(saved);
+  return saved;
 }
 
 /**

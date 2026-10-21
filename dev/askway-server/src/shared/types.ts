@@ -154,6 +154,23 @@ export interface TripVersion {
   updatedAt: string;
 }
 
+/** Owned conversation text only; online plans and signed credentials remain in process memory. */
+export interface PlanningMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  text: string;
+  createdAt: string;
+}
+
+export interface JourneyGroup {
+  journeyId: string;
+  title: string;
+  tripDate: string | null;
+  versions: TripVersion[];
+  latestVersionId: string;
+  latestVersionNo: number;
+}
+
 // ============ 规划 / 校验 领域类型（供 planner 与 validator 共享，保证 validator 为叶模块） ============
 
 /**
