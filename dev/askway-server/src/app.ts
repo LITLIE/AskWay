@@ -22,6 +22,7 @@ import { authRouter } from './modules/auth/routes.js';
 import { conditionRouter } from './modules/condition/routes.js';
 import { contentRouter } from './modules/content/routes.js';
 import { mapRouter } from './modules/map/routes.js';
+import { mapProvider } from './modules/map/index.js';
 import { dialogRouter } from './modules/dialog/routes.js';
 import { plannerRouter } from './modules/planner/routes.js';
 import { tripRouter } from './modules/tripplan/routes.js';
@@ -55,7 +56,8 @@ export function createApp(): Express {
         service: 'askway-server',
         version: '0.2.0',
         nodeEnv: appConfig.nodeEnv,
-        mapProvider: appConfig.mapProvider,
+        // 报告实际生效的 Provider：MAP_PROVIDER=amap 但缺 Key 时已退回 local
+        mapProvider: mapProvider.kind,
         modelAvailable: getModelStatus().available,
         // 模型降级链与熔断诊断（T06）：便于排查「为何走了规则引擎」
         modelChain: getModelChain(),
