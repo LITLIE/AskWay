@@ -56,3 +56,7 @@
 `TripDetail`：`{ version: TripVersion, activities: [{ activityId, seq, attractionId, attractionName, lat, lng, plannedArrive, plannedLeave, stayDurationMin, estFee, legRouteTime, legMode, reason, … }], origin, destination, legs: [{ seq, from, to, mode, seconds, meters, source, plannedDepart, plannedArrive }], routeComplete, timeZone: "Asia/Shanghai", warnings[], validation }`。`legs.length = activities.length + 1`，最后一段就是终点段。旧的历史版本可能只有 `version`、`activities` 和一条提示重新生成的 `warnings`。
 
 幂等判断依据：活动的序号、景点、各段交通方式（包括终点段）加上已确认的条件。只改终点段方式会生成新版本；派生的时间字段不参与判断。
+
+## 相关：NFR04 性能压测
+
+行程保存 / 读取的并发延迟压测见 [`perf-trip-save-read.md`](./perf-trip-save-read.md)（脚本 `scripts/perf-trip-save-read.mjs` / `npm run perf:trip`）。
