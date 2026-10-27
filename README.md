@@ -1,6 +1,6 @@
 # 问途 AskWay
 
-商讨式 AI 导游。本仓库是课程小组的交付包：立项材料在根目录，可运行的三端代码在 [`dev/`](dev/README.md)。
+商讨式 AI 导游。本仓库是课程小组的交付包：立项与需求文档在 [`docs/`](docs/README.md)，可运行的三端代码在 [`dev/`](dev/README.md)。
 
 ## 从这里开始
 
@@ -8,16 +8,18 @@
 |---|---|
 | 第一次拉代码、配 Key、在本机跑起来 | [dev/组员共创指南.md](dev/组员共创指南.md) |
 | 当前能力、构建与验证 | [dev/README.md](dev/README.md) |
-| 分工与协作 | [01_团队章程.md](01_团队章程.md) |
+| 文档总览 | [docs/README.md](docs/README.md) |
+| 分工与协作 | [docs/立项/01_团队章程.md](docs/立项/01_团队章程.md) |
 | 怎么参与改动 | [CONTRIBUTING.md](CONTRIBUTING.md) |
 
-立项正文是 [03_立项建议书.md](03_立项建议书.md)。调查、PPT、符合性评估和提交说明依次为 `02_`、`04_`、`05_`、`06_`。公开资料核查在 [`资料依据/`](资料依据/)。
+立项正文是 [docs/立项/03_立项建议书.md](docs/立项/03_立项建议书.md)。调查、PPT、符合性评估和提交说明依次为 `docs/立项/` 下的 `02_`、`04_`、`05_`、`06_`。公开资料核查在 [`docs/立项/资料依据/`](docs/立项/资料依据/)。产品需求规格说明书见 [`docs/需求/`](docs/需求/)。
 
 ## 目录
 
 ```text
-01_ … 06_、资料依据/     立项文档、汇报 PPT、核查材料
-make_ppt.py、make_ppt.mjs、check_gate.py
+docs/立项/              立项文档、汇报 PPT、核查材料（01–06、资料依据/）
+docs/立项/tools/        make_ppt.py、make_ppt.mjs、check_gate.py
+docs/需求/              产品需求规格说明书（PRS）
 dev/askway-server/      Node 22 + Express + SQLite
 dev/askway-web/         Vite + React
 dev/askway-android/     Gradle / Kotlin

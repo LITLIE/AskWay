@@ -19,8 +19,8 @@
 
 ## 仓库结构
 
-仓库首页说明见上一级 [README.md](../README.md)。仓库根在 **`AskWay/`**，而非本目录。除 `dev/` 外还包含：
-立项报告与 PPT（`01`~`06`）、核查证据（`资料依据/`）、PPT 生成脚本（`make_ppt.py` / `make_ppt.mjs` / `check_gate.py`）。
+仓库首页说明见上一级 [README.md](../README.md)。仓库根在 **`AskWay/`**，而非本目录。立项与需求文档在 [`docs/`](../docs/README.md)：
+立项材料（`docs/立项/` 下 `01`~`06`、`资料依据/`）、PPT 生成与检查脚本（`docs/立项/tools/`）、产品需求规格说明书（`docs/需求/`）。
 
 `.gitignore` 排除：依赖（`node_modules/`）、构建产物（`dist/` `build/` `.gradle/`）、
 三端本地凭据（`.env` / `.env.local` / `local.properties` / `keystore.properties`）、

@@ -10,7 +10,7 @@ import re
 import zipfile
 import xml.etree.ElementTree as ET
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parent.parent  # docs/立项：01–04
 NAMES = ['01_团队章程.md', '02_立项调查报告.md', '03_立项建议书.md', '04_问途立项报告.pptx']
 problems = []
 checks = 0
