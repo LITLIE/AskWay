@@ -42,18 +42,21 @@ npm run check:providers -- --help
 
 | 变量 | 作用 |
 |---|---|
-| `MAP_PROVIDER` | `local` \| `amap`（默认 `local`） |
+| `MAP_PROVIDER` | `local` \| `amap`（默认 `local`；非法值在 `config` 加载时启动失败） |
 | `AMAP_WEB_KEY` | 高德 **Web 服务** Key（仅服务端） |
 | `AMAP_WEB_BASE` | 默认 `https://restapi.amap.com` |
 | `LLM_API_KEY` | OpenAI 兼容协议 Key；空则 RulesEngine 降级 |
 | `LLM_BASE_URL` | 模型服务基址（需含协议，无尾斜杠也可） |
 | `LLM_MODEL` | 主力模型名 |
 | `LLM_FALLBACK_MODELS` | 逗号分隔降级链（可选） |
+| `JWT_SECRET` | 会话签名密钥；**生产**须独立且长度 ≥32 字节（见 `.env.example`） |
+| `AUTH_RATE_MAX` | `/api/auth` 限流上限（默认 30 / ~60s 窗口；代码仅读此变量） |
 
 服务器行为摘要：
 
 - `MAP_PROVIDER=amap` 且无 Key → 退回 `LocalMapProvider`（与 `createMapProvider()` 一致）。
 - 无 `LLM_API_KEY` 或无 `LLM_BASE_URL` → `isModelAvailable() === false`，对话走规则引擎。
+- 运维完整变量清单以 `.env.example` 为准；本表只列与 Provider/鉴权相关的项。
 
 ## 如何解读输出
 

@@ -2,7 +2,7 @@
 
 依据《产品需求规格说明书》V1.2。本文只描述 `dev/askway-server` 后端实现，所有结论都以当前代码和测试为准。
 
-测试运行方式：`npm run build && npm test`（测试直接加载 `dist/`）。`MAP_PROVIDER=local` 时地图端点走本地估算，不调用高德。
+测试运行方式：`npm run build && npm test`（测试直接加载 `dist/`）。`MAP_PROVIDER=local` 时地图端点走本地估算，不调用高德。环境变量模板与启动期校验见 `.env.example` / `src/config.ts`；Provider 相关说明见 [provider-check.md](./provider-check.md)。
 
 ## 总表（AC01–AC16）
 
