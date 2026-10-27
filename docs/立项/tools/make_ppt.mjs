@@ -3,8 +3,9 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 
-const BASE=path.dirname(fileURLToPath(import.meta.url));
-const WORKSPACE=path.resolve(BASE,'../..');
+const SCRIPT_DIR=path.dirname(fileURLToPath(import.meta.url));
+const BASE=path.resolve(SCRIPT_DIR,'..'); // docs/立项：01–04、资料依据
+const WORKSPACE=path.resolve(BASE,'../../..'); // 与原脚本相对仓库根上两级一致
 const BUILD=path.join(WORKSPACE,'.agent_tmp','askway_revision','ppt_build');
 await fs.mkdir(path.join(BUILD,'temp'),{recursive:true});
 process.env.TEMP=path.join(BUILD,'temp');

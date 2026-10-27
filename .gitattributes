@@ -15,6 +15,7 @@
 *.ps1 text eol=crlf
 
 # 二进制：禁止任何换行转换（否则 APK、mp3、jks 会损坏）
+*.docx binary
 *.mp3 binary
 *.png binary
 *.jpg binary
