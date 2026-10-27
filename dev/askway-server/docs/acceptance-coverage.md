@@ -31,6 +31,8 @@
 
 统一响应格式：`{ code, message, data }`。`code = 0` 表示成功。HTTP 状态码与 `code` 分开表达：1001→400、1002→401、1003→403、1004→404、1005→429、4001→409、5000→500；其余业务码（2001/2002/3001 等）返回 HTTP 200。
 
+请求关联：每条响应带 `X-Request-Id` 头（可入站透传）；错误体不含堆栈。详见 [request-logging.md](./request-logging.md)（NFR12）。
+
 认证方式：请求头 `Authorization: Bearer <token>`。token 由注册或登录接口返回，使用 JWT HS256 签名，所以只对签发它的后端有效。
 
 ### 连接与认证

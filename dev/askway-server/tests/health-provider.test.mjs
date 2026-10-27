@@ -19,7 +19,12 @@ s.close();console.log(JSON.stringify(body.data));process.exit(0);`;
         DB_PATH: join(dir, 'test.db'), JWT_SECRET: 'health-test-secret-0123456789abcdef'},
     });
     assert.equal(child.status, 0, child.stderr);
-    assert.equal(JSON.parse(child.stdout.trim().split('\n').at(-1)).mapProvider, 'local');
+    // Child stdout also contains pino request logs; pick the printed health payload.
+    const lines = child.stdout.trim().split('\n').filter(Boolean);
+    const payload = lines.map(line => { try { return JSON.parse(line); } catch { return null; } })
+      .find(obj => obj && typeof obj.mapProvider === 'string' && obj.service === 'askway-server');
+    assert.ok(payload, child.stdout);
+    assert.equal(payload.mapProvider, 'local');
   } finally {
     rmSync(dir, {recursive: true, force: true});
   }
