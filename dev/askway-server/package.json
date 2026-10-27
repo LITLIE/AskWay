@@ -14,7 +14,8 @@
     "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test",
-    "seed": "tsx src/db/seed.ts"
+    "seed": "tsx src/db/seed.ts",
+    "perf:trip": "node scripts/perf-trip-save-read.mjs"
   },
   "dependencies": {
     "@esbuild/win32-x64": "^0.28.2",
