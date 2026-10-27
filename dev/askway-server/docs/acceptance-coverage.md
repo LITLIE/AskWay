@@ -62,3 +62,8 @@
 ## 相关：NFR04 性能压测
 
 行程保存 / 读取的并发延迟压测见 [`perf-trip-save-read.md`](./perf-trip-save-read.md)（脚本 `scripts/perf-trip-save-read.mjs` / `npm run perf:trip`）。
+
+## 相关：外部接口权限与额度核对
+
+地图（高德）与大模型 Key / 连通性 / 预算人工核对清单见 [`provider-check.md`](./provider-check.md)（脚本 `scripts/check-providers.mjs` / `npm run check:providers`）。无真实 Key 时默认 SKIPPED 且 exit 0；密钥只留本机 `.env`。
+
