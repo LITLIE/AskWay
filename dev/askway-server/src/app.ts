@@ -3,6 +3,7 @@
  *
  * 职责：
  *   - 统一响应中间件 { code, data, message }（§5.2）
+ *   - 请求 ID 串联日志（NFR12），错误不回传堆栈
  *   - 挂载各模块路由（§2.2）
  *   - SQLite 初始化建表（schema.sql）
  *
@@ -18,6 +19,7 @@ import { initDatabase, closeDatabase } from './db/index.js';
 import { logger, logConfigSummary } from './shared/logger.js';
 import { AppError, ErrorCode } from './shared/errors.js';
 import { ok, fail, responseMiddleware } from './shared/response.js';
+import { requestContextMiddleware } from './shared/request-context.js';
 import { authRouter } from './modules/auth/routes.js';
 import { conditionRouter } from './modules/condition/routes.js';
 import { contentRouter } from './modules/content/routes.js';
@@ -36,17 +38,14 @@ import { getBreakerSnapshot, getModelChain } from './modules/model/adapter.js';
 export function createApp(): Express {
   const app = express();
 
-  app.use(cors({ origin: appConfig.corsOrigin, credentials: true }));
+  app.use(cors({ origin: appConfig.corsOrigin, credentials: true, exposedHeaders: ['X-Request-Id'] }));
   app.use(express.json({ limit: '1mb' }));
 
   // 统一响应中间件：注入 res.success / res.error
   app.use(responseMiddleware);
 
-  // 简易请求日志
-  app.use((req: Request, _res: Response, next: NextFunction) => {
-    logger.debug(`${req.method} ${req.originalUrl}`);
-    next();
-  });
+  // 请求 ID + 访问日志（NFR12）
+  app.use(requestContextMiddleware);
 
   // 健康检查（统一响应格式，§5.2）
   app.get('/api/health', (_req: Request, res: Response) => {
@@ -83,22 +82,34 @@ export function createApp(): Express {
     res.status(404).json(fail(ErrorCode.NOT_FOUND, '资源不存在'));
   });
 
-  // 全局错误处理（统一响应格式，§5.2）
-  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  // 全局错误处理（统一响应格式，§5.2；堆栈只写日志，不回传客户端）
+  app.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
+    const requestId = req.requestId;
     const bodyError = err as { type?: string } | null;
     if (bodyError?.type === 'entity.parse.failed' || bodyError?.type === 'entity.too.large') {
       const tooLarge = bodyError.type === 'entity.too.large';
-      res.status(tooLarge ? 413 : 400).json(fail(ErrorCode.VALIDATION_FAILED,
-        tooLarge ? '请求体超过大小限制' : '请求体不是有效的 JSON'));
+      const code = ErrorCode.VALIDATION_FAILED;
+      const message = tooLarge ? '请求体超过大小限制' : '请求体不是有效的 JSON';
+      logger.warn({ requestId, code, errorType: bodyError.type, method: req.method, path: req.originalUrl }, message);
+      res.status(tooLarge ? 413 : 400).json(fail(code, message));
       return;
     }
     if (err instanceof AppError) {
-      logger.warn(`AppError[${err.code}]: ${err.message}`);
+      logger.warn(
+        { requestId, code: err.code, errorType: 'AppError', method: req.method, path: req.originalUrl },
+        err.message
+      );
       res.status(err.httpStatus).json(fail(err.code, err.message));
       return;
     }
     const message = err instanceof Error ? err.message : '服务器内部错误';
-    logger.error(`未捕获异常：${message}`);
+    const errorType = err instanceof Error ? err.name : 'Unknown';
+    const stack = err instanceof Error ? err.stack : undefined;
+    logger.error(
+      { requestId, code: ErrorCode.INTERNAL_ERROR, errorType, method: req.method, path: req.originalUrl, stack },
+      `未捕获异常：${message}`
+    );
+    // 客户端只看到稳定的 code/message，不含 stack
     res.status(500).json(fail(ErrorCode.INTERNAL_ERROR, '服务器内部错误'));
   });
 
