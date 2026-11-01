@@ -92,4 +92,4 @@ npm run check:providers -- --help
 
 ## 与验收文档的关系
 
-功能验收见 [`acceptance-coverage.md`](./acceptance-coverage.md)。本脚本覆盖「外部接口权限与额度」的**运维侧核对工具**，不替代 AC07/AC08/AC11 等功能测试；`npm test` 中仅有**无 Key 模式不崩溃**的冒烟，**不会**在 CI/本地测试里打真实外网。
+功能验收见 [`acceptance-coverage.md`](acceptance-coverage.md)。本脚本覆盖「外部接口权限与额度」的**运维侧核对工具**，AC07/AC08/AC11功能测试另按对应入口执行；`npm test` 中仅有**无 Key 模式不崩溃**的冒烟，**不会**在 CI/本地测试里打真实外网。

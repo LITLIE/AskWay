@@ -303,11 +303,11 @@ class TripDetailFragment : Fragment() {
             amapView = active
             container.addView(active)
             binding.tvMapMode.text = if (active.loadState == AmapViewWrapper.State.READY)
-                "高德底图已加载 · 连线不是导航道路" else "正在加载高德底图 · 连线仅表示访问顺序"
+                "高德底图已加载 · 连线表示访问顺序" else "正在加载高德底图 · 连线仅表示访问顺序"
             active.onStateChanged = { state ->
                 if (_binding != null && amapView === active) {
                     when (state) {
-                        AmapViewWrapper.State.READY -> binding.tvMapMode.text = "高德底图已加载 · 连线不是导航道路"
+                        AmapViewWrapper.State.READY -> binding.tvMapMode.text = "高德底图已加载 · 连线表示访问顺序"
                         AmapViewWrapper.State.FAILED -> showSchematicMap()
                         AmapViewWrapper.State.LOADING -> Unit
                     }
@@ -329,7 +329,7 @@ class TripDetailFragment : Fragment() {
         simpleMap = simple
         binding.mapContainer.addView(simple)
         simple.setSpots(snapshot?.mapSpots.orEmpty())
-        binding.tvMapMode.text = "本地景点顺序示意 · 不代表导航道路"
+        binding.tvMapMode.text = "本地景点顺序示意 · 导航请打开地图应用"
     }
 
     private fun renderMap(lat: Double, lng: Double) {

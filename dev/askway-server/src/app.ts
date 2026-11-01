@@ -89,7 +89,7 @@ export function createApp(): Express {
     if (bodyError?.type === 'entity.parse.failed' || bodyError?.type === 'entity.too.large') {
       const tooLarge = bodyError.type === 'entity.too.large';
       const code = ErrorCode.VALIDATION_FAILED;
-      const message = tooLarge ? '请求体超过大小限制' : '请求体不是有效的 JSON';
+      const message = tooLarge ? '请求体超过大小限制' : '请求体的JSON格式无效';
       logger.warn({ requestId, code, errorType: bodyError.type, method: req.method, path: req.originalUrl }, message);
       res.status(tooLarge ? 413 : 400).json(fail(code, message));
       return;

@@ -112,7 +112,7 @@ function buildPatch(fields: PartialPreferenceFields, current: Preference): Condi
   const patch: ConditionPatch = {};
   for (const [key, value] of Object.entries(fields)) {
     if (value === undefined || value === null) continue;
-    // 未匹配的提及词不是可入库的字段，仅用于追问（避免把不存在的景点写进条件集）
+    // 未匹配的提及词用于追问；景点匹配成功后写入条件集
     if (key === 'unmatchedMustVisit' || key === 'unmatchedAvoidVisit') continue;
     if (key === 'mustVisit') {
       patch.mustVisit = unique([...current.mustVisit, ...(value as string[])]);
