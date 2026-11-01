@@ -2,7 +2,7 @@
 
 依据《产品需求规格说明书》V1.2。本文只描述 `dev/askway-server` 后端实现，所有结论都以当前代码和测试为准。
 
-测试运行方式：`npm run build && npm test`（测试直接加载 `dist/`）。`MAP_PROVIDER=local` 时地图端点走本地估算，不调用高德。环境变量模板与启动期校验见 `.env.example` / `src/config.ts`；Provider 相关说明见 [provider-check.md](./provider-check.md)。
+测试运行方式：`npm run build && npm test`（测试直接加载 `dist/`）。`MAP_PROVIDER=local` 时地图端点走本地估算，不调用高德。环境变量模板与启动期校验见 `.env.example` / `src/config.ts`；Provider 相关说明见 [provider-check.md](provider-check.md)。
 
 ## 总表（AC01–AC16）
 
@@ -65,7 +65,7 @@
 
 统一响应格式：`{ code, message, data }`。`code = 0` 表示成功。HTTP 状态码与 `code` 分开表达：1001→400、1002→401、1003→403、1004→404、1005→429、4001→409、5000→500；其余业务码（2001/2002/3001 等）返回 HTTP 200。
 
-请求关联：每条响应带 `X-Request-Id` 头（可入站透传）；错误体不含堆栈。详见 [request-logging.md](./request-logging.md)（NFR12）。
+请求关联：每条响应带 `X-Request-Id` 头（可入站透传）；错误体不含堆栈。详见 [request-logging.md](request-logging.md)（NFR12）。
 
 认证方式：请求头 `Authorization: Bearer <token>`。token 由注册或登录接口返回，使用 JWT HS256 签名，所以只对签发它的后端有效。
 
@@ -95,9 +95,9 @@
 
 ## 相关：NFR04 性能压测
 
-行程保存 / 读取的并发延迟压测见 [`perf-trip-save-read.md`](./perf-trip-save-read.md)（脚本 `scripts/perf-trip-save-read.mjs` / `npm run perf:trip`）。
+行程保存 / 读取的并发延迟压测见 [`perf-trip-save-read.md`](perf-trip-save-read.md)（脚本 `scripts/perf-trip-save-read.mjs` / `npm run perf:trip`）。
 
 ## 相关：外部接口权限与额度核对
 
-地图（高德）与大模型 Key / 连通性 / 预算人工核对清单见 [`provider-check.md`](./provider-check.md)（脚本 `scripts/check-providers.mjs` / `npm run check:providers`）。无真实 Key 时默认 SKIPPED 且 exit 0；密钥只留本机 `.env`。
+地图（高德）与大模型 Key / 连通性 / 预算人工核对清单见 [`provider-check.md`](provider-check.md)（脚本 `scripts/check-providers.mjs` / `npm run check:providers`）。无真实 Key 时默认 SKIPPED 且 exit 0；密钥只留本机 `.env`。
 

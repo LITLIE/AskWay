@@ -57,4 +57,4 @@ node scripts/perf-trip-save-read.mjs --strict-p95
 ## 与单元 / 验收测试的关系
 
 - 正确性与权限：见 `tests/trip-acceptance.test.mjs` 与 `docs/acceptance-coverage.md`（AC07/AC08/AC11）。
-- 本脚本只测 NFR04 延迟与失败计数，不替代功能验收。
+- 本脚本测量NFR04延迟与失败计数；业务功能按对应验收用例检查。

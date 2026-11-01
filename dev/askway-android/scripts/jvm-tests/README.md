@@ -1,11 +1,13 @@
-# AudioPlayer lifecycle checks on the JVM
+# JVM音频播放器生命周期检查
 
-The regular JVM runner compiles the production AudioPlayer.kt and PlaybackSequence.kt against the small Java platform doubles in stubs/. The tests control initialization callbacks, utterance-start callbacks, and the main Handler clock. Production timeout, cancellation, request generations, state transitions, and cleanup all execute unchanged.
+常规JVM运行器将正式 `AudioPlayer.kt`、`PlaybackSequence.kt` 与 `stubs/` 中的Java平台替身一起编译。测试控制初始化回调、播放开始回调和主Handler时钟，执行实际的超时、取消、请求代次、状态切换与清理逻辑。
 
-These files are outside app/src and are never included in Gradle's unit tests or APKs. They require no extra dependencies. The harness does not emulate Android's TTS binder, the system audio engine, MP3 decoding, or device lifecycle delivery; those still require device testing. Missing assets intentionally force the TTS fallback.
+这些测试位于应用源码目录之外，单独运行；产物留在测试工作目录。Android TTS绑定、系统音频、MP3解码与设备生命周期在目标设备验证。缺失音频资源的夹具用于触发TTS回退。
 
-Run from askway-android with an existing JDK and dependency cache:
+在 `askway-android/` 中使用已有JDK与依赖缓存运行：
 
-    ./scripts/run-pure-jvm-tests.ps1 -RunName tts-check
+```powershell
+./scripts/run-pure-jvm-tests.ps1 -RunName tts-check
+```
 
-The runner uses its existing -JavaExecutable and -ReadOnlyDependencyRoot overrides. All compiler outputs, temporary files, Java user directories, and logs remain under .agent_tmp/pure-jvm-tests/<RunName>/ in this Android project.
+可通过 `-JavaExecutable` 和 `-ReadOnlyDependencyRoot` 指定已有环境。编译产物、临时文件、Java用户目录和日志均位于本工程 `.agent_tmp/pure-jvm-tests/<RunName>/`。

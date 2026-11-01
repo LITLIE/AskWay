@@ -69,7 +69,7 @@ export function validate(activities: PlannedActivity[], pref: Preference, contex
 
     const fee = fact.feeInfo, amount = fee && finite(fee.amount) ? fee.amount : 0;
     admissionFee += amount * (fee?.scope === 'PER_PERSON' ? pref.partySize ?? 1 : 1);
-    if (!fee || fee.state !== 'KNOWN') uncertain('FEE_UNKNOWN', `「${fact.name}」费用未知，${amount === 0 ? '暂未计入费用，不代表免费' : `暂按 ${amount} 元估算`}`, 'feeInfo');
+    if (!fee || fee.state !== 'KNOWN') uncertain('FEE_UNKNOWN', `「${fact.name}」费用未知，${amount === 0 ? '此项费用待核实，请预留预算' : `暂按 ${amount} 元估算`}`, 'feeInfo');
     if (fee?.scope !== 'PER_PERSON' && fee?.scope !== 'PER_GROUP') uncertain('FEE_SCOPE_UNKNOWN', `「${fact.name}」收费人数口径未核实，暂按整组计入`, 'feeInfo');
     if (fee && !finite(fee.amount)) uncertain('FEE_UNKNOWN', `「${fact.name}」缺少有效收费金额，暂未计入费用`, 'feeInfo');
     if (fact.verifyStatus !== 'VERIFIED') uncertain('ATTRACTION_UNVERIFIED', `「${fact.name}」的现场信息尚未完成核验`, 'verifyStatus');

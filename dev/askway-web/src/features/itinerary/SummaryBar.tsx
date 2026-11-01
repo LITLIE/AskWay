@@ -52,7 +52,7 @@ export default function SummaryBar({ summary, estimated }: SummaryBarProps) {
           </Tooltip>
         )}
       </Stack>
-      {summary.feeComplete === false && <Typography variant="caption" color="warning.dark" sx={{ display: 'block', mt: 1 }}>费用存在未知项，以上金额不代表完整花费；请预留额外预算。</Typography>}
+      {summary.feeComplete === false && <Typography variant="caption" color="warning.dark" sx={{ display: 'block', mt: 1 }}>以上金额包含已计入的估算费用；待核实项目请预留额外预算。</Typography>}
     </Paper>
   );
 }

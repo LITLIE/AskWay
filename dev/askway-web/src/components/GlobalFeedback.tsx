@@ -4,7 +4,7 @@ import { useAppContext } from '../state/AppContext';
 /**
  * GlobalFeedback —— 全局错误 / 提示反馈 + 后端离线横幅。
  *
- * - 后端不可达：顶部常驻可读提示（不是白屏）
+ * - 后端不可达：顶部常驻显示连接状态与重试入口
  * - 业务错误：Snackbar（中文可读，来自统一错误映射）
  * - 成功提示：Snackbar
  */

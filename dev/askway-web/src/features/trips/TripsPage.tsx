@@ -199,7 +199,7 @@ export default function TripsPage() {
               </Typography>
 
               {!shown.routeComplete && <Alert severity="info" sx={{ mb: 1 }}>该历史版本未记录完整起终点路线，保留原安排供查阅。</Alert>}
-              {shown.version.summary.feeComplete === false && <Alert severity="warning" sx={{ mb: 1 }}>费用含未知项，记录金额不代表完整花费，请结合逐项提示核实。</Alert>}
+              {shown.version.summary.feeComplete === false && <Alert severity="warning" sx={{ mb: 1 }}>记录金额包含已计入的估算费用；请按逐项提示核实其余费用。</Alert>}
               {shown.warnings?.map((warning, index) => <Alert key={index} severity="warning" sx={{ mb: 1 }}>{warning}</Alert>)}
               <ValidationNotice validation={shown.validation} />
               <MapView points={shownPoints} height={300} />
