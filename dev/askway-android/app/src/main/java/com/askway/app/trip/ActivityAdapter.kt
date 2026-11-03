@@ -25,6 +25,7 @@ class ActivityAdapter(
         /** 播放该景点讲解。 */
         fun onPlay(spot: Spot)
         fun onComplete(spot: Spot) { }
+        fun onRoute(spot: Spot) { }
     }
 
     private var spots: List<Spot> = emptyList()
@@ -86,7 +87,8 @@ class ActivityAdapter(
             } else {
                 legModeLabel(spot.legMode)
             }
-            binding.tvMeta.text = "费用 $feeText · 到达方式 $legText"
+            binding.tvMeta.text = "费用 $feeText · 到达方式 $legText · 点击查看此段"
+            binding.tvMeta.setOnClickListener { listener.onRoute(spot) }
 
             binding.tvReason.text = buildList {
                 if (spot.reason.isNotBlank()) add(spot.reason)
@@ -113,10 +115,5 @@ class ActivityAdapter(
         }
     }
 
-    private fun legModeLabel(mode: String): String = when (mode) {
-        "WALK" -> "步行"
-        "BIKE" -> "骑行"
-        "BUS" -> "公共交通"
-        else -> mode
-    }
+    private fun legModeLabel(mode: String) = com.askway.app.data.dto.TravelModes.label(mode)
 }

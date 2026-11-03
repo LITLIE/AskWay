@@ -27,9 +27,10 @@ class TripCardAdapter(private val listener: Listener) : RecyclerView.Adapter<Tri
             val snapshot = revision.snapshot
             val count = summary.spotCount.takeIf { it > 0 } ?: snapshot?.spots?.size ?: 0
             binding.tvJourneyTitle.text = card.title
-            binding.tvJourneyDate.text = card.tripDate?.let { "出行日期 $it" }
+            binding.tvJourneyDate.text = card.tripDate?.let { "出行 · $it" }
                 ?: if (card.legacy) "早期保存的历史安排，统一归在此处" else "出行日期以保存安排为准"
-            binding.tvJourneyState.text = if (card.executionVersionId != null) "正在游览" else "已保存"
+            binding.tvJourneyDate.textSize = if (card.tripDate != null) 23f else 15f
+            binding.tvJourneyState.text = (if (card.executionVersionId != null) "正在游览" else "已保存") + " · 修订 ${revision.versionNo}"
             binding.tvJourneySummary.text = buildString {
                 append("$count 个景点")
                 if (summary.routeSnapshotKind == "SELECTION_ONLY" || snapshot?.routeEstimatesAvailable == false) {
@@ -50,7 +51,7 @@ class TripCardAdapter(private val listener: Listener) : RecyclerView.Adapter<Tri
             binding.btnOpenJourney.text = if (card.executionVersionId != null) "继续游览" else "查看行程"
             binding.btnOpenJourney.isEnabled = enabled
             binding.btnOpenJourney.setOnClickListener { listener.onOpen(card, revision) }
-            binding.btnJourneyVersions.text = "选择保存安排（${card.versions.size} 份）"
+            binding.btnJourneyVersions.text = "历史修订与安排选择（${card.versions.size} 份）"
             binding.btnJourneyVersions.visibility = if (card.versions.size > 1) View.VISIBLE else View.GONE
             binding.btnJourneyVersions.isEnabled = enabled
             binding.btnJourneyVersions.setOnClickListener { listener.onChooseRevision(card) }

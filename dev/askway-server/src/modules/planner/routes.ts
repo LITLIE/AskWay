@@ -19,6 +19,7 @@ import { rateLimit, withOperationLimit } from '../../shared/resource-limits.js';
 
 /** 规划路由。 */
 export const plannerRouter = Router();
+plannerRouter.use((_req,res,next)=>{res.setHeader('Cache-Control','no-store');next();});
 
 plannerRouter.use(requireAuth, rateLimit(20));
 
@@ -57,6 +58,9 @@ plannerRouter.post(
       baseActivities: body.baseActivities,
       basePreference: body.basePreference,
       destinationLegMode: body.destinationLegMode,
+      routeSelection:body.routeSelection,
+      routeSelections:body.routeSelections,
+      routeRefresh:body.routeRefresh,
     }));
     const code = statusToCode(result.after.status);
     if (code === 0) {

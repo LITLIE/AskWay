@@ -28,6 +28,7 @@ class SimpleMapView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     private var spots: List<Spot> = emptyList()
+    private var paths: List<MapPath> = emptyList()
     private var currentLat: Double? = null
     private var currentLng: Double? = null
 
@@ -75,8 +76,9 @@ class SimpleMapView @JvmOverloads constructor(
      * 设置要展示的站点（仅带坐标的会被绘制）。
      * @param spots 站点列表
      */
-    fun setSpots(spots: List<Spot>) {
-        this.spots = spots.filter { it.hasCoordinate }.sortedBy { it.seq }
+    fun setSpots(spots: List<Spot>, offline: Boolean = false) {
+        paths = if (offline) emptyList() else MapRouteGeometry.build(emptyList(),spots).paths
+        this.spots = spots.take(512).filter { it.hasCoordinate }.sortedBy { it.seq }
         invalidate()
     }
 
@@ -136,11 +138,11 @@ class SimpleMapView @JvmOverloads constructor(
             (usableBottom - ((lat - minLat) / spanLat) * (usableBottom - usableTop)).toFloat()
 
         // 折线
-        if (drawable.size >= 2) {
+        paths.forEach { segment ->
             val path = Path()
-            drawable.forEachIndexed { index, spot ->
-                val x = projectX(spot.lng)
-                val y = projectY(spot.lat)
+            segment.points.forEachIndexed { index, point ->
+                val x = projectX(point.lng)
+                val y = projectY(point.lat)
                 if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
             canvas.drawPath(path, linePaint)

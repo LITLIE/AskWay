@@ -1,4 +1,4 @@
-param([string]$Task = ':app:assembleDebug')
+param([string]$Task = ':app:assembleDebug', [switch]$RerunTasks)
 $ErrorActionPreference = 'Stop'
 $workspace = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))
 $android = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\askway-android'))
@@ -57,6 +57,7 @@ try {
     '-Dorg.gradle.java.installations.auto-download=false', '-Dorg.gradle.java.installations.auto-detect=false',
     "-Dorg.gradle.java.home=$jdk","-Dorg.gradle.jvmargs=$jvmArgs",'-Pandroid.builder.sdkDownload=false',
     '-Pkotlin.compiler.execution.strategy=in-process',$Task)
+  if ($RerunTasks) { $arguments += @('--rerun-tasks','--no-build-cache') }
   $start = [Diagnostics.ProcessStartInfo]::new()
   $start.FileName = Join-Path $jdk 'bin\java.exe'
   $start.UseShellExecute = $false

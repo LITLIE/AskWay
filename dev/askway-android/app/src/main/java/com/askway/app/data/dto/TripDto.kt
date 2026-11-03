@@ -111,11 +111,43 @@ data class TripLegDto(
     val polyline: String? = null, val warnings: List<String> = emptyList(),
     val walkingMeters: Int? = null, val fare: RouteFareDto? = null,
     val steps: List<RouteStepDto> = emptyList(), val transitLines: List<TransitLineDto> = emptyList(),
-    val queriedAt: String? = null
+    val queriedAt: String? = null,
+    val geometryQuality: String? = null, val geometrySegments: List<RouteGeometrySegmentDto> = emptyList(),
+    val gaps: List<RouteGeometryGapDto> = emptyList(), val degradationReason: String? = null,
+    val routeId: String? = null, val label: String? = null, val roadSummary: String? = null,
+    val alternatives: List<RouteAlternativeDto> = emptyList(), val noMovement: Boolean = false,
+    /** BUS request departure in UTC, used by the server to flag timetable revalidation. Memory only. */
+    val queryDepart: String? = null,
+    /** Server marks singular route adoption; a supplemental recommendation cannot replace it. */
+    val userSelected: Boolean = false
 )
 
-data class RouteFareDto(val amount: Double = 0.0, val scope: String = "PER_PERSON", val source: String = "estimate")
-data class RouteStepDto(val instruction: String = "", val road: String = "", val distanceMeters: Int = 0, val durationSeconds: Int = 0)
+data class RouteFareDto(val amount: Double? = null, val scope: String = "PER_PERSON", val source: String = "estimate", val state: String? = null)
+data class RouteStepDto(val instruction: String = "", val road: String = "", val distanceMeters: Int = 0, val durationSeconds: Int = 0,
+    val roadName: String? = null, val maneuver: String? = null)
+data class RouteGeometrySegmentDto(val points: List<CoordinateDto> = emptyList(), val stepIndexes: List<Int> = emptyList())
+data class RouteGeometryGapDto(val from: CoordinateDto = CoordinateDto(), val to: CoordinateDto = CoordinateDto(), val reason: String = "MISSING_POLYLINE", val stepIndex: Int? = null)
+/** Actual provider choices; values never enter a recompute request. */
+data class RouteAlternativeDto(
+    val routeId: String = "", val label: String = "", val roadSummary: String? = null,
+    val mode: String = "WALK", val seconds: Int = 0, val meters: Int = 0, val source: String = "unknown",
+    val geometryQuality: String? = null, val geometrySegments: List<RouteGeometrySegmentDto> = emptyList(),
+    val gaps: List<RouteGeometryGapDto> = emptyList(), val degradationReason: String? = null,
+    val polyline: String? = null, val walkingMeters: Int? = null, val fare: RouteFareDto? = null,
+    val steps: List<RouteStepDto> = emptyList(), val transitLines: List<TransitLineDto> = emptyList(),
+    val queriedAt: String? = null, val noMovement: Boolean = false, val queryDepart: String? = null
+)
+data class MapRouteRequestDto(val from: CoordinateDto, val to: CoordinateDto, val mode: String,
+    val strategy: String = "normal", val alternatives: Int = 3, val tripDate: String? = null, val departTime: String? = null)
+data class MapRouteResultDto(
+    val mode: String = "WALK", val seconds: Int = 0, val meters: Int = 0, val source: String = "unknown",
+    val geometryQuality: String? = null, val geometrySegments: List<RouteGeometrySegmentDto> = emptyList(),
+    val gaps: List<RouteGeometryGapDto> = emptyList(), val degradationReason: String? = null,
+    val routeId: String? = null, val label: String? = null, val roadSummary: String? = null,
+    val polyline: String? = null, val walkingMeters: Int? = null, val fare: RouteFareDto? = null,
+    val steps: List<RouteStepDto> = emptyList(), val transitLines: List<TransitLineDto> = emptyList(),
+    val queriedAt: String? = null, val alternatives: List<RouteAlternativeDto> = emptyList(), val queryDepart: String? = null
+)
 data class TransitLineDto(val name: String = "", val departureStop: String = "", val arrivalStop: String = "", val viaStops: Int = 0)
 data class OnlineJourneyDto(
     val activities: List<TripActivityDto> = emptyList(), val legs: List<TripLegDto> = emptyList(),

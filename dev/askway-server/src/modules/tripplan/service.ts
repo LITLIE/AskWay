@@ -13,6 +13,7 @@ import { getDb } from '../../db/index.js';
 import { AppError, ErrorCode } from '../../shared/errors.js';
 import { logger } from '../../shared/logger.js';
 import type { Attraction, Itinerary, Journey, JourneyGroup, OnlineJourney, PlannedActivity, Preference, RoutePoint, TripLeg, TripStatus, TripVersion, TravelMode, ValidationResult } from '../../shared/types.js';
+import { TRAVEL_MODES } from '../../shared/types.js';
 import { getConfirmedPreference, TRACKED_FIELDS } from '../condition/service.js';
 import { listAttractions } from '../content/service.js';
 import { LocalMapProvider } from '../map/local.js';
@@ -157,7 +158,7 @@ async function rebuildSubmittedJourney(pref: Preference, submitted: PlannedActiv
   const seen = new Set<string>();
   const spots = submitted.map((a, index) => {
     const spot = byId.get(a.attractionId);
-    if (!spot || seen.has(a.attractionId) || a.seq !== index + 1 || !['WALK', 'BIKE', 'BUS'].includes(a.legMode)) {
+    if (!spot || seen.has(a.attractionId) || a.seq !== index + 1 || !TRAVEL_MODES.includes(a.legMode)) {
       throw new AppError(ErrorCode.VALIDATION_FAILED, '行程包含未知/重复景点或不连续的活动序号');
     }
     seen.add(a.attractionId);
@@ -414,7 +415,7 @@ export async function saveTrip(userId: string, options: SaveOptions = {}): Promi
       // Missing historical terminal data cannot establish equality with a complete current journey.
       const hasRecordedTerminal = snapshot.routeComplete === true &&
         snapshot.legs?.length === latestActivities.length + 1 &&
-        terminalLeg?.seq === latestActivities.length + 1 && ['WALK', 'BIKE', 'BUS'].includes(terminalLeg.mode);
+        terminalLeg?.seq === latestActivities.length + 1 && TRAVEL_MODES.includes(terminalLeg.mode);
       const selectionOnly = snapshot.routeComplete === false && JSON.parse(groupLatest.summary).routeSnapshotKind === 'SELECTION_ONLY';
       const recordedMode = hasRecordedTerminal ? terminalLeg?.mode : selectionOnly ? snapshot.selectionTerminalMode : undefined;
       if (recordedMode && ownedFactsMatch(snapshot,ownedFacts) && contentHash(latestActivities, JSON.parse(groupLatest.confirmed_pref_snapshot) as Preference, recordedMode) === hash) {

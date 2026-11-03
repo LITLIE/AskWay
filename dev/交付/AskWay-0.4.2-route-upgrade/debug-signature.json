@@ -1,0 +1,12 @@
+{
+  "checkedAt": "2026-10-31T21:24:26.3264274Z",
+  "signatureExitCode": 0,
+  "signatureVerified": true,
+  "certificateSha256": "57cbc3ce1650a8a3f99f7e3c3f70c7d97e05bdb744d62bf6fbf19874305cbcd1",
+  "matchesOriginalDebugIdentity": true,
+  "applicationId": "com.askway.app",
+  "versionCode": 7,
+  "versionName": "0.4.2",
+  "minSdk": 24,
+  "realDeviceVerified": false
+}

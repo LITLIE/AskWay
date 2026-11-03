@@ -8,11 +8,11 @@ const ts = require(path.join(root, 'node_modules/typescript'));
 
 function harness(entry, app = {}) {
   let cursor = 0;
-  const slots = [], modules = new Map();
+  const slots = [], modules = new Map(), effects=[];
   const react = {
     useState(initial) { const id = cursor++; if (!(id in slots)) slots[id] = typeof initial === 'function' ? initial() : initial; return [slots[id], value => { slots[id] = typeof value === 'function' ? value(slots[id]) : value; }]; },
     useRef(initial) { const id = cursor++; if (!(id in slots)) slots[id] = { current: initial }; return slots[id]; },
-    useEffect() {}, useMemo: fn => fn(), useCallback: fn => fn,
+    useEffect(effect) {effects.push(effect);}, useMemo: fn => fn(), useCallback: fn => fn,
   };
   const jsx = (type, props) => ({ type, props });
   function load(file) {
@@ -20,7 +20,7 @@ function harness(entry, app = {}) {
     if (modules.has(file)) return modules.get(file);
     const module = { exports: {} }; modules.set(file, module.exports);
     const source = fs.readFileSync(file, 'utf8').replace(/import\.meta\.env/g, '({})');
-    const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+    const compiled = ts.transpileModule(source, { fileName:file, compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
     vm.runInNewContext(compiled, { exports: module.exports, module, require(name) {
       if (name === 'react') return react;
       if (name === 'react-router-dom') return { useNavigate: () => () => {} };
@@ -28,6 +28,7 @@ function harness(entry, app = {}) {
       if (name === '@mui/material') return new Proxy({}, { get: (_o, key) => key });
       if (name.startsWith('@mui/icons-material/')) return { default: name.split('/').pop() };
       if (name.endsWith('state/AppContext')) return { useAppContext: () => app };
+      if (name.endsWith('map/useRouteGeometry') && app.routeGeometryForTest) return {useRouteGeometry:()=>app.routeGeometryForTest};
       if (name.endsWith('api/client')) return { ApiError: Error };
       if (name.startsWith('.')) return load(path.resolve(path.dirname(file), name));
       throw new Error('Unexpected dependency ' + name);
@@ -35,7 +36,7 @@ function harness(entry, app = {}) {
     return module.exports;
   }
   const exports = load(path.join(root, entry));
-  return { exports, render(props = {}) { cursor = 0; return exports.default(props); }, mountChild(component, props) { slots.length = 0; return { render() { cursor = 0; return component(props); } }; } };
+  return { exports, render(props = {}) { cursor = 0;effects.length=0; return exports.default(props); }, flushEffects(){effects.forEach(effect=>effect());},mountChild(component, props) { slots.length = 0; return { render() { cursor = 0; return component(props); } }; } };
 }
 function all(tree, type) {
   if (!tree || typeof tree !== 'object') return [];
@@ -59,10 +60,64 @@ const attraction = { attractionId: 's1', name: '景点', lat: 22.25, lng: 113.55
 const activity = { seq: 1, attractionId: 's1', attractionName: '景点', legMode: 'WALK', legSource: 'estimate', legMeters: 800, legRouteTime: 600, plannedArrive: '2026-10-11T01:10:00Z', plannedLeave: '2026-10-11T01:40:00Z', stayDurationMin: 30, estFee: 0, feeState: 'UNKNOWN', notices: ['开放时间待核实'], reason: '适合步行' };
 const spotPoint = { name: '景点', coord: { lat: 22.25, lng: 113.55 }, attractionId: 's1' };
 const legs = [
-  { seq: 1, from: origin, to: spotPoint, mode: 'WALK', seconds: 600, meters: 800, source: 'amap', plannedDepart: '2026-10-11T01:00:00Z', plannedArrive: '2026-10-11T01:10:00Z', polyline: '113.5,22.2;113.52,22.22;113.55,22.25' },
+  { seq: 1, from: origin, to: spotPoint, mode: 'WALK', seconds: 600, meters: 800, source: 'amap', plannedDepart: '2026-10-11T01:00:00Z', plannedArrive: '2026-10-11T01:10:00Z', geometryQuality:'FULL',geometrySegments:[{points:[{lng:113.5,lat:22.2},{lng:113.52,lat:22.22},{lng:113.55,lat:22.25}],stepIndexes:[0]}],gaps:[],polyline: '113.5,22.2;113.52,22.22;113.55,22.25' },
   { seq: 2, from: spotPoint, to: destination, mode: 'BIKE', seconds: 1200, meters: 1800, source: 'estimate', plannedDepart: '2026-10-11T01:40:00Z', plannedArrive: '2026-10-11T02:00:00Z' },
 ];
 const cases = [
+  ['manual undo ownership leaves later quotes for explicit comparison without automatic adoption',()=>{
+    let automatic=0,manual;
+    const plan={status:'OK',planReceipt:'manual-receipt',activities:[activity],summary:{},validation:{passed:true},warnings:[],adjustments:[],origin:{...origin,attractionId:'start'},destination:{...destination,attractionId:'end'},legs};
+    const app={token:'A',condition:{preference:{status:'CONFIRMED'}},attractions:[attraction],itinerary:plan,canUndo:true,routeRepairSessionKey:'repair-session',routeRepairRequiresReview:true,busy:false,routeGeometryForTest:{legs,running:false,changedLegSeqs:[1],protectedLegSeqs:[],routeSelections:[{legSeq:1,routeId:'other-quote'}],manualRouteSelections:[{legSeq:1,routeId:'other-quote'}]},applyRouteRepairs:()=>{automatic++;},recompute:request=>{manual=request;}};
+    const h=harness('src/features/itinerary/ItineraryPanel.tsx',app),tree=h.render();h.flushEffects();assert.equal(automatic,0);assert.match(texts(tree),/保留当前安排.*手动比较/);
+    const notice=all(tree,'Alert').find(node=>texts(node).includes('保留当前安排'));notice.props.action.props.onClick();assert.equal(JSON.stringify(manual),'{"routeSelection":{"legSeq":1,"routeId":"other-quote"}}');
+    assert.ok(all(tree,'Button').find(node=>texts(node)==='撤销上次调整'));
+  }],
+  ['a protected missing alternative offers a singular manual comparison instead of automatic batch selection',()=>{
+    let request;
+    const selectedLegs=legs.map(leg=>({...leg,routeId:'manual-scheme-2',userSelected:true}));
+    const plan={status:'OK',planReceipt:'signed-plan',activities:[activity],summary:{},validation:{passed:true},warnings:[],adjustments:[],origin:{...origin,attractionId:'start'},destination:{...destination,attractionId:'end'},legs:selectedLegs};
+    const app={token:'A',condition:{preference:{status:'CONFIRMED'}},attractions:[attraction],itinerary:plan,routeRepairSessionKey:'repair-session',busy:false,routeGeometryForTest:{legs:selectedLegs,running:false,changedLegSeqs:[2],protectedLegSeqs:[2],routeSelections:[],manualRouteSelections:[{legSeq:2,routeId:'new-recommendation'}]},recompute:payload=>{request=payload;}};
+    const tree=harness('src/features/itinerary/ItineraryPanel.tsx',app).render();
+    assert.match(texts(tree),/保留已选方案/);const notice=all(tree,'Alert').find(node=>texts(node).includes('保留已选方案'));const button=notice.props.action;assert.equal(button.type,'Button');assert.equal(texts(button),'比较新路线');button.props.onClick();
+    assert.equal(JSON.stringify(request),'{"routeSelection":{"legSeq":2,"routeId":"new-recommendation"}}');
+  }],
+  ['explicit online history failures keep query-gap lines and are not mislabeled as offline snapshots',()=>{
+    const onlineLegs=legs.map(leg=>({...leg,geometryQuality:'NONE',geometrySegments:[],gaps:[],degradationReason:undefined}));
+    const detail={version:{versionId:'v1',versionNo:1,summary:{},confirmedPrefSnapshot:{},createdAt:'2026-10-08T00:00:00Z'},activities:[activity],origin,destination,legs,routeComplete:true,onlineStatus:'available',onlineJourney:{activities:[activity],origin,destination,legs:onlineLegs,routeComplete:true,queriedAt:'2026-10-09T02:00:00Z',validation:{passed:true},warnings:[],summary:{}}};
+    const h=harness('src/features/trips/TripsPage.tsx',{token:'A',versions:[],latestTrip:detail,busy:false});
+    const baseline=nodes(h.render()).find(node=>node.type?.name==='MapView').props.points;assert.equal(baseline.slice(1).every(point=>point.degradationReason==='OFFLINE_GEOMETRY'),true);
+    all(h.render(),'Tabs').find(node=>node.props['aria-label']==='行程路线视图').props.onChange(null,'online');
+    const p=nodes(h.render()).find(node=>node.type?.name==='MapView').props.points;
+    assert.equal(p.slice(1).some(point=>point.degradationReason==='OFFLINE_GEOMETRY'),false);
+    const {routeLines}=harness('src/features/map/types.ts').exports;assert.equal(routeLines(p[0],p[1])[0].dashed,true);
+  }],
+  ['completed supplementation automatically submits its quotes once the manual workflow is idle',()=>{
+    let batch;
+    const plan={status:'OK',planReceipt:'signed-plan',activities:[activity],summary:{},validation:{passed:true},warnings:[],adjustments:[],origin:{...origin,attractionId:'start'},destination:{...destination,attractionId:'end'},legs};
+    const app={token:'A',condition:{preference:{status:'CONFIRMED'}},attractions:[attraction],itinerary:plan,routeRepairSessionKey:'repair-session',busy:true,routeGeometryForTest:{legs,running:false,changedLegSeqs:[2],routeSelections:[{legSeq:2,routeId:'real-quote'}]},applyRouteRepairs:selections=>{batch=selections;}};
+    const h=harness('src/features/itinerary/ItineraryPanel.tsx',app);h.render();h.flushEffects();assert.equal(batch,undefined);
+    app.busy=false;h.render();h.flushEffects();assert.equal(JSON.stringify(batch),'[{"legSeq":2,"routeId":"real-quote"}]');
+  }],
+  ['new transport modes are independently selectable with parking and per-car guidance', () => {
+    const preference={status:'DRAFT',fieldStates:{},allowedModes:['WALK'],mustVisit:[],avoidVisit:[]};
+    const h=harness('src/features/condition/ConditionCard.tsx',{token:'A',condition:{preference,missing:[],conflicts:[]},attractions:[],attractionName:id=>id,busy:false});
+    all(h.render(),'IconButton').find(item=>item.props['aria-label']==='编辑允许交通').props.onClick();
+    const editor=nodes(h.render()).find(item=>item.type?.name==='FieldEditor');let selected;
+    const child=h.mountChild(editor.type,{...editor.props,onCommit:value=>selected=value});
+    const tree=child.render(),controls=all(tree,'FormControlLabel');assert.equal(controls.length,5);
+    assert.match(texts(tree),/驾车.*停车.*油费/);assert.match(texts(tree),/打车.*按车/);
+    controls.find(control=>control.props.label==='驾车').props.control.props.onChange(null,true);
+    all(child.render(),'FormControlLabel').find(control=>control.props.label==='打车').props.control.props.onChange(null,true);
+    all(child.render(),'IconButton').find(item=>item.props['aria-label']==='保存条件').props.onClick();
+    assert.equal(JSON.stringify(selected),'["WALK","DRIVE","TAXI"]');
+  }],
+  ['current timeline routes alternative selection through the existing plan comparison workflow', async () => {
+    let request;
+    const plan={status:'OK',planReceipt:'signed-plan',activities:[activity],summary:{},validation:{passed:true},warnings:[],adjustments:[],origin:{...origin,attractionId:'start'},destination:{...destination,attractionId:'end'},legs};
+    const panel=harness('src/features/itinerary/ItineraryPanel.tsx',{token:'A',condition:{preference:{status:'CONFIRMED'}},attractions:[attraction],itinerary:plan,busy:false,recompute:async payload=>{request=payload;}}).render();
+    const timeline=nodes(panel).find(node=>node.type?.name==='Timeline');timeline.props.onRouteSelection({legSeq:2,routeId:'provider-route-2'});
+    await Promise.resolve();assert.equal(JSON.stringify(request),'{"routeSelection":{"legSeq":2,"routeId":"provider-route-2"}}');
+  }],
   ['history summaries and validation explanation mark unknown transit walking as known subtotal', () => {
     for (const walkComplete of [false, undefined, true]) {
       const summary = { totalMinutes: 60, totalFee: 0, walkMeters: 0, travelModes: ['BUS'], walkComplete };
@@ -304,4 +359,4 @@ const cases = [
     const raw = JSON.stringify(tree); assert.match(raw, /估计费用/); assert.doesNotMatch(raw, /已知费用至少/);
   }],
 ];
-(async () => { let failed = 0; for (const [name, test] of cases) { try { await test(); process.stdout.write('PASS ' + name + '\n'); } catch (err) { failed++; process.stdout.write('FAIL ' + name + ': ' + err.message + '\n'); } } process.stdout.write(`${cases.length - failed}/${cases.length} passed\n`); process.exitCode = failed ? 1 : 0; })();
+(async () => { let failed = 0; for (const [name, test] of cases) { try { await test(); process.stdout.write('PASS ' + name + '\n'); } catch (err) { failed++; process.stdout.write('FAIL ' + name + ': ' + err.stack + '\n'); } } process.stdout.write(`${cases.length - failed}/${cases.length} passed\n`); process.exitCode = failed ? 1 : 0; })();

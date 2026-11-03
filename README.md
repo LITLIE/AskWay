@@ -24,7 +24,7 @@ dev/askway-android/     Gradle / Kotlin
 dev/scripts/            本地启动、构建、校验
 ```
 
-安装包不在 Git 里。当前 0.4.0 的取包和校验见 [dev/交付/AskWay-0.4.0/](dev/交付/AskWay-0.4.0/)，[手机体验改造报告](dev/docs/commercial-2026-10-16/交付与验证报告.md)记录验证结果和真机待测项目。Android 现在通过「问途｜行程｜我的」完成规划、调整、保存和现场游览。旧交付记录保留供升级对照。
+安装包不在Git里。当前0.4.2路线升级包的取包和校验见 [dev/交付/AskWay-0.4.2-route-upgrade/](dev/交付/AskWay-0.4.2-route-upgrade/)，[路线升级验收报告](dev/docs/route-upgrade-2026-10-31/REPORT.md)记录真实接口、地图渲染、回归和回滚证据。Android通过「问途｜行程｜我的」完成规划、调整、保存和现场游览；新增驾车/打车、真实几何片段与缺口、转向步骤、候选比较采用撤销及单次补拉。2026-11-03用户已确认Redmi Note 10 Pro / Android15 / 应用0.4.2真机核验通过。旧交付记录保留供升级对照。
 
 ## 环境
 

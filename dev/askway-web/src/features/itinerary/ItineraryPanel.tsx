@@ -34,6 +34,8 @@ import ValidationNotice from './ValidationNotice';
 import PlanComparison from './PlanComparison';
 import MapView from '../map/MapView';
 import { buildPointsFromPlan, buildPointsFromTrip } from '../map/types';
+import type { HoveredRouteStep } from '../map/types';
+import { useRouteGeometry } from '../map/useRouteGeometry';
 import type { Attraction } from '../../api/types';
 
 /**
@@ -51,6 +53,9 @@ export default function ItineraryPanel() {
     condition,
     attractions,
     itinerary,
+    routeRepairSessionKey,
+    routeRepairRequiresReview,
+    applyRouteRepairs,
     lastChanges,
     canUndo,
     adjustmentPreview,
@@ -84,6 +89,7 @@ export default function ItineraryPanel() {
 
   const [whyOpen, setWhyOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [hoveredStep,setHoveredStep] = useState<HoveredRouteStep | null>(null);
   const [tripTab, setTripTab] = useState<'saved' | 'latest'>('saved');
   const [replaceFrom, setReplaceFrom] = useState<{ id: string; name: string } | null>(null);
   const [replaceTo, setReplaceTo] = useState<Attraction | null>(null);
@@ -98,9 +104,19 @@ export default function ItineraryPanel() {
   const saveBlockedReason = tripSaveBlockReason(itinerary);
   const estimated = itinerary?.validation.verdict === 'ESTIMATED' || Boolean(itinerary?.validation.uncertainties?.length) || Boolean(itinerary?.estimated) || Boolean(itinerary?.activities.some((a) => a.legSource === 'estimate'));
 
+  const geometry = useRouteGeometry(itinerary?.legs, `${token ?? ''}:${routeRepairSessionKey ?? itinerary?.planReceipt ?? ''}`, {
+    enabled:Boolean(token && itinerary?.planReceipt && !planNeedsRegeneration),
+  });
+  useEffect(()=>{
+    if (!routeRepairRequiresReview && !geometry.running && geometry.routeSelections.length && !busy && !adjustmentPreview && !saveReview && !adoptionUncertain && !undoUncertain && !saveUncertain && planReady) {
+      void applyRouteRepairs(geometry.routeSelections);
+    }
+  },[routeRepairRequiresReview,geometry.running,geometry.routeSelections,busy,adjustmentPreview,saveReview,adoptionUncertain,undoUncertain,saveUncertain,planReady,applyRouteRepairs]);
+  const displayJourney = useMemo(()=>itinerary ? {...itinerary,legs:geometry.legs} : undefined,[itinerary,geometry.legs]);
+
   const planPoints = useMemo(
-    () => (itinerary ? buildPointsFromPlan(itinerary.activities, attractions, itinerary) : []),
-    [itinerary, attractions]
+    () => (itinerary ? buildPointsFromPlan(itinerary.activities, attractions, displayJourney) : []),
+    [itinerary, attractions,displayJourney]
   );
 
   /** 保存（带乐观锁）；冲突时由 context 置 versionConflict，弹窗让用户选择。
@@ -110,7 +126,7 @@ export default function ItineraryPanel() {
   };
 
   const shownTrip = tripTab === 'saved' ? savedTrip : latestTrip;
-  const shownPoints = useMemo(() => (shownTrip ? buildPointsFromTrip(shownTrip.activities, shownTrip) : []), [shownTrip]);
+  const shownPoints = useMemo(() => (shownTrip ? buildPointsFromTrip(shownTrip.activities, shownTrip, true) : []), [shownTrip]);
   const replacements = attractions.filter((spot) => !itinerary?.activities.some((activity) => activity.attractionId === spot.attractionId));
   const replaceSpot = async () => {
     if (!replaceFrom || !replaceTo || busy) return;
@@ -204,6 +220,15 @@ export default function ItineraryPanel() {
           {undoUncertain && <Alert severity="warning" sx={{ mt: 2 }} action={<Button disabled={busy} onClick={() => void reconcileAdjustment()}>刷新条件并重新规划</Button>}>撤销结果尚未确认，服务端可能已经撤销。请重试撤销并同步；屏幕保留上次收到的路线供参考。</Alert>}
           {saveBlockedReason && <Alert severity="info" sx={{ mt: 2 }}>{saveBlockedReason}</Alert>}
           <ValidationNotice validation={itinerary.validation} warnings={itinerary.warnings} title={estimated ? '估算方案' : '出行核对'} />
+          {geometry.running && <Typography role="status" variant="caption" sx={{display:'block',mt:1}}>正在补查路线几何；每段最多一次，同屏最多三段并发。</Typography>}
+          {geometry.changedLegSeqs.map(seq=>{
+            const manual=geometry.manualRouteSelections?.find(selection=>selection.legSeq===seq);
+            const protectedSelection=geometry.protectedLegSeqs?.includes(seq);
+            return <Alert key={seq} severity="info" sx={{mt:1}} action={<Button size="small" disabled={busy || !planReady || !manual} onClick={()=>{if(manual)void recompute({routeSelection:manual});}}>比较新路线</Button>}>
+              {protectedSelection ? `第 ${seq} 段补查未返回你已选的方案，保留已选方案。路线待查询，可手动比较新路线。` : routeRepairRequiresReview ? `第 ${seq} 段补查取得新候选，保留当前安排。请手动比较并采用新路线。` : `第 ${seq} 段补查取得了新的路线，正在按原条件重新核算。通过校验后自动采用并更新后续时刻；校验失败时保留原安排与路线待查询标记。`}
+            </Alert>;
+          })}
+          {geometry.changedLegSeqs.length > 0 && workflowError && <Alert severity="warning" sx={{mt:1}}>补查路线尚未采用：{workflowError}</Alert>}
 
           {itinerary.adjustments.length > 0 && !itinerary.validation.passed && (
             <Alert severity="info" sx={{ mt: 2 }}>
@@ -227,7 +252,7 @@ export default function ItineraryPanel() {
             <Typography variant="subtitle2" sx={{ mb: 1 }}>
               {itinerary.origin?.name ?? '起点'} → {itinerary.destination?.name ?? '终点'} · 路线地图
             </Typography>
-            <MapView points={planPoints} height={440} selectedId={selectedId} onSelect={setSelectedId} />
+            <MapView points={planPoints} height={440} selectedId={selectedId} onSelect={setSelectedId} hoveredStep={hoveredStep} onStepHover={setHoveredStep} />
           </Box>
           <Box sx={{ minWidth: 0, maxHeight: { lg: 590 }, overflowY: { lg: 'auto' }, pr: { lg: 0.75 } }}>
           <Typography variant="subtitle2" sx={{ mb: 1 }}>
@@ -237,12 +262,15 @@ export default function ItineraryPanel() {
             activities={itinerary.activities}
             origin={itinerary.origin}
             destination={itinerary.destination}
-            legs={itinerary.legs}
+            legs={geometry.legs}
             routeComplete={itinerary.routeComplete}
             timeZone={itinerary.timeZone}
             actionable={Boolean(token) && confirmed && !busy && !undoUncertain && planReady}
             selectedId={selectedId}
             onSelect={setSelectedId}
+            hoveredStep={hoveredStep}
+            onStepHover={setHoveredStep}
+            onRouteSelection={selection=>void recompute({routeSelection:selection})}
             mustVisit={condition?.preference.mustVisit}
             onRemove={(id) => {
               void recompute({ addAvoid: [id], removeMust: [id] });

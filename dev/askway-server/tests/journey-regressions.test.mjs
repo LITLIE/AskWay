@@ -163,6 +163,7 @@ async function integration() {
   Object.assign(process.env,{DB_PATH:resolve(runDir,'test.db'),MAP_PROVIDER:'local',AMAP_WEB_KEY:'',
     LLM_API_KEY:'',LLM_BASE_URL:'',LLM_MODEL:'',JWT_SECRET:'synthetic-journey-test-secret-0123456789',NODE_ENV:'test',TEMP:runDir,TMP:runDir,NODE_DISABLE_COMPILE_CACHE:'1'});
   const dbModule=await import('../dist/db/index.js');
+  assert.equal(dbModule.resolveDbPath(),resolve(runDir,'test.db'),'Planner import must not initialize DB configuration before the harness');
   const db=dbModule.getDb();
   const condition=await import('../dist/modules/condition/service.js');
   const service=await import('../dist/modules/planner/service.js');

@@ -16,6 +16,8 @@ import { appConfig } from '../../config.js';
 import { logger } from '../../shared/logger.js';
 import { conditionPatchSchema } from '../../shared/validation.js';
 import { getModelStatus, isModelAvailable } from './status.js';
+import type { TravelMode } from '../../shared/types.js';
+import { TRAVEL_MODES } from '../../shared/types.js';
 
 /** 对话消息。 */
 export interface ChatMessage {
@@ -39,7 +41,7 @@ export type PartialPreferenceFields = Partial<{
   mustVisit: string[];
   avoidVisit: string[];
   petNeed: boolean;
-  allowedModes: Array<'WALK' | 'BIKE' | 'BUS'>;
+  allowedModes: TravelMode[];
   /**
    * 自称必去、但在景点库中**找不到对应景点**的原始提及词（由规则引擎给出，**不静默丢弃**）。
    * 上层据此向用户追问，而非猜测一个景点。
@@ -96,7 +98,7 @@ const EXTRACT_SYSTEM_PROMPT = [
   '- mustVisit: 必去景点名数组（字符串数组）',
   '- avoidVisit: 不去景点名数组（字符串数组）',
   '- petNeed: 是否携带宠物（布尔）',
-  '- allowedModes: 用户明确允许的交通方式数组，WALK/BIKE/BUS；未说明则省略',
+  `- allowedModes: 用户明确允许的交通方式数组，${TRAVEL_MODES.join('/')}；WALK步行、BIKE骑行、BUS公共交通、DRIVE驾车、TAXI打车；未说明则省略`,
 ].join('\n');
 
 /** 熔断器状态表（进程内，按模型名索引）。 */

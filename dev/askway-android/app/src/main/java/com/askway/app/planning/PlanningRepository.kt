@@ -5,11 +5,45 @@ import com.askway.app.data.dto.*
 import com.google.gson.JsonParser
 import kotlinx.coroutines.CancellationException
 import retrofit2.HttpException
+import com.askway.app.map.RouteGeometryRefresher
 
 /** All draft proofs are in memory. The immutable session and generation fence every response. */
 class PlanningRepository(private val api: PlanningApi, val session: SessionContext, private val isCurrent: () -> Boolean) {
     var state = PlanningState(); private set
     private val requests = RequestGeneration()
+    var repairGeneration: Long = 0; private set
+    private var geometryRefresher: RouteGeometryRefresher? = null
+    private var automaticRepairAttempted = false
+    private var manualIntentFence = false
+    // Local origin metadata follows the existing pending token through uncertain retries.
+    private var pendingAdoptionAutomatic = false
+    private var lastAdoptionAutomatic = false
+    private fun resetRepairGeneration(clearManualIntent: Boolean = false) {
+        repairGeneration++; geometryRefresher=null; automaticRepairAttempted=false
+        if (clearManualIntent) manualIntentFence=false
+    }
+    fun routeGeometryRefresher(query: suspend (MapRouteRequestDto) -> MapRouteResultDto, onDegraded: (Int,String) -> Unit): RouteGeometryRefresher =
+        geometryRefresher ?: RouteGeometryRefresher(query,onDegraded=onDegraded).also { geometryRefresher=it }
+    suspend fun autoRepair(selections: List<RouteSelectionDto>, expectedReceipt: String, generation: Long): PlanningOutcome<*> {
+        if (blocked() || automaticRepairAttempted || repairGeneration != generation || state.plan?.planReceipt != expectedReceipt ||
+            state.pending != null || state.preview != null || state.review != null || state.saved != null || state.needsRegeneration || selections.isEmpty()) return PlanningOutcome.Stale
+        if (manualIntentFence || state.undoToken != null && !lastAdoptionAutomatic) {
+            state=state.copy(notice="路线已查询；人工调整及撤销入口已保留，新的时间或候选方案需比较采用")
+            return PlanningOutcome.Stale
+        }
+        automaticRepairAttempted=true
+        val result=preview(RecomputeOverrides(routeSelections=selections.distinctBy { it.legSeq }.sortedBy { it.legSeq }))
+        if (result !is PlanningOutcome.Data) return result
+        val comparison=state.preview ?: return PlanningOutcome.Stale
+        if (!isCurrent() || repairGeneration != generation || state.plan?.planReceipt != expectedReceipt || state.preview !== result.data) return PlanningOutcome.Stale
+        if (!comparison.after.validation.passed || !comparison.after.routeComplete || comparison.after.activities.isEmpty() || comparison.proposalToken.isNullOrBlank()) {
+            state=state.copy(preview=null)
+            return failure("路线补查未通过行程校验，原方案已保留；缺口路线待查询",3001)
+        }
+        val adopted=adopt(automatic=true)
+        if (adopted is PlanningOutcome.Data) state=state.copy(notice="路线查询结果已应用，到达时间与校验已同步；剩余缺口仍待查询")
+        return adopted
+    }
     private val candidates = setOf(0, 3001, 3002, 3003)
     private fun owned(view: ConditionViewDto) = view.preference.prefId.isNotBlank() && view.preference.userId == session.scope.userId
     private fun same(a: ConditionViewDto?, b: ConditionViewDto?) = a?.preference == b?.preference
@@ -22,6 +56,7 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
     fun dismissPreview() { if (!blocked()) state = state.copy(preview = null) }
     fun dismissReview() { if (!blocked()) state = state.copy(review = null, needsRegeneration = true, notice = "交通信息已变化，请重新生成后保存") }
     private fun invalidate(view: ConditionViewDto, notice: String) {
+        resetRepairGeneration(clearManualIntent=true)
         state = state.copy(draft = state.draft?.copy(condition = view), plan = null, preview = null, previousPlan = null,
             undoToken = null, review = null, saved = null, saveExpectedVersionNo = null, needsRegeneration = true,
             versionConflict = false, notice = notice)
@@ -160,6 +195,7 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
         val current = readCondition()
         if (current !is PlanningOutcome.Data) return current
         if (!same(confirmed, current.data)) return failure("生成期间条件已变化，请重新生成")
+        resetRepairGeneration(clearManualIntent=true)
         state = state.copy(plan = result.data, preview = null, undoToken = null, previousPlan = null, saved = null,
             review = null, saveExpectedVersionNo = null, needsRegeneration = false, versionConflict = false, error = null,
             notice = result.message.ifBlank { "路线已生成，核对景点和交通后保存" })
@@ -173,24 +209,29 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
         val checked = readCondition()
         if (checked !is PlanningOutcome.Data) return checked
         if (!same(before, checked.data)) return failure("旅行条件已变化，请重新生成")
-        return previewRequest(RecomputeRequest(receipt, overrides.addMust, overrides.addAvoid, overrides.removeAvoid, overrides.removeMust, overrides.replace))
+        return previewRequest(RecomputeRequest(receipt, overrides.addMust, overrides.addAvoid, overrides.removeAvoid, overrides.removeMust, overrides.replace, overrides.routeSelection, overrides.routeSelections))
     }
     private suspend fun previewRequest(body: RecomputeRequest): PlanningOutcome<*> {
         val result = request("正在比较调整方案", PendingPlanningOperation.Preview(body), codes = candidates) { api.recompute(body) }
         if (result is PlanningOutcome.Data) state = state.copy(preview = result.data, notice = "比较已准备好；采用后才会更新当前路线")
         return result
     }
-    suspend fun adopt(): PlanningOutcome<*> {
+    suspend fun adopt(): PlanningOutcome<*> = adopt(automatic=false)
+    private suspend fun adopt(automatic: Boolean): PlanningOutcome<*> {
         if (blocked()) return failure("请先完成或重试当前操作")
         val preview = state.preview ?: return failure("请先比较调整方案")
         if (!preview.after.validation.passed || preview.after.activities.isEmpty() || preview.proposalToken.isNullOrBlank()) return failure("此调整尚不可采用，请查看建议")
-        return adoptRequest(AdoptRequest(preview.proposalToken))
+        pendingAdoptionAutomatic=automatic
+        return adoptRequest(AdoptRequest(preview.proposalToken),automatic)
     }
-    private suspend fun adoptRequest(body: AdoptRequest): PlanningOutcome<*> {
+    private suspend fun adoptRequest(body: AdoptRequest, automatic: Boolean): PlanningOutcome<*> {
         val result = request("正在采用调整", PendingPlanningOperation.Adopt(body), uncertain = true) { api.adopt(body) }
         if (result is PlanningOutcome.Data) {
             val data = result.data
             if (!owned(ConditionViewDto(data.afterPreference)) || data.planReceipt.isBlank() || data.undoToken.isBlank()) return uncertainPayload(PendingPlanningOperation.Adopt(body))
+            if (!automatic) { resetRepairGeneration(); manualIntentFence=true }
+            lastAdoptionAutomatic=automatic
+            pendingAdoptionAutomatic=false
             state = state.copy(previousPlan = state.plan, plan = data.after.copy(planReceipt = data.planReceipt), preview = null,
                 draft = state.draft?.copy(condition = ConditionViewDto(data.afterPreference)), undoToken = data.undoToken,
                 review = null, saved = null, needsRegeneration = false, saveExpectedVersionNo = null, notice = "已采用调整，可撤销上次调整")
@@ -209,6 +250,8 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
             val preference = result.data.afterPreference
             val receipt = result.data.planReceipt ?: result.data.after.planReceipt
             if (preference == null || !owned(ConditionViewDto(preference)) || receipt.isNullOrBlank()) return uncertainPayload(PendingPlanningOperation.Undo(body))
+            if (!lastAdoptionAutomatic) { resetRepairGeneration(); manualIntentFence=true }
+            lastAdoptionAutomatic=false
             state = state.copy(plan = result.data.after.copy(planReceipt = receipt), draft = state.draft?.copy(condition = ConditionViewDto(preference)),
                 undoToken = null, previousPlan = null, preview = null, review = null, saved = null, notice = "已撤销上次调整")
         }
@@ -264,7 +307,7 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
     suspend fun retry(): PlanningOutcome<*> {
         if (!isCurrent()) return PlanningOutcome.Stale
         return when (val operation = state.pending) {
-            is PendingPlanningOperation.Adopt -> adoptRequest(operation.body)
+            is PendingPlanningOperation.Adopt -> adoptRequest(operation.body,pendingAdoptionAutomatic)
             is PendingPlanningOperation.Undo -> undoRequest(operation.body)
             is PendingPlanningOperation.Save -> saveRequest(operation)
             is PendingPlanningOperation.Preview -> previewRequest(operation.body)
@@ -279,6 +322,7 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
         val result = request("正在创建新旅行", PendingPlanningOperation.Condition, uncertain = true) { api.newPlanning(NewPlanningRequest(prefId)) }
         if (result is PlanningOutcome.Data) {
             if (!owned(result.data.condition) || result.data.journeyId.isBlank() || result.data.condition.preference.prefId == prefId) return failure("新旅行响应不完整，请刷新草稿")
+            resetRepairGeneration(clearManualIntent=true)
             state = PlanningState(draft = result.data, attractions = state.attractions, latestVersionNo = state.latestVersionNo,
                 notice = "新旅行已准备好，请告诉我这次的出行想法")
         }

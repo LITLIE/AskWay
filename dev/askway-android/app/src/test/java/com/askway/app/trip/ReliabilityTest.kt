@@ -10,6 +10,14 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ReliabilityTest {
+    @Test fun drivingAndTaxiExternalLinksUseCarInsteadOfWalking() {
+        val point=RoutePointDto("终点",CoordinateDto(22.2,113.5))
+        for (mode in listOf("DRIVE","TAXI")) {
+            val links=NavigationLinks.forPoint(point,mode)
+            assertTrue(links.web.contains("mode=car"))
+            assertTrue(links.app.contains("&t=0"))
+        }
+    }
     @Test fun eventDateTimesUseShanghaiEvenWhenTheDeviceUsesAnotherZone() {
         val previous = java.util.TimeZone.getDefault()
         try {
@@ -74,7 +82,10 @@ class ReliabilityTest {
         val online = OnlineJourneyDto(activities=listOf(TripActivityDto(activityId="a1",attractionId="p1",legRouteTime=333,legMode="BUS")),
             routeComplete=true,summary=SummaryDto(totalMinutes=77),
             legs=listOf(TripLegDto(source="amap",polyline="PRIVATE_ROUTE",fare=RouteFareDto(2.5,"PER_PERSON","amap"),
-                transitLines=listOf(TransitLineDto(name="PRIVATE_TRANSIT_LINE")))),queriedAt="ONLINE_QUERY_TIME")
+                geometryQuality="PARTIAL",geometrySegments=listOf(RouteGeometrySegmentDto(listOf(CoordinateDto(22.34567891,113.45678912),CoordinateDto(22.34567892,113.45678913)),listOf(0))),
+                gaps=listOf(RouteGeometryGapDto(CoordinateDto(22.34567892,113.45678913),CoordinateDto(22.34567894,113.45678914),"MISSING_POLYLINE")),
+                alternatives=listOf(RouteAlternativeDto(routeId="PRIVATE_OPTION",label="路线2")),
+                transitLines=listOf(TransitLineDto(name="PRIVATE_TRANSIT_LINE")),queryDepart="PRIVATE_QUERY_DEPART",userSelected=true)),queriedAt="ONLINE_QUERY_TIME")
         val live = owned.copy(onlineJourney=online,onlineStatus="available")
         assertEquals(77,live.displaySummary.totalMinutes)
         assertEquals(333,live.displaySpots.single().legRouteTimeSec)
@@ -82,6 +93,12 @@ class ReliabilityTest {
         assertFalse(encoded.contains("PRIVATE_ROUTE"))
         assertFalse(encoded.contains("PRIVATE_TRANSIT_LINE"))
         assertFalse(encoded.contains("ONLINE_QUERY_TIME"))
+        assertFalse(encoded.contains("22.3456789"))
+        assertFalse(encoded.contains("PRIVATE_OPTION"))
+        assertFalse(encoded.contains("PRIVATE_QUERY_DEPART"))
+        assertFalse(encoded.contains("userSelected"))
+        assertTrue(OwnedSnapshotCodec.decode(encoded)!!.legs.all { it.queryDepart == null })
+        assertTrue(OwnedSnapshotCodec.decode(encoded)!!.legs.all { it.geometrySegments.isEmpty() && it.gaps.isEmpty() && it.alternatives.isEmpty() })
         assertEquals(55,OwnedSnapshotCodec.decode(encoded)!!.summary.totalMinutes)
         assertNull(live.copy(onlineJourney=online.copy(activities=listOf(TripActivityDto(activityId="other",attractionId="p1")))).liveJourney)
         assertNull(live.copy(offline=true).liveJourney)

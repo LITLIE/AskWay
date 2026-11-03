@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-10-29T12:51:00.621Z",
+  "deviceTested": false,
+  "note": "Signatures and embedded metadata verified on the computer. User reports the previous 0.4.0 complete flow passed on a real phone; this 0.4.1 build has not yet been device-tested.",
+  "artifacts": [
+    {
+      "variant": "debug",
+      "file": "AskWay-0.4.1-debug.apk",
+      "applicationId": "com.askway.app",
+      "versionName": "0.4.1",
+      "versionCode": 6,
+      "minSdk": 24,
+      "targetSdk": 34,
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a"
+      ],
+      "audioFileCount": 20,
+      "bytes": 47084698,
+      "sha256": "4da0a57a6f4a29f149befaa3a2e70d576553ac4688b3933670fa8d0f835ceb24",
+      "certificateSha256": "57cbc3ce1650a8a3f99f7e3c3f70c7d97e05bdb744d62bf6fbf19874305cbcd1",
+      "certificateSha1": "54ddad2497400709aa55f1ae7374c65638b5b86c",
+      "signatureVerified": true
+    },
+    {
+      "variant": "release",
+      "file": "AskWay-0.4.1-release.apk",
+      "applicationId": "com.askway.app",
+      "versionName": "0.4.1",
+      "versionCode": 6,
+      "minSdk": 24,
+      "targetSdk": 34,
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a"
+      ],
+      "audioFileCount": 20,
+      "bytes": 45526286,
+      "sha256": "8d31a8a3e10be028c07d7da67f59ee629a6e864f06b7d15890d3902e43e182d9",
+      "certificateSha256": "5b03d36b76e83db2b8e4b504d2d1ad0d4cac8d7b222d31f963b07634e8afda91",
+      "certificateSha1": "325b14be30346ef10e79251bc7a12cf985e4fe66",
+      "signatureVerified": true
+    }
+  ]
+}

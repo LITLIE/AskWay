@@ -6,7 +6,8 @@
  *   本模块是「商讨偏好」阶段的状态机入口。
  */
 
-import type { Preference, FieldState } from '../../shared/types.js';
+import type { Preference, FieldState, TravelMode } from '../../shared/types.js';
+import { DEFAULT_TRAVEL_MODES, TRAVEL_MODES, TRAVEL_MODE_DETAILS } from '../../shared/types.js';
 import { AppError, ErrorCode } from '../../shared/errors.js';
 import { getDb } from '../../db/index.js';
 import { listAttractions } from '../content/service.js';
@@ -84,7 +85,17 @@ export async function handleMessage(userId: string, text: string): Promise<Dialo
   if (/全程步行|只(?:想|能|允许)?步行|只走路/.test(text)) patch.allowedModes = ['WALK'];
   else if (/全程骑行|只(?:想|能|允许)?骑[行车]/.test(text)) patch.allowedModes = ['BIKE'];
   else if (/全程(?:坐)?巴士|只坐(?:公交|巴士)/.test(text)) patch.allowedModes = ['BUS'];
-  else if (/不(?:想)?骑[行车]/.test(text)) patch.allowedModes = (current.allowedModes ?? ['WALK','BIKE','BUS']).filter(m => m !== 'BIKE');
+  else if (/全程(?:自驾|驾车|开车)|只(?:想|能|允许)?(?:自驾|驾车|开车)/.test(text)) patch.allowedModes = ['DRIVE'];
+  else if (/全程(?:坐)?(?:打车|出租车|网约车)|只(?:想|能|允许)?(?:打车|(?:坐)?(?:出租车|网约车))/.test(text)) patch.allowedModes = ['TAXI'];
+  else {
+    const aliases: Record<TravelMode, RegExp> = {WALK:/步行|走路/,BIKE:/骑行|骑车/,BUS:/公交|巴士|公共交通/,DRIVE:/自驾|驾车|开车/,TAXI:/打车|出租车|网约车/};
+    const positive = text.split(/[，,;；。]/).filter(clause=>/允许|可以|接受|都行|均可/.test(clause) && !/不允许|不可以|不接受/.test(clause));
+    const modes = TRAVEL_MODES.filter(mode=>positive.some(clause=>aliases[mode].test(clause)));
+    if (modes.length) patch.allowedModes = /也允许|还(?:可以|接受|允许)/.test(text) ? [...new Set([...(current.allowedModes ?? DEFAULT_TRAVEL_MODES),...modes])] : [...modes];
+  }
+  const refused: Record<TravelMode, RegExp> = {WALK:/不(?:想|要|允许|接受)?(?:步行|走路)/,BIKE:/不(?:想|要|允许|接受)?骑[行车]/,BUS:/不(?:想|要|允许|接受)?(?:坐)?(?:公交|巴士|公共交通)/,DRIVE:/不(?:想|要|允许|接受)?(?:自驾|驾车|开车)/,TAXI:/不(?:想|要|允许|接受)?(?:打车|(?:坐)?(?:出租车|网约车))/};
+  const removed = TRAVEL_MODES.filter(mode=>refused[mode].test(text));
+  if (removed.length) patch.allowedModes = (patch.allowedModes ?? current.allowedModes ?? DEFAULT_TRAVEL_MODES).filter(mode=>!removed.includes(mode));
 
   let view: ConditionView;
   if (Object.keys(patch).length > 0 || JSON.stringify(unresolved) !== JSON.stringify(current.unresolvedPlaces)) {
@@ -111,7 +122,10 @@ export async function handleMessage(userId: string, text: string): Promise<Dialo
   const ownedFields = Object.fromEntries(Object.keys(patch).map(key => [key, view.preference[key as keyof Preference]])) as PartialPreferenceFields;
   const messages = composeMessages(ownedFields, view, unmatched);
   messages.unshift(...edit.changes);
-  if (patch.allowedModes) messages.unshift(`允许交通方式：${patch.allowedModes.map(m => ({WALK:'步行',BIKE:'骑行',BUS:'巴士'}[m])).join('、') || '无，请至少选择一种'}`);
+  if (patch.allowedModes) {
+    messages.unshift(`允许交通方式：${patch.allowedModes.map(mode=>TRAVEL_MODE_DETAILS[mode].label).join('、') || '无，请至少选择一种'}`);
+    for (const mode of patch.allowedModes.filter(mode=>mode==='DRIVE'||mode==='TAXI')) messages.push(TRAVEL_MODE_DETAILS[mode].scenario);
+  }
   appendDialogMessages(userId, base.prefId, text, messages);
 
   return {

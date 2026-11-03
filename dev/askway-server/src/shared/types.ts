@@ -1,5 +1,5 @@
 /**
- * shared/types.ts —— 全局 TS 类型与枚举（系统设计 §5.1，写死）
+ * shared/types.ts —— 全局 TS 类型与可扩展方式注册表
  *
  * 前后端/安卓三端必须保持一致。
  */
@@ -12,7 +12,17 @@ export type PrefStatus = 'DRAFT' | 'CONFIRMED';
 /** 行程版本状态。 */
 export type TripStatus = 'DRAFT' | 'CONFIRMED' | 'READ';
 /** 交通方式。 */
-export type TravelMode = 'WALK' | 'BIKE' | 'BUS';
+export const TRAVEL_MODES = ['WALK', 'BIKE', 'BUS', 'DRIVE', 'TAXI'] as const;
+export type TravelMode = (typeof TRAVEL_MODES)[number];
+/** Old preferences keep their original three-mode default. Extend the registry, not UI counts. */
+export const DEFAULT_TRAVEL_MODES: TravelMode[] = ['WALK', 'BIKE', 'BUS'];
+export const TRAVEL_MODE_DETAILS: Record<TravelMode, {label: string; scenario: string}> = {
+  WALK: {label: '步行', scenario: '适合短距离游览，请留意步行上限'},
+  BIKE: {label: '骑行', scenario: '适合中短距离，需核实车辆和骑行条件'},
+  BUS: {label: '巴士', scenario: '适合公共交通出行，需留意班次与接驳步行'},
+  DRIVE: {label: '驾车', scenario: '适合自驾，需考虑停车；油费与停车费待核实'},
+  TAXI: {label: '打车', scenario: '适合按车出行，费用按车计；需考虑人数与行李'},
+};
 /** 预算口径。 */
 export type BudgetScope = 'PER_PERSON' | 'PER_GROUP';
 /** 坐标系（全项目统一 GCJ-02）。 */
@@ -30,28 +40,59 @@ export interface Coord {
 }
 
 export interface RoutePoint { name: string; coord: Coord; attractionId?: string }
-export interface RouteInstruction { instruction: string; road: string; distanceMeters: number; durationSeconds: number }
+export type GeometryQuality = 'FULL' | 'PARTIAL' | 'NONE';
+export type GeometryGapReason = 'MISSING_POLYLINE' | 'INVALID_COORDINATE' | 'DISCONNECTED_STEPS' | 'INSUFFICIENT_POINTS' | 'UNSUPPORTED_COMPONENT';
+export type RouteDegradationReason = 'UNCONFIGURED' | 'TIMEOUT' | 'NO_RESULT' | 'GEOMETRY_GAP' | 'PARSE_FAILED' | 'NETWORK_ERROR' | 'INVALID_KEY' | 'OFFLINE_GEOMETRY';
+export type Maneuver = 'STRAIGHT' | 'LEFT' | 'RIGHT' | 'KEEP_LEFT' | 'KEEP_RIGHT' | 'UTURN' | 'MERGE' | 'ENTER_MAIN_ROAD' | 'ENTER_SIDE_ROAD' | 'ROUNDABOUT' | 'ARRIVE' | 'UNKNOWN';
+/** Each segment contains only adjacent valid coordinates supplied by the provider. */
+export interface RouteGeometrySegment { points: Coord[]; stepIndexes: number[] }
+/** Gap endpoints use known provider coordinates or the requested endpoints, never invented points. */
+export interface RouteGeometryGap { from: Coord; to: Coord; reason: GeometryGapReason; stepIndex?: number }
+export interface RouteInstruction {
+  instruction: string; road: string; roadName?: string; maneuver?: Maneuver;
+  distanceMeters: number; durationSeconds: number;
+}
 export interface TransitLine { name: string; departureStop: string; arrivalStop: string; viaStops: number }
-export interface RouteFare { amount: number; scope: BudgetScope; source: 'amap' | 'estimate' }
-export interface TripLeg {
-  /** Same trusted point; no provider request, transfer, fare or transport is required. */
-  noMovement?: boolean;
-  seq: number;
-  from: RoutePoint;
-  to: RoutePoint;
+export interface RouteFare { amount?: number; state?: InfoState; scope: BudgetScope; source: 'amap' | 'estimate' }
+export interface RouteOption {
+  routeId?: string;
+  label?: string;
+  roadSummary?: string;
   mode: TravelMode;
   seconds: number;
   meters: number;
   source: 'amap' | 'estimate';
-  plannedDepart: string;
-  plannedArrive: string;
+  /** Missing on a legacy/offline snapshot means NONE, never implicit FULL. */
+  geometryQuality?: GeometryQuality;
+  geometrySegments?: RouteGeometrySegment[];
+  gaps?: RouteGeometryGap[];
+  degradationReason?: RouteDegradationReason;
+  /** Compatibility field only for a fully valid route; never used to bridge a gap. */
   polyline?: string;
-  warnings?: string[];
   walkingMeters?: number;
   fare?: RouteFare;
   steps?: RouteInstruction[];
   transitLines?: TransitLine[];
   queriedAt?: string;
+  /** Request metadata for BUS: duration/line choices reference this departure, not a future navigation promise. */
+  queryDepart?: string;
+  noMovement?: boolean;
+}
+export interface RouteAlternative extends RouteOption { routeId: string; label: string }
+export interface RouteSelection { legSeq: number; routeId: string }
+export interface TripLeg extends RouteOption {
+  /** Same trusted point; no provider request, transfer, fare or transport is required. */
+  noMovement?: boolean;
+  seq: number;
+  from: RoutePoint;
+  to: RoutePoint;
+  plannedDepart: string;
+  plannedArrive: string;
+  warnings?: string[];
+  /** Up to three actual choices including the recommendation; empty when unsupported/single. */
+  alternatives?: RouteAlternative[];
+  /** Explicit adoption of this route; geometry repair may not silently choose another quote. */
+  userSelected?: boolean;
 }
 export interface Journey {
   activities: PlannedActivity[];

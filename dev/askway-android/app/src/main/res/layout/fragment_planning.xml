@@ -25,12 +25,18 @@
                         android:layout_width="match_parent" android:layout_height="wrap_content" android:text="登录后开始规划" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="8dp">
                 <com.google.android.material.button.MaterialButton android:id="@+id/btn_new" style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="新建旅行" />
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="新建旅行" />
                 <com.google.android.material.button.MaterialButton android:id="@+id/btn_saved_list" style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="已保存行程" />
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="已保存行程" />
             </LinearLayout>
+            <TextView android:id="@+id/tv_stage_idea" style="@style/AskWay.Stage" android:text="1 · 说说想法" />
+            <TextView android:id="@+id/tv_stage_conditions" style="@style/AskWay.Stage" android:layout_marginTop="6dp" android:text="2 · 核对条件" />
+            <TextView android:id="@+id/tv_stage_route" style="@style/AskWay.Stage" android:layout_marginTop="6dp" android:text="3 · 看路线，准备出发" />
+            <TextView android:id="@+id/tv_stage_hint" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:textSize="14sp" android:lineSpacingExtra="3dp" android:textColor="@color/brand_dark"
+                android:accessibilityLiveRegion="polite" />
             <TextView android:id="@+id/tv_status" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:paddingVertical="8dp" android:accessibilityLiveRegion="polite" android:textColor="@color/ink_secondary" android:textSize="14sp" />
             <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/planning_progress"
@@ -40,10 +46,10 @@
             <LinearLayout android:id="@+id/messages_container" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
             <com.google.android.material.card.MaterialCardView android:id="@+id/condition_card"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
-                app:cardCornerRadius="20dp" app:cardBackgroundColor="@android:color/white" app:cardElevation="0dp" app:strokeColor="@color/outline_soft">
+                style="@style/AskWay.Card">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
                     <TextView android:id="@+id/tv_draft_title" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:text="这次旅行的条件" android:textColor="@color/ink_primary" android:textSize="20sp" android:textStyle="bold" />
+                        android:text="核对这次旅行的条件" android:textColor="@color/ink_primary" android:textSize="20sp" android:textStyle="bold" />
                     <TextView android:id="@+id/tv_condition_summary" android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:layout_marginTop="10dp" android:textColor="@color/ink_primary" android:textSize="15sp" android:lineSpacingExtra="4dp" />
                     <TextView android:id="@+id/tv_condition_help" android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -57,7 +63,7 @@
             </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView android:id="@+id/plan_card"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
-                app:cardCornerRadius="20dp" app:cardBackgroundColor="@android:color/white" app:cardElevation="0dp" app:strokeColor="@color/outline_soft" android:visibility="gone">
+                style="@style/AskWay.Card" android:visibility="gone">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
                     <TextView android:id="@+id/tv_plan_status" android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:textColor="@color/ink_primary" android:textSize="20sp" android:textStyle="bold" />
@@ -65,13 +71,31 @@
                         android:layout_marginTop="8dp" android:textColor="@color/ink_primary" android:textSize="16sp" />
                     <TextView android:id="@+id/tv_endpoints" android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:layout_marginTop="8dp" android:textColor="@color/ink_secondary" android:textSize="14sp" />
-                    <com.askway.app.map.SimpleMapView android:id="@+id/planning_map" android:layout_width="match_parent"
-                        android:layout_height="220dp" android:layout_marginTop="12dp" android:contentDescription="当前规划的景点位置和顺序示意" />
+                    <com.askway.app.map.RouteMapHost android:id="@+id/planning_map" android:layout_width="match_parent"
+                        android:layout_height="240dp" android:layout_marginTop="12dp" android:contentDescription="当前规划地图与路线；双指缩放，拖动查看" />
                     <TextView android:id="@+id/tv_map_source" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp" android:text="景点位置示意 · 连线表示游览顺序，实际交通见各段说明" android:textColor="@color/ink_secondary" android:textSize="12sp" />
+                        android:layout_marginTop="8dp" android:text="本地景点顺序示意 · 虚线不代表道路" android:lineSpacingExtra="3dp" android:textColor="@color/ink_secondary" android:textSize="13sp" android:accessibilityLiveRegion="polite" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btn_planning_map_online" style="@style/AskWay.OutlinedButton"
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="启用 / 重试高德在线地图" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btn_planning_map_normal" style="@style/AskWay.TextButton"
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="普通地图" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btn_planning_map_satellite" style="@style/AskWay.TextButton"
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="卫星地图" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btn_planning_map_traffic" style="@style/AskWay.TextButton"
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="实时交通图层" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btn_planning_map_fit" style="@style/AskWay.TextButton"
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="查看完整路线" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp"
+                        android:text="按顺序出发" android:textSize="18sp" android:textStyle="bold" android:textColor="@color/ink_primary" />
                     <LinearLayout android:id="@+id/activities_container" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+                    <TextView android:id="@+id/tv_plan_blockers" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp" android:textColor="@color/warn" android:textSize="15sp" android:lineSpacingExtra="4dp"
+                        android:accessibilityLiveRegion="polite" android:visibility="gone" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btn_plan_notices" style="@style/AskWay.TextButton"
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                        android:text="展开出行提示" android:visibility="gone" />
                     <TextView android:id="@+id/tv_plan_warnings" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp" android:textColor="@color/ink_secondary" android:textSize="14sp" />
+                        android:layout_marginTop="8dp" android:textColor="@color/ink_secondary" android:textSize="14sp" android:lineSpacingExtra="4dp" android:visibility="gone" />
                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_undo" style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="match_parent" android:layout_height="wrap_content" android:text="撤销上次调整" android:visibility="gone" />
                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_save"
@@ -116,7 +140,7 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
-        android:background="@android:color/white" android:paddingHorizontal="12dp" android:paddingVertical="8dp" android:gravity="center_vertical">
+        android:background="@color/white" android:paddingHorizontal="12dp" android:paddingVertical="8dp" android:gravity="center_vertical">
         <com.google.android.material.textfield.TextInputLayout android:id="@+id/message_input_layout"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox" android:layout_width="0dp" android:layout_height="wrap_content"
             android:layout_weight="1" android:hint="说说你的旅行想法" app:boxCornerRadiusTopStart="16dp" app:boxCornerRadiusTopEnd="16dp"

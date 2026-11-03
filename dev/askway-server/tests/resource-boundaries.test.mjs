@@ -72,3 +72,11 @@ test('expensive operations reject overlaps and release their slot after success 
   await assert.rejects(()=>withOperationLimit('user-test',async()=>{throw new Error('expected');}),/expected/);
   assert.equal(await withOperationLimit('user-test',async()=>3),3);
 });
+test('geometry and signed itinerary endpoints forbid HTTP persistence even on auth errors',async()=>{
+  for(const [path,method] of [['/api/map/route','POST'],['/api/plan/generate','POST'],['/api/trips/latest','GET']]){
+    const response=await fetch(`http://127.0.0.1:${server.address().port}${path}`,{method,
+      ...(method==='POST' ? {headers:{'content-type':'application/json'},body:'{}'} : {})});
+    assert.equal(response.status,401);
+    assert.equal(response.headers.get('cache-control'),'no-store');
+  }
+});

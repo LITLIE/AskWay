@@ -8,31 +8,22 @@
  * 便于上层明确区分「真实高德结果」与「本地估算」，并在界面标注。
  */
 
-import type { Coord, TravelMode, TransitLine, RouteFare } from '../../shared/types.js';
+import type { Coord, TravelMode, RouteInstruction, RouteOption, RouteAlternative } from '../../shared/types.js';
 
 /** 结果来源：真实高德 / 本地估算。 */
 export type ResultSource = 'amap' | 'estimate';
-export interface MapRequestOptions { signal?: AbortSignal; deadlineMs?: number; tripDate?: string; departTime?: string; routePreference?: 'normal' | 'fast' | 'cheap' }
+export interface MapRequestOptions { signal?: AbortSignal; deadlineMs?: number; tripDate?: string; departTime?: string; routePreference?: 'normal' | 'fast' | 'cheap'; alternatives?: number }
 
 /** 单段路径的引导步骤。 */
-export interface RouteStep {
-  /** 引导文字。 */
-  instruction: string;
-  /** 道路名。 */
-  road: string;
-  /** 距离（米）。 */
-  distanceMeters: number;
-  /** 耗时（秒）。 */
-  durationSeconds: number;
-}
+export type RouteStep = RouteInstruction;
 
 /**
  * 路线耗时结果。
  * 约定（§5.4）：耗时统一以「秒」为整数单位；距离以「米」。
  */
-export interface RouteEstimate {
+export interface RouteEstimate extends RouteOption {
   /** Bounded alternatives for the same mode, consumed before joint journey constraints. */
-  alternatives?: RouteEstimate[];
+  alternatives?: RouteAlternative[];
   noMovement?: boolean;
   /** 耗时（秒）。 */
   seconds: number;
@@ -49,8 +40,6 @@ export interface RouteEstimate {
   /** 分步引导。 */
   steps?: RouteStep[];
   walkingMeters?: number;
-  fare?: RouteFare;
-  transitLines?: TransitLine[];
   queriedAt?: string;
 }
 

@@ -103,16 +103,21 @@ export function validate(activities: PlannedActivity[], pref: Preference, contex
     if (leg.walkingMeters !== undefined && !finite(leg.walkingMeters)) add('ROUTE_WALK_INVALID', `第 ${index + 1} 段接驳步行距离无效`, 'legs');
     if (leg.mode !== 'WALK' && leg.walkingMeters !== undefined && finite(leg.walkingMeters)) walkMeters += leg.walkingMeters;
     if (!leg.noMovement && leg.mode === 'BUS' && leg.walkingMeters === undefined) uncertain('TRANSIT_WALK_UNKNOWN', `第 ${index + 1} 段公交接驳步行距离未返回，步行合计尚不完整`, 'legs');
-    if (leg.fare && (!finite(leg.fare.amount) || !['PER_PERSON', 'PER_GROUP'].includes(leg.fare.scope) || !['amap', 'estimate'].includes(leg.fare.source))) {
+    const knownFare = typeof leg.fare?.amount === 'number';
+    if (leg.fare && ((knownFare ? !finite(leg.fare.amount!) : leg.fare.state !== 'UNKNOWN') ||
+      !['PER_PERSON', 'PER_GROUP'].includes(leg.fare.scope) || !['amap', 'estimate'].includes(leg.fare.source) ||
+      leg.mode === 'TAXI' && leg.fare.scope !== 'PER_GROUP')) {
       add('ROUTE_FARE_INVALID', `第 ${index + 1} 段交通票价数据无效`, 'feeInfo');
-    } else if (leg.fare && !(leg.mode === 'BUS' && leg.source === 'estimate')) {
-      const fare = leg.fare.amount * (leg.fare.scope === 'PER_PERSON' ? pref.partySize ?? 1 : 1);
+    } else if (leg.fare && knownFare && !(leg.mode === 'BUS' && leg.source === 'estimate')) {
+      const fare = leg.fare.amount! * (leg.fare.scope === 'PER_PERSON' ? pref.partySize ?? 1 : 1);
       if (leg.mode === 'BUS') busFee += fare;
       else otherTransportFee += fare;
       if (leg.fare.source === 'estimate') uncertain('TRANSIT_FARE_ESTIMATED', `第 ${index + 1} 段票价为估算，实际收费请向运营方核实`, 'feeInfo');
     } else if (!leg.noMovement && leg.mode === 'BUS' && leg.source === 'amap') {
       uncertain('TRANSIT_FARE_UNKNOWN', `第 ${index + 1} 段公交票价未返回，暂未计入费用，不代表免费`, 'feeInfo');
     }
+    if (!leg.noMovement && leg.mode === 'DRIVE') uncertain('DRIVE_COST_UNKNOWN', '驾车油费与停车费未知，暂未计入完整费用，不代表免费；请考虑停车', 'feeInfo');
+    if (!leg.noMovement && leg.mode === 'TAXI' && !knownFare) uncertain('TAXI_FARE_UNKNOWN', '本段打车费用未返回，按车计费金额待核实，暂未计入费用，不代表免费', 'feeInfo');
     if (!allowed.includes(leg.mode)) add('MODE_NOT_ALLOWED', `第 ${index + 1} 段使用了未允许的交通方式 ${leg.mode}`, 'allowedModes');
     const from = expectedPoints[index], to = expectedPoints[index + 1];
     if (leg.seq !== index + 1 || !from || !to || !samePoint(leg.from, from) || !samePoint(leg.to, to)) add('ROUTE_DISCONNECTED', `第 ${index + 1} 段起终点与活动链不一致`, 'legs');
@@ -121,6 +126,10 @@ export function validate(activities: PlannedActivity[], pref: Preference, contex
     if (!Number.isFinite(legDepart) || !Number.isFinite(legArrive) || legDepart !== depart || legArrive !== legDepart + Math.ceil(leg.seconds / 60) * 60000) add('ROUTE_TIME_INVALID', `第 ${index + 1} 段时间与前后行程不连续`, 'legs');
     if (legArrive >= dayEnd || legDepart < dayStart) add('SINGLE_DAY_EXCEEDED', '行程未能在上海时区的出行当日内完成', 'durationLimit');
     if (leg.source === 'estimate'&&!leg.noMovement) uncertain('ROUTE_ESTIMATED', `第 ${index + 1} 段为路线估算，非实时路况`, 'legs');
+    if (!leg.noMovement && leg.mode==='BUS' && leg.source==='amap' && leg.queryDepart &&
+      Date.parse(leg.queryDepart)!==Date.parse(leg.plannedDepart)) {
+      uncertain('TRANSIT_QUERY_TIME_CHANGED',`第 ${index + 1} 段公交计划出发时刻已变化；线路与耗时沿用前次查询，班次需重新核实，当前到达时间按该次耗时估算`,'legs');
+    }
     if (!leg.noMovement&&leg.mode === 'BUS' && leg.source === 'estimate') for (const point of [from, to]) {
       const fact = point?.attractionId ? facts.get(point.attractionId) : undefined;
       if (fact?.busReachable === false) add('BUS_UNREACHABLE', `「${fact.name}」没有可用巴士接驳`, 'allowedModes');

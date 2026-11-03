@@ -54,6 +54,8 @@ export const TRAVEL_MODE_LABELS: Record<TravelMode, string> = {
   WALK: '步行',
   BIKE: '骑行',
   BUS: '公共交通',
+  DRIVE: '驾车',
+  TAXI: '打车',
 };
 
 /** 数据来源 → 中文。 */

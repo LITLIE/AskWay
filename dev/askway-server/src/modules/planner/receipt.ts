@@ -3,6 +3,7 @@ import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
 import { appConfig } from '../../config.js';
 import type { Itinerary, Preference } from '../../shared/types.js';
+import { TRAVEL_MODES } from '../../shared/types.js';
 import { AppError, ErrorCode } from '../../shared/errors.js';
 import { getConfirmedPreference, TRACKED_FIELDS } from '../condition/service.js';
 import { z } from 'zod';
@@ -20,7 +21,7 @@ export function receiptPreference(userId:string):Preference {
   }
 }
 const metric=z.number().finite().nonnegative();
-const mode=z.enum(['WALK','BIKE','BUS']);
+const mode=z.enum(TRAVEL_MODES);
 const point=z.object({name:z.string(),attractionId:z.string().optional(),coord:z.object({lat:z.number().min(-90).max(90),lng:z.number().min(-180).max(180)})});
 const planSchema=z.object({status:z.enum(['OK','TIMEOUT_WITH_CANDIDATE']),routeComplete:z.literal(true),origin:point,destination:point,
   activities:z.array(z.object({seq:z.number().int().positive(),attractionId:z.string(),legMode:mode,stayDurationMin:metric,legRouteTime:metric,legMeters:metric}).passthrough()).min(1).max(100),

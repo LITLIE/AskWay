@@ -1,0 +1,158 @@
+{
+  "startedAt": "2026-10-31T20:21:04.103Z",
+  "browser": "real headless Chromium",
+  "providerConfigured": true,
+  "webSdkConfigured": true,
+  "securityCodeConfigured": true,
+  "businessDatabaseWritten": false,
+  "businessAccountCreated": false,
+  "providerPayloadsPersisted": false,
+  "rawInstructionsPersisted": false,
+  "geometryPersisted": false,
+  "credentialsPersisted": false,
+  "receiptsPersisted": false,
+  "realDeviceVerified": false,
+  "a2": [
+    {
+      "mode": "WALK",
+      "legSeq": 2,
+      "source": "actual same-run AMap WS response",
+      "rawStepCount": 6,
+      "parsedStepCount": 6,
+      "apiStepCount": 6,
+      "uiStepCount": 6,
+      "routeIdMatchedInMemory": true,
+      "rawFieldsExist": true,
+      "rawToParsedEqual": true,
+      "rawToApiEqual": true,
+      "apiToUiEqual": true,
+      "passed": true,
+      "map": {
+        "sdkLoaded": true,
+        "sdkRendered": true,
+        "fallbackCanvas": false,
+        "solidCount": 26,
+        "dashedCount": 10,
+        "canvasPendingLabelCount": 0,
+        "fallbackTimeout": false,
+        "fallbackAuthentication": false,
+        "pendingLabelPresent": true
+      }
+    }
+  ],
+  "degradation": [],
+  "actions": [
+    "REGISTER_REAL_UI_DISPOSABLE_ACCOUNT",
+    "SET_SEVEN_OWNED_CATALOG_CONDITIONS_REAL_API",
+    "WALK_SELECT_SINGLE_MODE_AND_CONFIRM_UI",
+    "WALK_OPEN_REAL_STEPS"
+  ],
+  "screenshots": [
+    "a2-walk-steps.png",
+    "failure.png"
+  ],
+  "http": [
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "BIKE",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "BIKE",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "BIKE",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    }
+  ],
+  "pageErrorCount": 0,
+  "databaseIsolationAsserted": true,
+  "ownedCatalogAttractionCount": 7,
+  "error": {
+    "name": "TimeoutError"
+  },
+  "failedPhase": "BIKE",
+  "temporaryProfileAndDatabaseRemoved": true,
+  "maximumObservedWsConcurrency": 3,
+  "finishedAt": "2026-10-31T20:21:31.738Z",
+  "passed": false,
+  "exitCode": 1
+}

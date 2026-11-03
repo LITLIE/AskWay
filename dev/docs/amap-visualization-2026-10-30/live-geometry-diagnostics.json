@@ -1,0 +1,86 @@
+{
+  "checkedAt": "2026-10-30T13:09:27.587Z",
+  "rawProviderDataWritten": false,
+  "diagnostics": [
+    {
+      "endpoint": "/v3/direction/walking",
+      "pieces": 11,
+      "absent": 0,
+      "invalid": 0,
+      "onePoint": 0,
+      "totalPoints": 143,
+      "gapCount": 7,
+      "maxGapMeters": 0.99,
+      "gapMeters": [
+        0.69,
+        0.44,
+        0.99,
+        0.69,
+        0.41,
+        0.41,
+        0.51
+      ]
+    },
+    {
+      "mode": "WALK",
+      "source": "amap",
+      "geometryAvailable": false
+    },
+    {
+      "endpoint": "/v4/direction/bicycling",
+      "pieces": 15,
+      "absent": 0,
+      "invalid": 0,
+      "onePoint": 0,
+      "totalPoints": 163,
+      "gapCount": 12,
+      "maxGapMeters": 0.69,
+      "gapMeters": [
+        0.69,
+        0.44,
+        0.51,
+        0.41,
+        0.51,
+        0.68,
+        0.6,
+        0.41,
+        0.41,
+        0.41,
+        0.41,
+        0.51
+      ]
+    },
+    {
+      "mode": "BIKE",
+      "source": "amap",
+      "geometryAvailable": false
+    },
+    {
+      "endpoint": "/v5/direction/transit/integrated",
+      "segmentFields": [
+        "walking",
+        "bus"
+      ],
+      "pieces": 10,
+      "absent": 0,
+      "invalid": 0,
+      "onePoint": 0,
+      "totalPoints": 145,
+      "gapCount": 6,
+      "maxGapMeters": 0.91,
+      "gapMeters": [
+        0.91,
+        0.67,
+        0.67,
+        0.54,
+        0.82,
+        0.82
+      ]
+    },
+    {
+      "mode": "BUS",
+      "source": "amap",
+      "geometryAvailable": false
+    }
+  ]
+}

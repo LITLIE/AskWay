@@ -4,6 +4,7 @@
 
 import { z } from 'zod';
 import { AppError, ErrorCode } from './errors.js';
+import { TRAVEL_MODES } from './types.js';
 
 /** 通用分页查询参数。 */
 export const paginationSchema = z.object({
@@ -25,7 +26,7 @@ export const loginSchema = z.object({
 });
 
 /** 交通方式枚举。 */
-const travelModeSchema = z.enum(['WALK', 'BIKE', 'BUS']);
+const travelModeSchema = z.enum(TRAVEL_MODES);
 /** 预算口径枚举。 */
 const budgetScopeSchema = z.enum(['PER_PERSON', 'PER_GROUP']);
 
@@ -49,7 +50,7 @@ export const conditionPatchSchema = z.object({
   mustVisit: z.array(z.string().trim().min(1).max(128)).max(100).optional(),
   avoidVisit: z.array(z.string().trim().min(1).max(128)).max(100).optional(),
   petNeed: z.boolean().optional(),
-  allowedModes: z.array(travelModeSchema).min(1).max(3).transform((modes) => [...new Set(modes)]).optional(),
+  allowedModes: z.array(travelModeSchema).min(1).max(TRAVEL_MODES.length).transform((modes) => [...new Set(modes)]).optional(),
 });
 
 /** 单次按字段合并（供 dialog 使用）。 */
@@ -63,6 +64,10 @@ export const mapRouteSchema = z.object({
   from: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }),
   to: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }),
   mode: travelModeSchema.default('WALK'),
+  strategy: z.enum(['normal','fast','cheap']).default('normal'),
+  alternatives: z.number().int().min(1).max(3).default(3),
+  tripDate: calendarDateSchema.optional(),
+  departTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/).optional(),
 });
 
 /** 地理编码探测请求体。 */
@@ -103,9 +108,13 @@ export const recomputeSchema = z.object({
   baseActivities: z.array(activitySelectionSchema).min(1).max(100).optional(),
   basePreference: preferenceGuardSchema.optional(),
   destinationLegMode: travelModeSchema.optional(),
+  routeSelection: z.object({legSeq:z.number().int().positive().max(101),routeId:z.string().trim().min(1).max(256)}).optional(),
+  routeSelections: z.array(z.object({legSeq:z.number().int().positive().max(101),routeId:z.string().trim().min(1).max(256)})).min(1).max(101)
+    .refine(rows=>new Set(rows.map(row=>row.legSeq)).size===rows.length,'不能重复选择同一段').optional(),
+  routeRefresh: z.object({legSeq:z.number().int().positive().max(101)}).optional(),
 }).refine(body => !body.baseActivities || !!body.basePreference, {
   message: '局部修改必须携带显示行程对应的条件快照', path: ['basePreference'],
-});
+}).refine(body=>[body.routeSelection,body.routeRefresh,body.routeSelections].filter(Boolean).length<=1,{message:'方案切换、批量补拉采用与路线补查不能同时提交',path:['routeSelection']});
 
 export const undoRecomputeSchema = z.object({
   undoToken: z.string().max(900 * 1024),

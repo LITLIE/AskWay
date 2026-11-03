@@ -32,6 +32,9 @@ import { order, rebuildJourney, resolveRoutePoint } from './order.js';
 import { validate } from '../validator/service.js';
 import { SolveDeadlineError } from './deadline.js';
 import { canonicalJson, conditionKey, planChanges, planKey, readTicket, receiptFor, receiptPreference, signTicket } from './receipt.js';
+import { findRouteQuote, queryRouteWithBudget } from '../map/route-query.js';
+import { selectJourneyRoutes } from './route-selection.js';
+import type { RouteSelection } from '../../shared/types.js';
 
 /** 求解超时阈值（毫秒）。 */
 const SOLVE_TIMEOUT_MS = 5000;
@@ -42,6 +45,9 @@ export interface RecomputeInput {
   addMust?: string[]; addAvoid?: string[]; removeAvoid?: string[]; removeMust?: string[];
   replace?: { fromAttractionId: string; toAttractionId: string };
   baseActivities?: ActivitySelection[]; basePreference?: unknown; destinationLegMode?: TravelMode;
+  routeSelection?: RouteSelection;
+  routeSelections?: RouteSelection[];
+  routeRefresh?: {legSeq:number};
 }
 export interface RecomputeResult {
   before: Itinerary; after: Itinerary; changes: string[];
@@ -298,7 +304,37 @@ export async function recomputeItinerary(
   }
   // Generate before committing so a provider failure leaves the user's previous state intact.
   let after: Itinerary;
-  {
+  if (overrides.routeSelection || overrides.routeRefresh || overrides.routeSelections) {
+    if (overrides.replace || normalized.addMust.length || normalized.addAvoid.length || normalized.removeMust.length || normalized.removeAvoid.length) {
+      throw new AppError(ErrorCode.VALIDATION_FAILED,'单段路线比较不能同时修改景点选择');
+    }
+    const selections=overrides.routeSelections ?? [overrides.routeSelection ?? overrides.routeRefresh!];
+    const choices=[];
+    for(const selection of selections){
+    const legSeq=selection.legSeq;
+    const leg=before.legs?.[legSeq-1];
+    if (!leg || leg.seq!==legSeq || leg.noMovement) throw new AppError(ErrorCode.VALIDATION_FAILED,'当前路段无需查询或不存在');
+    const localTime=new Date(Date.parse(leg.plannedDepart)+8*3600000).toISOString();
+    const calendar={tripDate:localTime.slice(0,10),departTime:localTime.slice(11,16)};
+    let option;
+    if ('routeId' in selection && typeof selection.routeId==='string') {
+      const cached=findRouteQuote(userId,leg.from.coord,leg.to.coord,leg.mode,selection.routeId,Date.now(),calendar);
+      const signed=leg.alternatives?.find(choice=>choice.routeId===selection.routeId);
+      option=overrides.routeSelections ? cached ?? signed : signed ?? cached;
+      if (!option) throw new AppError(ErrorCode.VERSION_CONFLICT,'路线查询结果已过期或不属于当前路段，请重新查询');
+      if(overrides.routeSelections && leg.userSelected && option.routeId!==leg.routeId){
+        throw new AppError(ErrorCode.VERSION_CONFLICT,'补查未返回当前人工选择的方案；当前路线已保留，请先比较其他候选再采用');
+      }
+    } else {
+      option=await queryRouteWithBudget(userId,mapProvider,leg.from.coord,leg.to.coord,leg.mode,
+        {alternatives:3,routePreference:'normal',...calendar});
+      if (option.source!=='amap') throw new AppError(ErrorCode.NO_FEASIBLE_PLAN,`路线待查询（${option.degradationReason ?? 'NO_RESULT'}），原方案已保留`);
+    }
+    choices.push({legSeq,option});
+    }
+    after=selectJourneyRoutes(nextPref,before,choices,listAttractions());
+    if(overrides.routeSelection){const leg=after.legs?.find(item=>item.seq===overrides.routeSelection!.legSeq);if(leg)leg.userSelected=true;}
+  } else {
     const selected = selectionOf(before).map(row => replacement && row.attractionId === replacement.from ? { ...row, attractionId: replacement.to } : row)
       .filter(row => !nextAvoid.includes(row.attractionId));
     for (const attractionId of normalized.addMust) {

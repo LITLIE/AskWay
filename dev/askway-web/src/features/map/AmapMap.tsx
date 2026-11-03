@@ -1,13 +1,16 @@
 import { useEffect, useRef } from 'react';
-import { Box, Chip, Stack, Typography } from '@mui/material';
-import type { MapPoint } from './types';
-import { pointLabel } from './types';
+import { Box } from '@mui/material';
+import type { HoveredRouteStep, MapPoint, MapRouteLine } from './types';
+import { isHighlightedRouteLine, pointLabel, ROUTE_MODE_COLORS, routeLines } from './types';
+import RouteLegend from './RouteLegend';
 
 interface AmapMapProps {
   points: MapPoint[];
   height?: number;
   selectedId?: string | null;
   onSelect?: (id: string) => void;
+  hoveredStep?: HoveredRouteStep | null;
+  onStepHover?: (step: HoveredRouteStep | null) => void;
   /** 加载/渲染失败时回调（用于自动降级）。 */
   onFail: (reason: string) => void;
 }
@@ -30,14 +33,19 @@ const LOAD_TIMEOUT_MS = 9000;
  *   - 加载失败（含 INVALID_USER_SCODE 等）→ onFail → 上层自动降级 CanvasMap
  *   - 仅有道路几何的段用实线，其余为顺序示意虚线
  */
-export default function AmapMap({ points, height = 380, onFail, selectedId, onSelect }: AmapMapProps) {
+export default function AmapMap({ points, height = 380, onFail, selectedId, onSelect, hoveredStep, onStepHover }: AmapMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<unknown | null>(null);
   const markerContents = useRef<{ id: string; content: HTMLDivElement }[]>([]);
   const selection = useRef(selectedId);
   const selectHandler = useRef(onSelect);
+  const routeOverlays = useRef<{ line: MapRouteLine; overlay: { setOptions?: (options: {strokeWeight: number}) => void } }[]>([]);
+  const hovered = useRef(hoveredStep);
+  const stepHoverHandler = useRef(onStepHover);
   selection.current = selectedId;
   selectHandler.current = onSelect;
+  hovered.current = hoveredStep;
+  stepHoverHandler.current = onStepHover;
 
   useEffect(() => {
     let cancelled = false;
@@ -91,6 +99,7 @@ export default function AmapMap({ points, height = 380, onFail, selectedId, onSe
         mapRef.current = map;
         ownedMap = map;
         markerContents.current = [];
+        routeOverlays.current = [];
 
         const overlays: any[] = [];
 
@@ -118,19 +127,27 @@ export default function AmapMap({ points, height = 380, onFail, selectedId, onSe
         for (let i = 1; i < points.length; i++) {
           const a = points[i - 1]!;
           const b = points[i]!;
-          const hasRoad = Boolean(b.path && b.path.length > 1);
-          overlays.push(
-            new AMap.Polyline({
-              path: hasRoad ? b.path!.map((coord) => [coord.lng, coord.lat]) : [
-                [a.lng, a.lat],
-                [b.lng, b.lat],
-              ],
-              strokeColor: hasRoad ? '#0b6e99' : b.estimated ? '#a86800' : '#78909c',
-              strokeWeight: hasRoad ? 5 : 3,
-              strokeStyle: hasRoad ? 'solid' : 'dashed',
+          for (const line of routeLines(a, b)) {
+            const overlay = new AMap.Polyline({
+              path: line.points.map(coord => [coord.lng,coord.lat]),
+              strokeColor: line.dashed ? '#a86800' : line.mode ? ROUTE_MODE_COLORS[line.mode] : '#0b6e99',
+              strokeWeight: isHighlightedRouteLine(line, hovered.current) ? 9 : line.dashed ? 3 : 5,
+              strokeStyle: line.dashed ? 'dashed' : 'solid',
               lineJoin: 'round',
-            })
-          );
+            });
+            routeOverlays.current.push({ line, overlay });
+            if (!line.dashed && line.legSeq != null && line.stepIndexes.length) {
+              overlay.on?.('mouseover', () => stepHoverHandler.current?.({legSeq: line.legSeq!, stepIndex: line.stepIndexes[0]!}));
+              overlay.on?.('mouseout', () => stepHoverHandler.current?.(null));
+            }
+            overlays.push(overlay);
+            if (line.dashed) {
+              const content = document.createElement('div');
+              content.textContent = '路线待查询';
+              content.style.cssText = 'padding:2px 5px;background:#fff5e3;border:1px solid #a86800;color:#835000;font:11px sans-serif;white-space:nowrap;';
+              overlays.push(new AMap.Marker({position: [line.points[0]!.lng,line.points[0]!.lat], content, offset: new AMap.Pixel(4,4)}));
+            }
+          }
         }
 
         if (overlays.length > 0) {
@@ -154,6 +171,7 @@ export default function AmapMap({ points, height = 380, onFail, selectedId, onSe
       if (mapRef.current === ownedMap) {
         mapRef.current = null;
         markerContents.current = [];
+        routeOverlays.current = [];
       }
     };
   }, [points, height, onFail]);
@@ -164,6 +182,10 @@ export default function AmapMap({ points, height = 380, onFail, selectedId, onSe
     }
   }, [selectedId]);
 
+  useEffect(() => {
+    for (const {line, overlay} of routeOverlays.current) overlay.setOptions?.({strokeWeight: isHighlightedRouteLine(line, hoveredStep) ? 9 : line.dashed ? 3 : 5});
+  }, [hoveredStep]);
+
   return (
     <Box>
       <Box
@@ -171,13 +193,7 @@ export default function AmapMap({ points, height = 380, onFail, selectedId, onSe
         aria-label={`行程地图：${points.map((point) => point.name).join('，')}`}
         sx={{ width: '100%', height, borderRadius: 2, overflow: 'hidden', border: '1px solid #dbe4ea', position: 'relative' }}
       />
-      <Stack direction="row" sx={{ mt: 1, alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
-        {points.some((p) => p.path && p.path.length > 1) && <Chip size="small" label="道路几何（实线）" sx={{ bgcolor: '#0b6e99', color: '#fff' }} />}
-        <Chip size="small" variant="outlined" label="顺序示意（虚线）" />
-        <Typography variant="caption" color="text.secondary">
-          起 / 终为出发与到达位置；虚线不能作为走法，请使用时间轴中的本段导航。
-        </Typography>
-      </Stack>
+      <RouteLegend points={points} />
     </Box>
   );
 }

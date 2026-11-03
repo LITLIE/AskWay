@@ -9,7 +9,16 @@
 export type FieldState = 'MISSING' | 'PENDING' | 'CONFIRMED' | 'CONFLICT';
 export type PrefStatus = 'DRAFT' | 'CONFIRMED';
 export type TripStatus = 'DRAFT' | 'CONFIRMED' | 'READ';
-export type TravelMode = 'WALK' | 'BIKE' | 'BUS';
+export const TRAVEL_MODES = ['WALK', 'BIKE', 'BUS', 'DRIVE', 'TAXI'] as const;
+export type TravelMode = (typeof TRAVEL_MODES)[number];
+export const DEFAULT_TRAVEL_MODES: TravelMode[] = ['WALK', 'BIKE', 'BUS'];
+export const TRAVEL_MODE_DETAILS: Record<TravelMode, { label: string; scenario: string }> = {
+  WALK: { label: '步行', scenario: '适合短距离游览，请留意步行上限' },
+  BIKE: { label: '骑行', scenario: '适合中短距离，需核实车辆和骑行条件' },
+  BUS: { label: '巴士', scenario: '适合公共交通出行，需留意班次与接驳步行' },
+  DRIVE: { label: '驾车', scenario: '适合自驾，需考虑停车；油费与停车费待核实' },
+  TAXI: { label: '打车', scenario: '适合按车出行，费用按车计；需考虑人数与行李' },
+};
 export type BudgetScope = 'PER_PERSON' | 'PER_GROUP';
 export type CoordSystem = 'GCJ02';
 export type VerifyStatus = 'UNVERIFIED' | 'VERIFIED';
@@ -36,23 +45,52 @@ export interface RoutePoint {
   attractionId?: string;
 }
 
-export interface TripLeg {
-  seq: number;
-  from: RoutePoint;
-  to: RoutePoint;
+export type GeometryQuality = 'FULL' | 'PARTIAL' | 'NONE';
+export type GeometryGapReason = 'MISSING_POLYLINE' | 'INVALID_COORDINATE' | 'DISCONNECTED_STEPS' | 'INSUFFICIENT_POINTS' | 'UNSUPPORTED_COMPONENT';
+export type RouteDegradationReason = 'UNCONFIGURED' | 'TIMEOUT' | 'NO_RESULT' | 'GEOMETRY_GAP' | 'PARSE_FAILED' | 'NETWORK_ERROR' | 'INVALID_KEY' | 'OFFLINE_GEOMETRY';
+export type Maneuver = 'STRAIGHT' | 'LEFT' | 'RIGHT' | 'KEEP_LEFT' | 'KEEP_RIGHT' | 'UTURN' | 'MERGE' | 'ENTER_MAIN_ROAD' | 'ENTER_SIDE_ROAD' | 'ROUNDABOUT' | 'ARRIVE' | 'UNKNOWN';
+export interface RouteGeometrySegment { points: Coord[]; stepIndexes: number[] }
+export interface RouteGeometryGap { from: Coord; to: Coord; reason: GeometryGapReason; stepIndex?: number }
+export interface RouteInstruction {
+  instruction: string; road: string; roadName?: string; maneuver?: Maneuver;
+  distanceMeters: number; durationSeconds: number;
+}
+export interface TransitLine { name: string; departureStop: string; arrivalStop: string; viaStops: number }
+export interface RouteFare { amount?: number; state?: InfoState; scope: BudgetScope; source: ResultSource }
+export interface RouteOption {
+  routeId?: string;
+  label?: string;
+  roadSummary?: string;
   mode: TravelMode;
   seconds: number;
   meters: number;
   source: ResultSource;
+  geometryQuality?: GeometryQuality;
+  geometrySegments?: RouteGeometrySegment[];
+  gaps?: RouteGeometryGap[];
+  degradationReason?: RouteDegradationReason;
+  polyline?: string;
+  walkingMeters?: number;
+  fare?: RouteFare;
+  steps?: RouteInstruction[];
+  transitLines?: TransitLine[];
+  queriedAt?: string;
+  /** UTC request departure for BUS queries; server metadata, separate from provider fields. */
+  queryDepart?: string;
+  noMovement?: boolean;
+}
+export interface RouteAlternative extends RouteOption { routeId: string; label: string }
+export interface RouteSelection { legSeq: number; routeId: string }
+export interface TripLeg extends RouteOption {
+  /** Explicitly chosen by the traveler; unmatched recommendations cannot replace it automatically. */
+  userSelected?: boolean;
+  seq: number;
+  from: RoutePoint;
+  to: RoutePoint;
   plannedDepart: string;
   plannedArrive: string;
-  polyline?: string;
   warnings?: string[];
-  walkingMeters?: number;
-  fare?: { amount: number; scope: BudgetScope; source: ResultSource };
-  steps?: { instruction: string; road: string; distanceMeters: number; durationSeconds: number }[];
-  transitLines?: { name: string; departureStop: string; arrivalStop: string; viaStops: number }[];
-  queriedAt?: string;
+  alternatives?: RouteAlternative[];
 }
 
 export interface JourneyView {

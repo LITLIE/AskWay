@@ -84,6 +84,68 @@ function createHarness() {
 }
 
 const cases = [
+  ['a manual adoption keeps its undo token when other legs finish supplementation and undo stays restored',async()=>{
+    const h=createHarness();await h.login();await h.render().generate();const originalPref=h.render().condition.preference;
+    const manualPlan={...h.plan,legs:h.plan.legs.map(leg=>leg.seq===2?{...leg,routeId:'manual-scheme-2',userSelected:true,seconds:600}:leg)};
+    h.api.recomputeItinerary=async()=>({before:h.plan,after:manualPlan,changes:['手动采用方案2'],beforePreference:originalPref,afterPreference:originalPref,proposalToken:'manual-proposal'});
+    let adoptionCount=0;const adopt=h.api.adoptAdjustment;h.api.adoptAdjustment=async token=>({...await adopt(token),undoToken:++adoptionCount===1?'manual-undo':'auto-undo',planReceipt:adoptionCount===1?'manual-receipt':'auto-receipt'});
+    await h.render().recompute({routeSelection:{legSeq:2,routeId:'manual-scheme-2'}});await h.render().adoptAdjustment();const displayed=h.render().itinerary;
+    let comparisons=0;h.api.recomputeItinerary=async()=>{comparisons++;return{before:displayed,after:{...displayed,legs:displayed.legs.map(leg=>({...leg,seconds:leg.seconds+60}))},changes:['其他段补拉'],beforePreference:originalPref,afterPreference:originalPref,proposalToken:'auto-proposal'};};
+    assert.equal(await h.render().applyRouteRepairs([{legSeq:1,routeId:'other-leg-quote'}]),false);assert.equal(comparisons,0);assert.equal(adoptionCount,1);assert.equal(h.render().itinerary,displayed);
+    h.api.undoRecompute=async payload=>{assert.equal(payload.undoToken,'manual-undo');assert.equal(payload.basePlanReceipt,'manual-receipt');return{before:displayed,after:h.plan,beforePreference:originalPref,afterPreference:originalPref,changes:['撤销方案2'],planReceipt:'restored-before-manual'};};
+    assert.equal(await h.render().undoRecompute(),true);assert.equal(h.render().itinerary.legs[1].seconds,360);assert.equal(h.render().itinerary.planReceipt,'restored-before-manual');
+    assert.equal(await h.render().applyRouteRepairs([{legSeq:1,routeId:'other-leg-quote'}]),false);assert.equal(comparisons,0);assert.equal(adoptionCount,1);
+  }],
+  ['automatic batch filtering protects manual route identity and still adopts other legs',async()=>{
+    const h=createHarness();await h.login();h.plan.legs[0]={...h.plan.legs[0],userSelected:true,routeId:'manual-scheme-2'};await h.render().generate();let submitted;
+    const recompute=h.api.recomputeItinerary;h.api.recomputeItinerary=async payload=>{submitted=payload;return recompute(payload);};
+    assert.equal(await h.render().applyRouteRepairs([{legSeq:1,routeId:'new-recommendation'},{legSeq:2,routeId:'unlocked-quote'}]),true);
+    assert.equal(JSON.stringify(submitted.routeSelections),'[{"legSeq":2,"routeId":"unlocked-quote"}]');
+    assert.equal(h.render().itinerary.legs[0].routeId,'manual-scheme-2');assert.equal(h.render().itinerary.legs[0].userSelected,true);
+  }],
+  ['late automatic comparison after logout cannot adopt or restore the old account plan',async()=>{
+    const h=createHarness();await h.login();await h.render().generate();const response=deferred();let adopted=0;
+    h.api.recomputeItinerary=()=>response.promise;h.api.adoptAdjustment=async()=>{adopted++;};
+    const applying=h.render().applyRouteRepairs([{legSeq:2,routeId:'quote'}]);h.render().logout();
+    response.resolve({before:h.plan,after:h.plan,afterPreference:{status:'CONFIRMED'},proposalToken:'old-proposal'});await applying;
+    assert.equal(adopted,0);assert.equal(h.render().itinerary,null);assert.equal(h.render().routeRepairSessionKey,null);
+  }],
+  ['a manual request started during automatic comparison retains control of its preview',async()=>{
+    const h=createHarness();await h.login();await h.render().generate();const auto=deferred(),manual=deferred();let count=0,adopted=0;
+    h.api.recomputeItinerary=()=>++count===1?auto.promise:manual.promise;h.api.adoptAdjustment=async()=>{adopted++;};
+    const applying=h.render().applyRouteRepairs([{legSeq:2,routeId:'quote'}]);const comparing=h.render().recompute({addAvoid:['spot-1']});
+    const pref=h.render().condition.preference;auto.resolve({before:h.plan,after:h.plan,changes:[],beforePreference:pref,afterPreference:pref,proposalToken:'auto-proposal'});await applying;
+    manual.resolve({before:h.plan,after:h.plan,changes:[],beforePreference:pref,afterPreference:pref,proposalToken:'manual-proposal'});await comparing;
+    assert.equal(adopted,0);assert.equal(h.render().adjustmentPreview.proposalToken,'manual-proposal');
+  }],
+  ['successful geometry quotes are adopted as one server batch while retaining the repair session',async()=>{
+    const h=createHarness();await h.login();await h.render().generate();const session=h.render().routeRepairSessionKey,original=h.render().itinerary;let submitted;
+    h.api.recomputeItinerary=async payload=>{submitted=payload;return{before:original,after:{...original,legs:original.legs.map(leg=>({...leg,seconds:leg.seconds+60,geometryQuality:'FULL'})),summary:{totalMinutes:27},validation:{passed:true}},changes:['补拉路线已更新'],beforePreference:h.render().condition.preference,afterPreference:h.render().condition.preference,proposalToken:'repair-proposal'};};
+    const success=await h.render().applyRouteRepairs([{legSeq:2,routeId:'actual-quote'}]);assert.equal(success,true);
+    assert.equal(JSON.stringify(submitted),'{"routeSelections":[{"legSeq":2,"routeId":"actual-quote"}],"basePlanReceipt":"signed-plan-1"}');
+    assert.equal(h.render().itinerary.legs[1].seconds,420);assert.equal(h.render().itinerary.summary.totalMinutes,27);assert.equal(h.render().routeRepairSessionKey,session);assert.equal(h.render().canUndo,true);
+    assert.equal(await h.render().applyRouteRepairs([{legSeq:2,routeId:'actual-quote'}]),false);
+  }],
+  ['automatic repair does not displace a manual comparison preview',async()=>{
+    const h=createHarness();await h.login();await h.render().generate();await h.render().recompute({addAvoid:['spot-1']});const preview=h.render().adjustmentPreview;let calls=0;
+    h.api.recomputeItinerary=async()=>{calls++;};assert.equal(await h.render().applyRouteRepairs([{legSeq:2,routeId:'quote'}]),false);assert.equal(calls,0);assert.equal(h.render().adjustmentPreview,preview);
+  }],
+  ['failed independent validation preserves the original signed plan without adoption',async()=>{
+    const h=createHarness();await h.login();await h.render().generate();let adopted=0;
+    h.api.recomputeItinerary=async()=>{throw new h.client.ApiError(3001,'补拉路线超出确认时间');};h.api.adoptAdjustment=async()=>{adopted++;};
+    assert.equal(await h.render().applyRouteRepairs([{legSeq:2,routeId:'quote'}]),false);assert.equal(adopted,0);assert.equal(h.render().itinerary,h.plan);assert.match(h.render().workflowError,/超出确认时间/);
+  }],
+  ['lost automatic adoption keeps the same proposal for the existing retry action',async()=>{
+    const h=createHarness();await h.login();await h.render().generate();const session=h.render().routeRepairSessionKey,adopt=h.api.adoptAdjustment;let accepted;
+    h.api.adoptAdjustment=async token=>{accepted=await adopt(token);throw new Error('response lost');};
+    assert.equal(await h.render().applyRouteRepairs([{legSeq:2,routeId:'quote'}]),false);assert.equal(h.render().adoptionUncertain,true);const preview=h.render().adjustmentPreview;assert.ok(preview.proposalToken);
+    h.api.adoptAdjustment=async token=>{assert.equal(token,preview.proposalToken);return accepted;};assert.equal(await h.render().adoptAdjustment(),true);assert.equal(h.render().routeRepairSessionKey,session);
+  }],
+  ['undoing automatic supplementation cannot immediately reapply it or spend another attempt',async()=>{
+    const h=createHarness();await h.login();await h.render().generate();const originalPref=h.render().condition.preference;await h.render().applyRouteRepairs([{legSeq:2,routeId:'quote'}]);const session=h.render().routeRepairSessionKey;
+    h.api.undoRecompute=async()=>({after:h.plan,afterPreference:originalPref,changes:['撤销补拉'],planReceipt:'restored-receipt'});await h.render().undoRecompute();assert.equal(h.render().routeRepairSessionKey,session);
+    let calls=0;h.api.recomputeItinerary=async()=>{calls++;};assert.equal(await h.render().applyRouteRepairs([{legSeq:2,routeId:'quote'}]),false);assert.equal(calls,0);
+  }],
   ['preview cancellation retains saved receipt, condition, and active plan', async () => {
     const h = createHarness(); await h.login(); await h.render().generate(); await h.render().persistTrip();
     const original = h.render().condition, receipt = h.render().savedReceipt;

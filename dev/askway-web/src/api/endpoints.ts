@@ -18,6 +18,11 @@ import type {
   TripDetail,
   TripVersion,
   User,
+  Coord,
+  RouteOption,
+  RouteAlternative,
+  RouteSelection,
+  TravelMode,
 } from './types';
 
 // ============ 认证 ============
@@ -58,6 +63,10 @@ export interface MapStatus {
 
 export function getMapStatus(): Promise<MapStatus> {
   return api.get<MapStatus>('/api/map/status');
+}
+
+export function queryRouteGeometry(payload: {from:Coord;to:Coord;mode:TravelMode;strategy?:'normal'|'fast'|'cheap';alternatives?:1|2|3;tripDate?:string;departTime?:string},options?:{signal?:AbortSignal}): Promise<RouteOption & {alternatives?:RouteAlternative[]}> {
+  return api.post('/api/map/route',payload,options);
 }
 
 // ============ 内容 ============
@@ -111,6 +120,9 @@ export interface RecomputeOverrides {
   removeAvoid?: string[];
   removeMust?: string[];
   replace?: { fromAttractionId: string; toAttractionId: string };
+  routeSelection?: RouteSelection;
+  routeSelections?: RouteSelection[];
+  routeRefresh?: { legSeq: number };
 }
 
 export function recomputeItinerary(overrides: RecomputeOverrides & { basePlanReceipt: string }): Promise<RecomputeResult> {

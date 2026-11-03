@@ -32,6 +32,7 @@ import type {
   TripDetail,
   TripVersion,
   User,
+  RouteSelection,
 } from '../api/types';
 
 /** 连接状态。 */
@@ -62,6 +63,10 @@ interface AppContextValue {
   messages: ChatMessage[];
   // —— 规划 ——
   itinerary: Itinerary | null;
+  /** Memory-only query attempt scope; automatic adoption preserves it across receipt changes. */
+  routeRepairSessionKey: string | null;
+  /** Derived from undo provenance and the existing one-attempt fence; no new workflow state. */
+  routeRepairRequiresReview: boolean;
   lastChanges: string[] | null;
   previousPlan: Itinerary | null;
   canUndo: boolean;
@@ -102,6 +107,7 @@ interface AppContextValue {
   generate: () => Promise<void>;
   recompute: (overrides: apiEndpoints.RecomputeOverrides) => Promise<boolean>;
   adoptAdjustment: () => Promise<boolean>;
+  applyRouteRepairs: (selections: RouteSelection[]) => Promise<boolean>;
   discardAdjustment: () => void;
   reconcileAdjustment: () => Promise<void>;
   retryAdjustment: () => Promise<boolean>;
@@ -166,6 +172,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [versionsError, setVersionsError] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [itinerary, setItinerary] = useState<Itinerary | null>(null);
+  const [routeRepairSessionKey,setRouteRepairSessionKey] = useState<string | null>(null);
   const [lastChanges, setLastChanges] = useState<string[] | null>(null);
   const [previousPlan, setPreviousPlan] = useState<Itinerary | null>(null);
   const [undoToken, setUndoToken] = useState<string | null>(null);
@@ -201,9 +208,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const currentCondition = useRef<ConditionView | null>(null);
   const planConditionKey = useRef<string | null>(null);
   const adjustmentRequest = useRef<apiEndpoints.RecomputeOverrides | null>(null);
+  const attemptedRepairBatches = useRef<Set<string>>(new Set());
+  const autoRepairProposal = useRef<string | null>(null);
+  const autoRepairUndo = useRef<string | null>(null);
   const saveExpectedVersion = useRef<number | undefined>(undefined);
   const versionsRead = useRef(0);
   const latestRead = useRef(0);
+
+  const routeRepairRequiresReview = Boolean((undoToken && autoRepairUndo.current !== undoToken) ||
+    (!undoToken && routeRepairSessionKey && attemptedRepairBatches.current.has(routeRepairSessionKey) && !autoRepairProposal.current && !busy));
 
   const isCurrentSession = useCallback((epoch: number) => epoch === sessionEpoch.current, []);
 
@@ -235,6 +248,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setVersionsError(null);
     setMessages([]);
     setItinerary(null);
+    setRouteRepairSessionKey(null);attemptedRepairBatches.current.clear();autoRepairProposal.current=null;autoRepairUndo.current=null;
     setLastChanges(null);
     setPreviousPlan(null);
     setUndoToken(null);
@@ -273,6 +287,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setAdoptionUncertain(false); setUndoUncertain(false); setSaveUncertain(false);
     setPlanNeedsRegeneration(false);
     setItinerary(null);
+    setRouteRepairSessionKey(null);attemptedRepairBatches.current.clear();autoRepairProposal.current=null;autoRepairUndo.current=null;
     setLastChanges(null);
     setPreviousPlan(null);
     setUndoToken(null);
@@ -613,6 +628,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setAdoptionUncertain(false); setUndoUncertain(false); setSaveUncertain(false);
       setPlanNeedsRegeneration(!result.planReceipt && result.validation.passed);
       setItinerary(result);
+      setRouteRepairSessionKey(newId());attemptedRepairBatches.current.clear();autoRepairProposal.current=null;autoRepairUndo.current=null;
       setPreviousPlan(null);
       setUndoToken(null);
       setSavedReceipt(null);
@@ -642,6 +658,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setAdoptionUncertain(false); setUndoUncertain(false); setSaveUncertain(false);
         setPlanNeedsRegeneration(!payload.planReceipt && payload.validation.passed);
         setItinerary(payload);
+        setRouteRepairSessionKey(newId());attemptedRepairBatches.current.clear();autoRepairProposal.current=null;autoRepairUndo.current=null;
         setPreviousPlan(null);
         setUndoToken(null);
         setSavedReceipt(null);
@@ -710,31 +727,65 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [readCondition, invalidatePlan]);
   const retryAdjustment = useCallback(async () => adjustmentRequest.current ? recompute(adjustmentRequest.current) : false, [recompute]);
 
-  const adoptAdjustment = useCallback(async () => {
-    if (!adjustmentPreview?.proposalToken || planNeedsRegeneration) return false;
+  /** Both manual comparison and automatic geometry repair use this exact adoption path. */
+  const adoptPreview = useCallback(async (preview: RecomputeResult, preserveRepairSession = false) => {
+    if (!preview.proposalToken || planNeedsRegeneration) return false;
+    const isRepair = preserveRepairSession || autoRepairProposal.current === preview.proposalToken;
     const epoch = beginRequest(), revision = ++conditionRevision.current;
     const current = () => isCurrentSession(epoch) && revision === conditionRevision.current;
     setWorkflowError(null); setError(null);
     try {
-      const result = await apiEndpoints.adoptAdjustment(adjustmentPreview.proposalToken);
+      const result = await apiEndpoints.adoptAdjustment(preview.proposalToken);
       if (!current()) return false;
       planConditionKey.current = planningConditionKey(result.afterPreference);
       setPreviousPlan(itinerary);
       setItinerary({ ...result.after, planReceipt: result.planReceipt });
       setUndoToken(result.undoToken);
-      setLastChanges(adjustmentPreview.changes);
+      setLastChanges(preview.changes);
       setSavedReceipt(null); setPlanDirty(true); setAdjustmentPreview(null);
       setAdoptionUncertain(false);
       setUndoUncertain(false);
       adjustmentRequest.current = null;
+      autoRepairUndo.current = isRepair ? result.undoToken : null;
+      autoRepairProposal.current = null;
+      if (!isRepair) {setRouteRepairSessionKey(newId());attemptedRepairBatches.current.clear();}
       acceptCondition({ preference: result.afterPreference, missing: [], conflicts: [] });
-      setNotice('已采用调整；当前方案未保存。'); setNoticeSeverity('info');
+      setNotice(isRepair ? '已采用补查路线，到达时刻与校验已重新计算；当前方案未保存，可撤销。' : '已采用调整；当前方案未保存。'); setNoticeSeverity('info');
       return true;
     } catch (err) {
       if (current()) { if (outcomeUncertain(err)) setAdoptionUncertain(true); handleWorkflowError(err); }
       return false;
     } finally { finishRequest(epoch); }
-  }, [adjustmentPreview, planNeedsRegeneration, itinerary, beginRequest, finishRequest, isCurrentSession, acceptCondition, handleWorkflowError]);
+  }, [planNeedsRegeneration, itinerary, beginRequest, finishRequest, isCurrentSession, acceptCondition, handleWorkflowError]);
+
+  const adoptAdjustment = useCallback(async()=>adjustmentPreview ? adoptPreview(adjustmentPreview) : false,[adjustmentPreview,adoptPreview]);
+
+  /** Adopt only server-owned quote identities as a batch, never client duration/fare/geometry values. */
+  const applyRouteRepairs = useCallback(async (selections: RouteSelection[]) => {
+    const eligible=selections.filter(selection=>{
+      const leg=itinerary?.legs?.find(leg=>leg.seq===selection.legSeq);
+      return Boolean(leg && (!leg.userSelected || leg.routeId===selection.routeId));
+    });
+    if (!eligible.length || routeRepairRequiresReview || !routeRepairSessionKey || attemptedRepairBatches.current.has(routeRepairSessionKey) ||
+      !getToken() || condition?.preference.status !== 'CONFIRMED' || !itinerary?.planReceipt || planNeedsRegeneration ||
+      pendingRequests.current > 0 || busy || adjustmentPreview || adjustmentRequest.current || saveReview ||
+      adoptionUncertain || undoUncertain || saveUncertain) return false;
+    attemptedRepairBatches.current.add(routeRepairSessionKey);
+    const epoch=beginRequest(),revision=conditionRevision.current;
+    const current=()=>isCurrentSession(epoch)&&revision===conditionRevision.current;
+    setError(null);setWorkflowError(null);
+    try {
+      const preview=await apiEndpoints.recomputeItinerary({routeSelections:eligible,basePlanReceipt:itinerary.planReceipt});
+      if (!current() || pendingRequests.current !== 1 || adjustmentRequest.current) return false;
+      if (!preview.proposalToken || !preview.after?.validation.passed) throw new Error('补查路线未通过独立校验，原方案已保留，请核对条件。');
+      autoRepairProposal.current=preview.proposalToken;
+      setAdjustmentPreview(preview);
+      return await adoptPreview(preview,true);
+    } catch (err) {
+      if (current()) handleWorkflowError(err);
+      return false;
+    } finally {finishRequest(epoch);}
+  },[routeRepairSessionKey,routeRepairRequiresReview,condition,itinerary,planNeedsRegeneration,busy,adjustmentPreview,saveReview,adoptionUncertain,undoUncertain,saveUncertain,beginRequest,finishRequest,isCurrentSession,handleWorkflowError,adoptPreview]);
 
   const undoRecompute = useCallback(async () => {
     if (!undoToken || !itinerary?.planReceipt || !getToken() || planNeedsRegeneration) return false;
@@ -747,6 +798,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!result.afterPreference || !(result.planReceipt ?? result.after.planReceipt)) throw new Error('撤销响应不完整，请刷新条件后重新生成。');
       planConditionKey.current = planningConditionKey(result.afterPreference);
       setItinerary({ ...result.after, planReceipt: result.planReceipt ?? result.after.planReceipt });
+      // Restore the manual/automatic baseline without immediately replaying cached repair quotes.
+      const retainedRepairSession=routeRepairSessionKey ?? newId();
+      setRouteRepairSessionKey(retainedRepairSession);attemptedRepairBatches.current.add(retainedRepairSession);
+      autoRepairUndo.current=null;autoRepairProposal.current=null;
       setPreviousPlan(null); setUndoToken(null); setAdjustmentPreview(null); setSaveReview(null);
       setUndoUncertain(false);
       setLastChanges(result.changes); setSavedReceipt(null); setPlanDirty(true);
@@ -758,7 +813,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (current()) { if (outcomeUncertain(err)) setUndoUncertain(true); handleWorkflowError(err); }
       return false;
     } finally { finishRequest(epoch); }
-  }, [undoToken, itinerary, planNeedsRegeneration, beginRequest, finishRequest, isCurrentSession, acceptCondition, handleWorkflowError]);
+  }, [undoToken, itinerary,routeRepairSessionKey, planNeedsRegeneration, beginRequest, finishRequest, isCurrentSession, acceptCondition, handleWorkflowError]);
 
   /** 保存为新版本（乐观锁冲突不静默覆盖，交由 UI 选择）。 */
   const performSave = useCallback(
@@ -910,6 +965,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       versionsError,
       messages,
       itinerary,
+      routeRepairSessionKey,
+      routeRepairRequiresReview,
       lastChanges,
       previousPlan,
       canUndo: Boolean(undoToken),
@@ -945,6 +1002,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       generate,
       recompute,
       adoptAdjustment,
+      applyRouteRepairs,
       discardAdjustment,
       reconcileAdjustment,
       retryAdjustment,
@@ -975,6 +1033,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       versionsError,
       messages,
       itinerary,
+      routeRepairSessionKey,
+      routeRepairRequiresReview,
       lastChanges,
       previousPlan,
       undoToken,
@@ -1007,6 +1067,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       generate,
       recompute,
       adoptAdjustment,
+      applyRouteRepairs,
       discardAdjustment,
       reconcileAdjustment,
       retryAdjustment,

@@ -7,12 +7,14 @@ const root = path.resolve(__dirname, '..');
 const ts = require(path.join(root, 'node_modules/typescript'));
 const file = path.join(root, 'src/features/map/AmapMap.tsx');
 const source = fs.readFileSync(file, 'utf8').replace(/import\.meta\.env/g, '({VITE_AMAP_JS_KEY:"synthetic-key"})');
-const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+const compiled = ts.transpileModule(source, { fileName:file, compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+const typesFile=path.join(root,'src/features/map/types.ts'),typesModule={exports:{}};
+vm.runInNewContext(ts.transpileModule(fs.readFileSync(typesFile,'utf8'),{fileName:typesFile,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:typesModule.exports,module:typesModule,URLSearchParams});
 async function setup(pending = false, initial = {}) {
-  const refs = [], effects = [], timers = new Map(), listeners = new Set(), errors = [], markers = [];
+  const refs = [], effects = [], timers = new Map(), listeners = new Set(), errors = [], markers = [], polylines=[];
   let destroyed = 0, created = 0, fitViews = 0, timerId = 0, rejectLoad, refCursor = 0, effectCursor = 0;
   let scheduled = [];
-  const sdk = { Map: class { constructor() { created++; } add() {} setFitView() { fitViews++; } on() {} off() {} destroy() { destroyed++; } }, Marker: class { constructor(options) { this.options = options; this.handlers = {}; markers.push(this); } on(type, callback) { this.handlers[type] = callback; } }, Pixel: class {}, Polyline: class {} };
+  const sdk = { Map: class { constructor() { created++; } add() {} setFitView() { fitViews++; } on() {} off() {} destroy() { destroyed++; } }, Marker: class { constructor(options) { this.options = options; this.handlers = {}; markers.push(this); } on(type, callback) { this.handlers[type] = callback; } }, Pixel: class {}, Polyline: class {constructor(options){this.options=options;this.handlers={};polylines.push(this);}setOptions(options){Object.assign(this.options,options);}on(type,callback){this.handlers[type]=callback;}} };
   const loader = { load: () => pending ? new Promise((_resolve, reject) => { rejectLoad = reject; }) : Promise.resolve(sdk) };
   const module = { exports: {} };
   const jsx = (type, props) => ({ type, props });
@@ -25,7 +27,8 @@ async function setup(pending = false, initial = {}) {
     if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx };
     if (name === '@mui/material') return new Proxy({}, { get: (_o, key) => key });
     if (name === '@amap/amap-jsapi-loader') return { default: loader };
-    if (name === './types') return { pointLabel: point => String(point.seq) };
+    if (name === './types') return typesModule.exports;
+    if (name === './RouteLegend') return {default:props=>({type:'RouteLegend',props})};
     throw new Error(name);
   }, window: { addEventListener: (type, fn) => { if (type === 'error') listeners.add(fn); }, removeEventListener: (type, fn) => { if (type === 'error') listeners.delete(fn); } }, document: { createElement: () => ({ style: {}, textContent: '' }) }, setTimeout: fn => { timers.set(++timerId, fn); return timerId; }, clearTimeout: id => timers.delete(id), Promise, Error }, { filename: file });
   let props = { points: [], onFail: reason => errors.push(reason), ...initial };
@@ -37,9 +40,26 @@ async function setup(pending = false, initial = {}) {
   };
   await rerender({});
   const cleanup = () => effects.forEach(effect => effect.cleanup?.());
-  return { timers, listeners, errors, markers, rerender, cleanup, reject: () => rejectLoad(new Error('late load rejection')), destroyed: () => destroyed, created: () => created, fitViews: () => fitViews };
+  return { timers, listeners, errors, markers,polylines, rerender, cleanup, reject: () => rejectLoad(new Error('late load rejection')), destroyed: () => destroyed, created: () => created, fitViews: () => fitViews };
 }
 const cases = [
+  ['NONE renders no solid polyline even if a legacy convenience path exists',async()=>{
+    const h=await setup(false,{points:[{seq:0,id:'origin',name:'起',lat:22.2,lng:113.5},{seq:1,id:'dest',name:'终',lat:22.23,lng:113.53,legSeq:1,legSource:'amap',legMode:'WALK',geometryQuality:'NONE',path:[{lat:22.2,lng:113.5},{lat:22.23,lng:113.53}]}]});
+    assert.equal(h.polylines.length,1);assert.equal(h.polylines.every(line=>line.options.strokeStyle==='dashed'),true);
+    assert.ok(h.markers.some(marker=>marker.options.content.textContent==='路线待查询'));h.cleanup();
+  }],
+  ['PARTIAL passes two independent provider fragments and the exact dashed gap to SDK',async()=>{
+    const a={lat:22.2,lng:113.5},b={lat:22.21,lng:113.51},c={lat:22.22,lng:113.52},d={lat:22.23,lng:113.53};
+    const h=await setup(false,{points:[{seq:0,id:'origin',name:'起',...a},{seq:1,id:'dest',name:'终',...d,legSeq:1,legSource:'amap',legMode:'BUS',geometryQuality:'PARTIAL',geometrySegments:[{points:[a,b],stepIndexes:[0]},{points:[c,d],stepIndexes:[2]}],gaps:[{from:b,to:c,reason:'MISSING_POLYLINE'}]}]});
+    assert.equal(h.polylines.length,3);assert.equal(h.polylines.filter(line=>line.options.strokeStyle==='solid').length,2);
+    assert.equal(JSON.stringify(h.polylines[2].options.path),'[[113.51,22.21],[113.52,22.22]]');h.cleanup();
+  }],
+  ['step hover updates the matching road width without rebuilding or refitting map',async()=>{
+    const points=[{seq:0,id:'origin',name:'起',lat:22.2,lng:113.5},{seq:1,id:'dest',name:'终',lat:22.23,lng:113.53,legSeq:1,legSource:'amap',legMode:'WALK',geometryQuality:'FULL',geometrySegments:[{points:[{lat:22.2,lng:113.5},{lat:22.23,lng:113.53}],stepIndexes:[0]}]}];let hovered;
+    const h=await setup(false,{points,onStepHover:value=>hovered=value});await h.rerender({hoveredStep:{legSeq:1,stepIndex:0}});
+    assert.equal(h.polylines[0].options.strokeWeight,9);assert.equal(h.created(),1);assert.equal(h.fitViews(),1);
+    h.polylines[0].handlers.mouseover();assert.equal(JSON.stringify(hovered),'{"legSeq":1,"stepIndex":0}');h.cleanup();
+  }],
   ['selection highlights markers without rebuilding or fitting the map again', async () => {
     const points = [{ id: 'a', seq: 1, role: 'attraction', name: 'A', lat: 22.2, lng: 113.5 }, { id: 'b', seq: 2, role: 'attraction', name: 'B', lat: 22.3, lng: 113.6 }];
     const h = await setup(false, { points, selectedId: 'a', onSelect() {} });

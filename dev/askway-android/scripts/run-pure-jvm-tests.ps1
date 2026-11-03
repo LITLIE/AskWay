@@ -58,12 +58,16 @@ $sources = @(
     'app\src\main\java\com\askway\app\data\dto\AuthDto.kt',
     'app\src\main\java\com\askway\app\data\dto\ContentDto.kt',
     'app\src\main\java\com\askway\app\data\dto\TripDto.kt',
+    'app\src\main\java\com\askway\app\data\dto\TravelModes.kt',
     'app\src\main\java\com\askway\app\trip\TripModels.kt',
     'app\src\main\java\com\askway\app\trip\JourneyGrouping.kt',
     'app\src\main\java\com\askway\app\trip\TripRepository.kt',
     'app\src\main\java\com\askway\app\trip\TripSession.kt',
     'app\src\main\java\com\askway\app\trip\ExecutionRefresh.kt',
     'app\src\main\java\com\askway\app\map\MapScene.kt',
+    'app\src\main\java\com\askway\app\map\MapRouteGeometry.kt',
+    'app\src\main\java\com\askway\app\map\RouteGeometryRefresher.kt',
+    'app\src\main\java\com\askway\app\map\MapLoadGate.kt',
     'app\src\main\java\com\askway\app\trip\TimeFormat.kt',
     'app\src\main\java\com\askway\app\trip\OwnedSnapshotCodec.kt',
     'app\src\main\java\com\askway\app\trip\NavigationLinks.kt',
@@ -76,6 +80,12 @@ $sources = @(
     'app\src\test\java\com\askway\app\trip\TripRepositoryTest.kt',
     'app\src\test\java\com\askway\app\trip\ContentRefreshTest.kt',
     'app\src\test\java\com\askway\app\trip\ExecutionRefreshTest.kt',
+    'app\src\test\java\com\askway\app\map\MapRouteGeometryTest.kt',
+    'app\src\test\java\com\askway\app\map\RouteQualityTest.kt',
+    'app\src\test\java\com\askway\app\map\RouteGeometryRefresherTest.kt',
+    'app\src\test\java\com\askway\app\map\SharedRouteContractTest.kt',
+    'app\src\test\java\com\askway\app\map\MapLoadGateTest.kt',
+    'app\src\test\java\com\askway\app\map\MapSceneGeometryTest.kt',
     'app\src\test\java\com\askway\app\trip\ReliabilityTest.kt',
     'app\src\test\java\com\askway\app\trip\JourneyGroupingTest.kt',
     'app\src\test\java\com\askway\app\planning\PlanningRepositoryTest.kt',
@@ -106,7 +116,7 @@ try {
     }
     if ($runExitCode -eq 0) {
         $runtimeClasspath = @($outputRoot,$testClasspath) -join [IO.Path]::PathSeparator
-        & $resolvedJava @jvmOptions -cp $runtimeClasspath org.junit.runner.JUnitCore com.askway.app.location.CoordinateTransformTest com.askway.app.location.GeoUtilsTest com.askway.app.guide.TriggerEngineTest com.askway.app.trip.TripRepositoryTest com.askway.app.trip.ContentRefreshTest com.askway.app.trip.ExecutionRefreshTest com.askway.app.trip.ReliabilityTest com.askway.app.trip.JourneyGroupingTest com.askway.app.planning.PlanningRepositoryTest com.askway.app.guide.AudioPlayerLifecycleTest com.askway.app.data.SessionContinuityTest 2>&1 | Tee-Object -FilePath (Join-Path $testRoot 'tests.log')
+        & $resolvedJava @jvmOptions -cp $runtimeClasspath org.junit.runner.JUnitCore com.askway.app.location.CoordinateTransformTest com.askway.app.location.GeoUtilsTest com.askway.app.guide.TriggerEngineTest com.askway.app.trip.TripRepositoryTest com.askway.app.trip.ContentRefreshTest com.askway.app.trip.ExecutionRefreshTest com.askway.app.map.MapRouteGeometryTest com.askway.app.map.RouteQualityTest com.askway.app.map.RouteGeometryRefresherTest com.askway.app.map.SharedRouteContractTest com.askway.app.map.MapLoadGateTest com.askway.app.map.MapSceneGeometryTest com.askway.app.trip.ReliabilityTest com.askway.app.trip.JourneyGroupingTest com.askway.app.planning.PlanningRepositoryTest com.askway.app.guide.AudioPlayerLifecycleTest com.askway.app.data.SessionContinuityTest 2>&1 | Tee-Object -FilePath (Join-Path $testRoot 'tests.log')
         $runExitCode = $LASTEXITCODE
     }
 } finally {
@@ -114,3 +124,5 @@ try {
 }
 Write-Output "Evidence directory: $testRoot"
 exit $runExitCode
+
+

@@ -1,0 +1,3667 @@
+{
+  "startedAt": "2026-10-31T20:08:06.205Z",
+  "tripDate": "2026-11-01",
+  "departTime": "08:00",
+  "requestedAttractionCount": 7,
+  "generationTimeoutMs": 5000,
+  "refreshTimeoutMs": 3000,
+  "maximumConfiguredHttpConcurrency": 3,
+  "providerPayloadsPersisted": false,
+  "rawNeverSaved": true,
+  "geometryPersisted": false,
+  "rawInstructionsPersisted": false,
+  "credentialsPersisted": false,
+  "businessDatabaseWritten": false,
+  "businessAccountCreated": false,
+  "uiRenderingVerified": false,
+  "realDeviceVerified": false,
+  "main": [
+    {
+      "mode": "WALK",
+      "elapsedMs": 2495,
+      "status": "OK",
+      "activityCount": 7,
+      "legCount": 8,
+      "zeroMovementLegCount": 2,
+      "mustVisitCoverageComplete": true,
+      "selectedModeMatchesEveryLeg": true,
+      "routeComplete": true,
+      "validationPassed": true,
+      "completeCandidatePassed": true,
+      "payloadBytesExcludingReceipt": 42942,
+      "twoPlanPreviewEstimatedBytes": 85884,
+      "receiptPayloadLimitBytes": 786432,
+      "payloadBelowReceiptLimit": true,
+      "twoPlanPreviewEstimateBelowReceiptLimit": true,
+      "receiptExists": true,
+      "distribution": {
+        "denominatorExcludesNoMovement": true,
+        "movingLegCount": 6,
+        "excludedNoMovementCount": 2,
+        "geometry": {
+          "FULL": 0,
+          "PARTIAL": 6,
+          "NONE": 0
+        },
+        "source": {
+          "amap": 6,
+          "estimate": 0
+        },
+        "amapPercent": 100,
+        "fullGeometryPercent": 0
+      },
+      "legs": [
+        {
+          "seq": 1,
+          "mode": "WALK",
+          "seconds": 0,
+          "noMovement": true,
+          "source": "estimate",
+          "geometryQuality": "NONE",
+          "geometrySegmentCount": 0,
+          "gapCount": 0,
+          "gapReasonCounts": {},
+          "stepCount": 0,
+          "alternativeCount": 0
+        },
+        {
+          "seq": 2,
+          "mode": "WALK",
+          "seconds": 1460,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 6,
+          "gapCount": 2,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 2
+          },
+          "stepCount": 6,
+          "alternativeCount": 0,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 3,
+          "mode": "WALK",
+          "seconds": 921,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 3,
+          "gapCount": 2,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 2
+          },
+          "stepCount": 3,
+          "alternativeCount": 0,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 4,
+          "mode": "WALK",
+          "seconds": 627,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 6,
+          "gapCount": 2,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 2
+          },
+          "stepCount": 6,
+          "alternativeCount": 0,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 5,
+          "mode": "WALK",
+          "seconds": 1116,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 8,
+          "gapCount": 2,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 2
+          },
+          "stepCount": 8,
+          "alternativeCount": 0,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 6,
+          "mode": "WALK",
+          "seconds": 3142,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 9,
+          "gapCount": 2,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 2
+          },
+          "stepCount": 9,
+          "alternativeCount": 0,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 7,
+          "mode": "WALK",
+          "seconds": 342,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 3,
+          "gapCount": 1,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 1
+          },
+          "stepCount": 3,
+          "alternativeCount": 0,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 8,
+          "mode": "WALK",
+          "seconds": 0,
+          "noMovement": true,
+          "source": "estimate",
+          "geometryQuality": "NONE",
+          "geometrySegmentCount": 0,
+          "gapCount": 0,
+          "gapReasonCounts": {},
+          "stepCount": 0,
+          "alternativeCount": 0
+        }
+      ],
+      "http": {
+        "queryCount": 6,
+        "errorCount": 0,
+        "reasonCounts": {}
+      }
+    },
+    {
+      "mode": "BIKE",
+      "elapsedMs": 1708,
+      "status": "OK",
+      "activityCount": 7,
+      "legCount": 8,
+      "zeroMovementLegCount": 2,
+      "mustVisitCoverageComplete": true,
+      "selectedModeMatchesEveryLeg": true,
+      "routeComplete": true,
+      "validationPassed": true,
+      "completeCandidatePassed": true,
+      "payloadBytesExcludingReceipt": 49536,
+      "twoPlanPreviewEstimatedBytes": 99072,
+      "receiptPayloadLimitBytes": 786432,
+      "payloadBelowReceiptLimit": true,
+      "twoPlanPreviewEstimateBelowReceiptLimit": true,
+      "receiptExists": true,
+      "distribution": {
+        "denominatorExcludesNoMovement": true,
+        "movingLegCount": 6,
+        "excludedNoMovementCount": 2,
+        "geometry": {
+          "FULL": 0,
+          "PARTIAL": 6,
+          "NONE": 0
+        },
+        "source": {
+          "amap": 6,
+          "estimate": 0
+        },
+        "amapPercent": 100,
+        "fullGeometryPercent": 0
+      },
+      "legs": [
+        {
+          "seq": 1,
+          "mode": "BIKE",
+          "seconds": 0,
+          "noMovement": true,
+          "source": "estimate",
+          "geometryQuality": "NONE",
+          "geometrySegmentCount": 0,
+          "gapCount": 0,
+          "gapReasonCounts": {},
+          "stepCount": 0,
+          "alternativeCount": 0
+        },
+        {
+          "seq": 2,
+          "mode": "BIKE",
+          "seconds": 438,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 5,
+          "gapCount": 2,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 2
+          },
+          "stepCount": 5,
+          "alternativeCount": 0,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 3,
+          "mode": "BIKE",
+          "seconds": 262,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 2,
+          "gapCount": 2,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 2
+          },
+          "stepCount": 2,
+          "alternativeCount": 0,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 4,
+          "mode": "BIKE",
+          "seconds": 658,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 10,
+          "gapCount": 2,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 2
+          },
+          "stepCount": 10,
+          "alternativeCount": 0,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 5,
+          "mode": "BIKE",
+          "seconds": 335,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 8,
+          "gapCount": 2,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 2
+          },
+          "stepCount": 8,
+          "alternativeCount": 0,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 6,
+          "mode": "BIKE",
+          "seconds": 958,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 12,
+          "gapCount": 2,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 2
+          },
+          "stepCount": 12,
+          "alternativeCount": 0,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 7,
+          "mode": "BIKE",
+          "seconds": 440,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 4,
+          "gapCount": 1,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 1
+          },
+          "stepCount": 4,
+          "alternativeCount": 0,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 8,
+          "mode": "BIKE",
+          "seconds": 0,
+          "noMovement": true,
+          "source": "estimate",
+          "geometryQuality": "NONE",
+          "geometrySegmentCount": 0,
+          "gapCount": 0,
+          "gapReasonCounts": {},
+          "stepCount": 0,
+          "alternativeCount": 0
+        }
+      ],
+      "http": {
+        "queryCount": 6,
+        "errorCount": 0,
+        "reasonCounts": {}
+      }
+    },
+    {
+      "mode": "BUS",
+      "elapsedMs": 2389,
+      "status": "OK",
+      "activityCount": 7,
+      "legCount": 8,
+      "zeroMovementLegCount": 2,
+      "mustVisitCoverageComplete": true,
+      "selectedModeMatchesEveryLeg": true,
+      "routeComplete": true,
+      "validationPassed": true,
+      "completeCandidatePassed": true,
+      "payloadBytesExcludingReceipt": 114522,
+      "twoPlanPreviewEstimatedBytes": 229044,
+      "receiptPayloadLimitBytes": 786432,
+      "payloadBelowReceiptLimit": true,
+      "twoPlanPreviewEstimateBelowReceiptLimit": true,
+      "receiptExists": true,
+      "distribution": {
+        "denominatorExcludesNoMovement": true,
+        "movingLegCount": 6,
+        "excludedNoMovementCount": 2,
+        "geometry": {
+          "FULL": 0,
+          "PARTIAL": 5,
+          "NONE": 1
+        },
+        "source": {
+          "amap": 5,
+          "estimate": 1
+        },
+        "amapPercent": 83.33,
+        "fullGeometryPercent": 0
+      },
+      "legs": [
+        {
+          "seq": 1,
+          "mode": "BUS",
+          "seconds": 0,
+          "noMovement": true,
+          "source": "estimate",
+          "geometryQuality": "NONE",
+          "geometrySegmentCount": 0,
+          "gapCount": 0,
+          "gapReasonCounts": {},
+          "stepCount": 0,
+          "alternativeCount": 0
+        },
+        {
+          "seq": 2,
+          "mode": "BUS",
+          "seconds": 1386,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 10,
+          "gapCount": 2,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 2
+          },
+          "stepCount": 10,
+          "alternativeCount": 2,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 3,
+          "mode": "BUS",
+          "seconds": 1105,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 4,
+          "gapCount": 2,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 2
+          },
+          "stepCount": 4,
+          "alternativeCount": 0,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 4,
+          "mode": "BUS",
+          "seconds": 2580,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 7,
+          "gapCount": 2,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 2
+          },
+          "stepCount": 7,
+          "alternativeCount": 0,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 5,
+          "mode": "BUS",
+          "seconds": 1654,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 9,
+          "gapCount": 2,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 2
+          },
+          "stepCount": 9,
+          "alternativeCount": 3,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 6,
+          "mode": "BUS",
+          "seconds": 3676,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 8,
+          "gapCount": 2,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 2
+          },
+          "stepCount": 8,
+          "alternativeCount": 3,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 7,
+          "mode": "BUS",
+          "seconds": 95,
+          "noMovement": false,
+          "source": "estimate",
+          "geometryQuality": "NONE",
+          "geometrySegmentCount": 0,
+          "gapCount": 0,
+          "gapReasonCounts": {},
+          "stepCount": 0,
+          "alternativeCount": 0,
+          "degradationReason": "NO_RESULT"
+        },
+        {
+          "seq": 8,
+          "mode": "BUS",
+          "seconds": 0,
+          "noMovement": true,
+          "source": "estimate",
+          "geometryQuality": "NONE",
+          "geometrySegmentCount": 0,
+          "gapCount": 0,
+          "gapReasonCounts": {},
+          "stepCount": 0,
+          "alternativeCount": 0
+        }
+      ],
+      "http": {
+        "queryCount": 8,
+        "errorCount": 1,
+        "reasonCounts": {
+          "NO_RESULT": 1
+        }
+      }
+    },
+    {
+      "mode": "DRIVE",
+      "elapsedMs": 1794,
+      "status": "OK",
+      "activityCount": 7,
+      "legCount": 8,
+      "zeroMovementLegCount": 2,
+      "mustVisitCoverageComplete": true,
+      "selectedModeMatchesEveryLeg": true,
+      "routeComplete": true,
+      "validationPassed": true,
+      "completeCandidatePassed": true,
+      "payloadBytesExcludingReceipt": 63044,
+      "twoPlanPreviewEstimatedBytes": 126088,
+      "receiptPayloadLimitBytes": 786432,
+      "payloadBelowReceiptLimit": true,
+      "twoPlanPreviewEstimateBelowReceiptLimit": true,
+      "receiptExists": true,
+      "distribution": {
+        "denominatorExcludesNoMovement": true,
+        "movingLegCount": 6,
+        "excludedNoMovementCount": 2,
+        "geometry": {
+          "FULL": 0,
+          "PARTIAL": 6,
+          "NONE": 0
+        },
+        "source": {
+          "amap": 6,
+          "estimate": 0
+        },
+        "amapPercent": 100,
+        "fullGeometryPercent": 0
+      },
+      "legs": [
+        {
+          "seq": 1,
+          "mode": "DRIVE",
+          "seconds": 0,
+          "noMovement": true,
+          "source": "estimate",
+          "geometryQuality": "NONE",
+          "geometrySegmentCount": 0,
+          "gapCount": 0,
+          "gapReasonCounts": {},
+          "stepCount": 0,
+          "alternativeCount": 0
+        },
+        {
+          "seq": 2,
+          "mode": "DRIVE",
+          "seconds": 293,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 4,
+          "gapCount": 2,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 2
+          },
+          "stepCount": 4,
+          "alternativeCount": 0,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 3,
+          "mode": "DRIVE",
+          "seconds": 122,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 1,
+          "gapCount": 2,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 2
+          },
+          "stepCount": 1,
+          "alternativeCount": 0,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 4,
+          "mode": "DRIVE",
+          "seconds": 294,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 5,
+          "gapCount": 5,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 5
+          },
+          "stepCount": 5,
+          "alternativeCount": 0,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 5,
+          "mode": "DRIVE",
+          "seconds": 210,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 5,
+          "gapCount": 2,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 2
+          },
+          "stepCount": 5,
+          "alternativeCount": 0,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 6,
+          "mode": "DRIVE",
+          "seconds": 980,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 9,
+          "gapCount": 4,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 4
+          },
+          "stepCount": 9,
+          "alternativeCount": 2,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 7,
+          "mode": "DRIVE",
+          "seconds": 795,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 4,
+          "gapCount": 1,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 1
+          },
+          "stepCount": 4,
+          "alternativeCount": 2,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 8,
+          "mode": "DRIVE",
+          "seconds": 0,
+          "noMovement": true,
+          "source": "estimate",
+          "geometryQuality": "NONE",
+          "geometrySegmentCount": 0,
+          "gapCount": 0,
+          "gapReasonCounts": {},
+          "stepCount": 0,
+          "alternativeCount": 0
+        }
+      ],
+      "http": {
+        "queryCount": 6,
+        "errorCount": 0,
+        "reasonCounts": {}
+      }
+    },
+    {
+      "mode": "TAXI",
+      "elapsedMs": 1725,
+      "status": "OK",
+      "activityCount": 7,
+      "legCount": 8,
+      "zeroMovementLegCount": 2,
+      "mustVisitCoverageComplete": true,
+      "selectedModeMatchesEveryLeg": true,
+      "routeComplete": true,
+      "validationPassed": true,
+      "completeCandidatePassed": true,
+      "payloadBytesExcludingReceipt": 62716,
+      "twoPlanPreviewEstimatedBytes": 125432,
+      "receiptPayloadLimitBytes": 786432,
+      "payloadBelowReceiptLimit": true,
+      "twoPlanPreviewEstimateBelowReceiptLimit": true,
+      "receiptExists": true,
+      "distribution": {
+        "denominatorExcludesNoMovement": true,
+        "movingLegCount": 6,
+        "excludedNoMovementCount": 2,
+        "geometry": {
+          "FULL": 0,
+          "PARTIAL": 6,
+          "NONE": 0
+        },
+        "source": {
+          "amap": 6,
+          "estimate": 0
+        },
+        "amapPercent": 100,
+        "fullGeometryPercent": 0
+      },
+      "legs": [
+        {
+          "seq": 1,
+          "mode": "TAXI",
+          "seconds": 0,
+          "noMovement": true,
+          "source": "estimate",
+          "geometryQuality": "NONE",
+          "geometrySegmentCount": 0,
+          "gapCount": 0,
+          "gapReasonCounts": {},
+          "stepCount": 0,
+          "alternativeCount": 0
+        },
+        {
+          "seq": 2,
+          "mode": "TAXI",
+          "seconds": 293,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 4,
+          "gapCount": 2,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 2
+          },
+          "stepCount": 4,
+          "alternativeCount": 0,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 3,
+          "mode": "TAXI",
+          "seconds": 122,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 1,
+          "gapCount": 2,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 2
+          },
+          "stepCount": 1,
+          "alternativeCount": 0,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 4,
+          "mode": "TAXI",
+          "seconds": 294,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 5,
+          "gapCount": 5,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 5
+          },
+          "stepCount": 5,
+          "alternativeCount": 0,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 5,
+          "mode": "TAXI",
+          "seconds": 211,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 5,
+          "gapCount": 2,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 2
+          },
+          "stepCount": 5,
+          "alternativeCount": 0,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 6,
+          "mode": "TAXI",
+          "seconds": 980,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 9,
+          "gapCount": 4,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 4
+          },
+          "stepCount": 9,
+          "alternativeCount": 2,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 7,
+          "mode": "TAXI",
+          "seconds": 795,
+          "noMovement": false,
+          "source": "amap",
+          "geometryQuality": "PARTIAL",
+          "geometrySegmentCount": 4,
+          "gapCount": 1,
+          "gapReasonCounts": {
+            "DISCONNECTED_STEPS": 1
+          },
+          "stepCount": 4,
+          "alternativeCount": 2,
+          "degradationReason": "GEOMETRY_GAP"
+        },
+        {
+          "seq": 8,
+          "mode": "TAXI",
+          "seconds": 0,
+          "noMovement": true,
+          "source": "estimate",
+          "geometryQuality": "NONE",
+          "geometrySegmentCount": 0,
+          "gapCount": 0,
+          "gapReasonCounts": {},
+          "stepCount": 0,
+          "alternativeCount": 0
+        }
+      ],
+      "http": {
+        "queryCount": 6,
+        "errorCount": 0,
+        "reasonCounts": {}
+      }
+    }
+  ],
+  "a2": [
+    {
+      "mode": "WALK",
+      "elapsedMs": 281,
+      "status": "PASS",
+      "source": "amap",
+      "rawStepCount": 14,
+      "parsedStepCount": 14,
+      "exactInstructionPreservationPassed": true,
+      "checks": [
+        {
+          "seq": 1,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 2,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 3,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 4,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 5,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 6,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 7,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 8,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 9,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 10,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 11,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 12,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 13,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 14,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        }
+      ],
+      "http": {
+        "queryCount": 1,
+        "errorCount": 0,
+        "reasonCounts": {}
+      },
+      "seconds": 3768,
+      "noMovement": false,
+      "geometryQuality": "PARTIAL",
+      "geometrySegmentCount": 14,
+      "gapCount": 1,
+      "gapReasonCounts": {
+        "DISCONNECTED_STEPS": 1
+      },
+      "stepCount": 14,
+      "alternativeCount": 0,
+      "degradationReason": "GEOMETRY_GAP"
+    },
+    {
+      "mode": "BIKE",
+      "elapsedMs": 228,
+      "status": "PASS",
+      "source": "amap",
+      "rawStepCount": 18,
+      "parsedStepCount": 18,
+      "exactInstructionPreservationPassed": true,
+      "checks": [
+        {
+          "seq": 1,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 2,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 3,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 4,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 5,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 6,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 7,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 8,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 9,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 10,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 11,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 12,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 13,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 14,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 15,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 16,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 17,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 18,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        }
+      ],
+      "http": {
+        "queryCount": 1,
+        "errorCount": 0,
+        "reasonCounts": {}
+      },
+      "seconds": 1209,
+      "noMovement": false,
+      "geometryQuality": "PARTIAL",
+      "geometrySegmentCount": 18,
+      "gapCount": 1,
+      "gapReasonCounts": {
+        "DISCONNECTED_STEPS": 1
+      },
+      "stepCount": 18,
+      "alternativeCount": 0,
+      "degradationReason": "GEOMETRY_GAP"
+    },
+    {
+      "mode": "DRIVE",
+      "elapsedMs": 307,
+      "status": "PASS",
+      "source": "amap",
+      "rawStepCount": 9,
+      "parsedStepCount": 9,
+      "exactInstructionPreservationPassed": true,
+      "checks": [
+        {
+          "seq": 1,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 2,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 3,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 4,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 5,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 6,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 7,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 8,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        },
+        {
+          "seq": 9,
+          "instructionFieldExists": true,
+          "instructionIsString": true,
+          "exactInstructionMatch": true
+        }
+      ],
+      "http": {
+        "queryCount": 1,
+        "errorCount": 0,
+        "reasonCounts": {}
+      },
+      "seconds": 680,
+      "noMovement": false,
+      "geometryQuality": "PARTIAL",
+      "geometrySegmentCount": 9,
+      "gapCount": 1,
+      "gapReasonCounts": {
+        "DISCONNECTED_STEPS": 1
+      },
+      "stepCount": 9,
+      "alternativeCount": 0,
+      "degradationReason": "GEOMETRY_GAP"
+    }
+  ],
+  "refresh": [
+    {
+      "mode": "WALK",
+      "attemptedLegCount": 6,
+      "noGeneratedLegsAvailable": false,
+      "before": {
+        "denominatorExcludesNoMovement": true,
+        "movingLegCount": 6,
+        "excludedNoMovementCount": 2,
+        "geometry": {
+          "FULL": 0,
+          "PARTIAL": 6,
+          "NONE": 0
+        },
+        "source": {
+          "amap": 6,
+          "estimate": 0
+        },
+        "amapPercent": 100,
+        "fullGeometryPercent": 0
+      },
+      "after": {
+        "denominatorExcludesNoMovement": true,
+        "movingLegCount": 6,
+        "excludedNoMovementCount": 2,
+        "geometry": {
+          "FULL": 0,
+          "PARTIAL": 5,
+          "NONE": 1
+        },
+        "source": {
+          "amap": 5,
+          "estimate": 1
+        },
+        "amapPercent": 83.33,
+        "fullGeometryPercent": 0
+      },
+      "legs": [
+        {
+          "seq": 2,
+          "before": {
+            "seq": 2,
+            "mode": "WALK",
+            "seconds": 1460,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 6,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 6,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "WALK",
+            "seconds": 1460,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 6,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 6,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          }
+        },
+        {
+          "seq": 3,
+          "before": {
+            "seq": 3,
+            "mode": "WALK",
+            "seconds": 921,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 3,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 3,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "WALK",
+            "seconds": 921,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 3,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 3,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          }
+        },
+        {
+          "seq": 4,
+          "before": {
+            "seq": 4,
+            "mode": "WALK",
+            "seconds": 627,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 6,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 6,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "WALK",
+            "seconds": 627,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 6,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 6,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          }
+        },
+        {
+          "seq": 5,
+          "before": {
+            "seq": 5,
+            "mode": "WALK",
+            "seconds": 1116,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 8,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 8,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "WALK",
+            "seconds": 1116,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 8,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 8,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          }
+        },
+        {
+          "seq": 6,
+          "before": {
+            "seq": 6,
+            "mode": "WALK",
+            "seconds": 3142,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 9,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 9,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "WALK",
+            "seconds": 2488,
+            "noMovement": false,
+            "source": "estimate",
+            "geometryQuality": "NONE",
+            "geometrySegmentCount": 0,
+            "gapCount": 0,
+            "gapReasonCounts": {},
+            "stepCount": 0,
+            "alternativeCount": 0,
+            "degradationReason": "NO_RESULT"
+          }
+        },
+        {
+          "seq": 7,
+          "before": {
+            "seq": 7,
+            "mode": "WALK",
+            "seconds": 342,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 3,
+            "gapCount": 1,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 1
+            },
+            "stepCount": 3,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "WALK",
+            "seconds": 342,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 3,
+            "gapCount": 1,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 1
+            },
+            "stepCount": 3,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          }
+        }
+      ],
+      "http": {
+        "queryCount": 6,
+        "errorCount": 1,
+        "reasonCounts": {
+          "NO_RESULT": 1
+        }
+      }
+    },
+    {
+      "mode": "BIKE",
+      "attemptedLegCount": 6,
+      "noGeneratedLegsAvailable": false,
+      "before": {
+        "denominatorExcludesNoMovement": true,
+        "movingLegCount": 6,
+        "excludedNoMovementCount": 2,
+        "geometry": {
+          "FULL": 0,
+          "PARTIAL": 6,
+          "NONE": 0
+        },
+        "source": {
+          "amap": 6,
+          "estimate": 0
+        },
+        "amapPercent": 100,
+        "fullGeometryPercent": 0
+      },
+      "after": {
+        "denominatorExcludesNoMovement": true,
+        "movingLegCount": 6,
+        "excludedNoMovementCount": 2,
+        "geometry": {
+          "FULL": 0,
+          "PARTIAL": 4,
+          "NONE": 2
+        },
+        "source": {
+          "amap": 4,
+          "estimate": 2
+        },
+        "amapPercent": 66.67,
+        "fullGeometryPercent": 0
+      },
+      "legs": [
+        {
+          "seq": 2,
+          "before": {
+            "seq": 2,
+            "mode": "BIKE",
+            "seconds": 438,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 5,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 5,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "BIKE",
+            "seconds": 438,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 5,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 5,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          }
+        },
+        {
+          "seq": 3,
+          "before": {
+            "seq": 3,
+            "mode": "BIKE",
+            "seconds": 262,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 2,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 2,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "BIKE",
+            "seconds": 262,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 2,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 2,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          }
+        },
+        {
+          "seq": 4,
+          "before": {
+            "seq": 4,
+            "mode": "BIKE",
+            "seconds": 658,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 10,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 10,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "BIKE",
+            "seconds": 658,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 10,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 10,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          }
+        },
+        {
+          "seq": 5,
+          "before": {
+            "seq": 5,
+            "mode": "BIKE",
+            "seconds": 335,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 8,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 8,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "BIKE",
+            "seconds": 335,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 8,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 8,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          }
+        },
+        {
+          "seq": 6,
+          "before": {
+            "seq": 6,
+            "mode": "BIKE",
+            "seconds": 958,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 12,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 12,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "BIKE",
+            "seconds": 829,
+            "noMovement": false,
+            "source": "estimate",
+            "geometryQuality": "NONE",
+            "geometrySegmentCount": 0,
+            "gapCount": 0,
+            "gapReasonCounts": {},
+            "stepCount": 0,
+            "alternativeCount": 0,
+            "degradationReason": "NO_RESULT"
+          }
+        },
+        {
+          "seq": 7,
+          "before": {
+            "seq": 7,
+            "mode": "BIKE",
+            "seconds": 440,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 4,
+            "gapCount": 1,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 1
+            },
+            "stepCount": 4,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "BIKE",
+            "seconds": 127,
+            "noMovement": false,
+            "source": "estimate",
+            "geometryQuality": "NONE",
+            "geometrySegmentCount": 0,
+            "gapCount": 0,
+            "gapReasonCounts": {},
+            "stepCount": 0,
+            "alternativeCount": 0,
+            "degradationReason": "NO_RESULT"
+          }
+        }
+      ],
+      "http": {
+        "queryCount": 6,
+        "errorCount": 2,
+        "reasonCounts": {
+          "NO_RESULT": 2
+        }
+      }
+    },
+    {
+      "mode": "BUS",
+      "attemptedLegCount": 6,
+      "noGeneratedLegsAvailable": false,
+      "before": {
+        "denominatorExcludesNoMovement": true,
+        "movingLegCount": 6,
+        "excludedNoMovementCount": 2,
+        "geometry": {
+          "FULL": 0,
+          "PARTIAL": 5,
+          "NONE": 1
+        },
+        "source": {
+          "amap": 5,
+          "estimate": 1
+        },
+        "amapPercent": 83.33,
+        "fullGeometryPercent": 0
+      },
+      "after": {
+        "denominatorExcludesNoMovement": true,
+        "movingLegCount": 6,
+        "excludedNoMovementCount": 2,
+        "geometry": {
+          "FULL": 0,
+          "PARTIAL": 5,
+          "NONE": 1
+        },
+        "source": {
+          "amap": 5,
+          "estimate": 1
+        },
+        "amapPercent": 83.33,
+        "fullGeometryPercent": 0
+      },
+      "legs": [
+        {
+          "seq": 2,
+          "before": {
+            "seq": 2,
+            "mode": "BUS",
+            "seconds": 1386,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 10,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 10,
+            "alternativeCount": 2,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "BUS",
+            "seconds": 1386,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 10,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 10,
+            "alternativeCount": 2,
+            "degradationReason": "GEOMETRY_GAP"
+          }
+        },
+        {
+          "seq": 3,
+          "before": {
+            "seq": 3,
+            "mode": "BUS",
+            "seconds": 1105,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 4,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 4,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "BUS",
+            "seconds": 1105,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 4,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 4,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          }
+        },
+        {
+          "seq": 4,
+          "before": {
+            "seq": 4,
+            "mode": "BUS",
+            "seconds": 2580,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 7,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 7,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "BUS",
+            "seconds": 2580,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 7,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 7,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          }
+        },
+        {
+          "seq": 5,
+          "before": {
+            "seq": 5,
+            "mode": "BUS",
+            "seconds": 1654,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 9,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 9,
+            "alternativeCount": 3,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "BUS",
+            "seconds": 1633,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 9,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 9,
+            "alternativeCount": 3,
+            "degradationReason": "GEOMETRY_GAP"
+          }
+        },
+        {
+          "seq": 6,
+          "before": {
+            "seq": 6,
+            "mode": "BUS",
+            "seconds": 3676,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 8,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 8,
+            "alternativeCount": 3,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "BUS",
+            "seconds": 3237,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 5,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 5,
+            "alternativeCount": 3,
+            "degradationReason": "GEOMETRY_GAP"
+          }
+        },
+        {
+          "seq": 7,
+          "before": {
+            "seq": 7,
+            "mode": "BUS",
+            "seconds": 95,
+            "noMovement": false,
+            "source": "estimate",
+            "geometryQuality": "NONE",
+            "geometrySegmentCount": 0,
+            "gapCount": 0,
+            "gapReasonCounts": {},
+            "stepCount": 0,
+            "alternativeCount": 0,
+            "degradationReason": "NO_RESULT"
+          },
+          "after": {
+            "mode": "BUS",
+            "seconds": 95,
+            "noMovement": false,
+            "source": "estimate",
+            "geometryQuality": "NONE",
+            "geometrySegmentCount": 0,
+            "gapCount": 0,
+            "gapReasonCounts": {},
+            "stepCount": 0,
+            "alternativeCount": 0,
+            "degradationReason": "NO_RESULT"
+          }
+        }
+      ],
+      "http": {
+        "queryCount": 6,
+        "errorCount": 0,
+        "reasonCounts": {}
+      }
+    },
+    {
+      "mode": "DRIVE",
+      "attemptedLegCount": 6,
+      "noGeneratedLegsAvailable": false,
+      "before": {
+        "denominatorExcludesNoMovement": true,
+        "movingLegCount": 6,
+        "excludedNoMovementCount": 2,
+        "geometry": {
+          "FULL": 0,
+          "PARTIAL": 6,
+          "NONE": 0
+        },
+        "source": {
+          "amap": 6,
+          "estimate": 0
+        },
+        "amapPercent": 100,
+        "fullGeometryPercent": 0
+      },
+      "after": {
+        "denominatorExcludesNoMovement": true,
+        "movingLegCount": 6,
+        "excludedNoMovementCount": 2,
+        "geometry": {
+          "FULL": 0,
+          "PARTIAL": 5,
+          "NONE": 1
+        },
+        "source": {
+          "amap": 5,
+          "estimate": 1
+        },
+        "amapPercent": 83.33,
+        "fullGeometryPercent": 0
+      },
+      "legs": [
+        {
+          "seq": 2,
+          "before": {
+            "seq": 2,
+            "mode": "DRIVE",
+            "seconds": 293,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 4,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 4,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "DRIVE",
+            "seconds": 410,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 4,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 4,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          }
+        },
+        {
+          "seq": 3,
+          "before": {
+            "seq": 3,
+            "mode": "DRIVE",
+            "seconds": 122,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 1,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 1,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "DRIVE",
+            "seconds": 122,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 1,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 1,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          }
+        },
+        {
+          "seq": 4,
+          "before": {
+            "seq": 4,
+            "mode": "DRIVE",
+            "seconds": 294,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 5,
+            "gapCount": 5,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 5
+            },
+            "stepCount": 5,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "DRIVE",
+            "seconds": 294,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 5,
+            "gapCount": 5,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 5
+            },
+            "stepCount": 5,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          }
+        },
+        {
+          "seq": 5,
+          "before": {
+            "seq": 5,
+            "mode": "DRIVE",
+            "seconds": 210,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 5,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 5,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "DRIVE",
+            "seconds": 57,
+            "noMovement": false,
+            "source": "estimate",
+            "geometryQuality": "NONE",
+            "geometrySegmentCount": 0,
+            "gapCount": 0,
+            "gapReasonCounts": {},
+            "stepCount": 0,
+            "alternativeCount": 0,
+            "degradationReason": "NO_RESULT"
+          }
+        },
+        {
+          "seq": 6,
+          "before": {
+            "seq": 6,
+            "mode": "DRIVE",
+            "seconds": 980,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 9,
+            "gapCount": 4,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 4
+            },
+            "stepCount": 9,
+            "alternativeCount": 2,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "DRIVE",
+            "seconds": 1034,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 9,
+            "gapCount": 4,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 4
+            },
+            "stepCount": 9,
+            "alternativeCount": 2,
+            "degradationReason": "GEOMETRY_GAP"
+          }
+        },
+        {
+          "seq": 7,
+          "before": {
+            "seq": 7,
+            "mode": "DRIVE",
+            "seconds": 795,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 4,
+            "gapCount": 1,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 1
+            },
+            "stepCount": 4,
+            "alternativeCount": 2,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "DRIVE",
+            "seconds": 795,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 4,
+            "gapCount": 1,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 1
+            },
+            "stepCount": 4,
+            "alternativeCount": 2,
+            "degradationReason": "GEOMETRY_GAP"
+          }
+        }
+      ],
+      "http": {
+        "queryCount": 6,
+        "errorCount": 1,
+        "reasonCounts": {
+          "NO_RESULT": 1
+        }
+      }
+    },
+    {
+      "mode": "TAXI",
+      "attemptedLegCount": 6,
+      "noGeneratedLegsAvailable": false,
+      "before": {
+        "denominatorExcludesNoMovement": true,
+        "movingLegCount": 6,
+        "excludedNoMovementCount": 2,
+        "geometry": {
+          "FULL": 0,
+          "PARTIAL": 6,
+          "NONE": 0
+        },
+        "source": {
+          "amap": 6,
+          "estimate": 0
+        },
+        "amapPercent": 100,
+        "fullGeometryPercent": 0
+      },
+      "after": {
+        "denominatorExcludesNoMovement": true,
+        "movingLegCount": 6,
+        "excludedNoMovementCount": 2,
+        "geometry": {
+          "FULL": 0,
+          "PARTIAL": 5,
+          "NONE": 1
+        },
+        "source": {
+          "amap": 5,
+          "estimate": 1
+        },
+        "amapPercent": 83.33,
+        "fullGeometryPercent": 0
+      },
+      "legs": [
+        {
+          "seq": 2,
+          "before": {
+            "seq": 2,
+            "mode": "TAXI",
+            "seconds": 293,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 4,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 4,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "TAXI",
+            "seconds": 410,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 4,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 4,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          }
+        },
+        {
+          "seq": 3,
+          "before": {
+            "seq": 3,
+            "mode": "TAXI",
+            "seconds": 122,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 1,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 1,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "TAXI",
+            "seconds": 127,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 1,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 1,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          }
+        },
+        {
+          "seq": 4,
+          "before": {
+            "seq": 4,
+            "mode": "TAXI",
+            "seconds": 294,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 5,
+            "gapCount": 5,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 5
+            },
+            "stepCount": 5,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "TAXI",
+            "seconds": 294,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 5,
+            "gapCount": 5,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 5
+            },
+            "stepCount": 5,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          }
+        },
+        {
+          "seq": 5,
+          "before": {
+            "seq": 5,
+            "mode": "TAXI",
+            "seconds": 211,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 5,
+            "gapCount": 2,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 2
+            },
+            "stepCount": 5,
+            "alternativeCount": 0,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "TAXI",
+            "seconds": 57,
+            "noMovement": false,
+            "source": "estimate",
+            "geometryQuality": "NONE",
+            "geometrySegmentCount": 0,
+            "gapCount": 0,
+            "gapReasonCounts": {},
+            "stepCount": 0,
+            "alternativeCount": 0,
+            "degradationReason": "NO_RESULT"
+          }
+        },
+        {
+          "seq": 6,
+          "before": {
+            "seq": 6,
+            "mode": "TAXI",
+            "seconds": 980,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 9,
+            "gapCount": 4,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 4
+            },
+            "stepCount": 9,
+            "alternativeCount": 2,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "TAXI",
+            "seconds": 1034,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 9,
+            "gapCount": 4,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 4
+            },
+            "stepCount": 9,
+            "alternativeCount": 2,
+            "degradationReason": "GEOMETRY_GAP"
+          }
+        },
+        {
+          "seq": 7,
+          "before": {
+            "seq": 7,
+            "mode": "TAXI",
+            "seconds": 795,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 4,
+            "gapCount": 1,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 1
+            },
+            "stepCount": 4,
+            "alternativeCount": 2,
+            "degradationReason": "GEOMETRY_GAP"
+          },
+          "after": {
+            "mode": "TAXI",
+            "seconds": 795,
+            "noMovement": false,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegmentCount": 4,
+            "gapCount": 1,
+            "gapReasonCounts": {
+              "DISCONNECTED_STEPS": 1
+            },
+            "stepCount": 4,
+            "alternativeCount": 2,
+            "degradationReason": "GEOMETRY_GAP"
+          }
+        }
+      ],
+      "http": {
+        "queryCount": 6,
+        "errorCount": 1,
+        "reasonCounts": {
+          "NO_RESULT": 1
+        }
+      }
+    }
+  ],
+  "providerConfigured": true,
+  "catalogAttractionCount": 7,
+  "originAndDestinationFromOwnedCatalog": true,
+  "originAndDestinationInMustVisit": true,
+  "completeSevenAttractionCandidateModeCount": 5,
+  "a2ExactInstructionModeCount": 3,
+  "a1MainPlanningStatus": "PASS",
+  "a2InstructionStatus": "PASS",
+  "temporaryDatabaseRemoved": true,
+  "finishedAt": "2026-10-31T20:08:20.323Z",
+  "maximumObservedHttpConcurrency": 3,
+  "http": {
+    "queryCount": 65,
+    "errorCount": 6,
+    "reasonCounts": {
+      "NO_RESULT": 6
+    }
+  },
+  "httpRequests": [
+    {
+      "stage": "MAIN",
+      "mode": "WALK",
+      "pathname": "/v3/direction/walking",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": true,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": true,
+        "instruction": true,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "WALK",
+      "pathname": "/v3/direction/walking",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": true,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": true,
+        "instruction": true,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "WALK",
+      "pathname": "/v3/direction/walking",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": true,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": true,
+        "instruction": true,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "WALK",
+      "pathname": "/v3/direction/walking",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": true,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": true,
+        "instruction": true,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "WALK",
+      "pathname": "/v3/direction/walking",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": true,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": true,
+        "instruction": true,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "WALK",
+      "pathname": "/v3/direction/walking",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": true,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": true,
+        "instruction": true,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "BIKE",
+      "pathname": "/v4/direction/bicycling",
+      "fieldsExist": {
+        "route": false,
+        "paths": true,
+        "transits": false,
+        "pathDuration": true,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": true,
+        "instruction": true,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "BIKE",
+      "pathname": "/v4/direction/bicycling",
+      "fieldsExist": {
+        "route": false,
+        "paths": true,
+        "transits": false,
+        "pathDuration": true,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": true,
+        "instruction": true,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "BIKE",
+      "pathname": "/v4/direction/bicycling",
+      "fieldsExist": {
+        "route": false,
+        "paths": true,
+        "transits": false,
+        "pathDuration": true,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": true,
+        "instruction": true,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "BIKE",
+      "pathname": "/v4/direction/bicycling",
+      "fieldsExist": {
+        "route": false,
+        "paths": true,
+        "transits": false,
+        "pathDuration": true,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": true,
+        "instruction": true,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "BIKE",
+      "pathname": "/v4/direction/bicycling",
+      "fieldsExist": {
+        "route": false,
+        "paths": true,
+        "transits": false,
+        "pathDuration": true,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": true,
+        "instruction": true,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "BIKE",
+      "pathname": "/v4/direction/bicycling",
+      "fieldsExist": {
+        "route": false,
+        "paths": true,
+        "transits": false,
+        "pathDuration": true,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": true,
+        "instruction": true,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "BUS",
+      "pathname": "/v5/direction/transit/integrated",
+      "fieldsExist": {
+        "route": true,
+        "paths": false,
+        "transits": true,
+        "pathDuration": false,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": false,
+        "instruction": false,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": false
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "BUS",
+      "pathname": "/v5/direction/transit/integrated",
+      "fieldsExist": {
+        "route": true,
+        "paths": false,
+        "transits": true,
+        "pathDuration": false,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": false,
+        "instruction": false,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": false
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "BUS",
+      "pathname": "/v5/direction/transit/integrated",
+      "fieldsExist": {
+        "route": true,
+        "paths": false,
+        "transits": true,
+        "pathDuration": false,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": false,
+        "instruction": false,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": false
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "BUS",
+      "pathname": "/v5/direction/transit/integrated",
+      "fieldsExist": {
+        "route": true,
+        "paths": false,
+        "transits": true,
+        "pathDuration": false,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": false,
+        "instruction": false,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": false
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "BUS",
+      "pathname": "/v5/direction/transit/integrated",
+      "fieldsExist": {
+        "route": true,
+        "paths": false,
+        "transits": true,
+        "pathDuration": false,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": false,
+        "instruction": false,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": false
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "BUS",
+      "pathname": "/v5/direction/transit/integrated",
+      "fieldsExist": {
+        "route": true,
+        "paths": false,
+        "transits": true,
+        "pathDuration": false,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": false,
+        "instruction": false,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": false
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "BUS",
+      "pathname": "/v5/direction/transit/integrated",
+      "fieldsExist": {
+        "route": true,
+        "paths": false,
+        "transits": true,
+        "pathDuration": false,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": false,
+        "instruction": false,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": false
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "BUS",
+      "pathname": "/v5/direction/transit/integrated",
+      "fieldsExist": {
+        "route": false,
+        "paths": false,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": false,
+        "instruction": false,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": false
+      },
+      "reason": "NO_RESULT"
+    },
+    {
+      "stage": "MAIN",
+      "mode": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": true,
+        "taxiCost": true,
+        "steps": true,
+        "instruction": true,
+        "roadName": true,
+        "stepDistance": true,
+        "navi": true,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": true,
+        "taxiCost": true,
+        "steps": true,
+        "instruction": true,
+        "roadName": true,
+        "stepDistance": true,
+        "navi": true,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": true,
+        "taxiCost": true,
+        "steps": true,
+        "instruction": true,
+        "roadName": true,
+        "stepDistance": true,
+        "navi": true,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": true,
+        "taxiCost": true,
+        "steps": true,
+        "instruction": true,
+        "roadName": true,
+        "stepDistance": true,
+        "navi": true,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": true,
+        "taxiCost": true,
+        "steps": true,
+        "instruction": true,
+        "roadName": true,
+        "stepDistance": true,
+        "navi": true,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": true,
+        "taxiCost": true,
+        "steps": true,
+        "instruction": true,
+        "roadName": true,
+        "stepDistance": true,
+        "navi": true,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "TAXI",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": true,
+        "taxiCost": true,
+        "steps": true,
+        "instruction": true,
+        "roadName": true,
+        "stepDistance": true,
+        "navi": true,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "TAXI",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": true,
+        "taxiCost": true,
+        "steps": true,
+        "instruction": true,
+        "roadName": true,
+        "stepDistance": true,
+        "navi": true,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "TAXI",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": true,
+        "taxiCost": true,
+        "steps": true,
+        "instruction": true,
+        "roadName": true,
+        "stepDistance": true,
+        "navi": true,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "TAXI",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": true,
+        "taxiCost": true,
+        "steps": true,
+        "instruction": true,
+        "roadName": true,
+        "stepDistance": true,
+        "navi": true,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "TAXI",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": true,
+        "taxiCost": true,
+        "steps": true,
+        "instruction": true,
+        "roadName": true,
+        "stepDistance": true,
+        "navi": true,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "MAIN",
+      "mode": "TAXI",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": true,
+        "taxiCost": true,
+        "steps": true,
+        "instruction": true,
+        "roadName": true,
+        "stepDistance": true,
+        "navi": true,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "A2",
+      "mode": "WALK",
+      "pathname": "/v3/direction/walking",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": true,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": true,
+        "instruction": true,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "A2",
+      "mode": "BIKE",
+      "pathname": "/v4/direction/bicycling",
+      "fieldsExist": {
+        "route": false,
+        "paths": true,
+        "transits": false,
+        "pathDuration": true,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": true,
+        "instruction": true,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "A2",
+      "mode": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": true,
+        "taxiCost": true,
+        "steps": true,
+        "instruction": true,
+        "roadName": true,
+        "stepDistance": true,
+        "navi": true,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "WALK",
+      "pathname": "/v3/direction/walking",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": true,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": true,
+        "instruction": true,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "WALK",
+      "pathname": "/v3/direction/walking",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": true,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": true,
+        "instruction": true,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "WALK",
+      "pathname": "/v3/direction/walking",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": true,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": true,
+        "instruction": true,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "WALK",
+      "pathname": "/v3/direction/walking",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": true,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": true,
+        "instruction": true,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "WALK",
+      "pathname": "/v3/direction/walking",
+      "fieldsExist": {
+        "route": false,
+        "paths": false,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": false,
+        "instruction": false,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": false
+      },
+      "reason": "NO_RESULT"
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "WALK",
+      "pathname": "/v3/direction/walking",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": true,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": true,
+        "instruction": true,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "BIKE",
+      "pathname": "/v4/direction/bicycling",
+      "fieldsExist": {
+        "route": false,
+        "paths": true,
+        "transits": false,
+        "pathDuration": true,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": true,
+        "instruction": true,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "BIKE",
+      "pathname": "/v4/direction/bicycling",
+      "fieldsExist": {
+        "route": false,
+        "paths": true,
+        "transits": false,
+        "pathDuration": true,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": true,
+        "instruction": true,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "BIKE",
+      "pathname": "/v4/direction/bicycling",
+      "fieldsExist": {
+        "route": false,
+        "paths": true,
+        "transits": false,
+        "pathDuration": true,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": true,
+        "instruction": true,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "BIKE",
+      "pathname": "/v4/direction/bicycling",
+      "fieldsExist": {
+        "route": false,
+        "paths": true,
+        "transits": false,
+        "pathDuration": true,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": true,
+        "instruction": true,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "BIKE",
+      "pathname": "/v4/direction/bicycling",
+      "fieldsExist": {
+        "route": false,
+        "paths": false,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": false,
+        "instruction": false,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": false
+      },
+      "reason": "NO_RESULT"
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "BIKE",
+      "pathname": "/v4/direction/bicycling",
+      "fieldsExist": {
+        "route": false,
+        "paths": false,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": false,
+        "instruction": false,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": false
+      },
+      "reason": "NO_RESULT"
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "BUS",
+      "pathname": "/v5/direction/transit/integrated",
+      "fieldsExist": {
+        "route": true,
+        "paths": false,
+        "transits": true,
+        "pathDuration": false,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": false,
+        "instruction": false,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": false
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "BUS",
+      "pathname": "/v5/direction/transit/integrated",
+      "fieldsExist": {
+        "route": true,
+        "paths": false,
+        "transits": true,
+        "pathDuration": false,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": false,
+        "instruction": false,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": false
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "BUS",
+      "pathname": "/v5/direction/transit/integrated",
+      "fieldsExist": {
+        "route": true,
+        "paths": false,
+        "transits": true,
+        "pathDuration": false,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": false,
+        "instruction": false,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": false
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "BUS",
+      "pathname": "/v5/direction/transit/integrated",
+      "fieldsExist": {
+        "route": true,
+        "paths": false,
+        "transits": true,
+        "pathDuration": false,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": false,
+        "instruction": false,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": false
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "BUS",
+      "pathname": "/v5/direction/transit/integrated",
+      "fieldsExist": {
+        "route": true,
+        "paths": false,
+        "transits": true,
+        "pathDuration": false,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": false,
+        "instruction": false,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": false
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "BUS",
+      "pathname": "/v5/direction/transit/integrated",
+      "fieldsExist": {
+        "route": true,
+        "paths": false,
+        "transits": true,
+        "pathDuration": false,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": false,
+        "instruction": false,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": false
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": true,
+        "taxiCost": true,
+        "steps": true,
+        "instruction": true,
+        "roadName": true,
+        "stepDistance": true,
+        "navi": true,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": true,
+        "taxiCost": true,
+        "steps": true,
+        "instruction": true,
+        "roadName": true,
+        "stepDistance": true,
+        "navi": true,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": true,
+        "taxiCost": true,
+        "steps": true,
+        "instruction": true,
+        "roadName": true,
+        "stepDistance": true,
+        "navi": true,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": false,
+        "paths": false,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": false,
+        "instruction": false,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": false
+      },
+      "reason": "NO_RESULT"
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": true,
+        "taxiCost": true,
+        "steps": true,
+        "instruction": true,
+        "roadName": true,
+        "stepDistance": true,
+        "navi": true,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": true,
+        "taxiCost": true,
+        "steps": true,
+        "instruction": true,
+        "roadName": true,
+        "stepDistance": true,
+        "navi": true,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "TAXI",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": true,
+        "taxiCost": true,
+        "steps": true,
+        "instruction": true,
+        "roadName": true,
+        "stepDistance": true,
+        "navi": true,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "TAXI",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": true,
+        "taxiCost": true,
+        "steps": true,
+        "instruction": true,
+        "roadName": true,
+        "stepDistance": true,
+        "navi": true,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "TAXI",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": true,
+        "taxiCost": true,
+        "steps": true,
+        "instruction": true,
+        "roadName": true,
+        "stepDistance": true,
+        "navi": true,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "TAXI",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": false,
+        "paths": false,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": false,
+        "taxiCost": false,
+        "steps": false,
+        "instruction": false,
+        "roadName": false,
+        "stepDistance": false,
+        "navi": false,
+        "polyline": false
+      },
+      "reason": "NO_RESULT"
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "TAXI",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": true,
+        "taxiCost": true,
+        "steps": true,
+        "instruction": true,
+        "roadName": true,
+        "stepDistance": true,
+        "navi": true,
+        "polyline": true
+      }
+    },
+    {
+      "stage": "REFRESH",
+      "mode": "TAXI",
+      "pathname": "/v5/direction/driving",
+      "fieldsExist": {
+        "route": true,
+        "paths": true,
+        "transits": false,
+        "pathDuration": false,
+        "pathCostDuration": true,
+        "taxiCost": true,
+        "steps": true,
+        "instruction": true,
+        "roadName": true,
+        "stepDistance": true,
+        "navi": true,
+        "polyline": true
+      }
+    }
+  ],
+  "passed": true
+}

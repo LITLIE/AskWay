@@ -80,7 +80,9 @@ eq('本周六 = 这周六', daysFromToday(parseTripDate('本周六去')), thisSa
   eq('裸「周六」→ 未来最近（今天即周六则下周）', bare, expectedBare);
 }
 eq('下周六年份正确', new Date(parseTripDate('下周六去')).getDay(), 6);
-eq('下周六 > 这周六', daysFromToday(parseTripDate('下周六去')) > thisSaturday, true);
+// On Sunday, the next upcoming Saturday and next calendar week's Saturday are the same day.
+const nextCalendarSaturday = 7 - ((todayDow + 6) % 7) + 5;
+eq('下周六 → 下一自然周（周一为周首）的周六', daysFromToday(parseTripDate('下周六去')), nextCalendarSaturday);
 eq('星期日 → 周日', new Date(parseTripDate('星期日去')).getDay(), 0);
 eq('无日期 → null（不臆造）', parseTripDate('随便哪天'), null);
 

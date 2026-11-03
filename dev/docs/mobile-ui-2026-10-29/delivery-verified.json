@@ -1,0 +1,18 @@
+[
+  {
+    "variant": "debug",
+    "version": "0.4.1",
+    "versionCode": 6,
+    "signatureMatches040": true,
+    "sha256Matches": true,
+    "sizeMiB": 44.9
+  },
+  {
+    "variant": "release",
+    "version": "0.4.1",
+    "versionCode": 6,
+    "signatureMatches040": true,
+    "sha256Matches": true,
+    "sizeMiB": 43.42
+  }
+]

@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS PREFERENCE (
   must_visit      TEXT NOT NULL DEFAULT '[]',  -- JSON string[]
   avoid_visit     TEXT NOT NULL DEFAULT '[]',  -- JSON string[]
   pet_need        INTEGER NOT NULL DEFAULT 0,  -- bool
-  allowed_modes   TEXT NOT NULL DEFAULT '["WALK","BIKE","BUS"]',
+  allowed_modes   TEXT NOT NULL DEFAULT '["WALK","BIKE","BUS"]', -- JSON WALK | BIKE | BUS | DRIVE | TAXI; keep legacy default
   field_notes     TEXT NOT NULL DEFAULT '{}',
   unresolved_places TEXT NOT NULL DEFAULT '{"mustVisit":[],"avoidVisit":[]}',
   field_states    TEXT NOT NULL DEFAULT '{}',  -- JSON { field: FieldState }
@@ -137,7 +137,7 @@ CREATE TABLE IF NOT EXISTS TRIP_ACTIVITY (
   stay_duration_min INTEGER NOT NULL,
   est_fee           INTEGER NOT NULL DEFAULT 0,
   leg_route_time    INTEGER NOT NULL DEFAULT 0,  -- 秒
-  leg_mode          TEXT NOT NULL DEFAULT 'WALK', -- WALK | BIKE | BUS
+  leg_mode          TEXT NOT NULL DEFAULT 'WALK', -- WALK | BIKE | BUS | DRIVE | TAXI
   reason            TEXT NOT NULL DEFAULT '',
   FOREIGN KEY (version_id) REFERENCES TRIP_VERSION(version_id) ON DELETE CASCADE,
   FOREIGN KEY (attraction_id) REFERENCES ATTRACTION(attraction_id)

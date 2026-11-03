@@ -18,9 +18,11 @@ import { mapGeocodeSchema, mapPoiSchema, mapRouteSchema, validate } from '../../
 import { mapProvider } from './index.js';
 import { requireAuth } from '../auth/middleware.js';
 import { rateLimit, withOperationLimit } from '../../shared/resource-limits.js';
+import { queryRouteWithBudget } from './route-query.js';
 
 /** 地图探测路由。 */
 export const mapRouter = Router();
+mapRouter.use((_req,res,next)=>{res.setHeader('Cache-Control','no-store');next();});
 const meteredLimit = rateLimit(60);
 
 mapRouter.get(
@@ -44,7 +46,9 @@ mapRouter.post(
   asyncHandler(async (req, res) => {
     const body = validate(mapRouteSchema, req.body);
     const mode = body.mode ?? 'WALK';
-    const result = await withOperationLimit(req.userId!, () => mapProvider.routeTime(body.from, body.to, mode));
+    const result = await queryRouteWithBudget(req.userId!, mapProvider, body.from, body.to, mode, {
+      routePreference:body.strategy,alternatives:body.alternatives,tripDate:body.tripDate,departTime:body.departTime,
+    });
     res.success(result);
   })
 );

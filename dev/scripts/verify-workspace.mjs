@@ -30,7 +30,8 @@ const web = resolve(root,'askway-web');
 try {
   run('server-build', server, ['node_modules/typescript/bin/tsc','-p','tsconfig.json']);
   run('server-assets', server, ['scripts/copy-assets.mjs']);
-  run('server-regressions', server, ['--test',...readdirSync(resolve(server,'tests')).filter(f=>f.endsWith('.test.mjs')).sort().map(f=>`tests/${f}`)]);
+  run('server-regressions', server, ['--test',`--test-reporter=${pathToFileURL(resolve(root,'scripts/safe-test-reporter.mjs')).href}`,
+    ...readdirSync(resolve(server,'tests')).filter(f=>f.endsWith('.test.mjs')).sort().map(f=>`tests/${f}`)]);
   // Reuse the original assertions against the compiled code, avoiding tsx cache writes.
   const rulesScript = resolve(temp,'rules-engine.mjs');
   const rulesSource = readFileSync(resolve(root,'_tools/test-rules-engine.mjs'),'utf8')
@@ -41,6 +42,7 @@ try {
   run('web-state-regressions', web, ['tests/state-regressions.cjs']);
   run('web-ui-regressions', web, ['tests/ui-regressions.cjs']);
   run('web-map-regressions', web, ['tests/map-lifecycle.cjs']);
+  run('web-route-experience', web, ['tests/route-experience.cjs']);
   run('web-build', web, ['node_modules/vite/bin/vite.js','build']);
 } finally {
   // temp is a fixed child of the verified workspace; never follow a user-provided deletion path.

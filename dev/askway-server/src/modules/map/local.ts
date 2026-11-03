@@ -11,19 +11,9 @@
 
 import type { Coord, TravelMode } from '../../shared/types.js';
 import { getDb } from '../../db/index.js';
-import { haversineMeters } from './geo.js';
+import { estimateRoute } from './estimate.js';
 import { matchesOwnedPlace } from './place-names.js';
 import type { GeocodeResult, MapProvider, Poi, RouteEstimate } from './provider.js';
-
-/** 经验速度（km/h）。 */
-const SPEED_KMH: Record<TravelMode, number> = {
-  WALK: 5,
-  BIKE: 15,
-  BUS: 20,
-};
-
-/** 直线距离 → 实际路径的绕行系数（滨海线性片区经验值）。 */
-const DETOUR_FACTOR = 1.3;
 
 /** 本地地点记录（名称 + 坐标）。 */
 interface PlaceRecord {
@@ -70,17 +60,7 @@ export class LocalMapProvider implements MapProvider {
    * @returns 估算结果（source=estimate）
    */
   public async routeTime(from: Coord, to: Coord, mode: TravelMode): Promise<RouteEstimate> {
-    const straight = haversineMeters(from, to);
-    const meters = Math.round(straight * DETOUR_FACTOR);
-    const metersPerSecond = (SPEED_KMH[mode] * 1000) / 3600;
-    const seconds = Math.round(meters / metersPerSecond);
-    return {
-      seconds,
-      meters,
-      mode,
-      source: 'estimate',
-      fallbackReason: '使用本地估算（直线距离×绕行系数×经验速度），非实时路况',
-    };
+    return estimateRoute(from,to,mode);
   }
 
   /**

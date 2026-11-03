@@ -23,7 +23,7 @@ import com.askway.app.data.dto.OnlineJourneyDto
  * @property plannedLeave 计划离开（ISO8601 或 null）
  * @property estFee 预估费用（元）
  * @property legRouteTimeSec 自上一站到此站的路线耗时（秒）
- * @property legMode 交通方式（WALK/BIKE/BUS）
+ * @property legMode 交通方式（以共享注册表为准，兼容后续扩展）
  * @property reason 入选理由（取舍解释）
  * @property guideText 讲解文本（用于 TTS 兜底）
  * @property openInfoText 开放信息文本
@@ -100,7 +100,8 @@ data class TripSnapshot(
         spots.map { it.activityId to it.attractionId } == other.spots.map { it.activityId to it.attractionId }
     val hasOwnedRouteEstimate: Boolean
         get() = summary.routeSnapshotKind == "LOCAL_ESTIMATE" && legs.isNotEmpty() &&
-            legs.all { it.source == "estimate" && it.polyline == null && it.seconds >= 0 && it.meters >= 0 }
+             legs.all { it.source == "estimate" && it.polyline == null && it.geometrySegments.orEmpty().isEmpty() &&
+                 it.gaps.orEmpty().isEmpty() && it.alternatives.orEmpty().isEmpty() && it.steps.orEmpty().isEmpty() && it.seconds >= 0 && it.meters >= 0 }
 
     val routeEstimatesAvailable: Boolean get() = hasOwnedRouteEstimate ||
         (!offline && summary.routeSnapshotKind != "SELECTION_ONLY")

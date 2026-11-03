@@ -1,0 +1,9 @@
+{
+  "baselineCommit": "235db8e",
+  "baselineVersion": "0.4.0",
+  "baselineJvmTests": 107,
+  "baselineJvmPassed": true,
+  "baselineXmlFiles": 24,
+  "baselineXmlPassed": true,
+  "priorDeviceStatus": "User reports 0.4.0 full flow passed on a real phone; 0.4.1 device testing must be recorded separately."
+}

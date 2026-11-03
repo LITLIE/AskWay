@@ -1,0 +1,64 @@
+/** Reflow a server-owned quote through the existing journey and independent validator. */
+import type { Attraction, Itinerary, Preference, RouteAlternative, RouteOption, TripLeg } from '../../shared/types.js';
+import { AppError, ErrorCode } from '../../shared/errors.js';
+import { visitStart } from './order.js';
+import { validate } from '../validator/service.js';
+import { buildSummary } from './explain.js';
+type SelectionOption=RouteOption & {alternatives?:RouteAlternative[]};
+
+export function selectJourneyRoute(pref: Preference, before: Itinerary, legSeq: number, option: SelectionOption, facts: Attraction[]): Itinerary {
+  return selectJourneyRoutes(pref,before,[{legSeq,option}],facts);
+}
+export function selectJourneyRoutes(pref: Preference, before: Itinerary, selections: {legSeq:number;option:SelectionOption}[], facts: Attraction[]): Itinerary {
+  const selected=new Map<number,SelectionOption>();
+  for (const {legSeq,option} of selections) {
+    const old=before.legs?.[legSeq-1];
+    if (!old || old.seq!==legSeq || selected.has(legSeq) || option.mode!==old.mode || !before.origin || !before.destination ||
+      !Number.isFinite(option.seconds) || option.seconds<0 || !Number.isFinite(option.meters) || option.meters<0) {
+      throw new AppError(ErrorCode.VALIDATION_FAILED,'所选路线不属于当前路段，请重新查询');
+    }
+    selected.set(legSeq,option);
+  }
+  if (!before.origin || !before.destination) throw new AppError(ErrorCode.VALIDATION_FAILED,'路线端点缺失');
+  const {planReceipt:_proof,...base}=before;
+  const activities=before.activities.map(activity=>({...activity}));
+  const byId=new Map(facts.map(fact=>[fact.attractionId,fact]));
+  let clock=Date.parse(`${pref.tripDate}T${pref.departTime}:00+08:00`);
+  const legs: TripLeg[]=[];
+  for (const original of before.legs ?? []) {
+    const replacement=selected.get(original.seq),chosen=replacement ?? original;
+    const {alternatives:_replacementFamily,...replacementChoice}=replacement ?? {};
+    const freshFamily=replacement?.alternatives;
+    const allChoices=(freshFamily ?? original.alternatives ?? []).map(choice=>choice.routeId===replacement?.routeId ?
+      {...replacementChoice,routeId:choice.routeId,label:replacement.label ?? choice.label} as RouteAlternative : choice);
+    if (freshFamily===undefined && replacement?.routeId && !allChoices.some(choice=>choice.routeId===replacement.routeId)) {
+      allChoices.unshift({...replacementChoice,routeId:replacement.routeId,label:replacement.label ?? '推荐'} as RouteAlternative);
+    }
+    const leg:TripLeg=replacement ? {...chosen,seq:original.seq,from:original.from,to:original.to,
+      alternatives:allChoices.length>1 ? allChoices.slice(0,3) : [],plannedDepart:'',plannedArrive:'',
+      geometryQuality:chosen.source==='amap' ? chosen.geometryQuality ?? 'NONE' : 'NONE',
+      geometrySegments:chosen.source==='amap' ? chosen.geometrySegments ?? [] : [],gaps:chosen.gaps ?? [],
+      ...(original.userSelected ? {userSelected:true} : {}),
+    } : {...original};
+    leg.plannedDepart=new Date(clock).toISOString();
+    if(leg.mode==='BUS' && leg.source==='amap')leg.queryDepart=replacement?.queryDepart ?? original.queryDepart ?? original.plannedDepart;
+    clock+=Math.ceil(leg.seconds/60)*60000;
+    leg.plannedArrive=new Date(clock).toISOString();
+    legs.push(leg);
+    const activity=activities[leg.seq-1];
+    if (!activity) continue;
+    const fact=byId.get(activity.attractionId);
+    if (!fact) throw new AppError(ErrorCode.VERSION_CONFLICT,'景点资料已改变，请重新生成');
+    const start=visitStart(fact,clock,pref);
+    activity.waitMinutes=(start-clock)/60000;
+    activity.plannedArrive=new Date(start).toISOString();
+    clock=start+fact.stayDurationMin*60000;
+    activity.plannedLeave=new Date(clock).toISOString();
+    activity.legMode=leg.mode;activity.legRouteTime=leg.seconds;activity.legMeters=leg.meters;activity.legSource=leg.source;
+  }
+  const validation=validate(activities,pref,{attractions:facts,legs,origin:before.origin,destination:before.destination});
+  if (!validation.passed) throw new AppError(ErrorCode.NO_FEASIBLE_PLAN,`调整未提交：${validation.violations.map(v=>v.message).join('；')}。原方案已保留`);
+  return {...base,activities,legs,validation,summary:buildSummary(activities,validation,legs),
+    warnings:[...new Set([...legs.flatMap(leg=>leg.warnings ?? []),...(validation.uncertainties ?? []).map(v=>v.message)])],
+    estimated:legs.some(leg=>leg.source==='estimate'&&!leg.noMovement)||validation.verdict==='ESTIMATED'};
+}

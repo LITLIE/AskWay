@@ -28,4 +28,6 @@ object ApiClient {
         create(session.scope.origin, session.token, PlanningApi::class.java)
     fun createJourneyService(session: SessionContext): JourneyApi =
         create(session.scope.origin, session.token, JourneyApi::class.java)
+    fun createMapService(session: SessionContext): MapApi =
+        create(session.scope.origin, session.token, MapApi::class.java)
 }

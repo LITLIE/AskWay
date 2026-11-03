@@ -27,6 +27,9 @@ import com.askway.app.data.ApiClient
 import com.askway.app.data.ApiResult
 import com.askway.app.data.dto.RoutePointDto
 import com.askway.app.data.dto.CoordinateDto
+import com.askway.app.data.dto.TripLegDto
+import com.askway.app.map.RouteGeometryRefresher
+import com.askway.app.map.RouteGeometryQueryException
 import com.askway.app.data.local.TripCacheRepository
 import com.askway.app.data.local.ProgressRepository
 import com.askway.app.databinding.FragmentTripDetailBinding
@@ -43,6 +46,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Job
 
 /**
  * TripDetailFragment —— 行程执行页（执行步骤 / 到达标记 / 到点讲解 / 本地进度）。
@@ -71,8 +75,6 @@ class TripDetailFragment : Fragment() {
     private lateinit var adapter: ActivityAdapter
 
     private var snapshot: TripSnapshot? = null
-    private var amapView: AmapViewWrapper? = null
-    private var simpleMap: SimpleMapView? = null
     private var currentSpot: Spot? = null
     private var tracking = false
     private var session: SessionContext? = null
@@ -80,6 +82,10 @@ class TripDetailFragment : Fragment() {
     private val pendingPlayed = mutableSetOf<String>()
     private var primarySpot: Spot? = null
     private var lastMapLocation: Pair<Double,Double>? = null
+    private var geometryJob: Job? = null
+    private var geometryBase: TripSnapshot? = null
+    private var geometryRefresher: RouteGeometryRefresher? = null
+    private var routeDialog: AlertDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -120,6 +126,13 @@ class TripDetailFragment : Fragment() {
         if (active == null) { activity?.supportFragmentManager?.popBackStack(); return }
         TripSession.activate(active.scope.key)
         viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                prefs.sessionEpoch.collect {
+                    if (_binding != null && !prefs.isCurrent(active)) clearExpiredMap()
+                }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val selected = TripSession.execution(active.scope.key)
                     ?: TripCacheRepository(requireContext(),active.scope).restore().execution
@@ -150,12 +163,13 @@ class TripDetailFragment : Fragment() {
         setupMap(savedInstanceState)
         setupControls()
         observeProgress()
-        if (isResumed) amapView?.onResume()
+        if (isResumed) binding.mapContainer.onResume()
     }
 
     override fun onResume() {
         super.onResume()
-        amapView?.onResume()
+        if (::prefs.isInitialized && session?.let(prefs::isCurrent) == true) _binding?.mapContainer?.onResume()
+        else if (_binding != null && ::prefs.isInitialized) clearExpiredMap()
         // Keep the user's tracking choice while paused, then resume only in the foreground.
         if (tracking && ::locationManager.isInitialized && !locationManager.isRunning) {
             startTracking()
@@ -170,10 +184,11 @@ class TripDetailFragment : Fragment() {
         // Fixes separated by a background interval are not consecutive observations.
         triggerEngine.reset()
         fixGate.reset()
-        amapView?.onPause()
+        _binding?.mapContainer?.onPause()
     }
 
     override fun onDestroyView() {
+        geometryJob?.cancel(); geometryBase=null; geometryRefresher=null; routeDialog?.dismiss(); routeDialog=null
         super.onDestroyView()
         // A restored Fragment may have no in-memory TripSession and return before initialization.
         if (::locationManager.isInitialized) locationManager.stop()
@@ -182,11 +197,13 @@ class TripDetailFragment : Fragment() {
         fixGate.reset()
         progressLoaded = false
         pendingPlayed.clear()
-        amapView?.onDestroy()
-        amapView = null
-        simpleMap = null
+        _binding?.mapContainer?.onDestroy()
         lastMapLocation = null
         _binding = null
+    }
+    override fun onSaveInstanceState(outState: Bundle) {
+        _binding?.mapContainer?.saveMapState()?.let { outState.putBundle("execution_map_state",it) }
+        super.onSaveInstanceState(outState)
     }
 
     // ---------------- 头部 / 步骤 ----------------
@@ -202,6 +219,7 @@ class TripDetailFragment : Fragment() {
         }) + (snapshot.liveJourney?.let { "\n在线参考 · ${it.summary.totalMinutes} 分钟 · ${if (it.summary.feeComplete == false) "已知费用 ${it.summary.totalFee} 元，另有待核实费用" else "约 ${it.summary.totalFee} 元"} · ${RouteDetails.walkingSummary(it.summary,it.legs.map { leg -> leg.mode } + it.activities.map { activity -> activity.legMode })}" }.orEmpty()) +
             (snapshot.liveJourney?.queriedAt?.let { "\n路线查询（上海）：${TimeFormat.isoToLocalDateTime(it)}" }.orEmpty()) +
             (if (snapshot.onlineStatus == "unavailable") "\n在线路线暂不可用，已保存活动继续保留" else "") +
+            (if (snapshot.offline) "\n离线无路线几何" else "") +
             (snapshot.origin?.let { "\n起点：${it.name}" }.orEmpty()) +
             (snapshot.destination?.let { "\n终点：${it.name}" } ?: "\n历史安排未保存终点") +
             (if (snapshot.displayRouteAvailable) snapshot.displayLegs.lastOrNull()?.let {
@@ -222,6 +240,9 @@ class TripDetailFragment : Fragment() {
                 playSpot(spot, manual = true)
             }
             override fun onComplete(spot: Spot) { markCompleted(spot) }
+            override fun onRoute(spot: Spot) {
+                snapshot?.displayLegs?.firstOrNull { it.to.attractionId == spot.attractionId }?.let(::showRouteLeg)
+            }
         })
         binding.rvSteps.layoutManager = LinearLayoutManager(requireContext())
         binding.rvSteps.adapter = adapter
@@ -255,6 +276,9 @@ class TripDetailFragment : Fragment() {
                     pendingPlayed.removeAll(played)
                     adapter.submit(this@TripDetailFragment.snapshot?.displaySpots.orEmpty(), arrived, played, completed)
                     binding.tvProgress.text = "已到达 ${arrived.size} / ${snapshot.spots.size} · 已完成 ${completed.size} / ${snapshot.spots.size}"
+                    binding.visitProgress.max = snapshot.spots.size.coerceAtLeast(1)
+                    binding.visitProgress.progress = snapshot.spots.count { it.activityId in completed }
+                    binding.visitProgress.contentDescription = "已完成 ${binding.visitProgress.progress} / ${snapshot.spots.size} 站"
                     updatePrimary()
                 }
             }
@@ -305,84 +329,74 @@ class TripDetailFragment : Fragment() {
         val next = ExecutionStops.next(selected.displaySpots,completed)
         val current = primarySpot
         binding.tvCurrentStop.text = current?.let {
-            "当前：${it.name} · ${if (state[it.activityId]?.arrived == true) "游览中" else "待到达"}" +
+            "第 ${it.seq} 站 · ${it.name}\n${if (state[it.activityId]?.arrived == true) "正在游览" else "等待到达"}" +
                 (next?.let { n -> "\n下一站：${n.name}" } ?: "\n随后前往终点")
         } ?: "景点已全部完成，可前往终点"
         binding.btnPrimary.text = current?.let { if (state[it.activityId]?.arrived == true) "完成当前游览" else "我已到达当前站" } ?: "导航到终点"
         binding.btnPrimary.isEnabled = progressLoaded
         binding.btnNavigate.text = current?.let { "导航到 ${it.name}" } ?: "导航到终点"
+        updateGuidePreview()
+    }
+
+    private fun updateGuidePreview() {
+        if (_binding == null) return
+        val guide = currentSpot ?: primarySpot ?: snapshot?.spots?.firstOrNull()
+        binding.tvGuideTitle.text = guide?.let { "讲解 · ${it.name}" } ?: "本站讲解"
+        binding.tvGuidePreview.text = guide?.guideText?.takeIf { it.isNotBlank() } ?: "此景点暂无讲解文本，可查看其他站点或稍后刷新资料。"
     }
 
     // ---------------- 地图 ----------------
 
     private fun setupMap(savedInstanceState: Bundle?) {
-        val snapshot = snapshot ?: return
-        amapView?.onDestroy()
-        amapView = null
-        simpleMap = null
-        if (!prefs.onlineMapConsent) { showSchematicMap(); return }
-        val container = binding.mapContainer
-        container.removeAllViews()
-        // 高德地图初始化整体包在 try/catch 中：即便因 Key 失效或 .so 缺失（如 x86 模拟器）
-        // 抛出 UnsatisfiedLinkError / ExceptionInInitializerError 等，也降级为自绘地图，页面不崩。
-        var amap: AmapViewWrapper? = null
-        val ok = try {
-            val wrapper = AmapViewWrapper(requireContext())
-            amap = wrapper
-            val inited = wrapper.init(prefs.onlineMapConsent)
-            if (inited) {
-                wrapper.onCreate(savedInstanceState)
+        if (_binding == null) return
+        if (session?.let(prefs::isCurrent) != true) { clearExpiredMap(); return }
+        val selected = snapshot ?: return
+        val map = binding.mapContainer
+        map.onStatusChanged = { status ->
+            if (_binding?.mapContainer === map && session?.let(prefs::isCurrent) == true) {
+                binding.tvMapMode.text = status; renderMapControls()
             }
-            inited
-        } catch (t: Throwable) {
-            Log.w("AskWayMap", "高德地图初始化异常，降级为离线示意地图", t)
-            false
         }
-        val active = if (ok) amap else null
-        if (active != null) {
-            amapView = active
-            container.addView(active)
-            binding.tvMapMode.text = if (active.loadState == AmapViewWrapper.State.READY)
-                "高德底图已加载 · 连线不是导航道路" else "正在加载高德底图 · 连线仅表示访问顺序"
-            active.onStateChanged = { state ->
-                if (_binding != null && amapView === active) {
-                    when (state) {
-                        AmapViewWrapper.State.READY -> binding.tvMapMode.text = "高德底图已加载 · 连线不是导航道路"
-                        AmapViewWrapper.State.FAILED -> showSchematicMap()
-                        AmapViewWrapper.State.LOADING -> Unit
-                    }
-                }
-            }
-            active.renderSpots(snapshot.mapSpots,lastMapLocation)
-            if (active.loadState == AmapViewWrapper.State.FAILED && amapView === active) showSchematicMap()
-        } else {
-            amap?.onDestroy()
-            showSchematicMap()
-        }
+        map.configure(prefs.onlineMapConsent,savedInstanceState?.getBundle("execution_map_state"))
+        map.setRoute(selected.mapSpots,selected.displayLegs,offline=selected.offline)
+        lastMapLocation?.let { map.updateLocation(it.first,it.second) }
+        renderMapControls()
+        prepareGeometry(selected)
     }
 
-    private fun showSchematicMap() {
-        if (_binding == null) return
-        amapView?.onDestroy(); amapView = null
-        binding.mapContainer.removeAllViews()
-        val simple = SimpleMapView(requireContext())
-        simpleMap = simple
-        binding.mapContainer.addView(simple)
-        simple.setSpots(snapshot?.mapSpots.orEmpty())
-        lastMapLocation?.let { (lat,lng) -> simple.setCurrentLocation(lat,lng) }
-        binding.tvMapMode.text = "本地景点顺序示意 · 不代表导航道路"
+    private fun renderMapControls() {
+        val map = binding.mapContainer
+        val current = session?.let(prefs::isCurrent) == true
+        binding.btnMapNormal.text = if (!map.satellite) "普通地图 · 已选" else "切换普通地图"
+        binding.btnMapSatellite.text = if (map.satellite) "卫星地图 · 已选" else "切换卫星地图"
+        binding.btnMapTraffic.text = if (map.traffic) "实时交通已开启 · 点击关闭" else "实时交通已关闭 · 点击开启"
+        listOf(binding.btnMapNormal,binding.btnMapSatellite,binding.btnMapTraffic,binding.btnMapFit).forEach { it.isEnabled = current && map.onlineEnabled }
+        binding.btnMapOnline.isEnabled = current
+    }
+
+    private fun clearExpiredMap() {
+        geometryJob?.cancel(); geometryBase=null; geometryRefresher=null; routeDialog?.dismiss(); routeDialog=null
+        _binding?.mapContainer?.clear()
+        lastMapLocation = null
+        if (_binding != null) {
+            binding.tvMapMode.text = "登录或服务已变化，请返回行程列表重新打开地图"
+            renderMapControls()
+        }
     }
 
     private fun renderMap(lat: Double, lng: Double) {
-        if (snapshot == null) return
+        if (_binding == null || snapshot == null || session?.let(prefs::isCurrent) != true) return
         lastMapLocation = lat to lng
-        amapView?.updateLocation(lat, lng)
-        simpleMap?.setCurrentLocation(lat, lng)
+        binding.mapContainer.updateLocation(lat,lng)
     }
 
     // ---------------- 控制区 ----------------
 
     private fun setupControls() {
+        binding.btnMapNormal.setOnClickListener { binding.mapContainer.setSatellite(false) }
+        binding.btnMapSatellite.setOnClickListener { binding.mapContainer.setSatellite(true) }
+        binding.btnMapTraffic.setOnClickListener { binding.mapContainer.setTraffic(!binding.mapContainer.traffic) }
+        binding.btnMapFit.setOnClickListener { binding.mapContainer.fitRoute() }
         binding.btnTrack.setOnClickListener {
             if (tracking) stopTracking() else startTracking()
         }
@@ -413,7 +427,14 @@ class TripDetailFragment : Fragment() {
         }
         binding.btnRouteDetails.setOnClickListener {
             val selected = snapshot ?: return@setOnClickListener
-            showFullText("全程路线详情",RouteDetails.describe(selected))
+            val legs=selected.displayLegs.sortedBy { it.seq }
+            if (legs.isEmpty()) showFullText("全程路线详情",RouteDetails.describe(selected) + if (selected.offline) "\n离线无路线几何" else "\n路线待查询")
+            else {
+                routeDialog?.dismiss()
+                routeDialog=AlertDialog.Builder(requireContext()).setTitle("选择路线段，含末段")
+                    .setItems(legs.map { "第${it.seq}段 · ${it.from.name} → ${it.to.name}\n${RouteDetails.remaining(it)}" }.toTypedArray()) { _,index -> showRouteLeg(legs[index]) }
+                    .setNegativeButton("返回",null).create().also { it.show() }
+            }
         }
         binding.btnAllSteps.setOnClickListener {
             val visible = binding.rvSteps.visibility != View.VISIBLE
@@ -433,16 +454,15 @@ class TripDetailFragment : Fragment() {
             snapshot?.let { WarningsDialog.show(requireContext(),it.displayWarnings) }
         }
         binding.btnMapOnline.setOnClickListener {
+            if (session?.let(prefs::isCurrent) != true) { clearExpiredMap(); return@setOnClickListener }
             if (prefs.onlineMapConsent) {
                 setupMap(null)
-                if (isResumed) amapView?.onResume()
             } else AlertDialog.Builder(requireContext()).setTitle("启用高德在线地图")
                 .setMessage("启用后，高德地图 SDK 会联网加载底图并按其隐私政策处理设备与网络信息。拒绝后仍可使用本地景点示意、手动到达和讲解。")
                 .setPositiveButton("同意并启用") { _,_ ->
-                    if (_binding != null) {
+                    if (_binding != null && session?.let(prefs::isCurrent) == true) {
                         prefs.onlineMapConsent = true
                         setupMap(null)
-                        if (isResumed) amapView?.onResume()
                     }
                 }
                 .setNeutralButton("查看隐私政策") { _,_ ->
@@ -545,6 +565,7 @@ class TripDetailFragment : Fragment() {
         val active = session ?: return
         if (!prefs.isCurrent(active)) return
         currentSpot = spot
+        updateGuidePreview()
         binding.tvNowPlaying.text = getString(R.string.detail_now_playing, spot.name)
         binding.tvAudioSource.text = getString(R.string.detail_audio_loading)
         audioPlayer.play(spot.attractionId, spot.guideText)
@@ -749,8 +770,7 @@ class TripDetailFragment : Fragment() {
                         snapshot = updated
                         ExecutionRefresh.apply(baseline,updated,currentSpot,
                             updateMap = { spots ->
-                                amapView?.updateSpots(spots)
-                                simpleMap?.setSpots(spots)
+                                binding.mapContainer.setRoute(spots,updated.displayLegs,offline=updated.offline)
                             },
                             updateSelected = { refreshed ->
                                 currentSpot?.let { old ->
@@ -767,8 +787,11 @@ class TripDetailFragment : Fragment() {
                                 binding.tvTriggerStatus.text = "景点位置或半径已更新，等待新的连续定位确认"
                                 binding.tvNearest.text = ""
                             })
+                        // Current road geometry may change even when every marker is identical.
+                        binding.mapContainer.setRoute(updated.mapSpots,updated.displayLegs,offline=updated.offline)
                         TripSession.select(active.scope.key,updated)
                         setupHeader()
+                        prepareGeometry(updated)
                         adapter.timeZone = updated.displayTimeZone
                         adapter.routeEstimatesAvailable = updated.displayRouteAvailable
                         adapter.legs = updated.displayLegs
@@ -785,6 +808,37 @@ class TripDetailFragment : Fragment() {
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) { if (_binding != null) toast("路线查询失败，可继续本地执行") }
             finally { _binding?.btnRefreshRoute?.isEnabled = true }
+        }
+    }
+
+    private fun showRouteLeg(leg: TripLegDto) {
+        val selected=snapshot ?: return
+        if (session?.let(prefs::isCurrent) != true) return
+        routeDialog?.dismiss()
+        routeDialog=RouteLegDetailsDialog.create(requireContext(),leg,offline=selected.offline,
+            onStep={ index -> _binding?.mapContainer?.highlightStep(leg.seq,index) }).also { it.show() }
+    }
+    private fun prepareGeometry(baseline: TripSnapshot) {
+        if (baseline.offline || geometryBase === baseline) return
+        val active=session ?: return
+        if (!prefs.isCurrent(active)) return
+        geometryJob?.cancel(); geometryBase=baseline; geometryRefresher=null
+        if (baseline.displayLegs.none { it.geometryQuality != "FULL" && !it.noMovement }) return
+        val refresher=geometryRefresher ?: RouteGeometryRefresher({ body ->
+            val response=ApiClient.createMapService(active).route(body)
+            response.data?.takeIf { response.code == 0 } ?: throw RouteGeometryQueryException("NO_RESULT")
+        },onDegraded={ seq,reason -> Log.w("AskWayRoute","leg=$seq reason=$reason") }).also { geometryRefresher=it }
+        geometryJob=viewLifecycleOwner.lifecycleScope.launch {
+            val result=refresher.refresh(baseline.displayLegs)
+            if (_binding == null || !prefs.isCurrent(active) || snapshot !== baseline || geometryBase !== baseline) return@launch
+            val updated=if (baseline.liveJourney != null) baseline.copy(onlineJourney=baseline.liveJourney?.copy(legs=result.legs)) else baseline.copy(legs=result.legs)
+            snapshot=updated; geometryBase=updated
+            // Pure memory publication: no Room/cache write, no changed schedule or execution identity.
+            TripSession.select(active.scope.key,updated)
+            binding.mapContainer.setRoute(updated.mapSpots,updated.displayLegs,offline=updated.offline)
+            adapter.legs=updated.displayLegs
+            adapter.notifyDataSetChanged()
+            setupHeader()
         }
     }
 

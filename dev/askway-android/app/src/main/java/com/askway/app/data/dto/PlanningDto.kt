@@ -42,9 +42,12 @@ data class ItineraryDto(val planReceipt: String? = null,val status: String = "NO
     val routeComplete: Boolean = false,val timeZone: String? = null)
 data class ReplaceAttractionDto(val fromAttractionId: String,val toAttractionId: String)
 data class RecomputeOverrides(val addMust: List<String>? = null,val addAvoid: List<String>? = null,
-    val removeAvoid: List<String>? = null,val removeMust: List<String>? = null,val replace: ReplaceAttractionDto? = null)
+    val removeAvoid: List<String>? = null,val removeMust: List<String>? = null,val replace: ReplaceAttractionDto? = null,
+    val routeSelection: RouteSelectionDto? = null,val routeSelections: List<RouteSelectionDto>? = null)
 data class RecomputeRequest(val basePlanReceipt: String,val addMust: List<String>? = null,val addAvoid: List<String>? = null,
-    val removeAvoid: List<String>? = null,val removeMust: List<String>? = null,val replace: ReplaceAttractionDto? = null)
+    val removeAvoid: List<String>? = null,val removeMust: List<String>? = null,val replace: ReplaceAttractionDto? = null,
+    val routeSelection: RouteSelectionDto? = null,val routeSelections: List<RouteSelectionDto>? = null)
+data class RouteSelectionDto(val legSeq: Int, val routeId: String)
 data class RecomputeDto(val before: ItineraryDto = ItineraryDto(),val after: ItineraryDto = ItineraryDto(),val changes: List<String> = emptyList(),
     val beforePreference: PreferenceDto? = null,val afterPreference: PreferenceDto? = null,val undoToken: String? = null,
     val proposalToken: String? = null,val planReceipt: String? = null)

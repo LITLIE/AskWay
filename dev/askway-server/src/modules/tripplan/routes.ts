@@ -20,6 +20,7 @@ import { rateLimit } from '../../shared/resource-limits.js';
 
 /** 行程路由。 */
 export const tripRouter = Router();
+tripRouter.use((_req,res,next)=>{res.setHeader('Cache-Control','no-store');next();});
 
 tripRouter.use(requireAuth);
 

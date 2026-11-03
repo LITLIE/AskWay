@@ -1,0 +1,123 @@
+{
+  "checkedAt": "2026-10-31T21:57:37.478Z",
+  "scope": "Complete covered 88-file UTF-8 source normalized to LF; patch application, file presence and content only. JVM script uses a verified mixed patch/literal-write history, not the rejected prefix read. No rollback compilation/runtime inference.",
+  "completeTaskSourceRollbackVerified": true,
+  "excludedIncompleteBaselineFiles": [],
+  "sourceFiles": 88,
+  "total": {
+    "folder": "D:\\AAA大三上\\软件工程\\.agent_tmp\\route-rollback-reconstruction\\patch-validation-1793483842892\\cases\\total",
+    "forward": {
+      "checkExitCode": 0,
+      "applyExitCode": 0
+    },
+    "afterForward": {
+      "checkedFiles": 88,
+      "mismatch": []
+    },
+    "reverse": {
+      "checkExitCode": 0,
+      "applyExitCode": 0
+    },
+    "afterReverse": {
+      "checkedFiles": 88,
+      "mismatch": []
+    }
+  },
+  "stages": [
+    {
+      "stage": 1,
+      "folder": "D:\\AAA大三上\\软件工程\\.agent_tmp\\route-rollback-reconstruction\\patch-validation-1793483842892\\cases\\stage-1",
+      "reverse": {
+        "checkExitCode": 0,
+        "applyExitCode": 0
+      },
+      "afterReverse": {
+        "checkedFiles": 88,
+        "mismatch": []
+      },
+      "forward": {
+        "checkExitCode": 0,
+        "applyExitCode": 0
+      },
+      "afterForward": {
+        "checkedFiles": 88,
+        "mismatch": []
+      },
+      "otherStageHashesUnchanged": true,
+      "buildOrRuntimeTestsExecuted": false
+    },
+    {
+      "stage": 2,
+      "folder": "D:\\AAA大三上\\软件工程\\.agent_tmp\\route-rollback-reconstruction\\patch-validation-1793483842892\\cases\\stage-2",
+      "reverse": {
+        "checkExitCode": 0,
+        "applyExitCode": 0
+      },
+      "afterReverse": {
+        "checkedFiles": 88,
+        "mismatch": []
+      },
+      "forward": {
+        "checkExitCode": 0,
+        "applyExitCode": 0
+      },
+      "afterForward": {
+        "checkedFiles": 88,
+        "mismatch": []
+      },
+      "otherStageHashesUnchanged": true,
+      "buildOrRuntimeTestsExecuted": false
+    },
+    {
+      "stage": 3,
+      "folder": "D:\\AAA大三上\\软件工程\\.agent_tmp\\route-rollback-reconstruction\\patch-validation-1793483842892\\cases\\stage-3",
+      "reverse": {
+        "checkExitCode": 0,
+        "applyExitCode": 0
+      },
+      "afterReverse": {
+        "checkedFiles": 88,
+        "mismatch": []
+      },
+      "forward": {
+        "checkExitCode": 0,
+        "applyExitCode": 0
+      },
+      "afterForward": {
+        "checkedFiles": 88,
+        "mismatch": []
+      },
+      "otherStageHashesUnchanged": true,
+      "buildOrRuntimeTestsExecuted": false
+    },
+    {
+      "stage": 4,
+      "folder": "D:\\AAA大三上\\软件工程\\.agent_tmp\\route-rollback-reconstruction\\patch-validation-1793483842892\\cases\\stage-4",
+      "reverse": {
+        "checkExitCode": 0,
+        "applyExitCode": 0
+      },
+      "afterReverse": {
+        "checkedFiles": 88,
+        "mismatch": []
+      },
+      "forward": {
+        "checkExitCode": 0,
+        "applyExitCode": 0
+      },
+      "afterForward": {
+        "checkedFiles": 88,
+        "mismatch": []
+      },
+      "otherStageHashesUnchanged": true,
+      "buildOrRuntimeTestsExecuted": false
+    }
+  ],
+  "passed": true,
+  "currentProductionReverseCheck": {
+    "scope": "Complete covered 88-file reverse patch check only.",
+    "exitCode": 0,
+    "patchApplied": false,
+    "productionMutated": false
+  }
+}

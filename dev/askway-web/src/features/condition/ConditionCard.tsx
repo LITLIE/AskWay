@@ -28,8 +28,7 @@ import { fieldLabel, REQUIRED_FIELDS, TRACKED_FIELDS, TRAVEL_MODE_LABELS } from 
 import { ApiError } from '../../api/client';
 import StatusBadge from '../../components/StatusBadge';
 import type { Attraction, FieldState, Preference, TravelMode } from '../../api/types';
-
-const ALL_MODES: TravelMode[] = ['WALK', 'BIKE', 'BUS'];
+import { DEFAULT_TRAVEL_MODES, TRAVEL_MODES, TRAVEL_MODE_DETAILS } from '../../api/types';
 
 /** 值 → 可读文本。 */
 function displayValue(pref: Preference, field: string, nameOf: (id: string) => string): string {
@@ -53,7 +52,7 @@ function displayValue(pref: Preference, field: string, nameOf: (id: string) => s
     case 'petNeed':
       return raw ? '是' : '否';
     case 'allowedModes':
-      return ((raw as TravelMode[] | undefined) ?? ALL_MODES).map((mode) => TRAVEL_MODE_LABELS[mode]).join('、') || '至少选择一种';
+      return ((raw as TravelMode[] | undefined) ?? DEFAULT_TRAVEL_MODES).map((mode) => TRAVEL_MODE_LABELS[mode]).join('、') || '至少选择一种';
     default:
       return raw == null || raw === '' ? '—' : String(raw);
   }
@@ -76,7 +75,7 @@ function FieldEditor({
   busy: boolean;
 }) {
   const raw = (pref as unknown as Record<string, unknown>)[field];
-  const [draft, setDraft] = useState<unknown>(raw ?? (field === 'allowedModes' ? ALL_MODES : field === 'petNeed' ? false : ['mustVisit', 'avoidVisit'].includes(field) ? [] : ''));
+  const [draft, setDraft] = useState<unknown>(raw ?? (field === 'allowedModes' ? DEFAULT_TRAVEL_MODES : field === 'petNeed' ? false : ['mustVisit', 'avoidVisit'].includes(field) ? [] : ''));
 
   const commit = () => {
     let value: unknown = draft;
@@ -169,12 +168,15 @@ function FieldEditor({
       )}
       {field === 'allowedModes' && (
         <Box sx={{ flexGrow: 1 }}>
-          {ALL_MODES.map((mode) => (
-            <FormControlLabel key={mode} label={TRAVEL_MODE_LABELS[mode]} control={
+          {TRAVEL_MODES.map((mode) => (
+            <Box key={mode}>
+            <FormControlLabel label={TRAVEL_MODE_LABELS[mode]} control={
               <Checkbox size="small" checked={(draft as TravelMode[]).includes(mode)} onChange={(_e, checked) => {
                 setDraft((current: unknown) => checked ? [...(current as TravelMode[]), mode] : (current as TravelMode[]).filter((m) => m !== mode));
               }} />
             } />
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', ml: 4 }}>{TRAVEL_MODE_DETAILS[mode].scenario}</Typography>
+            </Box>
           ))}
           {(draft as TravelMode[]).length === 0 && <Typography variant="caption" color="error">至少选择一种交通方式</Typography>}
         </Box>

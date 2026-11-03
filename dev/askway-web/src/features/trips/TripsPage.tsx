@@ -25,6 +25,7 @@ import ValidationNotice from '../itinerary/ValidationNotice';
 import SummaryBar from '../itinerary/SummaryBar';
 import MapView from '../map/MapView';
 import { buildPointsFromTrip } from '../map/types';
+import type { HoveredRouteStep } from '../map/types';
 import type { TripDetail } from '../../api/types';
 
 /** 把 TripVersion.summary 转成可读片段。 */
@@ -54,6 +55,7 @@ export default function TripsPage() {
   const [detailError, setDetailError] = useState<string | null>(null);
   const [requestedVersion, setRequestedVersion] = useState<string | null>(null);
   const [journeyTab, setJourneyTab] = useState<'baseline' | 'online'>('baseline');
+  const [hoveredStep,setHoveredStep] = useState<HoveredRouteStep | null>(null);
   const detailRequest = useRef(0);
   const currentToken = useRef(token);
   currentToken.current = token;
@@ -61,7 +63,7 @@ export default function TripsPage() {
   const online = journeyTab === 'online' ? shown?.onlineJourney : undefined;
   const route = online ?? shown;
   const selectionOnly = !online && shown?.version.summary.routeSnapshotKind === 'SELECTION_ONLY';
-  const shownPoints = useMemo(() => route ? buildPointsFromTrip(route.activities, route) : [], [route]);
+  const shownPoints = useMemo(() => route ? buildPointsFromTrip(route.activities, route, !online) : [], [route,online]);
   const shownTimeZone = route?.timeZone ?? (!online && shown?.version.summary.timeZone === 'Asia/Shanghai' ? 'Asia/Shanghai' as const : undefined);
 
   useEffect(() => {
@@ -217,7 +219,8 @@ export default function TripsPage() {
                 ...(route?.warnings ?? []),
                 ...(!online && shown.version.summary.feeComplete === false ? ['费用含未知项，记录金额不代表完整花费，请结合逐项提示核实。'] : []),
               ]} title={online ? '当次在线交通' : '已保存安排'} />
-              <MapView points={shownPoints} height={300} />
+              {!online && <Alert severity="info" sx={{mb:1}}>离线无路线几何。保存版本仅包含出行安排；道路与指引需查看当次在线交通。</Alert>}
+              <MapView points={shownPoints} height={300} hoveredStep={hoveredStep} onStepHover={setHoveredStep} />
 
               <Divider sx={{ my: 2 }} />
 
@@ -233,6 +236,8 @@ export default function TripsPage() {
                 legs={route?.legs}
                 routeComplete={route?.routeComplete}
                 timeZone={shownTimeZone}
+                hoveredStep={hoveredStep}
+                onStepHover={setHoveredStep}
                 mustVisit={Array.isArray(shown.version.confirmedPrefSnapshot?.mustVisit) ? shown.version.confirmedPrefSnapshot.mustVisit as string[] : []}
               />
             </>
