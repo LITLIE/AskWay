@@ -27,8 +27,11 @@ import { budgetScopeLabel, formatMeters, formatMinutes, formatMoney } from '../.
 import { fieldLabel, REQUIRED_FIELDS, TRACKED_FIELDS, TRAVEL_MODE_LABELS } from '../../utils/labels';
 import { ApiError } from '../../api/client';
 import StatusBadge from '../../components/StatusBadge';
+import RouteStopEditor from './RouteStopEditor';
+import { buildPointsFromPlan } from '../map/types';
 import type { Attraction, FieldState, Preference, TravelMode } from '../../api/types';
 import { DEFAULT_TRAVEL_MODES, TRAVEL_MODES, TRAVEL_MODE_DETAILS } from '../../api/types';
+import { isWaypointMode, WAYPOINT_MODE_LABELS } from '../plan/waypoint-suggestion-state';
 
 /** 值 → 可读文本。 */
 function displayValue(pref: Preference, field: string, nameOf: (id: string) => string): string {
@@ -120,7 +123,7 @@ function FieldEditor({
             onChange={(e) => setDraft(e.target.value)}
             placeholder={field === 'origin' ? '如：海滨泳场' : '如：野狸岛'}
             inputProps={{ list: `askway-${field}-places`, 'aria-label': fieldLabel(field) }}
-            helperText="跨端保存需使用景点库内的起终点，可输入景点名或从提示中选择；酒店等库外地址仅可在线预览。"
+            helperText="文字入口的跨端保存仍需景点库起终点；酒店等库外地址仅有文字时只能在线预览。保存库外地点请使用「设置路线点」填写坐标。修改起终点文字会清除已设路线点，需要重新确认。"
           />
           <datalist id={`askway-${field}-places`}>
             {attractions.map((attraction) => <option key={attraction.attractionId} value={attraction.name} />)}
@@ -137,7 +140,7 @@ function FieldEditor({
           inputProps={{ 'aria-label': fieldLabel(field) }}
           InputProps={{
             endAdornment: (
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="body2" color="text.secondary">
                 {field === 'durationLimit' ? '分钟' : field === 'budgetAmount' ? '元' : field === 'walkLimit' ? '米' : '人'}
               </Typography>
             ),
@@ -175,10 +178,10 @@ function FieldEditor({
                 setDraft((current: unknown) => checked ? [...(current as TravelMode[]), mode] : (current as TravelMode[]).filter((m) => m !== mode));
               }} />
             } />
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', ml: 4 }}>{TRAVEL_MODE_DETAILS[mode].scenario}</Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ display: 'block', ml: 4 }}>{TRAVEL_MODE_DETAILS[mode].scenario}</Typography>
             </Box>
           ))}
-          {(draft as TravelMode[]).length === 0 && <Typography variant="caption" color="error">至少选择一种交通方式</Typography>}
+          {(draft as TravelMode[]).length === 0 && <Typography variant="body2" color="error">至少选择一种交通方式</Typography>}
         </Box>
       )}
 
@@ -195,13 +198,18 @@ function FieldEditor({
 /**
  * ConditionCard —— 右侧条件卡片：状态徽标 + 字段编辑 + 冲突/缺失提示 + 确认。
  */
-export default function ConditionCard() {
-  const { condition, conditionError, refreshCondition, attractions, attractionName, saveField, confirmCondition, token, busy } = useAppContext();
+export default function ConditionCard({ onRouteEditorVisibility }: { onRouteEditorVisibility?: (open: boolean) => void } = {}) {
+  const { condition, conditionError, refreshCondition, attractions, attractionName, saveField, saveRouteStops, confirmCondition, token, busy, itinerary } = useAppContext();
   const [editing, setEditing] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [routeEditorScope, setRouteEditorScope] = useState<string | null>(null);
+  const [routeEditorTarget, setRouteEditorTarget] = useState<'ORIGIN' | 'DESTINATION' | undefined>(undefined);
+  const scope = `${token ?? ''}:${condition?.preference.prefId ?? ''}`;
+  const routeEditorOpen = routeEditorScope === scope;
+  useEffect(() => { onRouteEditorVisibility?.(routeEditorOpen); return () => onRouteEditorVisibility?.(false); }, [routeEditorOpen, onRouteEditorVisibility]);
   const currentToken = useRef(token);
   currentToken.current = token;
-  useEffect(() => { setEditing(null); setLocalError(null); }, [token]);
+  useEffect(() => { setEditing(null); setLocalError(null); setRouteEditorScope(null); }, [scope]);
 
   if (!token) {
     return (
@@ -227,9 +235,10 @@ export default function ConditionCard() {
   }
 
   const { preference, missing, conflicts } = condition;
+  const waypointMode = preference.waypointMode === undefined ? 'MANUAL' : preference.waypointMode;
   const conflictFields = new Set(conflicts.flatMap((c) => c.fields));
   const canConfirm = missing.length === 0 && conflicts.length === 0 && preference.status !== 'CONFIRMED';
-  const pendingFields = TRACKED_FIELDS.filter((field) => preference.fieldStates[field] === 'PENDING');
+  const pendingFields = [...TRACKED_FIELDS, 'routeStops', 'waypointMode'].filter((field) => preference.fieldStates[field] === 'PENDING');
 
   const commit = async (field: string, value: unknown) => {
     setLocalError(null);
@@ -257,6 +266,14 @@ export default function ConditionCard() {
           label={preference.status === 'CONFIRMED' ? '已确认' : '草稿'}
         />
       </Box>
+
+      <Button variant="outlined" sx={{ mt: 1.5, minHeight: 48 }} disabled={busy || editing !== null || routeEditorOpen} onClick={() => { setRouteEditorTarget(undefined); setRouteEditorScope(scope); }}>设置路线点</Button>
+      {preference.routeStops?.length ? <Stack spacing={0.75} sx={{ mt: 1 }}>
+        <Stack direction="row" sx={{ alignItems: 'center', gap: 1, flexWrap: 'wrap' }}><Typography variant="body2">路线点</Typography><StatusBadge state={conflictFields.has('routeStops') ? 'CONFLICT' : preference.fieldStates.routeStops ?? 'PENDING'} /><Typography variant="body2">{isWaypointMode(waypointMode) ? WAYPOINT_MODE_LABELS[waypointMode] : '未知途经模式'}</Typography><StatusBadge state={conflictFields.has('waypointMode') ? 'CONFLICT' : preference.fieldStates.waypointMode ?? 'PENDING'} /></Stack>
+        <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>{preference.routeStops.map(stop => stop.name).join(' → ')}</Typography>
+        {preference.fieldNotes?.routeStops && <Typography variant="body2" color="warning.dark">{preference.fieldNotes.routeStops}</Typography>}
+      </Stack> : null}
+      {routeEditorOpen && <RouteStopEditor key={scope} scopeKey={scope} initialTargetRole={routeEditorTarget} routePoints={itinerary ? buildPointsFromPlan(itinerary.activities, attractions, itinerary) : undefined} onReconcile={refreshCondition} preference={preference} attractions={attractions} busy={busy} onApply={saveRouteStops} onClose={() => setRouteEditorScope(null)} />}
 
       {conflicts.length > 0 && (
         <Alert severity="warning" sx={{ mt: 1.5 }}>
@@ -307,14 +324,14 @@ export default function ConditionCard() {
                 <StatusBadge state={state} />
                 {editing === field ? null : (
                   <Tooltip title="编辑">
-                    <IconButton size="small" sx={{ width: 40, height: 40 }} aria-label={`编辑${fieldLabel(field)}`} onClick={() => { setEditing(field); setLocalError(null); }} disabled={busy || editing !== null}>
+                    <IconButton size="small" sx={{ width: 48, height: 48 }} aria-label={`编辑${fieldLabel(field)}`} onClick={() => { if (preference.routeStops?.length && (field === 'origin' || field === 'destination')) { setRouteEditorTarget(field === 'origin' ? 'ORIGIN' : 'DESTINATION'); setRouteEditorScope(scope); } else setEditing(field); setLocalError(null); }} disabled={busy || editing !== null || routeEditorOpen}>
                       <EditIcon fontSize="small" />
                     </IconButton>
                   </Tooltip>
                 )}
               </Box>
               {(preference.fieldNotes?.[field] || state === 'PENDING') && (
-                <Typography variant="caption" color="warning.dark" sx={{ display: 'block', ml: { sm: '90px' }, mt: 0.25 }}>
+                <Typography variant="body2" color="warning.dark" sx={{ display: 'block', ml: { sm: '90px' }, mt: 0.25 }}>
                   {preference.fieldNotes?.[field] || '此值由系统暂定，请确认是否符合你的想法。'}
                 </Typography>
               )}
@@ -343,7 +360,7 @@ export default function ConditionCard() {
             variant="contained"
             fullWidth
             startIcon={<CheckCircleIcon />}
-            disabled={!canConfirm || busy || editing !== null}
+            disabled={!canConfirm || busy || editing !== null || routeEditorOpen}
             onClick={() => void confirmCondition()}
           >
             {preference.status === 'CONFIRMED' ? '已确认' : pendingFields.length > 0 ? '接受暂定值并确认条件' : '确认条件'}
@@ -351,7 +368,7 @@ export default function ConditionCard() {
         </span>
       </Tooltip>
       {preference.status === 'CONFIRMED' && (
-        <Typography variant="caption" color="success.main" sx={{ display: 'block', mt: 1, textAlign: 'center' }}>
+        <Typography variant="body2" color="success.main" sx={{ display: 'block', mt: 1, textAlign: 'center' }}>
           条件已确认，可在下方生成行程
         </Typography>
       )}

@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+const module=await import('./verify-typography-viewport.mjs').catch(error=>{if(error.code==='ERR_MODULE_NOT_FOUND')return {};throw error;});
+const audit=(windows,frame)=>{assert.equal(typeof module.auditViewport,'function','Viewport contract implementation is missing');return module.auditViewport(windows,frame);};
+const view=(change={})=>({path:'0/1',id:'input',shown:true,enabled:true,clickable:true,widthDp:296,heightDp:74.333336,visibleWidthDp:296,visibleHeightDp:74.333336,screenLeft:96,screenTop:1403,...change});
+const window=rows=>[{density:3,views:rows}],frame={width:1080,height:1920};
+test('visible physical input box is accepted independently of its internal scroll',()=>{const r=audit(window([view({internalScrollX:602})]),frame);assert.equal(r.passed,true);assert.equal(r.tests,1);});
+test('legacy content-scroll addition outside PNG is rejected as collection failure',()=>{const r=audit(window([view({screenLeft:698})]),frame);assert.equal(r.passed,false);assert.equal(r.failures[0].kind,'outside-frame');});
+test('global box cannot exceed physical View extent',()=>{const r=audit(window([view({visibleHeightDp:88})]),frame);assert.equal(r.passed,false);assert.equal(r.failures[0].kind,'larger-than-view');});
+test('empty capture never earns viewport acceptance',()=>{assert.equal(audit(window([]),frame).passed,false);});
+test('invalid actual density is rejected',()=>{assert.equal(audit([{density:0,views:[view()]}],frame).passed,false);});
+test('offscreen hidden rows do not generate fabricated visible measurements',()=>{const r=audit(window([view(),view({path:'0/2',shown:false,screenLeft:4000})]),frame);assert.equal(r.passed,true);assert.equal(r.tests,1);});
+test('partial scroll visibility is recorded as an unresolved target',()=>{const r=audit(window([view({heightDp:48,visibleHeightDp:24,screenTop:1600})]),frame);assert.equal(r.passed,true);assert.equal(r.clippedTargets.length,1);assert.equal(r.clippedTargets[0].id,'input');});
+test('negative visible dimensions are rejected instead of skipped',()=>{const r=audit(window([view({visibleWidthDp:-1})]),frame);assert.equal(r.passed,false);assert.equal(r.failures[0].kind,'invalid-measurement');});

@@ -7,7 +7,8 @@ import com.askway.app.trip.Spot
 data class MapPoint(val lat: Double, val lng: Double)
 data class MapPath(val points: List<MapPoint>, val road: Boolean, val mode: String,
     val legSeq: Int = 0, val stepIndexes: List<Int> = emptyList(), val reason: String? = null)
-data class MapTurnPoint(val point: MapPoint, val legSeq: Int, val stepIndex: Int, val step: RouteStepDto)
+data class MapTurnPoint(val point: MapPoint, val legSeq: Int, val stepIndex: Int, val step: RouteStepDto,
+    val rotationDegrees:Float? = null)
 data class MapLegQuality(val seq: Int, val quality: String, val reason: String?)
 data class MapRoute(val paths: List<MapPath>, val rejectedLegs: Int = 0,
     val turnPoints: List<MapTurnPoint> = emptyList(), val qualities: List<MapLegQuality> = emptyList()) {
@@ -17,6 +18,7 @@ data class MapRoute(val paths: List<MapPath>, val rejectedLegs: Int = 0,
 
 /** Map-only provider geometry; never part of a persisted execution Spot. */
 object MapRouteGeometry {
+    private val directionalManeuvers=setOf("LEFT","RIGHT","KEEP_LEFT","KEEP_RIGHT","UTURN","MERGE","ENTER_MAIN_ROAD","ENTER_SIDE_ROAD")
     private const val MAX_LEGS = 128
     private const val MAX_POINTS = 4096
     private const val MAX_ROUTE_POINTS = 16384
@@ -64,10 +66,13 @@ object MapRouteGeometry {
                         else {
                             roadPoints += points.size
                             paths.add(MapPath(points,true,leg.mode,leg.seq,segment.stepIndexes.orEmpty()))
-                            segment.stepIndexes.orEmpty().firstOrNull()?.let { index ->
+                            // A merged multi-step segment does not identify each turn's exact location.
+                            segment.stepIndexes.orEmpty().distinct().singleOrNull()?.let { index ->
                                 val intact=leg.gaps.orEmpty().none { it.stepIndex == index }
                                 leg.steps.orEmpty().getOrNull(index)?.takeIf { intact && turns.none { turn -> turn.legSeq == leg.seq && turn.stepIndex == index } && it.maneuver !in listOf(null,"UNKNOWN","STRAIGHT") }?.let {
-                                    turns.add(MapTurnPoint(points.first(),leg.seq,index,it))
+                                    val directional=it.maneuver in directionalManeuvers
+                                    val rotation=if(directional) RouteArrowOrientation.rotation(points) else null
+                                    if(!directional || rotation!=null) turns.add(MapTurnPoint(points.first(),leg.seq,index,it,rotation))
                                 }
                             }
                         }
@@ -102,6 +107,21 @@ object MapRouteGeometry {
         return MapRoute(paths,rejected,turns,qualities)
     }
     fun cameraPoints(route: MapRoute, spots: List<Spot>): List<MapPoint> =
-        (route.paths.flatMap { it.points } + spots.take(MAX_SPOTS).filter { it.hasCoordinate }.map { MapPoint(it.lat,it.lng) })
-            .filter(::valid).distinct()
+        (route.paths.flatMap { it.points }.filter(::valid) + spots.take(MAX_SPOTS).filter { it.hasCoordinate }.map { MapPoint(it.lat,it.lng) })
+            .distinct()
+}
+
+/** North-pointing map arrows use the next distinct road vertex; AMap angles are counterclockwise. */
+internal object RouteArrowOrientation {
+    fun rotation(points:List<MapPoint>):Float? {
+        val from=points.firstOrNull() ?: return null
+        val to=points.drop(1).firstOrNull {it!=from} ?: return null
+        if(!MapRouteGeometry.valid(from)||!MapRouteGeometry.valid(to))return null
+        val lat1=Math.toRadians(from.lat);val lat2=Math.toRadians(to.lat);val longitude=Math.toRadians(to.lng-from.lng)
+        val east=kotlin.math.sin(longitude)*kotlin.math.cos(lat2)
+        val north=kotlin.math.cos(lat1)*kotlin.math.sin(lat2)-kotlin.math.sin(lat1)*kotlin.math.cos(lat2)*kotlin.math.cos(longitude)
+        if(!east.isFinite()||!north.isFinite()||kotlin.math.abs(east)+kotlin.math.abs(north)<1e-12)return null
+        val clockwise=(Math.toDegrees(kotlin.math.atan2(east,north))+360.0)%360.0
+        return ((360.0-clockwise)%360.0).toFloat()
+    }
 }

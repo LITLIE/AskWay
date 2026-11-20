@@ -23,13 +23,15 @@ data class PlanningState(
     val pending: PendingPlanningOperation? = null,val conditionUncertain: Boolean = false,
     val adoptionUncertain: Boolean = false,val undoUncertain: Boolean = false,val saveUncertain: Boolean = false,
     val needsRegeneration: Boolean = false,val busy: String? = null,val error: PlanningOutcome.Failure? = null,
-    val notice: String? = null,val input: String = "",val versionConflict: Boolean = false
+    val notice: String? = null,val input: String = "",val versionConflict: Boolean = false,
+    val savedCacheStatus: com.askway.app.trip.SavedTripCacheStatus = com.askway.app.trip.SavedTripCacheStatus.UNAVAILABLE
 ) {
     val condition: ConditionViewDto? get() = draft?.condition
     val uncertain: Boolean get() = conditionUncertain || adoptionUncertain || undoUncertain || saveUncertain
     val canSave: Boolean get() = !uncertain && !needsRegeneration && !versionConflict && review == null && busy == null && latestVersionNo != null &&
         condition?.preference?.status == "CONFIRMED" && plan?.let {
-            it.validation.passed && it.activities.isNotEmpty() && it.status in listOf("OK","TIMEOUT_WITH_CANDIDATE") &&
-                it.routeComplete && !it.planReceipt.isNullOrBlank() && !it.origin?.attractionId.isNullOrBlank() && !it.destination?.attractionId.isNullOrBlank()
+            RouteStops.validMode(it.waypointMode) && it.validation.passed && it.hasRouteSelection && it.status in listOf("OK","TIMEOUT_WITH_CANDIDATE") &&
+                it.routeComplete && !it.planReceipt.isNullOrBlank() && it.hasSaveableEndpoints &&
+                it.routeStops == condition?.preference?.routeStops && it.waypointMode == condition?.preference?.waypointMode
         } == true
 }

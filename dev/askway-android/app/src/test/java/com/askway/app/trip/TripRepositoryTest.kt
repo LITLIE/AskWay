@@ -21,6 +21,7 @@ class TripRepositoryTest {
             activities = listOf(TripActivityDto(activityId = "a1", attractionId = "spot1", seq = 1))))
         override suspend fun attractions() = ApiResponse(code = 0, data = AttractionListDto())
         override suspend fun guides() = ApiResponse(code = 0, data = GuideListDto())
+        override suspend fun searchPlaces(body: PlaceSearchRequest): ApiResponse<PlaceSearchDto> = error("unused")
         override suspend fun health() = ApiResponse(code = 0, data = HealthDto())
     }
 

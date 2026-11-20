@@ -1,0 +1,273 @@
+{
+  "checkedAt": "2026-11-10T05:01:19.764Z",
+  "scope": "Actual uncompressed APK audio/native payload bytes compared with G4 e34b",
+  "passed": true,
+  "audio": 20,
+  "so": 2,
+  "rows": [
+    {
+      "path": "lib/arm64-v8a/libAMapSDK_MAP_v10_0_600.so",
+      "expected": {
+        "bytes": 19998832,
+        "sha256": "63dad854c964dcb5fe56a307a68bd57df78dc82e1f4daca93a4aac871a04e4c4"
+      },
+      "actual": {
+        "bytes": 19998832,
+        "sha256": "63dad854c964dcb5fe56a307a68bd57df78dc82e1f4daca93a4aac871a04e4c4"
+      },
+      "passed": true
+    },
+    {
+      "path": "lib/armeabi-v7a/libAMapSDK_MAP_v10_0_600.so",
+      "expected": {
+        "bytes": 13411708,
+        "sha256": "0379a1919ac54e7b452651799954d7a60aeb469e3e09ada1ef87cb20d36c576d"
+      },
+      "actual": {
+        "bytes": 13411708,
+        "sha256": "0379a1919ac54e7b452651799954d7a60aeb469e3e09ada1ef87cb20d36c576d"
+      },
+      "passed": true
+    },
+    {
+      "path": "assets/audio/ZS-001.mp3",
+      "expected": {
+        "bytes": 189618,
+        "sha256": "cbb247bb56e89022301e5ca1b8b3fd5f4b4286d78c0a2a061dcc264141ef71de"
+      },
+      "actual": {
+        "bytes": 189618,
+        "sha256": "cbb247bb56e89022301e5ca1b8b3fd5f4b4286d78c0a2a061dcc264141ef71de"
+      },
+      "passed": true
+    },
+    {
+      "path": "assets/audio/ZS-002.mp3",
+      "expected": {
+        "bytes": 172090,
+        "sha256": "0bd061f6af68c9354a08b31dc92a6fbfd4dbff5b8179be8dc5d4602a172b3d06"
+      },
+      "actual": {
+        "bytes": 172090,
+        "sha256": "0bd061f6af68c9354a08b31dc92a6fbfd4dbff5b8179be8dc5d4602a172b3d06"
+      },
+      "passed": true
+    },
+    {
+      "path": "assets/audio/ZS-003.mp3",
+      "expected": {
+        "bytes": 176472,
+        "sha256": "ecb9565b2dbe1703dd2bf9b08aea82f7926ae944fb69581e0604c2f53fc37779"
+      },
+      "actual": {
+        "bytes": 176472,
+        "sha256": "ecb9565b2dbe1703dd2bf9b08aea82f7926ae944fb69581e0604c2f53fc37779"
+      },
+      "passed": true
+    },
+    {
+      "path": "assets/audio/ZS-004.mp3",
+      "expected": {
+        "bytes": 224987,
+        "sha256": "8a469fe6b122ae107414c3b23d3206d2ede9cc46cdefdde71a68ce2aac0c73e8"
+      },
+      "actual": {
+        "bytes": 224987,
+        "sha256": "8a469fe6b122ae107414c3b23d3206d2ede9cc46cdefdde71a68ce2aac0c73e8"
+      },
+      "passed": true
+    },
+    {
+      "path": "assets/audio/ZS-005.mp3",
+      "expected": {
+        "bytes": 117002,
+        "sha256": "228c45d1d3c3276aeb96136ad5d8d65e7c04f336fe9c1efa2f4207b0b963f507"
+      },
+      "actual": {
+        "bytes": 117002,
+        "sha256": "228c45d1d3c3276aeb96136ad5d8d65e7c04f336fe9c1efa2f4207b0b963f507"
+      },
+      "passed": true
+    },
+    {
+      "path": "assets/audio/ZS-006.mp3",
+      "expected": {
+        "bytes": 98848,
+        "sha256": "7de3f1d75b4944f1ca81ae0d326261b71b80b4c683fd99950702734fb0798680"
+      },
+      "actual": {
+        "bytes": 98848,
+        "sha256": "7de3f1d75b4944f1ca81ae0d326261b71b80b4c683fd99950702734fb0798680"
+      },
+      "passed": true
+    },
+    {
+      "path": "assets/audio/ZS-007.mp3",
+      "expected": {
+        "bytes": 86641,
+        "sha256": "ec07ee72d27ccbe295079d0a8cf3cf353b5b69ffd89e4b354ffafd7a89e1d8bc"
+      },
+      "actual": {
+        "bytes": 86641,
+        "sha256": "ec07ee72d27ccbe295079d0a8cf3cf353b5b69ffd89e4b354ffafd7a89e1d8bc"
+      },
+      "passed": true
+    },
+    {
+      "path": "assets/audio/ZS-008.mp3",
+      "expected": {
+        "bytes": 218727,
+        "sha256": "a0cf16e64b16d85663c2b9b1a7ab60104c83b30c7c745183f688b3cc6b2fb85a"
+      },
+      "actual": {
+        "bytes": 218727,
+        "sha256": "a0cf16e64b16d85663c2b9b1a7ab60104c83b30c7c745183f688b3cc6b2fb85a"
+      },
+      "passed": true
+    },
+    {
+      "path": "assets/audio/ZS-009.mp3",
+      "expected": {
+        "bytes": 146111,
+        "sha256": "c4433bc9d18218d08104d44c51b58a6ae931522cf3abf65f227463017eb35811"
+      },
+      "actual": {
+        "bytes": 146111,
+        "sha256": "c4433bc9d18218d08104d44c51b58a6ae931522cf3abf65f227463017eb35811"
+      },
+      "passed": true
+    },
+    {
+      "path": "assets/audio/ZS-010.mp3",
+      "expected": {
+        "bytes": 106047,
+        "sha256": "f98ae25f8785e5ac6fd85937fddbe431b69cf8cd44e992bc17072d5f458d3406"
+      },
+      "actual": {
+        "bytes": 106047,
+        "sha256": "f98ae25f8785e5ac6fd85937fddbe431b69cf8cd44e992bc17072d5f458d3406"
+      },
+      "passed": true
+    },
+    {
+      "path": "assets/audio/ZS-011.mp3",
+      "expected": {
+        "bytes": 98222,
+        "sha256": "f522fd8b7e7cca4ef3dc93f688139a58754f976afee8026b5f07eb9fa16d8b09"
+      },
+      "actual": {
+        "bytes": 98222,
+        "sha256": "f522fd8b7e7cca4ef3dc93f688139a58754f976afee8026b5f07eb9fa16d8b09"
+      },
+      "passed": true
+    },
+    {
+      "path": "assets/audio/ZS-012.mp3",
+      "expected": {
+        "bytes": 86641,
+        "sha256": "8d159e36830770309b162f9371c5e804e7902fded388fcc71926285910ff3a26"
+      },
+      "actual": {
+        "bytes": 86641,
+        "sha256": "8d159e36830770309b162f9371c5e804e7902fded388fcc71926285910ff3a26"
+      },
+      "passed": true
+    },
+    {
+      "path": "assets/audio/ZS-013.mp3",
+      "expected": {
+        "bytes": 100726,
+        "sha256": "879a8c35471704fe0f01559fe7a3839bd6e8765eadef38527d2ab99ccc1bdad3"
+      },
+      "actual": {
+        "bytes": 100726,
+        "sha256": "879a8c35471704fe0f01559fe7a3839bd6e8765eadef38527d2ab99ccc1bdad3"
+      },
+      "passed": true
+    },
+    {
+      "path": "assets/audio/ZS-014.mp3",
+      "expected": {
+        "bytes": 102604,
+        "sha256": "f67135acc08bbfe562ab7373cab4141a53580b690200db601705b7cd61537ed6"
+      },
+      "actual": {
+        "bytes": 102604,
+        "sha256": "f67135acc08bbfe562ab7373cab4141a53580b690200db601705b7cd61537ed6"
+      },
+      "passed": true
+    },
+    {
+      "path": "assets/audio/ZS-015.mp3",
+      "expected": {
+        "bytes": 79129,
+        "sha256": "14deaaf0a1a1b9af884daff5699d3f57146cf5d87d2db5b83ace95ab9e0919a4"
+      },
+      "actual": {
+        "bytes": 79129,
+        "sha256": "14deaaf0a1a1b9af884daff5699d3f57146cf5d87d2db5b83ace95ab9e0919a4"
+      },
+      "passed": true
+    },
+    {
+      "path": "assets/audio/ZS-016.mp3",
+      "expected": {
+        "bytes": 99474,
+        "sha256": "175e0d908f0d92aeb0d91695b9467b9c7718a506fd2fd4efef822ec77f03adde"
+      },
+      "actual": {
+        "bytes": 99474,
+        "sha256": "175e0d908f0d92aeb0d91695b9467b9c7718a506fd2fd4efef822ec77f03adde"
+      },
+      "passed": true
+    },
+    {
+      "path": "assets/audio/ZS-017.mp3",
+      "expected": {
+        "bytes": 107925,
+        "sha256": "75c058904737ce218eb960d93470e9ae123630246d53dc1d4cc3ac7dabb88f60"
+      },
+      "actual": {
+        "bytes": 107925,
+        "sha256": "75c058904737ce218eb960d93470e9ae123630246d53dc1d4cc3ac7dabb88f60"
+      },
+      "passed": true
+    },
+    {
+      "path": "assets/audio/ZS-018.mp3",
+      "expected": {
+        "bytes": 114185,
+        "sha256": "728900fc72f0c9e834459a25f94b3f610d908f2427004867c4cd4a524c904173"
+      },
+      "actual": {
+        "bytes": 114185,
+        "sha256": "728900fc72f0c9e834459a25f94b3f610d908f2427004867c4cd4a524c904173"
+      },
+      "passed": true
+    },
+    {
+      "path": "assets/audio/ZS-019.mp3",
+      "expected": {
+        "bytes": 86954,
+        "sha256": "e1a3b6b2d050627e8959396661e198a4d662e637e1f81fe0336a8b3e6db82c41"
+      },
+      "actual": {
+        "bytes": 86954,
+        "sha256": "e1a3b6b2d050627e8959396661e198a4d662e637e1f81fe0336a8b3e6db82c41"
+      },
+      "passed": true
+    },
+    {
+      "path": "assets/audio/ZS-020.mp3",
+      "expected": {
+        "bytes": 125766,
+        "sha256": "51725cd208f205fd3bbc3e640a18a430098e9e27c4bf4aafb54f18cec6333978"
+      },
+      "actual": {
+        "bytes": 125766,
+        "sha256": "51725cd208f205fd3bbc3e640a18a430098e9e27c4bf4aafb54f18cec6333978"
+      },
+      "passed": true
+    }
+  ]
+}

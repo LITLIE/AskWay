@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "synthetic": true,
+  "description": "Only invented user choices; no provider payload or actual user coordinates.",
+  "waypointMode": "MANUAL",
+  "cases": [
+    {
+      "id": "zero",
+      "routeStops": [
+        {"stopId":"fixture-o","role":"ORIGIN","name":"合成起点","coord":{"lat":22.20,"lng":113.30},"system":"GCJ02","source":"USER_TEXT","verified":false,"stayMinutes":0},
+        {"stopId":"fixture-d","role":"DESTINATION","name":"合成终点","coord":{"lat":22.25,"lng":113.35},"system":"GCJ02","source":"MAP_PICK","verified":false,"stayMinutes":0}
+      ],
+      "expected": {"waypoints":0,"stages":1,"stopIds":["fixture-o","fixture-d"]}
+    },
+    {
+      "id": "one",
+      "routeStops": [
+        {"stopId":"fixture-o","role":"ORIGIN","name":"合成起点","coord":{"lat":22.20,"lng":113.30},"system":"GCJ02","source":"USER_TEXT","verified":false,"stayMinutes":0},
+        {"stopId":"fixture-w1","role":"WAYPOINT","name":"合成途经一","coord":{"lat":22.22,"lng":113.32},"system":"GCJ02","source":"POI_SEARCH","verified":false,"stayMinutes":15,"note":"用户填写的合成休息说明"},
+        {"stopId":"fixture-d","role":"DESTINATION","name":"合成终点","coord":{"lat":22.25,"lng":113.35},"system":"GCJ02","source":"MAP_PICK","verified":false,"stayMinutes":0}
+      ],
+      "expected": {"waypoints":1,"stages":2,"stopIds":["fixture-o","fixture-w1","fixture-d"],"userStayMinutes":15}
+    },
+    {
+      "id": "five",
+      "routeStops": [
+        {"stopId":"fixture-o","role":"ORIGIN","name":"合成起点","coord":{"lat":22.20,"lng":113.30},"system":"GCJ02","source":"USER_TEXT","verified":false,"stayMinutes":0},
+        {"stopId":"fixture-w1","role":"WAYPOINT","name":"合成途经一","coord":{"lat":22.21,"lng":113.31},"system":"GCJ02","source":"POI_SEARCH","verified":false,"stayMinutes":0},
+        {"stopId":"fixture-w2","role":"WAYPOINT","name":"合成途经二","coord":{"lat":22.22,"lng":113.32},"system":"GCJ02","source":"MAP_PICK","verified":false,"stayMinutes":15},
+        {"stopId":"fixture-w3","role":"WAYPOINT","name":"合成途经三","coord":{"lat":22.23,"lng":113.33},"system":"GCJ02","source":"MY_LOCATION","verified":false,"stayMinutes":0},
+        {"stopId":"fixture-w4","role":"WAYPOINT","name":"合成途经四","coord":{"lat":22.24,"lng":113.34},"system":"GCJ02","source":"USER_TEXT","verified":false,"stayMinutes":0},
+        {"stopId":"fixture-w5","role":"WAYPOINT","name":"合成途经五","coord":{"lat":22.245,"lng":113.345},"system":"GCJ02","source":"MAP_PICK","verified":false,"stayMinutes":0},
+        {"stopId":"fixture-d","role":"DESTINATION","name":"合成终点","coord":{"lat":22.25,"lng":113.35},"system":"GCJ02","source":"MAP_PICK","verified":false,"stayMinutes":0}
+      ],
+      "expected": {"waypoints":5,"stages":6,"stopIds":["fixture-o","fixture-w1","fixture-w2","fixture-w3","fixture-w4","fixture-w5","fixture-d"],"userStayMinutes":15}
+    },
+    {
+      "id": "web-two",
+      "routeStops": [
+        {"stopId":"fixture-o","role":"ORIGIN","name":"合成起点","coord":{"lat":22.20,"lng":113.30},"system":"GCJ02","source":"USER_TEXT","verified":false,"stayMinutes":0},
+        {"stopId":"fixture-w1","role":"WAYPOINT","name":"同名合成地点","coord":{"lat":22.22,"lng":113.32},"system":"GCJ02","source":"USER_TEXT","verified":false,"stayMinutes":15},
+        {"stopId":"fixture-w2","role":"WAYPOINT","name":"同名合成地点","coord":{"lat":22.23,"lng":113.33},"system":"GCJ02","source":"MAP_PICK","verified":false,"stayMinutes":0},
+        {"stopId":"fixture-d","role":"DESTINATION","name":"合成终点","coord":{"lat":22.25,"lng":113.35},"system":"GCJ02","source":"MAP_PICK","verified":false,"stayMinutes":0}
+      ],
+      "expected": {"waypoints":2,"stages":3,"stopIds":["fixture-o","fixture-w1","fixture-w2","fixture-d"],"userStayMinutes":15}
+    }
+  ],
+  "invalidCases": [
+    {"id":"six","baseCase":"five","mutation":"six-waypoints"},
+    {"id":"missing-role","baseCase":"one","index":1,"patch":{"role":null}},
+    {"id":"wrong-role","baseCase":"one","index":1,"patch":{"role":"ORIGIN"}},
+    {"id":"invalid-lat","baseCase":"one","index":1,"patch":{"coord":{"lat":91,"lng":113.32}}},
+    {"id":"invalid-lng","baseCase":"one","index":1,"patch":{"coord":{"lat":22.22,"lng":181}}},
+    {"id":"duplicate-id","baseCase":"one","index":1,"patch":{"stopId":"fixture-o"}},
+    {"id":"external-fake-id","baseCase":"one","index":1,"patch":{"attractionId":"FAKE-SUPPLIER-ID"}},
+    {"id":"library-missing-id","baseCase":"one","index":1,"patch":{"source":"LIBRARY"}},
+    {"id":"verified-external","baseCase":"one","index":1,"patch":{"verified":true}},
+    {"id":"same-endpoints","baseCase":"zero","index":1,"patch":{"coord":{"lat":22.20,"lng":113.30}}},
+    {"id":"repeat-identical-point","baseCase":"one","index":1,"patch":{"coord":{"lat":22.20,"lng":113.30},"stayMinutes":0,"note":""}},
+    {"id":"negative-stay","baseCase":"one","index":1,"patch":{"stayMinutes":-1}},
+    {"id":"missing-coord","baseCase":"one","index":1,"patch":{"coord":null}},
+    {"id":"empty-coord","baseCase":"one","index":1,"patch":{"coord":{}}},
+    {"id":"partial-coord","baseCase":"one","index":1,"patch":{"coord":{"lat":22.22}}},
+    {"id":"null-coord-values","baseCase":"one","index":1,"patch":{"coord":{"lat":null,"lng":null}}}
+  ],
+  "legacy": {"origin":"旧未解析起点","destination":"旧未解析终点","routeStops":null},
+  "supplierSentinel": "SYNTHETIC_PROVIDER_FIELD_MUST_NOT_PERSIST"
+}

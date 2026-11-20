@@ -1,7 +1,11 @@
 package com.askway.app.trip
 
+import com.askway.app.ui.typography.AppTypography
+import com.askway.app.ui.typography.TextRole
+
 import android.os.Bundle
 import android.os.SystemClock
+import android.graphics.Rect
 import android.content.Intent
 import android.content.ActivityNotFoundException
 import android.net.Uri
@@ -21,6 +25,20 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.askway.app.R
 import com.askway.app.AskWayApp
+import com.askway.app.MainActivity
+import com.askway.app.data.dto.AlongRouteContextDto
+import com.askway.app.data.dto.TravelModes
+import com.askway.app.map.AlongRoutePoiController
+import com.askway.app.map.AlongRoutePoiDialog
+import com.askway.app.map.AlongRoutePoiItem
+import com.askway.app.map.AlongRoutePoiQueryException
+import com.askway.app.map.AlongRouteTourProgress
+import com.askway.app.map.AlongRoutePoiViewIdentity
+import com.askway.app.map.AlongRoutePoiGeometry
+import com.askway.app.data.local.ProgressEntity
+import com.askway.app.planning.AlongRouteCandidate
+import com.askway.app.planning.AlongRouteSelectionIntent
+import com.askway.app.planning.AlongRouteSelectionMemory
 import com.askway.app.data.AppPrefs
 import com.askway.app.data.SessionContext
 import com.askway.app.data.ApiClient
@@ -35,10 +53,18 @@ import com.askway.app.data.local.ProgressRepository
 import com.askway.app.databinding.FragmentTripDetailBinding
 import com.askway.app.guide.AudioPlayer
 import com.askway.app.guide.TriggerEngine
+import com.askway.app.guide.GuideLocationConsumer
+import com.askway.app.guide.AlongRouteReminderAdapter
+import com.askway.app.guide.AlongRouteReminderSessions
+import com.askway.app.guide.ReminderFrame
+import com.askway.app.guide.ReminderCandidate
+import com.askway.app.location.ForegroundLocationController
+import com.askway.app.time.ViewCallbackScheduler
 import com.askway.app.location.GeoUtils
 import com.askway.app.location.LocationManager
 import com.askway.app.location.LocationFix
 import com.askway.app.location.LocationFixGate
+import com.askway.app.location.LocationStatusOwner
 import com.askway.app.location.PermissionHelper
 import com.askway.app.map.AmapViewWrapper
 import com.askway.app.map.SimpleMapView
@@ -47,6 +73,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collect
+import kotlin.math.roundToInt
 
 /**
  * TripDetailFragment —— 行程执行页（执行步骤 / 到达标记 / 到点讲解 / 本地进度）。
@@ -68,10 +96,17 @@ class TripDetailFragment : Fragment() {
     private lateinit var progressRepository: ProgressRepository
     private lateinit var audioPlayer: AudioPlayer
     private lateinit var locationManager: LocationManager
+    private var foregroundLocation: com.askway.app.location.ForegroundLocationController?=null
+    private var reminderAdapter:AlongRouteReminderAdapter?=null
+    private var reminderItemId:String?=null
+    private var mapPreviewRequested=false
+    private var permissionForGuide=false
     private lateinit var permissionLauncher: androidx.activity.result.ActivityResultLauncher<Array<String>>
 
     private val triggerEngine = TriggerEngine()
     private val fixGate = LocationFixGate()
+    private val trackStatus=LocationStatusOwner { text -> _binding?.tvTrackStatus?.text=text }
+    private lateinit var guideLocation: GuideLocationConsumer
     private lateinit var adapter: ActivityAdapter
 
     private var snapshot: TripSnapshot? = null
@@ -86,6 +121,13 @@ class TripDetailFragment : Fragment() {
     private var geometryBase: TripSnapshot? = null
     private var geometryRefresher: RouteGeometryRefresher? = null
     private var routeDialog: AlertDialog? = null
+    private var poiController:AlongRoutePoiController?=null
+    private var poiDialog:AlongRoutePoiDialog?=null
+    private var poiActionDialog:AlertDialog?=null
+    private var onlineRefreshOperation:VersionOnlineRefreshOperation?=null
+    private var onlineRefreshScope:String?=null
+    private var onlineRefreshGeneration=0L
+    private var onlineRefreshJob:Job?=null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -93,8 +135,7 @@ class TripDetailFragment : Fragment() {
         permissionLauncher = PermissionHelper.buildLauncher(this) { granted, permanentlyDenied ->
             if (_binding == null || !::locationManager.isInitialized) return@buildLauncher
             if (granted) {
-                tracking = true
-                startTracking()
+                if(permissionForGuide) startTracking() else requestMapLocation()
             } else {
                 showFallback(PermissionHelper.deniedMessage(permanentlyDenied))
             }
@@ -113,6 +154,7 @@ class TripDetailFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         prefs = AppPrefs.get(requireContext())
+        AppTypography.bind(view, viewLifecycleOwner)
 
         val active = prefs.session()
         session = active
@@ -155,8 +197,25 @@ class TripDetailFragment : Fragment() {
         this.snapshot = selected
         progressRepository = ProgressRepository(requireContext(),active.scope.key)
         locationManager = LocationManager(requireContext().applicationContext)
+        guideLocation=GuideLocationConsumer(fixGate,SystemClock::elapsedRealtime,{ tracking && progressLoaded },
+            { PermissionHelper.hasPreciseLocation(requireContext()) },triggerEngine::reset,
+            { fix -> evaluateTrigger(fix.lat,fix.lng) },{ status -> _binding?.tvTriggerStatus?.text=status })
+        foregroundLocation=com.askway.app.location.ForegroundLocationController(locationManager,SystemClock::elapsedRealtime,
+            { _binding!=null && prefs.isCurrent(active) },{ fix -> locationCallback.onLocation(fix) },
+            { status -> _binding?.tvMapLocation?.text=status },{ event ->
+                clearReminderCurrent()
+                guideLocation.onUnavailable(event)
+                if(event.kind!=ForegroundLocationController.UnavailableKind.REJECTED) {
+                    _binding?.mapContainer?.clearLocation(); _binding?.tvLocation?.text=event.reason
+                    poiController?.updateLocation(null,SystemClock.elapsedRealtime())
+                    if(tracking) trackStatus.location(event.reason)
+                }
+                if(event.kind==ForegroundLocationController.UnavailableKind.FAILED) locationCallback.onFailure(event.reason)
+            },ViewCallbackScheduler(binding.root))
+        foregroundLocation?.visible(isResumed)
         audioPlayer = AudioPlayer(requireContext().applicationContext)
         audioPlayer.listener = buildAudioListener()
+        setupReminderUi()
 
         setupHeader()
         setupSteps()
@@ -174,12 +233,17 @@ class TripDetailFragment : Fragment() {
         if (tracking && ::locationManager.isInitialized && !locationManager.isRunning) {
             startTracking()
         }
+        foregroundLocation?.visible(true)
+        syncAlongRoutePois()
+        syncReminderFrame()
     }
 
     override fun onPause() {
         super.onPause()
+        clearReminderCurrent()
         // 前台限定：离开前台即停止定位（E-AC5）
-        if (::locationManager.isInitialized) locationManager.stop()
+        foregroundLocation?.visible(false)
+        poiDialog?.dismiss();poiActionDialog?.dismiss();poiController?.visible(false)
         if (::audioPlayer.isInitialized) audioPlayer.pause()
         // Fixes separated by a background interval are not consecutive observations.
         triggerEngine.reset()
@@ -188,10 +252,13 @@ class TripDetailFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        reminderAdapter?.close();reminderAdapter=null;reminderItemId=null
+        cancelOnlineRefresh()
+        closeAlongRoutePois()
         geometryJob?.cancel(); geometryBase=null; geometryRefresher=null; routeDialog?.dismiss(); routeDialog=null
         super.onDestroyView()
         // A restored Fragment may have no in-memory TripSession and return before initialization.
-        if (::locationManager.isInitialized) locationManager.stop()
+        foregroundLocation?.stop(); foregroundLocation=null; mapPreviewRequested=false; tracking=false
         if (::audioPlayer.isInitialized) audioPlayer.release()
         triggerEngine.reset()
         fixGate.reset()
@@ -210,6 +277,7 @@ class TripDetailFragment : Fragment() {
 
     private fun setupHeader() {
         val snapshot = snapshot ?: return
+        syncAlongRoutePois()
         binding.tvDetailHeader.text = snapshot.journeyTitle?.takeIf { it.isNotBlank() }
             ?: "${snapshot.origin?.name ?: "珠海"} · 一日游"
         binding.tvDetailSummary.text = (if (!snapshot.routeEstimatesAvailable) {
@@ -222,6 +290,11 @@ class TripDetailFragment : Fragment() {
             (if (snapshot.offline) "\n离线无路线几何" else "") +
             (snapshot.origin?.let { "\n起点：${it.name}" }.orEmpty()) +
             (snapshot.destination?.let { "\n终点：${it.name}" } ?: "\n历史安排未保存终点") +
+            (snapshot.routeStops?.joinToString("\n",prefix="\n用户选定锚点（未核验）\n") { stop ->
+                "${stop.name} · ${stop.visitLabel}" + (snapshot.displayStayEvents.firstOrNull { it.stopId == stop.stopId }?.let {
+                    " · 额外停留 ${it.stayMinutes} 分钟（${TimeFormat.isoToLocalHm(it.plannedArrive,snapshot.displayTimeZone) ?: "时间待查询"}）"
+                } ?: "")
+            }.orEmpty()) +
             (if (snapshot.displayRouteAvailable) snapshot.displayLegs.lastOrNull()?.let {
                 "\n末段：${it.from.name} → ${it.to.name}，约 ${(it.seconds + 59) / 60} 分钟"
             }.orEmpty() else "") +
@@ -262,6 +335,7 @@ class TripDetailFragment : Fragment() {
                 return@launch
             }
             progressLoaded = true
+            updatePoiProgress(progressRepository.progress.value)
             binding.btnTrack.isEnabled = true
             binding.btnPlayPause.isEnabled = true
             binding.btnStop.isEnabled = true
@@ -270,6 +344,7 @@ class TripDetailFragment : Fragment() {
             if (tracking && isResumed) startTracking()
             viewLifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 progressRepository.progress.collect { map ->
+                    updatePoiProgress(map)
                     val arrived = map.filterValues { it.arrived }.keys
                     val played = map.filterValues { it.played }.keys
                     val completed = map.filterValues { it.completed }.keys
@@ -331,7 +406,8 @@ class TripDetailFragment : Fragment() {
         binding.tvCurrentStop.text = current?.let {
             "第 ${it.seq} 站 · ${it.name}\n${if (state[it.activityId]?.arrived == true) "正在游览" else "等待到达"}" +
                 (next?.let { n -> "\n下一站：${n.name}" } ?: "\n随后前往终点")
-        } ?: "景点已全部完成，可前往终点"
+        } ?: if (selected.routeStops != null && selected.spots.isEmpty()) "此路线按用户选定锚点经过，无库内游览活动\n" +
+            selected.routeStops.joinToString(" → ") { "${it.name}（${it.visitLabel}）" } else "景点已全部完成，可前往终点"
         binding.btnPrimary.text = current?.let { if (state[it.activityId]?.arrived == true) "完成当前游览" else "我已到达当前站" } ?: "导航到终点"
         binding.btnPrimary.isEnabled = progressLoaded
         binding.btnNavigate.text = current?.let { "导航到 ${it.name}" } ?: "导航到终点"
@@ -347,17 +423,19 @@ class TripDetailFragment : Fragment() {
 
     // ---------------- 地图 ----------------
 
-    private fun setupMap(savedInstanceState: Bundle?) {
+    private fun setupMap(savedInstanceState: Bundle?,retry:Boolean=false) {
         if (_binding == null) return
         if (session?.let(prefs::isCurrent) != true) { clearExpiredMap(); return }
         val selected = snapshot ?: return
+        val active=session ?: return
         val map = binding.mapContainer
         map.onStatusChanged = { status ->
-            if (_binding?.mapContainer === map && session?.let(prefs::isCurrent) == true) {
+            if (_binding?.mapContainer === map && prefs.isCurrent(active)) {
                 binding.tvMapMode.text = status; renderMapControls()
             }
         }
-        map.configure(prefs.onlineMapConsent,savedInstanceState?.getBundle("execution_map_state"))
+        map.configure(prefs.onlineMapConsent,savedInstanceState?.getBundle("execution_map_state"),"${active.scope.key}:${active.epoch}",
+            {_binding?.mapContainer===map&&prefs.isCurrent(active)},retry)
         map.setRoute(selected.mapSpots,selected.displayLegs,offline=selected.offline)
         lastMapLocation?.let { map.updateLocation(it.first,it.second) }
         renderMapControls()
@@ -375,6 +453,9 @@ class TripDetailFragment : Fragment() {
     }
 
     private fun clearExpiredMap() {
+        cancelOnlineRefresh()
+        closeAlongRoutePois()
+        foregroundLocation?.stop(); tracking=false; mapPreviewRequested=false
         geometryJob?.cancel(); geometryBase=null; geometryRefresher=null; routeDialog?.dismiss(); routeDialog=null
         _binding?.mapContainer?.clear()
         lastMapLocation = null
@@ -393,10 +474,23 @@ class TripDetailFragment : Fragment() {
     // ---------------- 控制区 ----------------
 
     private fun setupControls() {
+        binding.btnTourPois.setOnClickListener {showAlongRoutePois()}
+        binding.mapContainer.onPoiSelected={ids->showAlongRoutePois(ids)}
         binding.btnMapNormal.setOnClickListener { binding.mapContainer.setSatellite(false) }
         binding.btnMapSatellite.setOnClickListener { binding.mapContainer.setSatellite(true) }
         binding.btnMapTraffic.setOnClickListener { binding.mapContainer.setTraffic(!binding.mapContainer.traffic) }
         binding.btnMapFit.setOnClickListener { binding.mapContainer.fitRoute() }
+        binding.btnMapLocate.setOnClickListener {
+            if(mapPreviewRequested) {
+                mapPreviewRequested=false
+                if(!tracking) { foregroundLocation?.stop(); binding.mapContainer.clearLocation();poiController?.updateLocation(null,SystemClock.elapsedRealtime()) }
+                binding.mapContainer.setFollowing(false); binding.btnMapLocate.text="开启位置预览"
+                binding.tvMapLocation.text=if(tracking) "位置预览已关闭，原先开启的自动讲解继续使用定位" else "位置预览已关闭"
+            } else requestMapLocation()
+        }
+        binding.btnMapRecenter.setOnClickListener { if(!binding.mapContainer.recenter()) { requestMapLocation(); binding.tvMapLocation.text="等待有效位置后，可再次回中" } }
+        binding.btnMapFollow.setOnClickListener { requestMapLocation(); binding.mapContainer.setFollowing(!binding.mapContainer.following) }
+        binding.mapContainer.onFollowChanged={ following -> _binding?.btnMapFollow?.text=if(following) "关闭跟随" else "开启跟随" }
         binding.btnTrack.setOnClickListener {
             if (tracking) stopTracking() else startTracking()
         }
@@ -433,7 +527,7 @@ class TripDetailFragment : Fragment() {
                 routeDialog?.dismiss()
                 routeDialog=AlertDialog.Builder(requireContext()).setTitle("选择路线段，含末段")
                     .setItems(legs.map { "第${it.seq}段 · ${it.from.name} → ${it.to.name}\n${RouteDetails.remaining(it)}" }.toTypedArray()) { _,index -> showRouteLeg(legs[index]) }
-                    .setNegativeButton("返回",null).create().also { it.show() }
+                    .setNegativeButton("返回",null).create().also { AppTypography.show(it) }
             }
         }
         binding.btnAllSteps.setOnClickListener {
@@ -456,24 +550,24 @@ class TripDetailFragment : Fragment() {
         binding.btnMapOnline.setOnClickListener {
             if (session?.let(prefs::isCurrent) != true) { clearExpiredMap(); return@setOnClickListener }
             if (prefs.onlineMapConsent) {
-                setupMap(null)
+                setupMap(null,retry=true)
             } else AlertDialog.Builder(requireContext()).setTitle("启用高德在线地图")
                 .setMessage("启用后，高德地图 SDK 会联网加载底图并按其隐私政策处理设备与网络信息。拒绝后仍可使用本地景点示意、手动到达和讲解。")
                 .setPositiveButton("同意并启用") { _,_ ->
                     if (_binding != null && session?.let(prefs::isCurrent) == true) {
                         prefs.onlineMapConsent = true
-                        setupMap(null)
+                        setupMap(null,retry=true)
                     }
                 }
                 .setNeutralButton("查看隐私政策") { _,_ ->
                     try { startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://lbs.amap.com/pages/privacy/"))) }
                     catch (_: ActivityNotFoundException) { toast("没有可打开网页的浏览器") }
                 }
-                .setNegativeButton("暂不启用",null).show()
+                .setNegativeButton("暂不启用",null).show().also { AppTypography.bindDialog(it) }
         }
         binding.tvFallback.visibility = View.GONE
         binding.tvAudioSource.text = ""
-        binding.tvTrackStatus.text = getString(R.string.detail_track_idle)
+        trackStatus.other(getString(R.string.detail_track_idle))
     }
 
     private fun onPlayPauseClicked() {
@@ -527,6 +621,7 @@ class TripDetailFragment : Fragment() {
 
         override fun onCompleted() {
             if (_binding == null) return
+            binding.pbAudio.progress = binding.pbAudio.max
             toast(getString(R.string.detail_play_completed))
         }
 
@@ -576,47 +671,62 @@ class TripDetailFragment : Fragment() {
 
     // ---------------- 定位与触发 ----------------
 
+    private fun requestMapLocation() {
+        if(_binding==null || !isResumed || session?.let(prefs::isCurrent)!=true) return
+        mapPreviewRequested=true
+        if(!PermissionHelper.hasLocationPermission(requireContext())) {
+            permissionForGuide=false
+            binding.tvMapLocation.text="允许定位可预览蓝点与精度圈；仍可手动浏览路线"
+            permissionLauncher.launch(PermissionHelper.LOCATION_PERMISSIONS); return
+        }
+        foregroundLocation?.visible(true); foregroundLocation?.request()
+        binding.btnMapLocate.text="关闭位置预览"
+    }
     private fun startTracking() {
         if (_binding == null || !progressLoaded || !::locationManager.isInitialized) return
         val active = session ?: return
         if (!prefs.isCurrent(active) || !isResumed) return
         if (!PermissionHelper.hasLocationPermission(requireContext())) {
+            permissionForGuide=true
             permissionLauncher.launch(PermissionHelper.LOCATION_PERMISSIONS)
             return
         }
         tracking = true
         binding.btnTrack.text = getString(R.string.detail_stop_tracking)
-        binding.tvTrackStatus.text = if (PermissionHelper.hasPreciseLocation(requireContext())) "精确定位已开启，等待新鲜位置" else "仅获大致位置；自动讲解需精确定位，可在应用设置中开启"
+        trackStatus.location(if (PermissionHelper.hasPreciseLocation(requireContext())) "精确定位已开启，等待新鲜位置" else "仅获大致位置；自动讲解需精确定位，可在应用设置中开启")
         binding.tvFallback.visibility = View.GONE
-        locationManager.start(locationCallback)
+        foregroundLocation?.visible(true); foregroundLocation?.request()
     }
 
     private fun stopTracking() {
         tracking = false
-        locationManager.stop()
+        if(!mapPreviewRequested) {foregroundLocation?.stop();poiController?.updateLocation(null,SystemClock.elapsedRealtime())}
         triggerEngine.reset()
         fixGate.reset()
         binding.btnTrack.text = getString(R.string.detail_start_tracking)
-        binding.tvTrackStatus.text = getString(R.string.detail_track_idle)
+        trackStatus.other(getString(R.string.detail_track_idle))
     }
 
     private val locationCallback = object : LocationManager.Callback {
         override fun onLocation(fix: LocationFix) {
-            if (_binding == null || !tracking || !progressLoaded) return
-            val quality = fixGate.evaluate(fix,SystemClock.elapsedRealtime())
-            if (!quality.accepted) {
-                triggerEngine.reset()
-                binding.tvTriggerStatus.text = quality.reason
-                return
+            if (_binding == null || !isResumed || session?.let(prefs::isCurrent)!=true) return
+            binding.mapContainer.updateFix(fix)
+            poiController?.updateLocation(fix,SystemClock.elapsedRealtime())
+            binding.tvMapLocation.text=if(fix.accuracyMeters>50) "位置较粗略 · 精度约 ${fix.accuracyMeters.toInt()} 米" else "位置已更新 · 精度约 ${fix.accuracyMeters.toInt()} 米"
+            binding.tvLocation.text=getString(R.string.detail_location,fix.lat,fix.lng,fix.accuracyMeters.toInt())
+            trackStatus.recovered(when {
+                !tracking -> "位置已更新；自动讲解未开启"
+                !PermissionHelper.hasPreciseLocation(requireContext()) -> "大致位置已更新；自动讲解需精确定位"
+                fix.accuracyMeters>50 -> "位置已更新但较粗略；自动讲解等待更准确的位置"
+                else -> "位置已更新，等待连续定位确认"
+            })
+            guideLocation.onFix(fix)
+            val frame=reminderFrame()
+            if(frame!=null)reminderAdapter?.onLocation(fix,SystemClock.elapsedRealtime(),frame){
+                val latest=reminderFrame()
+                latest!=null && latest.owner==frame.owner && latest.journeyId==frame.journeyId && latest.view==frame.view &&
+                    latest.current && latest.visible && latest.enabled && !latest.audioBusy
             }
-            val lat = fix.lat; val lng = fix.lng
-            binding.tvLocation.text = getString(
-                R.string.detail_location,
-                lat, lng, fix.accuracyMeters.toInt()
-            )
-            renderMap(lat, lng)
-            if (PermissionHelper.hasPreciseLocation(requireContext())) evaluateTrigger(lat, lng)
-            else { triggerEngine.reset(); binding.tvTriggerStatus.text = "大致定位仅显示位置；可手动播放，开启精确定位后自动讲解" }
         }
 
         override fun onFailure(reason: String) {
@@ -667,11 +777,12 @@ class TripDetailFragment : Fragment() {
     private fun showFallback(message: String) {
         if (_binding == null) return
         tracking = false
-        if (::locationManager.isInitialized) locationManager.stop()
+        foregroundLocation?.stop(); mapPreviewRequested=false
+        poiController?.updateLocation(null,SystemClock.elapsedRealtime())
         triggerEngine.reset()
         fixGate.reset()
         binding.btnTrack.text = getString(R.string.detail_start_tracking)
-        binding.tvTrackStatus.text = getString(R.string.detail_track_unavailable)
+        trackStatus.location(getString(R.string.detail_track_unavailable))
         binding.tvFallback.text = message
         binding.tvFallback.visibility = View.VISIBLE
         binding.locationDetails.visibility = View.VISIBLE
@@ -693,7 +804,7 @@ class TripDetailFragment : Fragment() {
                 playSpot(snapshot.spots[index], manual = true)
             }
             .setNegativeButton(R.string.dialog_cancel, null)
-            .show()
+            .show().also { AppTypography.bindDialog(it) }
     }
 
     private fun showArrivePicker() {
@@ -709,11 +820,11 @@ class TripDetailFragment : Fragment() {
                 markArrived(snapshot.spots[index])
             }
             .setNegativeButton(R.string.dialog_cancel, null)
-            .show()
+            .show().also { AppTypography.bindDialog(it) }
     }
 
     private fun toast(text: String) {
-        context?.let { Toast.makeText(it, text, Toast.LENGTH_SHORT).show() }
+        view?.let { AppTypography.message(it,text) }
     }
 
     private fun navigateNext() {
@@ -739,34 +850,177 @@ class TripDetailFragment : Fragment() {
     private fun showFullText(title: String, text: String) {
         val content = TextView(requireContext()).apply {
             this.text = text
-            textSize = 18f
+            AppTypography.apply(this,TextRole.BODY)
             setTextIsSelectable(true)
             val padding = (20 * resources.displayMetrics.density).toInt()
             setPadding(padding,padding,padding,padding)
         }
         val scroll = ScrollView(requireContext()).apply { addView(content) }
-        AlertDialog.Builder(requireContext()).setTitle(title).setView(scroll).setPositiveButton("关闭",null).show()
+        AlertDialog.Builder(requireContext()).setTitle(title).setView(scroll).setPositiveButton("关闭",null).show().also { AppTypography.bindDialog(it) }
+    }
+    private fun closeAlongRoutePois(){clearReminderCurrent();poiActionDialog?.dismiss();poiActionDialog=null;poiDialog?.dismiss();poiDialog=null;poiController?.close();poiController=null;_binding?.mapContainer?.setAlongRoutePois(emptyList())}
+    private fun syncAlongRoutePois() {
+        val selected=snapshot ?: return;val active=session ?: return
+        if(_binding==null || !prefs.isCurrent(active))return
+        poiController=poiController ?: AlongRoutePoiController(viewLifecycleOwner.lifecycleScope,query={body->
+            val response=ApiClient.createMapService(active).alongRoutePois(body)
+            response.data?.takeIf {response.code==0} ?: throw AlongRoutePoiQueryException(if(response.code==429)"RATE_LIMITED" else "UNAVAILABLE")
+        },isCurrent={_binding!=null && session==active && prefs.isCurrent(active)},changed={state->
+            _binding?.mapContainer?.setAlongRoutePois(state.visibleItems,state.selectedId);_binding?.tvTourPois?.text=state.notice;poiDialog?.render(state)
+            syncReminderFrame()
+        })
+        if(!isResumed)poiController?.visible(false)
+        val owner=active.scope.key+":"+active.epoch
+        val view=AlongRoutePoiViewIdentity(owner,selected.versionId,selected.alongRouteContext?.contextId.orEmpty(),selected.alongRouteContext?.geometryRevision.orEmpty(),AlongRoutePoiGeometry.fingerprint(selected.displayLegs))
+        val progress=if(::progressRepository.isInitialized && progressLoaded)poiProgress(view,selected,progressRepository.progress.value)else null
+        poiController?.bind(owner,selected.versionId,selected.alongRouteContext,selected.displayLegs,selected.offline,tourProgress=progress)
+        poiController?.visible(isResumed)
+        syncReminderFrame()
+    }
+    /** Same foreground callback and POI view as the existing list; no subscription, track or audio action. */
+    private fun reminderFrame():ReminderFrame? {
+        val active=session ?: return null;val selected=snapshot ?: return null
+        if(!::prefs.isInitialized)return null
+        val controller=poiController;val view=controller?.viewIdentity;val ref=selected.alongRouteContext
+        val current=_binding!=null && prefs.isCurrent(active) && selected.userId==active.scope.userId && !selected.offline &&
+            ref?.valid(System.currentTimeMillis())==true && controller?.state?.status in setOf("READY","PARTIAL") &&
+            controller?.state?.reason==null && view!=null && view.owner==active.scope.key+":"+active.epoch &&
+            view.binding==selected.versionId && view.context==ref.contextId && view.revision==ref.geometryRevision &&
+            view.geometry==AlongRoutePoiGeometry.fingerprint(selected.displayLegs)
+        val visible=_binding!=null && isResumed && binding.root.isShown && binding.root.hasWindowFocus() && reminderSlotVisible()
+        val progress=if(current && view!=null && ::progressRepository.isInitialized && progressLoaded)poiProgress(view,selected,progressRepository.progress.value)else null
+        return ReminderFrame(active.scope.key,selected.journeyId,view,selected.displayLegs,if(current)controller?.state?.visibleItems.orEmpty()else emptyList(),progress,
+            current,visible,prefs.alongRouteRemindersEnabled,!::audioPlayer.isInitialized || audioPlayer.isBusy)
+    }
+    private fun reminderSlotVisible():Boolean {
+        val ui=_binding ?: return false
+        fun wholeVisible(view:View):Boolean {val rect=Rect();return view.width>0 && view.height>0 && view.getGlobalVisibleRect(rect) && rect.width()>=view.width && rect.height()>=view.height}
+        return wholeVisible(ui.tvAlongRouteReminder) && wholeVisible(ui.btnReminderClose) && wholeVisible(ui.btnReminderDetail)
+    }
+    private fun setupReminderUi() {
+        if(session?.let(prefs::isCurrent)!=true)return
+        AlongRouteReminderSessions.activateOwner(session?.scope?.key)
+        reminderAdapter=AlongRouteReminderAdapter(::presentReminder,::clearReminderVisual)
+        binding.btnReminderClose.setOnClickListener{reminderAdapter?.dismiss()}
+        binding.btnReminderDetail.setOnClickListener{reminderItemId?.let{id->if(poiController?.state?.visibleItems?.any{it.id==id}==true)showAlongRoutePois(listOf(id))}}
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED){
+                prefs.alongRouteReminderChanges.collect {enabled->
+                    if(_binding!=null && session?.let(prefs::isCurrent)==true){reminderAdapter?.onEnabledChanged(enabled);syncReminderFrame();if(reminderAdapter?.presented==null)clearReminderVisual()}
+                }
+            }
+        }
+        clearReminderVisual()
+    }
+    private fun syncReminderFrame(){reminderFrame()?.let{reminderAdapter?.updateFrame(it)}}
+    private fun clearReminderCurrent(){reminderAdapter?.onEnabledChanged(false);clearReminderVisual()}
+    private fun clearReminderVisual(){
+        reminderItemId=null
+        _binding?.let {ui->
+            ui.btnReminderClose.isEnabled=false;ui.btnReminderDetail.isEnabled=false
+            val text=when{::prefs.isInitialized && !prefs.alongRouteRemindersEnabled->R.string.reminder_disabled;(reminderAdapter?.count ?: 0)>=6->R.string.reminder_limit;else->R.string.reminder_idle}
+            ui.tvAlongRouteReminder.setText(text);ui.tvAlongRouteReminder.contentDescription=null
+        }
+    }
+    private fun presentReminder(candidate:ReminderCandidate):Boolean {
+        val ui=_binding ?: return false;val frame=reminderFrame() ?: return false
+        if(!frame.current || !frame.visible || !frame.enabled || frame.audioBusy)return false
+        reminderItemId=candidate.id
+        val message=getString(R.string.reminder_notice,candidate.directMeters.roundToInt(),candidate.normalizedName)
+        ui.tvAlongRouteReminder.text=message;ui.tvAlongRouteReminder.contentDescription=message
+        ui.btnReminderClose.isEnabled=true;ui.btnReminderDetail.isEnabled=true
+        return reminderSlotVisible()
+    }
+    private fun poiProgress(view:AlongRoutePoiViewIdentity,selected:TripSnapshot,rows:Map<String,ProgressEntity>):AlongRouteTourProgress? {
+        val active=session ?: return null
+        if(rows.values.any {it.scopeKey!=active.scope.key || it.versionId!=selected.versionId})return null
+        val visited=rows.values.filter {it.arrived || it.completed}.take(513).map {it.activityId}.toSet()
+        val targets=selected.displaySpots.take(512).associate {spot->spot.activityId to selected.displayLegs.take(128).filter {leg->
+            !spot.attractionId.isBlank() && leg.to.attractionId==spot.attractionId && (spot.stageIndex==null || leg.stageIndex==spot.stageIndex)
+        }.map {it.seq}}
+        return AlongRouteTourProgress.fromActivityProgress(view,selected.versionId,visited,targets)
+    }
+    private fun updatePoiProgress(rows:Map<String,ProgressEntity>) {
+        val selected=snapshot ?: return;val controller=poiController ?: return;val view=controller.viewIdentity ?: return
+        if(selected.versionId!=view.binding)return
+        poiProgress(view,selected,rows)?.let {controller.updateTourProgress(it,SystemClock.elapsedRealtime())}
+    }
+    private fun showAlongRoutePois(ids:List<String>?=null) {
+        val controller=poiController ?: return
+        if(!isResumed || session?.let(prefs::isCurrent)!=true)return
+        if(ids?.size==1)controller.select(ids.first())
+        poiDialog=poiDialog ?: AlongRoutePoiDialog(requireContext(),controller,::navigatePoi,::choosePoiDraft,{_ ->
+            if(session?.let(prefs::isCurrent)!=true)"请重新登录后选择规划草稿" else if(snapshot?.offline==true)"离线不加载沿途地点" else null
+        })
+        poiDialog?.show(ids)
+    }
+    private fun navigatePoi(item:AlongRoutePoiItem) {
+        val modes=TravelModes.details
+        poiActionDialog?.dismiss()
+        poiActionDialog=AlertDialog.Builder(requireContext()).setTitle("选择导航方式").setItems(modes.map {it.label}.toTypedArray()){_,index->
+            if(session?.let(prefs::isCurrent)!=true)return@setItems
+            val links=try{NavigationLinks.forPoint(RoutePointDto(item.name,item.coord),modes[index].value)}catch(_:Exception){toast("目标坐标不可用");return@setItems}
+            try{startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(links.app)).setPackage("com.autonavi.minimap"))}
+            catch(_:ActivityNotFoundException){try{startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(links.web)))}catch(_:Exception){toast("没有可打开地图的应用")}}
+            catch(_:SecurityException){toast("系统未允许打开地图")}
+        }.setNegativeButton("取消",null).create().also {AppTypography.show(it)}
+    }
+    private fun choosePoiDraft(item:AlongRoutePoiItem) {
+        val active=session ?: return
+        if(!prefs.isCurrent(active) || !isResumed)return
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val api=ApiClient.createPlanningService(active)
+                val response=api.draft();val draft=response.data?.takeIf {response.code==0 && it.condition.preference.userId==active.scope.userId} ?: run {toast("当前规划草稿未取得，请先回规划页恢复");return@launch}
+                val catalog=if(item.source=="owned")api.attractions().let {it.data?.items?.takeIf {_ -> it.code==0}.orEmpty()}else emptyList()
+                val point=AlongRouteCandidate.from(item,catalog) ?: run {toast("无法核验目录身份，请先回规划页读取资料");return@launch}
+                if(_binding==null || !prefs.isCurrent(active) || !isResumed)return@launch
+                val different=snapshot?.journeyId!=draft.journeyId
+                poiActionDialog?.dismiss()
+                poiActionDialog=AlertDialog.Builder(requireContext()).setTitle(if(different)"选择目标规划草稿（另一旅行）" else "确认目标规划草稿")
+                    .setItems(arrayOf("加入当前草稿：${draft.title.ifBlank {"当前旅行"}}","新建旅行草稿再加入")){_,index->
+                        if(_binding!=null && prefs.isCurrent(active)) {
+                            AlongRouteSelectionMemory.inbox.offer(AlongRouteSelectionIntent(active.scope.key,active.epoch,draft.condition.preference.prefId,draft.journeyId,point,index==1,System.currentTimeMillis()))
+                            (activity as? MainActivity)?.showPlanning()
+                        }
+                    }.setNegativeButton("取消（保留当前执行版本）",null).create().also {AppTypography.show(it)}
+            }catch(cancelled:CancellationException){throw cancelled}
+            catch(_:Exception){if(_binding!=null && prefs.isCurrent(active))toast("目标草稿读取失败，当前执行安排保持可用")}
+        }
     }
 
+    private fun cancelOnlineRefresh() {
+        onlineRefreshGeneration++;onlineRefreshOperation?.close();onlineRefreshOperation=null;onlineRefreshScope=null
+        onlineRefreshJob?.cancel();onlineRefreshJob=null
+    }
     private fun refreshOnlineRoute() {
         val active = session ?: return
         val baseline = snapshot ?: return
-        if (!prefs.isCurrent(active)) return
-        binding.btnRefreshRoute.isEnabled = false
-        viewLifecycleOwner.lifecycleScope.launch {
+        val viewBinding=_binding ?: return
+        if (!prefs.isCurrent(active)||onlineRefreshJob?.isActive==true) return
+        val scope="${active.scope.key}:${active.epoch}:${baseline.versionId}"
+        if(onlineRefreshScope!=scope){cancelOnlineRefresh();onlineRefreshScope=scope}
+        val generation=onlineRefreshGeneration
+        val ordinaryApi=ApiClient.createService(active)
+        val operation=onlineRefreshOperation ?: VersionOnlineRefreshOperation(baseline.versionId,
+            ApiClient.createVersionRefreshService(active),ordinaryApi,isCurrent={
+                _binding===viewBinding&&prefs.isCurrent(active)&&snapshot?.versionId==baseline.versionId&&onlineRefreshGeneration==generation
+            }).also {onlineRefreshOperation=it}
+        viewBinding.btnRefreshRoute.isEnabled = false
+        onlineRefreshJob=viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val cache = TripCacheRepository(requireContext(),active.scope)
-                val repository = TripRepository(ApiClient.createService(active),active.scope.userId) { cache.cached(it) }
-                val result = repository.fetchLatest(baseline.versionId)
-                if (_binding == null || !prefs.isCurrent(active)) return@launch
+                val repository = TripRepository(ordinaryApi,active.scope.userId) { cache.cached(it) }
+                val result = repository.fetchLatest(baseline.versionId,operation::readResponse)
+                if (_binding !== viewBinding || !prefs.isCurrent(active)||snapshot?.versionId!=baseline.versionId||onlineRefreshGeneration!=generation) return@launch
                 when (result) {
                     is ApiResult.Success -> {
                         val fresh = result.data
-                        if (fresh == null || !baseline.sameSelectionAs(fresh)) { toast("返回版本或活动不一致，已保留执行安排"); return@launch }
+                        if (fresh == null) { toast("返回版本或活动不一致，已保留执行安排"); return@launch }
                         // Persist only owned fields through the codec. Progress remains keyed to
                         // the unchanged execution identity; live provider data stays in memory.
-                        val updated = cache.select(fresh)
-                        if (_binding == null || !prefs.isCurrent(active)) return@launch
+                        val published=operation.publishSelection(fresh,
+                            accepts={baseline.sameSelectionAs(it)},store={cache.select(it)},publish={updated ->
                         snapshot = updated
                         ExecutionRefresh.apply(baseline,updated,currentSpot,
                             updateMap = { spots ->
@@ -799,15 +1053,24 @@ class TripDetailFragment : Fragment() {
                         adapter.submit(updated.displaySpots,progress.filterValues { it.arrived }.keys,progress.filterValues { it.played }.keys,progress.filterValues { it.completed }.keys)
                         updatePrimary()
                         toast(if (updated.contentWarnings.isNotEmpty()) "部分内容更新失败，已保留本机资料；可重试刷新"
+                            else if (updated.alongRouteContext==null) "路线与内容已更新；沿途参考暂不可用，可继续执行"
                             else if (updated.liveJourney != null) "本次路线与内容已更新，执行版和进度保持不变"
                             else "内容已更新，在线路线暂不可用；可继续已保存活动")
+                        })
+                        if(!published)toast("返回版本或活动不一致，已保留执行安排")
                     }
                     is ApiResult.Business -> toast(result.message + "；本地执行可继续")
                     is ApiResult.Transport -> toast("网络不可用，已保存活动和进度继续保留")
                 }
             } catch (cancelled: CancellationException) { throw cancelled }
-            catch (_: Exception) { if (_binding != null) toast("路线查询失败，可继续本地执行") }
-            finally { _binding?.btnRefreshRoute?.isEnabled = true }
+            catch (_: Exception) { if (_binding===viewBinding&&prefs.isCurrent(active)) toast("路线查询失败，可继续本地执行") }
+            finally {
+                if(onlineRefreshOperation===operation&&onlineRefreshGeneration==generation) {
+                    onlineRefreshJob=null
+                    if(operation.publicationAcknowledged){operation.close();onlineRefreshOperation=null;onlineRefreshScope=null;onlineRefreshGeneration++}
+                    if(_binding===viewBinding&&prefs.isCurrent(active)&&snapshot?.versionId==baseline.versionId)viewBinding.btnRefreshRoute.isEnabled=true
+                }
+            }
         }
     }
 
@@ -816,7 +1079,7 @@ class TripDetailFragment : Fragment() {
         if (session?.let(prefs::isCurrent) != true) return
         routeDialog?.dismiss()
         routeDialog=RouteLegDetailsDialog.create(requireContext(),leg,offline=selected.offline,
-            onStep={ index -> _binding?.mapContainer?.highlightStep(leg.seq,index) }).also { it.show() }
+            onStep={ index -> _binding?.mapContainer?.highlightStep(leg.seq,index) }).also { AppTypography.show(it) }
     }
     private fun prepareGeometry(baseline: TripSnapshot) {
         if (baseline.offline || geometryBase === baseline) return
@@ -824,14 +1087,17 @@ class TripDetailFragment : Fragment() {
         if (!prefs.isCurrent(active)) return
         geometryJob?.cancel(); geometryBase=baseline; geometryRefresher=null
         if (baseline.displayLegs.none { it.geometryQuality != "FULL" && !it.noMovement }) return
+        var latestContext=baseline.alongRouteContext
         val refresher=geometryRefresher ?: RouteGeometryRefresher({ body ->
             val response=ApiClient.createMapService(active).route(body)
             response.data?.takeIf { response.code == 0 } ?: throw RouteGeometryQueryException("NO_RESULT")
         },onDegraded={ seq,reason -> Log.w("AskWayRoute","leg=$seq reason=$reason") }).also { geometryRefresher=it }
         geometryJob=viewLifecycleOwner.lifecycleScope.launch {
-            val result=refresher.refresh(baseline.displayLegs)
+            val result=refresher.refresh(baseline.displayLegs,alongRouteContextId=latestContext?.contextId,onGeometryContext={reference->
+                if(_binding!=null && prefs.isCurrent(active) && snapshot===baseline && geometryBase===baseline && latestContext?.acceptsNewer(reference)==true)latestContext=reference
+            })
             if (_binding == null || !prefs.isCurrent(active) || snapshot !== baseline || geometryBase !== baseline) return@launch
-            val updated=if (baseline.liveJourney != null) baseline.copy(onlineJourney=baseline.liveJourney?.copy(legs=result.legs)) else baseline.copy(legs=result.legs)
+            val updated=if (baseline.liveJourney != null) baseline.copy(onlineJourney=baseline.liveJourney?.copy(legs=result.legs),alongRouteContext=latestContext) else baseline.copy(legs=result.legs,alongRouteContext=latestContext)
             snapshot=updated; geometryBase=updated
             // Pure memory publication: no Room/cache write, no changed schedule or execution identity.
             TripSession.select(active.scope.key,updated)

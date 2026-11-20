@@ -24,6 +24,8 @@ CREATE TABLE IF NOT EXISTS PREFERENCE (
   duration_limit  INTEGER,
   origin          TEXT,
   destination     TEXT,
+  route_stops     TEXT, -- ordered user-choice whitelist; NULL keeps legacy endpoint semantics
+  waypoint_mode   TEXT NOT NULL DEFAULT 'MANUAL',
   budget_scope    TEXT,               -- PER_PERSON | PER_GROUP
   budget_amount   INTEGER,
   party_size      INTEGER,

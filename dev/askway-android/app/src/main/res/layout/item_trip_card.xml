@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools"
-    style="@style/AskWay.Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+    style="@style/AskWay.Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/space_16">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/space_16">
         <TextView android:id="@+id/tv_journey_state" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:background="@drawable/bg_sea_badge" android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="5dp" android:paddingBottom="5dp"
-            android:textColor="@color/brand_dark" android:textSize="12sp" android:textStyle="bold" tools:text="正在游览" />
+            android:textColor="@color/brand_dark" android:textStyle="bold" tools:text="正在游览"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></TextView>
         <TextView android:id="@+id/tv_journey_date" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" android:textSize="23sp" android:textStyle="bold" android:textColor="@color/brand_dark" tools:text="出行 · 2026-10-20" />
+            android:layout_marginTop="@dimen/space_12" android:textStyle="bold" android:textColor="@color/brand_dark" tools:text="出行 · 2026-10-20"  android:textAppearance="@style/TextAppearance.AskWay.Emphasis"><tag android:id="@id/askway_text_role" android:value="EMPHASIS" /></TextView>
         <TextView android:id="@+id/tv_journey_title" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:textSize="20sp" android:textStyle="bold" android:textColor="@color/ink_primary" tools:text="珠海海边一日旅行" />
+            android:layout_marginTop="@dimen/space_8" android:textStyle="bold" android:textColor="@color/ink_primary" tools:text="珠海海边一日旅行"  android:textAppearance="@style/TextAppearance.AskWay.Title"><tag android:id="@id/askway_text_role" android:value="TITLE" /></TextView>
         <TextView android:id="@+id/tv_journey_summary" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="16dp" android:textSize="15sp" android:lineSpacingExtra="6dp" android:textColor="@color/ink_primary"
-            tools:text="4 个景点 · 约 240 分钟\n海滨公园 → 珠海渔女 → 野狸岛 → …" />
+            android:layout_marginTop="@dimen/space_16" android:lineSpacingExtra="6dp" android:textColor="@color/ink_primary"
+            tools:text="4 个景点 · 约 240 分钟\n海滨公园 → 珠海渔女 → 野狸岛 → …"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></TextView>
         <TextView android:id="@+id/tv_journey_offline" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" android:textSize="12sp" android:lineSpacingExtra="3dp" android:textColor="@color/ink_secondary"
-            tools:text="2 份安排已保存到本机 · 可恢复游览进度" />
+            android:layout_marginTop="@dimen/space_12" android:lineSpacingExtra="3dp" android:textColor="@color/ink_secondary"
+            tools:text="2 份安排已保存到本机 · 可恢复游览进度"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></TextView>
         <com.google.android.material.button.MaterialButton android:id="@+id/btn_open_journey" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="继续游览" />
+            android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_16" android:text="继续游览"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
         <com.google.android.material.button.MaterialButton android:id="@+id/btn_journey_versions" style="@style/AskWay.TextButton"
-            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="历史修订与安排选择（2 份）" />
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_4" android:text="历史修订与安排选择（2 份）"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -11,10 +11,10 @@ const compiled = ts.transpileModule(source, { fileName:file, compilerOptions: { 
 const typesFile=path.join(root,'src/features/map/types.ts'),typesModule={exports:{}};
 vm.runInNewContext(ts.transpileModule(fs.readFileSync(typesFile,'utf8'),{fileName:typesFile,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:typesModule.exports,module:typesModule,URLSearchParams});
 async function setup(pending = false, initial = {}) {
-  const refs = [], effects = [], timers = new Map(), listeners = new Set(), errors = [], markers = [], polylines=[];
+  const refs = [], effects = [], timers = new Map(), listeners = new Set(), errors = [], markers = [], polylines=[], maps=[], circles=[];
   let destroyed = 0, created = 0, fitViews = 0, timerId = 0, rejectLoad, refCursor = 0, effectCursor = 0;
   let scheduled = [];
-  const sdk = { Map: class { constructor() { created++; } add() {} setFitView() { fitViews++; } on() {} off() {} destroy() { destroyed++; } }, Marker: class { constructor(options) { this.options = options; this.handlers = {}; markers.push(this); } on(type, callback) { this.handlers[type] = callback; } }, Pixel: class {}, Polyline: class {constructor(options){this.options=options;this.handlers={};polylines.push(this);}setOptions(options){Object.assign(this.options,options);}on(type,callback){this.handlers[type]=callback;}} };
+  const sdk = { Map: class { constructor() { created++;this.handlers={};this.centers=[];maps.push(this); } add() {} remove() {} resize() {} setDefaultCursor() {} setCenter(center){this.centers.push(center);this.handlers.zoomstart?.({type:'zoomstart'});} setFitView() { fitViews++; } on(type,fn) {this.handlers[type]=fn;} off(type) {delete this.handlers[type];} destroy() { destroyed++; } }, Marker: class { constructor(options) { this.options = options; this.handlers = {}; markers.push(this); } setPosition(position){this.options.position=position;} setMap(){} on(type, callback) { this.handlers[type] = callback; } }, Pixel: class {}, Circle:class {constructor(options){this.options=options;circles.push(this);}setCenter(center){this.options.center=center;}setRadius(radius){this.options.radius=radius;}setMap(){}}, Polyline: class {constructor(options){this.options=options;this.handlers={};polylines.push(this);}setOptions(options){Object.assign(this.options,options);}on(type,callback){this.handlers[type]=callback;}} };
   const loader = { load: () => pending ? new Promise((_resolve, reject) => { rejectLoad = reject; }) : Promise.resolve(sdk) };
   const module = { exports: {} };
   const jsx = (type, props) => ({ type, props });
@@ -40,9 +40,41 @@ async function setup(pending = false, initial = {}) {
   };
   await rerender({});
   const cleanup = () => effects.forEach(effect => effect.cleanup?.());
-  return { timers, listeners, errors, markers,polylines, rerender, cleanup, reject: () => rejectLoad(new Error('late load rejection')), destroyed: () => destroyed, created: () => created, fitViews: () => fitViews };
+  return { timers, listeners, errors, markers,polylines,maps,circles, rerender, cleanup, reject: () => rejectLoad(new Error('late load rejection')), destroyed: () => destroyed, created: () => created, fitViews: () => fitViews };
 }
 const cases = [
+  ['same route with a new array reference keeps SDK, road layers and initial view',async()=>{
+    const points=[{id:'a',seq:0,name:'起',lat:22.2,lng:113.5},{id:'b',seq:1,name:'终',lat:22.3,lng:113.6}];
+    const h=await setup(false,{points});const roads=h.polylines.length;await h.rerender({points:points.map(p=>({...p}))});
+    assert.equal(h.created(),1);assert.equal(h.destroyed(),0);assert.equal(h.fitViews(),1);assert.equal(h.polylines.length,roads);h.cleanup();
+  }],
+  ['height changes resize without destroying SDK or fitting view again',async()=>{
+    const h=await setup(false,{points:[{id:'a',seq:1,name:'起',lat:22.2,lng:113.5}]});await h.rerender({height:520});assert.equal(h.created(),1);assert.equal(h.destroyed(),0);assert.equal(h.fitViews(),1);h.cleanup();
+  }],
+  ['position updates reuse blue marker and meter accuracy circle without redrawing road',async()=>{
+    const points=[{id:'a',seq:0,name:'起',lat:22.2,lng:113.5},{id:'b',seq:1,name:'终',lat:22.3,lng:113.6}];
+    const h=await setup(false,{points,position:{lat:22.25,lng:113.55,accuracyMeters:300,elapsedMillis:1000,system:'GCJ02'}});const roads=h.polylines.length;
+    await h.rerender({position:{lat:22.251,lng:113.551,accuracyMeters:40,elapsedMillis:2000,system:'GCJ02'}});
+    assert.equal(h.circles.length,1);assert.equal(h.circles[0].options.radius,40);assert.equal(h.polylines.length,roads);assert.equal(h.fitViews(),1);assert.equal(h.created(),1);h.cleanup();
+  }],
+  ['candidate changes do not recreate SDK, redraw route or refit view',async()=>{
+    const h=await setup(false,{points:[{id:'a',seq:1,name:'起',lat:22.2,lng:113.5}],candidate:{name:'候选',lat:22.25,lng:113.55}});const roads=h.polylines.length;
+    await h.rerender({candidate:{name:'新候选',lat:22.26,lng:113.56}});assert.equal(h.created(),1);assert.equal(h.fitViews(),1);assert.equal(h.polylines.length,roads);
+    assert.ok(h.markers.some(m=>JSON.stringify(m.options.position)==='[113.56,22.26]'));h.cleanup();
+  }],
+  ['draft marker updates leave generated route layers untouched',async()=>{
+    const h=await setup(false,{points:[{id:'a',seq:0,name:'起',lat:22.2,lng:113.5},{id:'b',seq:1,name:'终',lat:22.3,lng:113.6}],draftPoints:[{stopId:'s',name:'草稿',role:'WAYPOINT',coord:{lat:22.25,lng:113.55}}]});const roads=h.polylines.length;
+    await h.rerender({draftPoints:[{stopId:'s',name:'草稿改',role:'WAYPOINT',coord:{lat:22.26,lng:113.56}}]});assert.equal(h.polylines.length,roads);assert.equal(h.fitViews(),1);assert.equal(h.created(),1);h.cleanup();
+  }],
+  ['empty plan supports explicit GCJ02 pick mode but normal clicks never choose',async()=>{
+    let picks=0,chosen;const h=await setup(false,{onPick:coord=>{picks++;chosen=coord;}});const event={lnglat:{getLat:()=>22.26,getLng:()=>113.56}};
+    h.maps[0].handlers.click?.(event);assert.equal(picks,0);await h.rerender({pickMode:true});h.maps[0].handlers.click?.(event);
+    assert.equal(picks,1);assert.equal(JSON.stringify(chosen),'{"lat":22.26,"lng":113.56}');assert.equal(h.created(),1);h.cleanup();
+  }],
+  ['program camera does not report gesture while genuine SDK gesture does',async()=>{
+    let gestures=0;const h=await setup(false,{onUserGesture:()=>gestures++,cameraRequest:{seq:1,lat:22.26,lng:113.56}});
+    assert.equal(h.maps[0].centers.length,1);assert.equal(gestures,0);h.maps[0].handlers.zoomstart?.({originalEvent:{type:'wheel'}});assert.equal(gestures,1);h.cleanup();
+  }],
   ['NONE renders no solid polyline even if a legacy convenience path exists',async()=>{
     const h=await setup(false,{points:[{seq:0,id:'origin',name:'起',lat:22.2,lng:113.5},{seq:1,id:'dest',name:'终',lat:22.23,lng:113.53,legSeq:1,legSource:'amap',legMode:'WALK',geometryQuality:'NONE',path:[{lat:22.2,lng:113.5},{lat:22.23,lng:113.53}]}]});
     assert.equal(h.polylines.length,1);assert.equal(h.polylines.every(line=>line.options.strokeStyle==='dashed'),true);

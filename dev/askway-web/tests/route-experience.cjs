@@ -43,6 +43,7 @@ function hookHarness(query) {
     };
     if(name==='../../api/endpoints')return{queryRouteGeometry:query};
     if(name==='./route-repair')return load('src/features/map/route-repair.ts');
+    if(name==='./along-route-state')return load('src/features/map/along-route-state.ts');
     throw new Error(name);
   },Promise,Map,Set,Object,AbortController,Error});
   return{render(legs,key='session:plan'){cursor=0;effectCursor=0;scheduled=[];const result=module.exports.useRouteGeometry(legs,key,{enabled:true});scheduled.forEach(fn=>fn());return result;},cleanup(){effects.forEach(effect=>effect.cleanup?.());},remount(){effects.forEach(effect=>effect.cleanup?.());effects.length=0;slots.length=0;}};

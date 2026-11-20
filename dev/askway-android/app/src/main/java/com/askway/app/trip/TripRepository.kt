@@ -11,6 +11,7 @@ import com.askway.app.data.dto.RegisterRequest
 import com.askway.app.data.dto.SessionDto
 import com.askway.app.data.dto.TripActivityDto
 import com.askway.app.data.dto.TripVersionDto
+import com.askway.app.data.dto.TripLatestDto
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import retrofit2.HttpException
@@ -49,8 +50,8 @@ class TripRepository(
      * 返回 [ApiResult.Success] 且 data 为 null 表示「后端无行程」；
      * 业务错误（未认证 1002 / 越权 1003 / 无 1004）以 [ApiResult.Business] 返回。
      */
-    suspend fun fetchLatest(versionId: String? = null): ApiResult<TripSnapshot?> = try {
-        val resp = if (versionId == null) api.latestTrip() else api.tripDetail(versionId)
+    suspend fun fetchLatest(versionId: String? = null, readResponse: (suspend () -> ApiResponse<TripLatestDto>)? = null): ApiResult<TripSnapshot?> = try {
+        val resp = readResponse?.invoke() ?: if (versionId == null) api.latestTrip() else api.tripDetail(versionId)
         if (resp.code == ErrorCodes.OK) {
             val dto = resp.data
             val version = dto?.normalizedVersion()
@@ -62,20 +63,23 @@ class TripRepository(
                 ApiResult.Success(buildSnapshot(version, dto.activities).copy(
                     origin = dto.origin, destination = dto.destination, legs = dto.legs,
                     timeZone = dto.timeZone ?: version.summary.timeZone, warnings = dto.warnings,
-                    onlineJourney = dto.onlineJourney, onlineStatus = dto.onlineStatus
+                    onlineJourney = dto.onlineJourney, onlineStatus = dto.onlineStatus,
+                    routeStops = dto.routeStops, waypointMode = dto.waypointMode, stayEvents = dto.stayEvents,
+                    alongRouteContext = dto.alongRouteContext,
+                    tripDate = (version.confirmedPrefSnapshot?.get("tripDate") as? String)?.takeIf { it.isNotBlank() }
                 ))
             }
         } else {
-            ApiResult.Business(resp.code, resp.message.ifEmpty { "读取行程失败（code=${resp.code}）" })
+            ApiResult.Business(resp.code, if(readResponse!=null) "读取行程失败（code=${resp.code}）" else resp.message.ifEmpty { "读取行程失败（code=${resp.code}）" })
         }
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (http: HttpException) {
-        httpFailure(http)
+        if(readResponse==null)httpFailure(http)else ApiResult.Business(when(http.code()){401->ErrorCodes.UNAUTHORIZED;403->ErrorCodes.FORBIDDEN;404->ErrorCodes.NOT_FOUND;else->ErrorCodes.INTERNAL_ERROR},"读取行程失败（HTTP ${http.code()}）")
     } catch (io: IOException) {
-        ApiResult.Transport("网络不可用或后端未启动：${io.message ?: "连接失败"}", io)
+        if(readResponse==null)ApiResult.Transport("网络不可用或后端未启动：${io.message ?: "连接失败"}", io)else ApiResult.Transport("本次在线路线读取未完成，可重试本次操作")
     } catch (t: Throwable) {
-        ApiResult.Transport("读取行程异常：${t.message ?: t.javaClass.simpleName}", t)
+        if(readResponse==null)ApiResult.Transport("读取行程异常：${t.message ?: t.javaClass.simpleName}", t)else ApiResult.Transport("本次在线路线读取未完成，可重试本次操作")
     }
 
     /**
@@ -159,7 +163,8 @@ class TripRepository(
             waitMinutes = activity.waitMinutes,
             safetyNote = attraction?.safetyNote ?: oldAttraction?.safetyNote ?: "",
             busScheduleText = attraction?.busSchedule?.let { if (it.known) it.text else "班次待核实：${it.text}" } ?: oldAttraction?.busScheduleText ?: "班次待核实",
-            verified = attraction?.let { it.verifyStatus == "VERIFIED" } ?: oldAttraction?.verified ?: false
+            verified = attraction?.let { it.verifyStatus == "VERIFIED" } ?: oldAttraction?.verified ?: false,
+            stageIndex = activity.stageIndex
         )
     }
 

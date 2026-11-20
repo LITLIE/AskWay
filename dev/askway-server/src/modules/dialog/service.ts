@@ -212,12 +212,13 @@ export function applyFieldEdit(userId: string, field: string, value: unknown): D
   const pref = mergeField(userId, field, value);
   const view = buildView(pref);
   const label = FIELD_LABELS[field] ?? field;
+  const shown=field==='routeStops'?(pref.routeStops?.map(s=>s.name).join(' → ')??'待解析草稿'):field==='waypointMode'?'手动顺序':formatValue(value);
   return {
     preference: view.preference,
     fieldStates: view.preference.fieldStates,
     missing: view.missing,
     conflicts: view.conflicts,
-    messages: [`已将「${label}」更新为：${formatValue(value)}`],
+    messages: [`已将「${label}」更新为：${shown}`],
     source: 'rules',
   };
 }

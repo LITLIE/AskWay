@@ -1,5 +1,8 @@
 package com.askway.app.trip
 
+import com.askway.app.ui.typography.AppTypography
+import com.askway.app.ui.typography.TextRole
+
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -46,6 +49,7 @@ class TripListFragment : Fragment() {
     }
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         prefs = AppPrefs.get(requireContext())
+        AppTypography.bind(view, viewLifecycleOwner)
         adapter = TripCardAdapter(object : TripCardAdapter.Listener {
             override fun onOpen(card: JourneyCard, revision: JourneyRevision) = prepareSelection(revision)
             override fun onChooseRevision(card: JourneyCard) = showRevisions(card)
@@ -147,7 +151,8 @@ class TripListFragment : Fragment() {
         binding.tvListStatus.text = status ?: "按旅行保存安排，在旅途中继续查看。"
         binding.tvEmpty.visibility = if (cards.isEmpty() && !loading) View.VISIBLE else View.GONE
         binding.tvEmpty.text = if (session == null) "你的旅行，会在这里相遇" else "准备好下一段旅程了吗？"
-        binding.pbLoading.visibility = if (loading || selecting) View.VISIBLE else View.GONE
+        binding.pbLoading.visibility = if ((loading || selecting) && !(loading && cards.isEmpty())) View.VISIBLE else View.GONE
+        binding.listLoadingSkeleton.visibility = if(loading && cards.isEmpty())View.VISIBLE else View.GONE
         binding.btnRefresh.isEnabled = session != null && !loading && !selecting
         binding.btnAccount.text = if (session == null) "登录旅行账号" else "账号与离线资料"
         adapter.enabled = !selecting
@@ -169,7 +174,7 @@ class TripListFragment : Fragment() {
         choiceDialog = AlertDialog.Builder(requireContext()).setTitle(card.title)
             .setSingleChoiceItems(labels, chosen) { _, index -> chosen = index }
             .setPositiveButton("查看并游览") { _, _ -> if (prefs.isCurrent(session)) prepareSelection(card.versions[chosen]) }
-            .setNegativeButton("取消", null).show()
+            .setNegativeButton("取消", null).show().also { AppTypography.bindDialog(it) }
     }
 
     private fun prepareSelection(revision: JourneyRevision) {
@@ -202,7 +207,7 @@ class TripListFragment : Fragment() {
                         .setMessage("当前保存安排 ${current.versionNo} 已有 $count 项游览进度。打开保存安排 ${fresh.versionNo} 后，两份进度分别保留。")
                         .setPositiveButton("打开这份安排") { _, _ -> selectAndEnter(session, fresh, request) }
                         .setNegativeButton("继续当前游览") { _, _ -> selectAndEnter(session, current, request) }
-                        .setNeutralButton("取消", null).show()
+                        .setNeutralButton("取消", null).show().also { AppTypography.bindDialog(it) }
                 } else selectAndEnter(session, fresh, request)
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (error: Exception) {
@@ -227,7 +232,7 @@ class TripListFragment : Fragment() {
             catch (_: Exception) {
                 if (selectionValid(session, request)) {
                     selecting = false; status = "游览选择保存失败，请重试；原安排和进度保留。"; render()
-                    context?.let { Toast.makeText(it, "没有切换游览安排", Toast.LENGTH_SHORT).show() }
+                    view?.let { AppTypography.message(it,"没有切换游览安排") }
                 }
             }
         }

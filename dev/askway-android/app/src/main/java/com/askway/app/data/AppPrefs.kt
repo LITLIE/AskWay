@@ -3,17 +3,37 @@ package com.askway.app.data
 import android.content.Context
 import com.askway.app.BuildConfig
 import com.askway.app.trip.TripSession
+import com.askway.app.guide.AlongRouteReminderSessions
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import com.askway.app.ui.typography.TextScale
+import com.askway.app.ui.typography.TextScalePreference
 
 /** Credentials are written as one server-bound session. Legacy unbound tokens are never reused. */
 class AppPrefs private constructor(context: Context) {
     private val sp = context.applicationContext.getSharedPreferences("askway_prefs", Context.MODE_PRIVATE)
+    private val textScalePreference = TextScalePreference(TextScale.parse(try {
+        sp.getString("text_scale", null)
+    } catch (_: ClassCastException) { null })) { scale ->
+        sp.edit().putString("text_scale", scale.name).apply()
+    }
+    val textScaleChanges: StateFlow<TextScale> get() = textScalePreference.changes
+    var textScale: TextScale
+        get() = textScalePreference.current
+        set(value) { textScalePreference.select(value) }
+    private val reminderPreference=AlongRouteReminderPreference(sp.getBoolean("along_route_reminders_enabled",true)) { enabled ->
+        sp.edit().putBoolean("along_route_reminders_enabled",enabled).apply()
+    }
+    val alongRouteReminderChanges:StateFlow<Boolean> get()=reminderPreference.changes
+    var alongRouteRemindersEnabled:Boolean
+        get()=reminderPreference.enabled
+        set(value){reminderPreference.setEnabled(value)}
     private val generation = RequestGeneration()
     private val sessionChanges = MutableStateFlow(0L)
     val sessionEpoch: StateFlow<Long> = sessionChanges.asStateFlow()
     val epoch: Long get() = generation.current
+    init { AlongRouteReminderSessions.activateOwner(session()?.scope?.key) }
     val baseUrl: String get() = try {
         SessionScope.normalizeOrigin(sp.getString("base_url", null) ?: BuildConfig.DEFAULT_BASE_URL)
     } catch (_: IllegalArgumentException) { SessionScope.normalizeOrigin(BuildConfig.DEFAULT_BASE_URL) }
@@ -46,6 +66,7 @@ class AppPrefs private constructor(context: Context) {
             .remove("last_read_version_no").remove("last_read_version_id").apply()
         TripSession.clear()
         TripSession.activate(scope.key)
+        AlongRouteReminderSessions.activateOwner(scope.key)
         sessionChanges.value = epoch
     }
     @Synchronized fun clearSession() {
@@ -54,6 +75,7 @@ class AppPrefs private constructor(context: Context) {
     }
     private fun invalidateSession() {
         generation.advance()
+        AlongRouteReminderSessions.clear()
         sp.edit().remove("jwt_token").remove("account").remove("user_id").remove("session_origin")
             .remove("last_read_version_no").remove("last_read_version_id").apply()
         TripSession.clear()

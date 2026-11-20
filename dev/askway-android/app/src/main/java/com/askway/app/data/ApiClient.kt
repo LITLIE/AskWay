@@ -26,8 +26,12 @@ object ApiClient {
     fun createService(session: SessionContext): AskWayApi = createService(session.scope.origin, session.token)
     fun createPlanningService(session: SessionContext): PlanningApi =
         create(session.scope.origin, session.token, PlanningApi::class.java)
+    fun createWaypointSuggestionService(session: SessionContext): WaypointSuggestionApi =
+        create(session.scope.origin, session.token, WaypointSuggestionApi::class.java)
     fun createJourneyService(session: SessionContext): JourneyApi =
         create(session.scope.origin, session.token, JourneyApi::class.java)
     fun createMapService(session: SessionContext): MapApi =
         create(session.scope.origin, session.token, MapApi::class.java)
+    fun createVersionRefreshService(session: SessionContext): VersionRefreshApi =
+        create(session.scope.origin, session.token, VersionRefreshApi::class.java)
 }

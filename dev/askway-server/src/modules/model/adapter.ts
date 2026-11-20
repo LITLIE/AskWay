@@ -353,7 +353,9 @@ export class ModelService {
       { role: 'system', content: EXTRACT_SYSTEM_PROMPT },
       { role: 'user', content: text },
     ]);
-    const parsed = conditionPatchSchema.strict().parse(parseJsonObject(reply.content));
+    // G1 coordinates and stable stop IDs come only from the explicit point editor.
+    // Natural-language endpoint text remains a draft and clears old anchors in applyPatch.
+    const parsed = conditionPatchSchema.omit({routeStops:true,waypointMode:true}).strict().parse(parseJsonObject(reply.content));
     logger.debug(
       `ModelService.extract 命中字段：${Object.keys(parsed).join(',') || '(空)'}（model=${reply.modelUsed}）`
     );

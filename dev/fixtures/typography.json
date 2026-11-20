@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "tiers": ["SMALL", "STANDARD", "LARGE"],
+  "roles": {"BODY": [13,14,15], "SECONDARY": [11,12,13], "TITLE": [17,18,20], "EMPHASIS": [22,24,26]},
+  "bodyMinimumSp": 12,
+  "touchMinimumDp": 48,
+  "pages": ["planning", "trip-list", "account", "tour"],
+  "stress": {
+    "name": "用于字号验收的合成长中文路线点名称——海滨公园步行入口与沿途休息位置",
+    "amount": "费用约123456.78元/组，部分费用待核实",
+    "date": "出行日期2026-12-31，修订123",
+    "instruction": "沿着道路继续前进，在下一处路口向右转并经过人行横道；道路名称和开放时间仍需现场核实。"
+  },
+  "source": "Synthetic user facts only; no supplier response or physical route."
+}

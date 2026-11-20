@@ -1,5 +1,5 @@
 /** Complete, bounded journey construction. Every retained candidate already reaches the destination. */
-import type { Attraction, Coord, PlannedActivity, Preference, RoutePoint, TravelMode, TripLeg } from '../../shared/types.js';
+import type { Attraction, Coord, PlannedActivity, Preference, RoutePoint, RouteStop, StopStayEvent, TravelMode, TripLeg, WaypointMode } from '../../shared/types.js';
 import { DEFAULT_TRAVEL_MODES, TRAVEL_MODES } from '../../shared/types.js';
 import { AppError, ErrorCode } from '../../shared/errors.js';
 import { haversineMeters } from '../map/geo.js';
@@ -8,6 +8,8 @@ import type { MapProvider, RouteEstimate } from '../map/provider.js';
 import { estimateRoute } from '../map/estimate.js';
 import { BUS_DAY_PASS_FEE, validate } from '../validator/service.js';
 import { checkDeadline, SolveDeadlineError, withinDeadline } from './deadline.js';
+import { preferenceStops, routeStopPoint, sameStopCoord } from '../../shared/route-stops.js';
+import { visitTargets } from './waypoint-stages.js';
 
 export interface OrderInput {
   pref: Preference; candidates: Attraction[]; origin: Coord | RoutePoint; destination: Coord | RoutePoint;
@@ -17,6 +19,7 @@ export interface OrderInput {
 }
 export interface ExcludedSpot { attractionId: string; name: string; reason: string }
 export interface RebuiltJourney {
+  routeStops?: RouteStop[]; waypointMode?: WaypointMode; stayEvents?: StopStayEvent[];
   activities: PlannedActivity[]; legs: TripLeg[]; origin: RoutePoint; destination: RoutePoint;
   routeComplete: boolean; timeZone: 'Asia/Shanghai';
 }
@@ -127,7 +130,7 @@ function fare(route: RouteEstimate, pref: Preference, localPassUsed: boolean): n
 async function chooseLegs(from: RoutePoint, to: RoutePoint, pref: Preference, cache: RouteCache, walkUsed: number,
   facts: Map<string, Attraction>, clock: number, feeUsed: number, localPassUsed: boolean,
   fixedMode?: TravelMode, strategy: 'normal' | 'fast' | 'cheap' = 'normal'): Promise<RouteEstimate[]> {
-  if(from.coord.lat===to.coord.lat && from.coord.lng===to.coord.lng){
+  if(sameStopCoord(from.coord,to.coord)){
     const mode=fixedMode ?? pref.allowedModes?.[0] ?? 'WALK';
     if(!(pref.allowedModes??modes).includes(mode)) throw new AppError(ErrorCode.NO_FEASIBLE_PLAN,'交通方式不在允许列表中');
     return [{seconds:0,meters:0,walkingMeters:0,mode,source:'estimate',noMovement:true}];
@@ -188,15 +191,23 @@ async function chooseLegs(from: RoutePoint, to: RoutePoint, pref: Preference, ca
 
 async function buildJourney(pref: Preference, spots: Attraction[], origin: RoutePoint, destination: RoutePoint,
   cache: RouteCache, facts: Map<string, Attraction>, confirmedModes?: TravelMode[], strategy: 'normal' | 'fast' | 'cheap' = 'normal'): Promise<RebuiltJourney> {
-  interface State {activities:PlannedActivity[];legs:TripLeg[];cursor:RoutePoint;clock:number;walkUsed:number;feeUsed:number;localPassUsed:boolean;unknownFares:number}
+  interface State {activities:PlannedActivity[];legs:TripLeg[];stayEvents:StopStayEvent[];cursor:RoutePoint;clock:number;walkUsed:number;feeUsed:number;localPassUsed:boolean;unknownFares:number}
+  const stops=preferenceStops(pref,[...facts.values()]);
+  if(stops){origin=routeStopPoint(stops[0]!);destination=routeStopPoint(stops.at(-1)!);}
+  const targets=visitTargets(pref,spots,destination);
   const started=departure(pref),budget=pref.budgetAmount===null?null:pref.budgetAmount*(pref.budgetScope==='PER_PERSON'?pref.partySize??1:1);
-  let states:State[]=[{activities:[],legs:[],cursor:origin,clock:started,walkUsed:0,feeUsed:spots.reduce((n,a)=>n+amount(a,pref),0),localPassUsed:false,unknownFares:0}];
+  let states:State[]=[{activities:[],legs:[],stayEvents:[],cursor:origin,clock:started,walkUsed:0,feeUsed:spots.reduce((n,a)=>n+amount(a,pref),0),localPassUsed:false,unknownFares:0}];
+  const applyStay=(state:State,stop:RouteStop,stageIndex:number,absorbed=0)=>{
+    const stayMinutes=Math.max(0,stop.stayMinutes-absorbed);
+    if(stayMinutes){const arrive=state.clock;state.clock+=stayMinutes*60000;state.stayEvents.push({stopId:stop.stopId,stageIndex,stayMinutes,plannedArrive:new Date(arrive).toISOString(),plannedLeave:new Date(state.clock).toISOString()});}
+  };
+  if(stops){const first=targets[0]?.attraction;applyStay(states[0]!,stops[0]!,0,first&&sameStopCoord({lat:first.lat,lng:first.lng},stops[0]!.coord)?first.stayDurationMin:0);}
   let lastError:unknown;
   const penalty=(s:State)=>Number(pref.walkLimit!==null && s.walkUsed>pref.walkLimit)+Number(budget!==null&&s.feeUsed>budget)+Number(pref.durationLimit!==null&&(s.clock-started)/60000>pref.durationLimit);
   const rank=(x:State,y:State)=>penalty(x)-penalty(y)||((strategy==='cheap'||(budget!==null&&Math.min(x.feeUsed,y.feeUsed)>=budget))?x.unknownFares-y.unknownFares:0)||x.clock-y.clock||x.walkUsed-y.walkUsed||x.feeUsed-y.feeUsed;
-  for (let index = 0; index <= spots.length; index++) {
+  for (let index = 0; index < targets.length; index++) {
     checkDeadline(cache.deadlineMs);
-    const a = spots[index], target = a ? point(a) : destination;
+    const node=targets[index]!,a=node.attraction,target=node.point;
     const next:State[]=[];
     for(const state of states){
     const {cursor,clock}=state;
@@ -224,12 +235,16 @@ async function buildJourney(pref: Preference, spots: Attraction[], origin: Route
       ...(route.walkingMeters !== undefined ? { walkingMeters: route.walkingMeters } : {}), ...(route.fare ? { fare: route.fare } : {}),
       ...(route.steps ? { steps: route.steps } : {}), ...(route.transitLines ? { transitLines: route.transitLines } : {}),
       ...(route.queriedAt ? { queriedAt: route.queriedAt } : {}),...(route.noMovement?{noMovement:true}: {}) };
+    if(stops){leg.stageIndex=node.stageIndex;leg.fromStopId=cursor.stopId;leg.toStopId=target.stopId;}
     if(route.queryDepart)leg.queryDepart=route.queryDepart;
-    const branch:State={...state,activities:[...state.activities],legs:[...state.legs,leg],clock:arrive,cursor:target,
+    const branch:State={...state,activities:[...state.activities],stayEvents:[...state.stayEvents],legs:[...state.legs,leg],clock:arrive,cursor:target,
       walkUsed:state.walkUsed+walking(route),feeUsed:state.feeUsed+(fare(route,pref,state.localPassUsed)??0),
       unknownFares:state.unknownFares+Number(fare(route,pref,state.localPassUsed)===undefined),
       localPassUsed:state.localPassUsed||(!route.noMovement&&route.mode==='BUS'&&route.source==='estimate')};
-    if (!a){next.push(branch);continue}
+    if (!a){
+      if(node.stop){const previous=targets[index-1]?.attraction;applyStay(branch,node.stop,node.stageIndex!,previous&&sameStopCoord({lat:previous.lat,lng:previous.lng},node.stop.coord)?previous.stayDurationMin:0);}
+      next.push(branch);continue;
+    }
     let start:number;
     try{start=visitStart(a,arrive,pref)}catch(error){if(error instanceof AppError&&error.code===ErrorCode.NO_FEASIBLE_PLAN){lastError=error;continue}throw error}
     const leave = start + a.stayDurationMin * 60000;
@@ -237,7 +252,7 @@ async function buildJourney(pref: Preference, spots: Attraction[], origin: Route
     if (a.openInfo?.state !== 'KNOWN' || !a.openInfo.windows) notices.push('开放时间待核实');
     if (a.feeInfo?.state !== 'KNOWN') notices.push('费用待核实；暂估金额不代表免费');
     if (a.verifyStatus !== 'VERIFIED') notices.push('景点信息待现场核验');
-    branch.activities.push({ seq: index + 1, attractionId: a.attractionId, attractionName: a.name,
+    branch.activities.push({ seq: branch.activities.length + 1, ...(stops?{stageIndex:node.stageIndex}:{}), attractionId: a.attractionId, attractionName: a.name,
       plannedArrive: new Date(start).toISOString(), plannedLeave: new Date(leave).toISOString(), stayDurationMin: a.stayDurationMin,
       estFee: amount(a, pref), legRouteTime: route.seconds, legMode: route.mode, legMeters: route.meters, legSource: route.source,
       waitMinutes: (start - arrive) / 60000, feeState: a.feeInfo?.state ?? 'UNKNOWN', notices,
@@ -256,8 +271,8 @@ async function buildJourney(pref: Preference, spots: Attraction[], origin: Route
     states=[...new Set([frontier[0]!,byWalk[0]!,byFee[0]!,known[0]!,...frontier])].slice(0,8);
   }
   states.sort(rank);
-  const best=states.find(s=>validate(s.activities,pref,{attractions:[...facts.values()],legs:s.legs,origin,destination}).passed)??states[0]!;
-  return { activities:best.activities, legs:best.legs, origin, destination, routeComplete: true, timeZone: 'Asia/Shanghai' };
+  const best=states.find(s=>validate(s.activities,pref,{attractions:[...facts.values()],legs:s.legs,origin,destination,routeStops:stops,stayEvents:s.stayEvents}).passed)??states[0]!;
+  return { activities:best.activities, legs:best.legs, origin, destination, routeComplete: true, timeZone: 'Asia/Shanghai',waypointMode:pref.waypointMode??'MANUAL',...(stops?{routeStops:stops,stayEvents:best.stayEvents}:{}) };
 }
 
 /** Server-owned route, time and fee rebuilding, including the final destination leg. */
@@ -298,13 +313,15 @@ export async function order(input: OrderInput): Promise<OrderResult> {
   const mandatory = input.candidates.filter(a => matches(a, pref.mustVisit));
   const first=mandatory.find(a=>a.attractionId===origin.attractionId),last=mandatory.find(a=>a.attractionId===destination.attractionId&&a!==first);
   const middle=mandatory.filter(a=>a!==first&&a!==last);
-  const optional = input.candidates.filter(a => !matches(a, pref.mustVisit) && !matches(a, pref.avoidVisit)&&a.attractionId!==origin.attractionId&&a.attractionId!==destination.attractionId);
+  const anchors=preferenceStops(pref,all);
+  const optional = input.candidates.filter(a => !matches(a, pref.mustVisit) && !matches(a, pref.avoidVisit)&&a.attractionId!==origin.attractionId&&a.attractionId!==destination.attractionId &&
+    !anchors?.some(s=>s.attractionId===a.attractionId||sameStopCoord(s.coord,{lat:a.lat,lng:a.lng})));
   let selected: Attraction[] = [], best: RebuiltJourney | undefined, fallback: RebuiltJourney | undefined, timedOut = false;
   let estimateSeed:RebuiltJourney|undefined;
   if(provider.kind==='amap' && reserve>0){
     // The existing local solver builds a full, validated fallback; it never calls an online service.
     const seed=await order({...input,provider:estimateProvider,deadlineMs:Math.min(onlineDeadline,Date.now()+reserve)});
-    if(seed.routeComplete && seed.activities.length && validate(seed.activities,pref,{attractions:all,legs:seed.legs,origin,destination}).passed)estimateSeed=seed;
+    if(seed.routeComplete && (seed.activities.length||pref.routeStops) && validate(seed.activities,pref,{...seed,attractions:all}).passed)estimateSeed=seed;
   }
   const record = (a: Attraction, reason: string) => excluded.set(a.attractionId, { attractionId: a.attractionId, name: a.name, reason });
   async function attempt(spots: Attraction[]): Promise<RebuiltJourney | undefined> {
@@ -314,7 +331,7 @@ export async function order(input: OrderInput): Promise<OrderResult> {
       try {
         const journey = await buildJourney(pref, spots, origin, destination, cache, facts, undefined, strategy);
         fallback ??= journey;
-        const result = validate(journey.activities, pref, { attractions: all, legs: journey.legs, origin, destination });
+        const result = validate(journey.activities, pref, { ...journey, attractions: all });
         if (result.passed) return journey;
         lastReason = result.violations.map(v => v.message).join('；');
       } catch (error) {
@@ -355,7 +372,7 @@ export async function order(input: OrderInput): Promise<OrderResult> {
     const seedSpots=estimateSeed.activities.map(activity=>facts.get(activity.attractionId)!).filter(Boolean);
     try {
       const recovered=await buildJourney(pref,seedSpots,origin,destination,new RouteCache(cache.recoveryProvider(),deadlineMs),facts);
-      if(validate(recovered.activities,pref,{attractions:all,legs:recovered.legs,origin,destination}).passed)fallback=recovered;
+      if(validate(recovered.activities,pref,{...recovered,attractions:all}).passed)fallback=recovered;
     } catch(error) {
       if(!(error instanceof SolveDeadlineError) && !(error instanceof AppError && error.code===ErrorCode.NO_FEASIBLE_PLAN))throw error;
       fallback={...estimateSeed,legs:estimateSeed.legs.map(leg=>leg.noMovement ? leg : {...leg,degradationReason:'TIMEOUT',warnings:['查询已超时；路线待查询，本段仅为估算']})};

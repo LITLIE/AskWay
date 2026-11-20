@@ -1,0 +1,11 @@
+# 当前012：017前台A6身份独立审计
+
+62项检查、0失败；60份完整必要来源SHA读前/读后保持。私人credential仅在内存读取userId和整件SHA，内容未复制或输出。所有新文件只在本目录；审计者未操作设备、服务、HTTP、DB、浏览器或产品测试。
+
+一次实际017 identity采集为012/PID3544/单个resumed TripDetail、sample与quit正常ack/exit0，自己的65093 forward正常解除。其snapshot/captured session/current App user与之后003正常same-account production login/me/protected version读取的owner逐字段一致；version4/journey同时匹配summary和009原始已保存提醒旅程，MANUAL两站用户事实/坐标/stay0/未核验和原始fact SHA完全相同。当前scope以标准化根origin和零字节分隔userId重新算SHA，分别匹配实际captured/current/registry key；不公开credential或完整后端地址。attached与registered reminderSession在这一个JDI连接里同对象。
+
+015五样本与017的count6/seenHash/snapshotHash均保持，fingerprint实现相同；不会用跨连接的不同对象ID判断引擎重建或伪造同对象。正常重开原PNG显示满六条面板且可读，当前audioState IDLE/mediaPlayer0，不能用cap6抑制替代忙音频正反。014的六条/48分钟/关闭/第七点证据仍属其独立归档，不因这组只读身份审计新增其计数。
+
+001对象访问错误发生于HTTP前；002正常HTTP后因reference路径错未进入断言；两份failure原件完整保留，不当003通过。003确有三次正常200的login/me/owned GET，时间在已关闭JDI之后。此逻辑owner/版本/旅程绑定并不证明App当前旧token已向新011服务续期，正常App登录仍由根在后续单独执行。本代理不声明任何旧/新后端实时存活状态。
+
+完整A6仍false：未耗尽额度下真实busy音频/停止后的有效位置正反仍待。完整G5-04/06、T5/T6/T7和综合升级继续未完成。源清单sources.json、先前指纹对照prior-fingerprint-comparison.json、两原图可见范围visual-review.json。

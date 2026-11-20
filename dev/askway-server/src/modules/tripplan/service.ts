@@ -12,8 +12,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import { getDb } from '../../db/index.js';
 import { AppError, ErrorCode } from '../../shared/errors.js';
 import { logger } from '../../shared/logger.js';
-import type { Attraction, Itinerary, Journey, JourneyGroup, OnlineJourney, PlannedActivity, Preference, RoutePoint, TripLeg, TripStatus, TripVersion, TravelMode, ValidationResult } from '../../shared/types.js';
-import { TRAVEL_MODES } from '../../shared/types.js';
+import type { Attraction, Itinerary, Journey, JourneyGroup, OnlineJourney, PlannedActivity, Preference, RoutePoint, RouteStop, StopStayEvent, TripLeg, TripStatus, TripVersion, TravelMode, ValidationResult } from '../../shared/types.js';
+import { TRAVEL_MODES, type WaypointMode } from '../../shared/types.js';
 import { getConfirmedPreference, TRACKED_FIELDS } from '../condition/service.js';
 import { listAttractions } from '../content/service.js';
 import { LocalMapProvider } from '../map/local.js';
@@ -25,6 +25,7 @@ import { ensureOwnership } from '../auth/service.js';
 import { validate } from '../validator/service.js';
 import { canonicalJson, conditionKey, planChanges, planKey, readTicket, receiptFor, receiptPreference, signTicket, withoutReceipt } from '../planner/receipt.js';
 import { ensureCurrentJourney } from '../planning/store.js';
+import { preferenceStops, normalizeRouteStops, routeStopPoint } from '../../shared/route-stops.js';
 
 /** 内容哈希所需的最小活动形状。 */
 interface HashableActivity {
@@ -69,6 +70,9 @@ export interface TripActivityView {
 
 /** 行程详情。 */
 export interface TripDetail {
+  routeStops?: RouteStop[];
+  waypointMode?: WaypointMode;
+  stayEvents?: StopStayEvent[];
   version: TripVersion;
   activities: TripActivityView[];
   origin?: RoutePoint;
@@ -133,11 +137,12 @@ function toVersion(row: VersionRow): TripVersion {
  * @param activities 活动序列
  * @returns sha256 十六进制摘要
  */
-function contentHash(activities: HashableActivity[], pref: Partial<Preference>, destinationLegMode: TravelMode): string {
+function contentHash(activities: HashableActivity[], pref: Partial<Preference>, destinationLegMode: TravelMode, legModes?: TravelMode[]): string {
   const canonical = JSON.stringify({
     activities: activities.map((a) => [a.seq, a.attractionId, a.legMode]),
     destinationLegMode,
     preference: preferenceFingerprint(pref),
+    ...(pref.routeStops?{legModes}:{}),
   });
   return createHash('sha256').update(canonical).digest('hex');
 }
@@ -145,13 +150,13 @@ function contentHash(activities: HashableActivity[], pref: Partial<Preference>, 
 /** Ignore timestamps/status metadata, but retain every confirmed user condition. */
 function preferenceFingerprint(pref: Partial<Preference>): string {
   return JSON.stringify(TRACKED_FIELDS.map((field) => {
-    const value = pref[field] ?? null;
-    return [field, Array.isArray(value) ? [...value].sort() : value];
+    const value = pref[field] ?? (field==='waypointMode'?'MANUAL':null);
+    return [field, ['mustVisit','avoidVisit','allowedModes'].includes(field)&&Array.isArray(value) ? [...value].sort() : value];
   }));
 }
 
 /** Client supplies selection/order only; authoritative facts come from server sources. */
-async function rebuildSubmittedJourney(pref: Preference, submitted: PlannedActivity[], destinationLegMode?: TravelMode, provider: MapProvider = new LocalMapProvider()): Promise<Journey> {
+async function rebuildSubmittedJourney(pref: Preference, submitted: PlannedActivity[], destinationLegMode?: TravelMode, provider: MapProvider = new LocalMapProvider(), legModes?: TravelMode[]): Promise<Journey> {
   const deadlineMs = Date.now() + 5000;
   const all = listAttractions();
   const byId = new Map(all.map((a) => [a.attractionId, a]));
@@ -166,17 +171,18 @@ async function rebuildSubmittedJourney(pref: Preference, submitted: PlannedActiv
   });
   // Persistent place identities remain self-owned; route metrics can be queried online.
   const local = new LocalMapProvider();
-  const origin = await resolveRoutePoint(pref.origin, all, local, deadlineMs);
-  const destination = await resolveRoutePoint(pref.destination, all, local, deadlineMs);
+  const stops=preferenceStops(pref,all);
+  const origin = stops?routeStopPoint(stops[0]!):await resolveRoutePoint(pref.origin, all, local, deadlineMs);
+  const destination = stops?routeStopPoint(stops.at(-1)!):await resolveRoutePoint(pref.destination, all, local, deadlineMs);
   if (!origin || !destination) throw new AppError(ErrorCode.VALIDATION_FAILED, '离线可保存的行程需使用自有景点库内的起终点，请先修正出行条件');
-  const confirmedModes = submitted.map((a) => a.legMode);
-  if (destinationLegMode !== undefined) confirmedModes.push(destinationLegMode);
+  const confirmedModes = stops&&legModes ? [...legModes] : submitted.map((a) => a.legMode);
+  if (!(stops&&legModes) && destinationLegMode !== undefined) confirmedModes.push(destinationLegMode);
   return rebuildJourney(pref, spots, origin, destination, provider, confirmedModes, deadlineMs, all);
 }
 
 function onlineView(journey: Journey, pref: Preference): OnlineJourney {
-  const validation = validate(journey.activities, pref, { attractions: listAttractions(), legs: journey.legs, origin: journey.origin, destination: journey.destination });
-  return { ...journey, summary: buildSummary(journey.activities, validation, journey.legs), validation,
+  const validation = validate(journey.activities, pref, { ...journey, attractions: listAttractions() });
+  return { ...journey, summary: buildSummary(journey.activities, validation, journey.legs,journey.routeStops), validation,
     warnings: [...new Set([...(validation.uncertainties ?? []).map(v => v.message), ...journey.legs.flatMap(l => l.warnings ?? [])])],
     queriedAt: new Date().toISOString() };
 }
@@ -189,7 +195,8 @@ function attachActivityIdentity(online: OnlineJourney | undefined, stored: TripA
 
 /** When no local schedule exists, retain selection only. Zero-valued storage columns are not displayed as route facts. */
 function ownedSelectionOnly(journey: Journey): Journey {
-  return { origin:journey.origin,destination:journey.destination,timeZone:'Asia/Shanghai',routeComplete: false, legs: [], activities: journey.activities.map(a => ({
+  return { origin:journey.origin,destination:journey.destination,waypointMode:journey.waypointMode??'MANUAL',...(journey.routeStops?{routeStops:normalizeRouteStops(journey.routeStops),stayEvents:journey.stayEvents?.map(e=>({...e,plannedArrive:null,plannedLeave:null}))}:{}),timeZone:'Asia/Shanghai',routeComplete: false, legs: [], activities: journey.activities.map(a => ({
+    ...(journey.routeStops?{stageIndex:a.stageIndex}:{}),
     seq: a.seq, attractionId: a.attractionId, attractionName: a.attractionName, plannedArrive: null, plannedLeave: null,
     stayDurationMin: a.stayDurationMin, estFee: a.estFee, feeState: a.feeState, legMode: a.legMode,
     legRouteTime: 0, legMeters: 0, legSource: 'estimate' as const, reason: '按已保存的出行选择保留',
@@ -199,8 +206,8 @@ function ownedSelectionOnly(journey: Journey): Journey {
 
 /** Immutable user-owned/open-licensed facts; never include route-provider fields. */
 type OwnedFact=Pick<Attraction,'attractionId'|'name'|'lat'|'lng'|'stayDurationMin'|'openInfo'|'feeInfo'|'petPolicy'|'verifyStatus'|'sourceRefs'|'coordinateReference'>;
-function ownedFactsFor(journey:Pick<Journey,'activities'|'origin'|'destination'>,all:Attraction[]):OwnedFact[]{
-  const ids=new Set([...journey.activities.map(a=>a.attractionId),journey.origin.attractionId,journey.destination.attractionId]);
+function ownedFactsFor(journey:Pick<Journey,'activities'|'origin'|'destination'|'routeStops'>,all:Attraction[]):OwnedFact[]{
+  const ids=new Set([...journey.activities.map(a=>a.attractionId),journey.origin.attractionId,journey.destination.attractionId,...(journey.routeStops??[]).map(s=>s.attractionId)]);
   return all.filter(a=>ids.has(a.attractionId)).map(({attractionId,name,lat,lng,stayDurationMin,openInfo,feeInfo,petPolicy,verifyStatus,sourceRefs,coordinateReference})=>
     ({attractionId,name,lat,lng,stayDurationMin,openInfo,feeInfo,petPolicy,verifyStatus,sourceRefs,coordinateReference})).sort((a,b)=>a.attractionId.localeCompare(b.attractionId));
 }
@@ -230,6 +237,7 @@ function detailFromRow(row: VersionRow): TripDetail {
     version: toVersion(row),
     activities: activities.map((a, i) => ({ ...a, ...snapshot.activities?.[i], activityId: a.activityId })),
     origin: snapshot.origin, destination: snapshot.destination, legs: snapshot.legs,
+    routeStops: snapshot.routeStops, waypointMode: snapshot.waypointMode, stayEvents: snapshot.stayEvents,
     routeComplete: snapshot.routeComplete, timeZone: snapshot.timeZone,
     warnings: snapshot.warnings ?? [], validation: snapshot.validation,
   };
@@ -335,9 +343,9 @@ export async function saveTrip(userId: string, options: SaveOptions = {}): Promi
   let authoritative:Journey;
   if(reviewing){
     if(!displayed.origin || !displayed.destination || !displayed.legs || !displayed.routeComplete) throw new AppError(ErrorCode.VERSION_CONFLICT,'报价不完整，请重新生成');
-    authoritative={activities:displayed.activities,origin:displayed.origin,destination:displayed.destination,legs:displayed.legs,routeComplete:true,timeZone:'Asia/Shanghai'};
+    authoritative={activities:displayed.activities,origin:displayed.origin,destination:displayed.destination,legs:displayed.legs,routeComplete:true,timeZone:'Asia/Shanghai',...(displayed.routeStops?{routeStops:displayed.routeStops,waypointMode:displayed.waypointMode,stayEvents:displayed.stayEvents}:{})};
   } else {
-    try{authoritative=await rebuildSubmittedJourney(pref,displayed.activities,destinationLegMode,options.provider ?? mapProvider);}
+    try{authoritative=await rebuildSubmittedJourney(pref,displayed.activities,destinationLegMode,options.provider ?? mapProvider,displayed.legs?.map(l=>l.mode));}
     catch(error){
       const concurrent=committedSave(userId,pref,tokenId);
       if(concurrent)return concurrent;
@@ -366,7 +374,7 @@ export async function saveTrip(userId: string, options: SaveOptions = {}): Promi
   let activities = authoritative.activities;
   let journey = authoritative;
   if (online) {
-    try { journey = await rebuildSubmittedJourney(pref, activities, authoritative.legs.at(-1)?.mode); }
+    try { journey = await rebuildSubmittedJourney(pref, activities, authoritative.legs.at(-1)?.mode, new LocalMapProvider(), authoritative.legs.map(l=>l.mode)); }
     catch (error) {
       if (!(error instanceof AppError) || error.code !== ErrorCode.NO_FEASIBLE_PLAN) throw error;
       journey = ownedSelectionOnly(authoritative);
@@ -374,12 +382,12 @@ export async function saveTrip(userId: string, options: SaveOptions = {}): Promi
   }
   activities = journey.activities;
   const allAttractions = listAttractions();
-  const stillQuoted=validate(authoritative.activities,pref,{attractions:allAttractions,legs:authoritative.legs,origin:authoritative.origin,destination:authoritative.destination});
+  const stillQuoted=validate(authoritative.activities,pref,{...authoritative,attractions:allAttractions});
   if(canonicalJson(stillQuoted)!==canonicalJson(checked.validation))throw new AppError(ErrorCode.VERSION_CONFLICT,'保存期间地点资料发生变化，请重新生成');
   const ownedFacts=ownedFactsFor(journey,allAttractions);
 
   // 2) 保存前独立校验
-  const validation = validate(activities, pref, {attractions:allAttractions,legs:journey.legs,origin:journey.origin,destination:journey.destination});
+  const validation = validate(activities, pref, {...journey,attractions:allAttractions});
   if (!validation.passed && !online) {
     throw new AppError(
       ErrorCode.NO_FEASIBLE_PLAN,
@@ -396,7 +404,7 @@ export async function saveTrip(userId: string, options: SaveOptions = {}): Promi
     const groupLatest = db.prepare('SELECT * FROM TRIP_VERSION WHERE user_id=? AND journey_id=? ORDER BY version_no DESC LIMIT 1')
       .get(userId, group.journeyId) as VersionRow | undefined;
     const terminalMode = authoritative.legs.at(-1)!.mode;
-    const hash = contentHash(activities, pref, terminalMode);
+    const hash = contentHash(activities, pref, terminalMode,authoritative.legs.map(l=>l.mode));
     const warnings = [...new Set([
       online ? '已保存景点与交通方式选择；在线交通信息按查询时间更新，离线显示独立的自有参考估算' : '已保存自有数据估算安排，时间和距离可能与当次在线路线不同；导航请实时查询',
       ...(!validation.passed && online ? ['离线参考无法确认当前时间或交通约束，请联网查看最新交通方案后执行'] : []),
@@ -410,15 +418,15 @@ export async function saveTrip(userId: string, options: SaveOptions = {}): Promi
         attractionId: a.attractionId,
         legMode: a.legMode,
       }));
-      const snapshot = JSON.parse(groupLatest.journey_snapshot || '{}') as Partial<Journey> & { selectionTerminalMode?: TravelMode;ownedFacts?:OwnedFact[] };
-      const terminalLeg = snapshot.legs?.[latestActivities.length];
+      const snapshot = JSON.parse(groupLatest.journey_snapshot || '{}') as Partial<Journey> & { selectionTerminalMode?: TravelMode;selectionLegModes?:TravelMode[];ownedFacts?:OwnedFact[] };
+      const terminalLeg = snapshot.legs?.at(-1);
       // Missing historical terminal data cannot establish equality with a complete current journey.
       const hasRecordedTerminal = snapshot.routeComplete === true &&
-        snapshot.legs?.length === latestActivities.length + 1 &&
-        terminalLeg?.seq === latestActivities.length + 1 && TRAVEL_MODES.includes(terminalLeg.mode);
+        snapshot.legs?.length === latestActivities.length + (snapshot.routeStops?snapshot.routeStops.length-1:1) &&
+        terminalLeg?.seq === snapshot.legs?.length && TRAVEL_MODES.includes(terminalLeg.mode);
       const selectionOnly = snapshot.routeComplete === false && JSON.parse(groupLatest.summary).routeSnapshotKind === 'SELECTION_ONLY';
       const recordedMode = hasRecordedTerminal ? terminalLeg?.mode : selectionOnly ? snapshot.selectionTerminalMode : undefined;
-      if (recordedMode && ownedFactsMatch(snapshot,ownedFacts) && contentHash(latestActivities, JSON.parse(groupLatest.confirmed_pref_snapshot) as Preference, recordedMode) === hash) {
+      if (recordedMode && ownedFactsMatch(snapshot,ownedFacts) && contentHash(latestActivities, JSON.parse(groupLatest.confirmed_pref_snapshot) as Preference, recordedMode,snapshot.selectionLegModes) === hash) {
         rememberSave(userId,pref,tokenId,groupLatest.version_id);
         return { status:'SAVED',versionId: groupLatest.version_id, versionNo: groupLatest.version_no, created: false, warnings,
           onlineJourney: attachActivityIdentity(online, readActivities(groupLatest.version_id)) };
@@ -441,7 +449,7 @@ export async function saveTrip(userId: string, options: SaveOptions = {}): Promi
       totalMinutes: validation.metrics.totalMinutes,
       totalFee: validation.metrics.totalFee,
       walkMeters: validation.metrics.walkMeters,
-      walkComplete: buildSummary(activities,validation,journey.legs).walkComplete,
+      walkComplete: buildSummary(activities,validation,journey.legs,journey.routeStops).walkComplete,
       spotCount: activities.length,
       travelModes: [...new Set(journey.legs.map(leg => leg.mode))],
       feeComplete: !(validation.uncertainties ?? []).some(v => v.field === 'feeInfo'),
@@ -451,7 +459,13 @@ export async function saveTrip(userId: string, options: SaveOptions = {}): Promi
     };
 
     const byId = new Map(allAttractions.map(a => [a.attractionId,a]));
-    const storedJourney = {origin:journey.origin,destination:journey.destination,legs:journey.legs,routeComplete:journey.routeComplete,timeZone:journey.timeZone,
+    const point=(p:RoutePoint):RoutePoint=>({name:p.name,coord:{lat:p.coord.lat,lng:p.coord.lng},...(p.attractionId?{attractionId:p.attractionId}:{}),...(p.stopId?{stopId:p.stopId}:{})});
+    const storedJourney = {schema:2,origin:point(journey.origin),destination:point(journey.destination),legs:journey.legs.map(l=>({
+      seq:l.seq,from:point(l.from),to:point(l.to),mode:l.mode,seconds:l.seconds,meters:l.meters,source:'estimate',plannedDepart:l.plannedDepart,plannedArrive:l.plannedArrive,
+      ...(l.noMovement?{noMovement:true}:{}),...(l.walkingMeters!==undefined?{walkingMeters:l.walkingMeters}:{}),
+      ...(journey.routeStops?{stageIndex:l.stageIndex,fromStopId:l.fromStopId,toStopId:l.toStopId}:{}),
+    })),routeComplete:journey.routeComplete,timeZone:journey.timeZone,
+      waypointMode:journey.waypointMode??'MANUAL',...(journey.routeStops?{routeStops:normalizeRouteStops(journey.routeStops),stayEvents:journey.stayEvents?.map(({stopId,stageIndex,stayMinutes,plannedArrive,plannedLeave})=>({stopId,stageIndex,stayMinutes,plannedArrive,plannedLeave})),selectionLegModes:authoritative.legs.map(l=>l.mode)}:{}),
       ownedFacts, selectionTerminalMode: terminalMode, warnings, validation, activities: activities.map(a => {
       const fact = byId.get(a.attractionId)!;
       return {...a,lat:fact.lat,lng:fact.lng,openInfo:fact.openInfo,feeInfo:fact.feeInfo,petPolicy:fact.petPolicy};
@@ -496,15 +510,15 @@ export async function refreshTripRoutes(userId: string, versionId: string, optio
   const detail = getTripById(userId, versionId); // Check ownership before making any external call.
   const pref = detail.version.confirmedPrefSnapshot as unknown as Preference;
   const row = getDb().prepare('SELECT journey_snapshot FROM TRIP_VERSION WHERE version_id=?').get(versionId) as { journey_snapshot: string };
-  const snapshot = JSON.parse(row.journey_snapshot || '{}') as Partial<Journey> & { selectionTerminalMode?: TravelMode;ownedFacts?:OwnedFact[] };
-  if(!snapshot.origin||!snapshot.destination||!ownedFactsMatch(snapshot,ownedFactsFor({activities:snapshot.activities??[],origin:snapshot.origin,destination:snapshot.destination},listAttractions()))){
+  const snapshot = JSON.parse(row.journey_snapshot || '{}') as Partial<Journey> & { selectionTerminalMode?: TravelMode;selectionLegModes?:TravelMode[];ownedFacts?:OwnedFact[] };
+  if(!snapshot.origin||!snapshot.destination||!ownedFactsMatch(snapshot,ownedFactsFor({activities:snapshot.activities??[],origin:snapshot.origin,destination:snapshot.destination,routeStops:snapshot.routeStops},listAttractions()))){
     return {...detail,onlineStatus:'unavailable',warnings:[...(detail.warnings??[]),'地点资料已变化或历史地点快照不完整，请重新生成新版本；旧执行基准保留，未混用新的地图路线与旧导航点']};
   }
   const terminalMode = snapshot.selectionTerminalMode ?? detail.legs?.at(-1)?.mode;
   if (!terminalMode) return { ...detail, onlineStatus: 'unavailable', warnings: [...(detail.warnings ?? []), '历史版本未记录完整交通选择，请重新规划后查询在线路线'] };
   try {
     const submitted = detail.activities.map(a => ({ ...a, legMeters: 0, legSource: 'estimate' as const }));
-    const journey = await rebuildSubmittedJourney(pref, submitted, terminalMode, options.provider ?? mapProvider);
+    const journey = await rebuildSubmittedJourney(pref, submitted, terminalMode, options.provider ?? mapProvider,snapshot.selectionLegModes);
     if (!journey.legs.some(l => l.source === 'amap')) throw new Error('当前路线服务仅能提供本地估算');
     const online = onlineView(journey, pref);
     if (!online.validation.passed) online.warnings.unshift('最新交通查询已不满足原定约束，请查看冲突并调整；已保存的选择未被改写');

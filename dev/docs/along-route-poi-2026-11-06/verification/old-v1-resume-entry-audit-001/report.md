@@ -1,0 +1,17 @@
+# 原 f05 V1 正常 UI 恢复入口预审
+
+只读预审结论：当前003新origin/新账号无法直接看到原f05历史。SessionScope是normalizedOrigin+NUL+stable backend userId的SHA256，AppPrefs.setServer会清当前session（JWT/account/userId/session_origin）但不删Room历史。AppPrefs只保存单一当前会话，没有离线旧账号切回入口。必须先用原账号在完全相同origin正常登录，才能重新启用旧Room scope；登录后的最新修订仍可能是2，必须明确选择保存安排1。
+
+52281是旧metadata ledger proxy，ready明确upstream59980；它没有独立业务DB。原后端DB及身份来源是 workspace .agent_tmp/askway-g3/device/backend/device-controlled7-t7-beforefix-001。私有credentials.private.json原件155B，SHA03393fa701be83d1ac1e4ef5f72c2487feed4c9230357a7be3ab5f5c01099e37；seed.private.json原件131B，SHA6f531d7a98f13db57940c1328248adafc2f50332deefdb3b2ccda4a4dc632af3。这些仅内部RAM读取，用户名/密码/userId/versionId未输出；seedVersionNo1、owner一致、没有storedToken。
+
+身份audit在RAM匹配旧credentials.userId与归档Room expectedScope，只有scheme=http、host=loopbackIPv4、guestport52281匹配。localhost名称、10.0.2.2别名、59980及新的003身份都不能代替。原scope摘要为7da159a80f5de175a900ce7c6c2462d72b532aa529f70a38b13eb00a9fc19a6d；仅opaque摘要，不打印完整地址或身份值。
+
+原SQLite必须完整保留DB/WAL/SHM：main4096B/SHA14948fa5e2d8f2d2f9d9f9349a2626f275b36c870d724b183d7c9216d676f20e；WAL568592B/SHAc304ab5827fc61a5b91422121e1c355b98fdf28e217f6775d738523529095973；SHM32768B/SHAc2d165406522c96e0cd0cb8ef4e07c11ce28dd33239dcf4c53c306060c235722。不能只main.db、不应直接currentgetDb打开原件，因为init会设置WAL、执行DDL/迁移/user_version。预审未打开原数据库。
+
+原Room有效schema3，与当前AppDatabase3及16protected兼容。t7 V2归档检查通过owner/scope filter/history/execution pointer；其DB/WAL/SHM hash与r09/fd安装前stable Room三件一致。V1-before-apply与V2-selected两个归档路径均在artifacts.json，作为证据保留，不替换现app Room或向003账号改绑。仅源码和归档可说明scope/persistence边界，不单凭文件存在宣称当前设备已选V1。
+
+可行选项：若原scope会话仍有效，可直接离线历史选择V1；当前已切003，这个前置不满足。可批准新隔离三件套copy，用当前真实生产auth/read和原账号正常login，再回旧scope本机历史显式选V1。错误选项是新003账号、复制Room到app、SQL改owner、restore旧token/ctx、重新seed或生成，这些均不采用。旧JWT secret由原device-backend.mjs运行时randomBytes生成，未留可恢复secret文件；正常login可mint新JWT，无需恢复旧token或该secret。
+
+根代理在预审后明确授权第二选项：将三件套复制到新 original-v1-resume-current-001/db，以新host端口服务、Root审查后sole operator将guest52281精确映射到新host端口。本预审记录和后续授权执行scope分开；实际clone/schema4/read/guard结果见相邻old-v1-resume-current-001/report.md。原件从未SQL打开，所有写入仅在获准workspace copy/runtime，原version/pref关键行hash不变。
+
+正常UI路径按当前TripListFragment源码：我的→连接原服务并登录原账号→我的行程→修订选择“保存安排1”→“查看并游览”→若出现当前2的切换确认，选择“打开这份安排”。TripCache.select只改变该scope execution指针并保留两份进度；TripDetail从当前scope恢复execution。还需唯一设备代理实际完成UI选择和Room验证；本预审不执行ADB/设备、不恢复业务DB、也不关闭G3 Goal。

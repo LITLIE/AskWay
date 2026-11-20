@@ -4,12 +4,154 @@ import com.askway.app.data.*
 import com.askway.app.data.dto.*
 import com.google.gson.JsonParser
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import retrofit2.HttpException
 import com.askway.app.map.RouteGeometryRefresher
 
 /** All draft proofs are in memory. The immutable session and generation fence every response. */
 class PlanningRepository(private val api: PlanningApi, val session: SessionContext, private val isCurrent: () -> Boolean) {
+    private val savedCacheSignal=MutableStateFlow(0L)
+    val savedCacheUpdates=savedCacheSignal.asStateFlow()
+    fun publishSavedTripCache(versionId:String,status:com.askway.app.trip.SavedTripCacheStatus) {
+        if (!isCurrent() || state.saved?.versionId!=versionId) return
+        state=state.copy(savedCacheStatus=status,notice=when(status) {
+            com.askway.app.trip.SavedTripCacheStatus.READY -> "行程已保存到本机，可离线查看和游览"
+            com.askway.app.trip.SavedTripCacheStatus.PARTIAL -> "行程已保存到本机，部分讲解资料尚未下载，请联网打开行程补齐"
+            com.askway.app.trip.SavedTripCacheStatus.UNAVAILABLE -> "行程已保存到云端，本机离线资料尚未就绪；请联网打开行程下载"
+        })
+        savedCacheSignal.value++
+    }
+    private var savedTripCache: (suspend (SaveResponseDto) -> com.askway.app.trip.SavedTripCacheStatus)? = null
+    fun bindSavedTripCache(download: suspend (SaveResponseDto) -> com.askway.app.trip.SavedTripCacheStatus) { savedTripCache=download }
+    private var waypointApi: WaypointSuggestionApi? = null
+    constructor(api: PlanningApi, session: SessionContext, waypointApi: WaypointSuggestionApi, isCurrent: () -> Boolean) :
+        this(api, session, isCurrent) { this.waypointApi = waypointApi }
+    val waypointSuggestions = WaypointSuggestionState()
+    private data class WaypointQuery(val ticket: WaypointSuggestionTicket, val job: Job?,
+        val completion: CompletableDeferred<PlanningOutcome<WaypointSuggestionSetDto>>)
+    private var waypointQuery: WaypointQuery? = null
+    private var waypointPreview: WaypointSuggestionSelectionDto? = null
+    private var waypointPreviewJob: Job? = null
+    private fun waypointBinding(): WaypointSuggestionBinding? {
+        if (!isCurrent()) return null
+        val draft = state.draft ?: return null
+        val receipt = state.plan?.planReceipt?.takeIf { it.isNotBlank() } ?: return null
+        return WaypointSuggestionBinding(session.scope.key, session.epoch, draft.journeyId, draft.condition.preference, receipt)
+    }
+    val canRequestWaypointSuggestions: Boolean get() {
+        val preference = state.condition?.preference ?: return false
+        val plan = state.plan ?: return false
+        return waypointApi != null && isCurrent() && !state.uncertain && state.busy == null && !state.needsRegeneration && state.preview == null &&
+            preference.status == "CONFIRMED" && preference.waypointMode in setOf("AUTO","MIXED") &&
+            RouteStops.valid(preference.routeStops,preference.waypointMode) && plan.routeStops == preference.routeStops &&
+            plan.waypointMode == preference.waypointMode && plan.validation.passed && plan.routeComplete &&
+            plan.status in setOf("OK","TIMEOUT_WITH_CANDIDATE") && !plan.planReceipt.isNullOrBlank()
+    }
+    val canDismissWaypointSuggestions: Boolean get() = isCurrent() && !state.uncertain &&
+        (state.busy == null || waypointPreviewJob != null && state.pending !is PendingPlanningOperation.Adopt &&
+            state.pending !is PendingPlanningOperation.Undo && state.pending !is PendingPlanningOperation.Save && state.pending != PendingPlanningOperation.Condition)
+    fun visibleWaypointSuggestions(): List<WaypointSuggestionDto> {
+        if (waypointSuggestions.result != null && !waypointSuggestions.currentFor(waypointBinding(), System.currentTimeMillis()))
+            invalidateWaypointSuggestions("EXPIRED")
+        return waypointSuggestions.items
+    }
+    private fun invalidateWaypointSuggestions(status: String = "IDLE") {
+        waypointSuggestions.invalidate(status)
+        val query = waypointQuery; waypointQuery = null
+        query?.completion?.complete(PlanningOutcome.Stale); query?.job?.cancel()
+        waypointPreview = null
+    }
+    fun cancelWaypointQuery() { if (waypointQuery != null) invalidateWaypointSuggestions("CANCELLED") }
+    fun clearWaypointSuggestions() = invalidateWaypointSuggestions()
+    suspend fun requestWaypointSuggestions(): PlanningOutcome<WaypointSuggestionSetDto> {
+        val binding = waypointBinding() ?: return PlanningOutcome.Stale
+        waypointQuery?.takeIf { waypointSuggestions.accepts(it.ticket,binding) }?.let { return it.completion.await() }
+        if (!canRequestWaypointSuggestions) return PlanningOutcome.Failure(null,"请先选择自动建议或混合模式并生成可用路线")
+        val service = requireNotNull(waypointApi)
+        val query = WaypointQuery(waypointSuggestions.begin(binding),currentCoroutineContext()[Job],CompletableDeferred())
+        waypointQuery = query
+        fun finish(outcome: PlanningOutcome<WaypointSuggestionSetDto>): PlanningOutcome<WaypointSuggestionSetDto> {
+            query.completion.complete(outcome); return outcome
+        }
+        try {
+            val response = withTimeout(6_500L) {service.waypointSuggestions(WaypointSuggestionsRequest(binding.baseReceipt))}
+            if (!isCurrent() || !waypointSuggestions.accepts(query.ticket,waypointBinding())) {
+                if (waypointSuggestions.matches(query.ticket)) waypointSuggestions.invalidate("STALE")
+                return finish(PlanningOutcome.Stale)
+            }
+            val data = response.data
+            if (response.code == 0 && data != null && waypointSuggestions.publish(query.ticket,data,binding,System.currentTimeMillis()))
+                return finish(PlanningOutcome.Data(data,response.code,response.message))
+            val message = waypointSuggestions.error ?: response.message.orEmpty().ifBlank { "建议暂时不可用，请重新查看" }
+            waypointSuggestions.fail(query.ticket,message)
+            return finish(PlanningOutcome.Failure(response.code,message))
+        } catch (_: TimeoutCancellationException) {
+            if (!isCurrent() || !waypointSuggestions.accepts(query.ticket,waypointBinding())) return finish(PlanningOutcome.Stale)
+            val outcome=PlanningOutcome.Failure(null,"建议等待超时，当前路线保留；可重新查看")
+            waypointSuggestions.fail(query.ticket,outcome.message);return finish(outcome)
+        } catch (cancelled: CancellationException) {
+            if (waypointSuggestions.matches(query.ticket)) waypointSuggestions.invalidate("CANCELLED")
+            finish(PlanningOutcome.Stale); throw cancelled
+        } catch (error: Exception) {
+            if (!isCurrent() || !waypointSuggestions.accepts(query.ticket,waypointBinding())) return finish(PlanningOutcome.Stale)
+            val outcome = if (error is HttpException) httpFailure(error,false) else PlanningOutcome.Failure(null,"建议连接失败，请重新查看")
+            waypointSuggestions.fail(query.ticket,outcome.message); return finish(outcome)
+        } finally { if (waypointQuery === query) waypointQuery = null }
+    }
+    private fun discardWaypointPreview() {
+        if (waypointPreview == null) return
+        val pending = state.pending as? PendingPlanningOperation.Preview
+        val belongs = pending?.body?.waypointSuggestion != null
+        val running = waypointPreviewJob != null
+        if (running || belongs) requests.advance()
+        waypointPreviewJob?.cancel(); waypointPreviewJob = null; waypointPreview = null
+        state = state.copy(preview=null,pending=if(belongs) null else state.pending,
+            busy=if(running) null else state.busy,error=if(belongs) null else state.error)
+    }
+    fun ignoreWaypointSuggestions(): Boolean {
+        if (!canDismissWaypointSuggestions) return false
+        discardWaypointPreview(); invalidateWaypointSuggestions("IGNORED"); return true
+    }
+    fun removeWaypointSuggestion(id: String): Boolean {
+        if (!canDismissWaypointSuggestions || visibleWaypointSuggestions().none {it.suggestionId==id}) return false
+        if (waypointPreview?.suggestionId == id) discardWaypointPreview()
+        return waypointSuggestions.remove(id)
+    }
+    suspend fun previewWaypointSuggestion(id: String): PlanningOutcome<*> {
+        val set = waypointSuggestions.result ?: return failure("建议已失效，请重新查看")
+        if (visibleWaypointSuggestions().none {it.suggestionId==id}) return failure("建议已移除或失效，请重新查看")
+        return preview(RecomputeOverrides(waypointSuggestion=WaypointSuggestionSelectionDto(set.suggestionSetId,id)))
+    }
+    suspend fun updateRouteSelection(body: RouteStopsConditionRequest): PlanningOutcome<*> {
+        if (blocked()) return if (!isCurrent()) PlanningOutcome.Stale else failure("请先完成或重试当前操作")
+        if (!RouteStops.valid(body.routeStops,body.waypointMode) || !RouteStops.validMode(state.condition?.preference?.waypointMode))
+            return failure("路线点或模式尚未确认有效，请重新核对")
+        val service = waypointApi ?: return failure("路线点更新暂不可用，请重新打开规划页")
+        val prefId = state.condition?.preference?.prefId ?: return failure("请先恢复旅行条件")
+        invalidateWaypointSuggestions()
+        val result = request("正在更新路线点和模式",PendingPlanningOperation.Condition,uncertain=true) {service.updateRouteSelection(body)}
+        if (result !is PlanningOutcome.Data) return result
+        if (!owned(result.data) || result.data.preference.prefId != prefId) return failure("当前旅行已变化，请刷新草稿",4001)
+        invalidate(result.data,"已更新路线点和模式，请核对后重新生成")
+        val draft = request("正在同步旅行条件") {api.draft()}
+        if (draft is PlanningOutcome.Data && owned(draft.data.condition) && draft.data.condition.preference.prefId == prefId) state=state.copy(draft=draft.data)
+        else if (draft is PlanningOutcome.Stale) return draft
+        return result
+    }
     var state = PlanningState(); private set
+    /** Transport metadata is deliberately separate from signed plan and condition state. */
+    var alongRouteContext: AlongRouteContextDto? = null; private set
+    fun geometryContextPublisher(expectedPlan:ItineraryDto,expectedGeneration:Long):(AlongRouteContextDto?)->Boolean = { reference ->
+        if(isCurrent() && state.plan===expectedPlan && repairGeneration==expectedGeneration && reference?.valid(System.currentTimeMillis())==true && alongRouteContext?.acceptsNewer(reference)==true) {
+            alongRouteContext=reference;true
+        }else false
+    }
     private val requests = RequestGeneration()
     var repairGeneration: Long = 0; private set
     private var geometryRefresher: RouteGeometryRefresher? = null
@@ -36,7 +178,7 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
         if (result !is PlanningOutcome.Data) return result
         val comparison=state.preview ?: return PlanningOutcome.Stale
         if (!isCurrent() || repairGeneration != generation || state.plan?.planReceipt != expectedReceipt || state.preview !== result.data) return PlanningOutcome.Stale
-        if (!comparison.after.validation.passed || !comparison.after.routeComplete || comparison.after.activities.isEmpty() || comparison.proposalToken.isNullOrBlank()) {
+        if (!comparison.after.validation.passed || !comparison.after.routeComplete || !comparison.after.hasRouteSelection || comparison.proposalToken.isNullOrBlank()) {
             state=state.copy(preview=null)
             return failure("路线补查未通过行程校验，原方案已保留；缺口路线待查询",3001)
         }
@@ -53,9 +195,11 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
     private fun blocked() = !isCurrent() || state.busy != null || state.uncertain
     private fun retryable(operation: PendingPlanningOperation?) = operation is PendingPlanningOperation.Generate || operation is PendingPlanningOperation.Preview
     fun setInput(value: String) { state = state.copy(input = value) }
-    fun dismissPreview() { if (!blocked()) state = state.copy(preview = null) }
+    fun dismissPreview() { if (!blocked()) { if(waypointPreview!=null) discardWaypointPreview() else state = state.copy(preview = null) } }
     fun dismissReview() { if (!blocked()) state = state.copy(review = null, needsRegeneration = true, notice = "交通信息已变化，请重新生成后保存") }
     private fun invalidate(view: ConditionViewDto, notice: String) {
+        invalidateWaypointSuggestions()
+        alongRouteContext=null
         resetRepairGeneration(clearManualIntent=true)
         state = state.copy(draft = state.draft?.copy(condition = view), plan = null, preview = null, previousPlan = null,
             undoToken = null, review = null, saved = null, saveExpectedVersionNo = null, needsRegeneration = true,
@@ -164,6 +308,7 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
     private suspend fun edit(message: DialogMessageRequest?, field: DialogFieldRequest?): PlanningOutcome<*> {
         if (blocked()) return if (!isCurrent()) PlanningOutcome.Stale else failure("请先完成或重试当前操作")
         val prefId = state.condition?.preference?.prefId ?: return failure("请先恢复旅行条件")
+        invalidateWaypointSuggestions()
         val result = request("正在整理旅行条件", PendingPlanningOperation.Condition, uncertain = true) {
             if (message != null) api.message(message) else api.field(requireNotNull(field))
         }
@@ -178,6 +323,7 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
     }
     suspend fun generate(): PlanningOutcome<*> {
         if (blocked()) return if (!isCurrent()) PlanningOutcome.Stale else failure("请先完成或重试当前操作")
+        invalidateWaypointSuggestions()
         val checked = readCondition()
         if (checked !is PlanningOutcome.Data) return checked
         if (checked.data.missing.isNotEmpty() || checked.data.conflicts.isNotEmpty()) return failure("请先补齐摘要中的缺失项并处理冲突")
@@ -196,6 +342,7 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
         if (current !is PlanningOutcome.Data) return current
         if (!same(confirmed, current.data)) return failure("生成期间条件已变化，请重新生成")
         resetRepairGeneration(clearManualIntent=true)
+        alongRouteContext=result.data.alongRouteContext
         state = state.copy(plan = result.data, preview = null, undoToken = null, previousPlan = null, saved = null,
             review = null, saveExpectedVersionNo = null, needsRegeneration = false, versionConflict = false, error = null,
             notice = result.message.ifBlank { "路线已生成，核对景点和交通后保存" })
@@ -204,25 +351,42 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
     }
     suspend fun preview(overrides: RecomputeOverrides): PlanningOutcome<*> {
         if (blocked() || state.needsRegeneration) return failure("请先完成当前操作或重新生成路线")
+        if (overrides.waypointSuggestion!=null && listOf(overrides.addMust,overrides.addAvoid,overrides.removeAvoid,overrides.removeMust,
+            overrides.replace,overrides.routeSelection,overrides.routeSelections).any {it!=null}) return failure("每次只选择一项调整，请先查看该建议的独立比较")
         val receipt = state.plan?.planReceipt?.takeIf { it.isNotBlank() } ?: return failure("请先生成可调整的路线")
-        val before = state.condition
-        val checked = readCondition()
-        if (checked !is PlanningOutcome.Data) return checked
-        if (!same(before, checked.data)) return failure("旅行条件已变化，请重新生成")
-        return previewRequest(RecomputeRequest(receipt, overrides.addMust, overrides.addAvoid, overrides.removeAvoid, overrides.removeMust, overrides.replace, overrides.routeSelection, overrides.routeSelections))
+        waypointPreview=overrides.waypointSuggestion
+        val ownedPreviewJob=if(waypointPreview!=null) currentCoroutineContext()[Job] else null
+        if (ownedPreviewJob!=null) waypointPreviewJob=ownedPreviewJob
+        try {
+            val before = state.condition
+            val checked = readCondition()
+            if (checked !is PlanningOutcome.Data) return checked
+            if (!same(before, checked.data)) return failure("旅行条件已变化，请重新生成")
+            return previewRequest(RecomputeRequest(receipt, overrides.addMust, overrides.addAvoid, overrides.removeAvoid, overrides.removeMust, overrides.replace, overrides.routeSelection, overrides.routeSelections,overrides.waypointSuggestion))
+        } finally { if(waypointPreviewJob===ownedPreviewJob) waypointPreviewJob=null }
     }
     private suspend fun previewRequest(body: RecomputeRequest): PlanningOutcome<*> {
-        val result = request("正在比较调整方案", PendingPlanningOperation.Preview(body), codes = candidates) { api.recompute(body) }
-        if (result is PlanningOutcome.Data) state = state.copy(preview = result.data, notice = "比较已准备好；采用后才会更新当前路线")
-        return result
+        var ownedPreviewJob: Job? = null
+        body.waypointSuggestion?.let { selection ->
+            if(waypointSuggestions.result?.suggestionSetId!=selection.suggestionSetId || visibleWaypointSuggestions().none {it.suggestionId==selection.suggestionId}) {
+                state=state.copy(pending=null);return failure("建议已失效，请重新查看")
+            }
+            waypointPreview=selection
+            ownedPreviewJob=currentCoroutineContext()[Job];waypointPreviewJob=ownedPreviewJob
+        }
+        try {
+            val result = request("正在比较调整方案", PendingPlanningOperation.Preview(body), codes = candidates) { api.recompute(body) }
+            if (result is PlanningOutcome.Data) state = state.copy(preview = result.data, notice = "比较已准备好；采用后才会更新当前路线")
+            return result
+        } finally {if(ownedPreviewJob!=null && waypointPreviewJob===ownedPreviewJob) waypointPreviewJob=null}
     }
     suspend fun adopt(): PlanningOutcome<*> = adopt(automatic=false)
     private suspend fun adopt(automatic: Boolean): PlanningOutcome<*> {
         if (blocked()) return failure("请先完成或重试当前操作")
         val preview = state.preview ?: return failure("请先比较调整方案")
-        if (!preview.after.validation.passed || preview.after.activities.isEmpty() || preview.proposalToken.isNullOrBlank()) return failure("此调整尚不可采用，请查看建议")
+        if (!preview.after.validation.passed || !preview.after.hasRouteSelection || preview.proposalToken.isNullOrBlank()) return failure("此调整尚不可采用，请查看建议")
         pendingAdoptionAutomatic=automatic
-        return adoptRequest(AdoptRequest(preview.proposalToken),automatic)
+        return adoptRequest(AdoptRequest(preview.proposalToken,alongRouteContext?.contextId),automatic)
     }
     private suspend fun adoptRequest(body: AdoptRequest, automatic: Boolean): PlanningOutcome<*> {
         val result = request("正在采用调整", PendingPlanningOperation.Adopt(body), uncertain = true) { api.adopt(body) }
@@ -231,8 +395,10 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
             if (!owned(ConditionViewDto(data.afterPreference)) || data.planReceipt.isBlank() || data.undoToken.isBlank()) return uncertainPayload(PendingPlanningOperation.Adopt(body))
             if (!automatic) { resetRepairGeneration(); manualIntentFence=true }
             lastAdoptionAutomatic=automatic
+            invalidateWaypointSuggestions("ADOPTED")
             pendingAdoptionAutomatic=false
-            state = state.copy(previousPlan = state.plan, plan = data.after.copy(planReceipt = data.planReceipt), preview = null,
+            alongRouteContext=data.alongRouteContext
+            state = state.copy(previousPlan = state.plan, plan = data.after.copy(planReceipt = data.planReceipt,alongRouteContext=data.alongRouteContext), preview = null,
                 draft = state.draft?.copy(condition = ConditionViewDto(data.afterPreference)), undoToken = data.undoToken,
                 review = null, saved = null, needsRegeneration = false, saveExpectedVersionNo = null, notice = "已采用调整，可撤销上次调整")
         }
@@ -242,7 +408,7 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
         if (blocked()) return failure("请先完成或重试当前操作")
         val token = state.undoToken ?: return failure("暂无可撤销的调整")
         val receipt = state.plan?.planReceipt?.takeIf { it.isNotBlank() } ?: return failure("路线已失效，请重新生成")
-        return undoRequest(UndoRequest(token, receipt))
+        return undoRequest(UndoRequest(token, receipt,alongRouteContext?.contextId))
     }
     private suspend fun undoRequest(body: UndoRequest): PlanningOutcome<*> {
         val result = request("正在撤销调整", PendingPlanningOperation.Undo(body), uncertain = true) { api.undo(body) }
@@ -251,8 +417,10 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
             val receipt = result.data.planReceipt ?: result.data.after.planReceipt
             if (preference == null || !owned(ConditionViewDto(preference)) || receipt.isNullOrBlank()) return uncertainPayload(PendingPlanningOperation.Undo(body))
             if (!lastAdoptionAutomatic) { resetRepairGeneration(); manualIntentFence=true }
+            invalidateWaypointSuggestions()
             lastAdoptionAutomatic=false
-            state = state.copy(plan = result.data.after.copy(planReceipt = receipt), draft = state.draft?.copy(condition = ConditionViewDto(preference)),
+            alongRouteContext=result.data.alongRouteContext
+            state = state.copy(plan = result.data.after.copy(planReceipt = receipt,alongRouteContext=result.data.alongRouteContext), draft = state.draft?.copy(condition = ConditionViewDto(preference)),
                 undoToken = null, previousPlan = null, preview = null, review = null, saved = null, notice = "已撤销上次调整")
         }
         return result
@@ -293,7 +461,22 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
                     if (data.versionId.isNullOrBlank() || data.versionNo == null || data.versionNo <= 0) return uncertainPayload(operation)
                     state = state.copy(saved = data, review = null, plan = operation.reviewed ?: state.plan,
                         latestVersionNo = data.versionNo, saveExpectedVersionNo = null, error = null,
-                        notice = if (data.created) "行程已保存，可以在行程页查看和游览" else "已确认保存，行程页可查看")
+                        savedCacheStatus = com.askway.app.trip.SavedTripCacheStatus.UNAVAILABLE,
+                        busy = "正在下载离线行程", notice = "云端已保存，正在准备本机离线资料")
+                    var downloaded = com.askway.app.trip.SavedTripCacheStatus.UNAVAILABLE
+                    try {
+                        downloaded = savedTripCache?.invoke(data) ?: com.askway.app.trip.SavedTripCacheStatus.UNAVAILABLE
+                    } catch (cancelled: CancellationException) {
+                        if (state.savedCacheStatus==com.askway.app.trip.SavedTripCacheStatus.UNAVAILABLE)
+                            state=state.copy(notice="云端已保存，可联网打开行程检查本机离线资料")
+                        throw cancelled
+                    } catch (_: Exception) {
+                        // A confirmed server save stays confirmed; retrying the POST would risk another revision.
+                    } finally {
+                        state=state.copy(busy=null)
+                    }
+                    if (!isCurrent()) return PlanningOutcome.Stale
+                    publishSavedTripCache(data.versionId,downloaded)
                 }
                 "REVIEW_REQUIRED" -> {
                     if (data.refreshedPlan == null || data.canSave && data.reviewToken.isNullOrBlank()) return uncertainPayload(operation)
@@ -319,10 +502,12 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
     suspend fun newPlanning(): PlanningOutcome<*> {
         if (blocked()) return failure("请先完成或重试当前操作")
         val prefId = state.condition?.preference?.prefId ?: return failure("请先恢复当前旅行")
+        invalidateWaypointSuggestions()
         val result = request("正在创建新旅行", PendingPlanningOperation.Condition, uncertain = true) { api.newPlanning(NewPlanningRequest(prefId)) }
         if (result is PlanningOutcome.Data) {
             if (!owned(result.data.condition) || result.data.journeyId.isBlank() || result.data.condition.preference.prefId == prefId) return failure("新旅行响应不完整，请刷新草稿")
             resetRepairGeneration(clearManualIntent=true)
+            alongRouteContext=null
             state = PlanningState(draft = result.data, attractions = state.attractions, latestVersionNo = state.latestVersionNo,
                 notice = "新旅行已准备好，请告诉我这次的出行想法")
         }

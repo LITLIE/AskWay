@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="askway_text_role" type="id" />
+    <item name="askway_typography_binding" type="id" />
+    <item name="askway_typography_stamp" type="id" />
+    <item name="askway_typography_leaf" type="id" />
+</resources>

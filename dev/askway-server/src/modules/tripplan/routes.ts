@@ -11,12 +11,13 @@
 import { Router } from 'express';
 import { AppError, ErrorCode } from '../../shared/errors.js';
 import { asyncHandler } from '../../shared/response.js';
-import { tripSaveSchema, validate } from '../../shared/validation.js';
+import { tripSaveSchema, alongRouteRefreshIntentSchema, validate } from '../../shared/validation.js';
 import type { PlannedActivity } from '../../shared/types.js';
 import { requireAuth } from '../auth/middleware.js';
 import { withOperationLimit } from '../../shared/resource-limits.js';
 import { getLatestTrip, getTripById, listTrips, saveTrip, refreshTripRoutes } from './service.js';
 import { rateLimit } from '../../shared/resource-limits.js';
+import {alongRoutePoiService} from '../map/along-route-service.js';
 
 /** 行程路由。 */
 export const tripRouter = Router();
@@ -29,6 +30,17 @@ function currentUserId(req: { userId?: string }): string {
   if (!req.userId) throw new AppError(ErrorCode.UNAUTHORIZED, '未登录', 401);
   return req.userId;
 }
+
+/** Invalid supplied values fail closed rather than silently become a passive read. */
+function refreshIntent(value:unknown):string|undefined {
+  return value===undefined?undefined:typeof value==='string'&&value.length<=128?value:'';
+}
+
+tripRouter.post('/:id/along-route-refresh-intent', rateLimit(30), asyncHandler(async (req,res)=>{
+  const userId=currentUserId(req);validate(alongRouteRefreshIntentSchema,req.body);
+  const id=req.params.id??'';getTripById(userId,id);
+  res.success(alongRoutePoiService.prepareVersionRefresh(userId,id));
+}));
 
 tripRouter.post(
   '/save',
@@ -56,7 +68,9 @@ tripRouter.post(
       destinationLegMode: body.destinationLegMode,
       expectedVersionNo: body.expectedVersionNo,
     }));
-    res.success(result, result.status==='REVIEW_REQUIRED'?'交通信息发生变化，请先核对':result.created ? '已保存为新版本' : '内容无变化，返回既有版本');
+    const savedContext=result.status==='SAVED'?alongRoutePoiService.registerVersion(userId,result.versionId,body.planReceipt,result.created):undefined;
+    const alongRouteContext=savedContext&&result.status==='SAVED'&&result.onlineJourney?alongRoutePoiService.bind(userId,savedContext.contextId,result.onlineJourney):savedContext;
+    res.success({...result,...(alongRouteContext?{alongRouteContext}:{})}, result.status==='REVIEW_REQUIRED'?'交通信息发生变化，请先核对':result.created ? '已保存为新版本' : '内容无变化，返回既有版本');
   })
 );
 
@@ -70,7 +84,9 @@ tripRouter.get(
       res.business(ErrorCode.NOT_FOUND, '尚无已保存的行程', null);
       return;
     }
-    res.success(req.query.refreshRoute === 'true' ? await withOperationLimit(userId, () => refreshTripRoutes(userId, trip.version.versionId)) : trip);
+    const result=req.query.refreshRoute === 'true'?await withOperationLimit(userId,()=>refreshTripRoutes(userId,trip.version.versionId)):trip;
+    const alongRouteContext=req.query.refreshRoute === 'true'&&result.onlineJourney?alongRoutePoiService.refreshVersion(userId,trip.version.versionId,result.onlineJourney,refreshIntent(req.query.alongRouteRefreshIntent)):undefined;
+    res.success({...result,...(alongRouteContext?{alongRouteContext}:{})});
   })
 );
 
@@ -89,6 +105,8 @@ tripRouter.get(
   asyncHandler(async (req, res) => {
     const userId = currentUserId(req);
     const id = req.params.id ?? '';
-    res.success(req.query.refreshRoute === 'true' ? await withOperationLimit(userId, () => refreshTripRoutes(userId, id)) : getTripById(userId, id));
+    const result=req.query.refreshRoute === 'true'?await withOperationLimit(userId,()=>refreshTripRoutes(userId,id)):getTripById(userId,id);
+    const alongRouteContext=req.query.refreshRoute === 'true'&&result.onlineJourney?alongRoutePoiService.refreshVersion(userId,id,result.onlineJourney,refreshIntent(req.query.alongRouteRefreshIntent)):undefined;
+    res.success({...result,...(alongRouteContext?{alongRouteContext}:{})});
   })
 );

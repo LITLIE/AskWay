@@ -148,7 +148,7 @@ export default function CanvasMap({ points, height = 380, selectedId, onSelect, 
   return (
     <Box>
       <Box ref={wrapRef} sx={{ width: '100%', borderRadius: 2, overflow: 'hidden', border: '1px solid #dbe4ea' }}>
-        <canvas ref={canvasRef} role="img" onClick={event => { const rect = event.currentTarget.getBoundingClientRect(); const hit = targets.current.find(({ p, x, y }) => p.role === 'attraction' && Math.hypot(event.clientX - rect.left - x, event.clientY - rect.top - y) < 24); if (hit) onSelect?.(hit.p.id); }} aria-label={`行程顺序示意：${points.map((point) => point.name).join('，')}`} />
+        <canvas ref={canvasRef} role="img" onClick={event => { const rect = event.currentTarget.getBoundingClientRect(); const hit = targets.current.find(({ p, x, y }) => (p.role === 'attraction' || p.stopId) && Math.hypot(event.clientX - rect.left - x, event.clientY - rect.top - y) < 24); if (hit) onSelect?.(hit.p.id); }} aria-label={`行程顺序示意：${points.map((point) => point.name).join('，')}`} />
       </Box>
       <RouteLegend points={points} />
     </Box>

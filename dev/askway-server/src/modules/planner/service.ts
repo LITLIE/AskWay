@@ -31,10 +31,15 @@ import {
 import { order, rebuildJourney, resolveRoutePoint } from './order.js';
 import { validate } from '../validator/service.js';
 import { SolveDeadlineError } from './deadline.js';
-import { canonicalJson, conditionKey, planChanges, planKey, readTicket, receiptFor, receiptPreference, signTicket } from './receipt.js';
+import { canonicalJson, conditionKey, planChanges, planKey, readTicket, readPlanReceipt, receiptFor, receiptPreference, signTicket } from './receipt.js';
 import { findRouteQuote, queryRouteWithBudget } from '../map/route-query.js';
 import { selectJourneyRoutes } from './route-selection.js';
 import type { RouteSelection } from '../../shared/types.js';
+import type { TripLeg } from '../../shared/types.js';
+import { preferenceStops, routeStopPoint } from '../../shared/route-stops.js';
+import { visitTargets } from './waypoint-stages.js';
+import {buildWaypointSuggestions,insertSuggestion,type WaypointSuggestionSelection,type WaypointSuggestionSet} from './waypoint-recommendations.js';
+import {waypointSuggestionStore} from './waypoint-suggestion-store.js';
 
 /** 求解超时阈值（毫秒）。 */
 const SOLVE_TIMEOUT_MS = 5000;
@@ -42,6 +47,7 @@ const SOLVE_TIMEOUT_MS = 5000;
 export interface ActivitySelection { seq: number; attractionId: string; legMode: TravelMode }
 export interface RecomputeInput {
   basePlanReceipt?: string;
+  waypointSuggestion?:WaypointSuggestionSelection;
   addMust?: string[]; addAvoid?: string[]; removeAvoid?: string[]; removeMust?: string[];
   replace?: { fromAttractionId: string; toAttractionId: string };
   baseActivities?: ActivitySelection[]; basePreference?: unknown; destinationLegMode?: TravelMode;
@@ -54,10 +60,10 @@ export interface RecomputeResult {
   beforePreference: Preference; afterPreference: Preference; proposalToken?: string; undoToken?: string; planReceipt?: string;
 }
 const preferenceKeys = ['prefId', 'userId', 'status', 'updatedAt', 'tripDate', 'departTime', 'durationLimit', 'origin',
-  'destination', 'budgetScope', 'budgetAmount', 'partySize', 'walkLimit', 'mustVisit', 'avoidVisit', 'petNeed', 'allowedModes', 'unresolvedPlaces'] as const;
+  'destination', 'budgetScope', 'budgetAmount', 'partySize', 'walkLimit', 'mustVisit', 'avoidVisit', 'petNeed', 'allowedModes', 'unresolvedPlaces', 'routeStops', 'waypointMode'] as const;
 function fingerprint(pref: unknown): string {
   const value = pref as Record<string, unknown>;
-  return JSON.stringify(preferenceKeys.map(key => value?.[key] ?? (key === 'allowedModes' ? ['WALK', 'BIKE', 'BUS'] : key === 'unresolvedPlaces' ? { mustVisit: [], avoidVisit: [] } : null)));
+  return JSON.stringify(preferenceKeys.map(key => value?.[key] ?? (key === 'waypointMode' ? 'MANUAL' : key === 'allowedModes' ? ['WALK', 'BIKE', 'BUS'] : key === 'unresolvedPlaces' ? { mustVisit: [], avoidVisit: [] } : null)));
 }
 function assertCurrent(expected: unknown, current: Preference): void {
   if (fingerprint(expected) !== fingerprint(current)) throw new AppError(ErrorCode.VERSION_CONFLICT, '条件已改变或不属于当前账号，请刷新行程后重试');
@@ -67,7 +73,7 @@ function selectionOf(plan: Itinerary): ActivitySelection[] {
 }
 
 /** Reconstruct just this selection. No optional filling, reordering, or client metrics are used. */
-async function rebuildSelection(pref: Preference, selection: ActivitySelection[], destinationMode: TravelMode | undefined, deadlineMs: number): Promise<Itinerary> {
+async function rebuildSelection(pref: Preference, selection: ActivitySelection[], destinationMode: TravelMode | undefined, deadlineMs: number, baseLegs?:TripLeg[]): Promise<Itinerary> {
   const all = listAttractions(), facts = new Map(all.map(a => [a.attractionId, a]));
   const seen = new Set<string>();
   let validated = selection.map((raw, index) => {
@@ -78,23 +84,32 @@ async function rebuildSelection(pref: Preference, selection: ActivitySelection[]
     seen.add(row.attractionId); return row;
   });
   try {
-    const origin = await resolveRoutePoint(pref.origin, all, mapProvider, deadlineMs);
-    const destination = await resolveRoutePoint(pref.destination, all, mapProvider, deadlineMs);
+    const stops=preferenceStops(pref,all);
+    const origin = stops?routeStopPoint(stops[0]!):await resolveRoutePoint(pref.origin, all, mapProvider, deadlineMs);
+    const destination = stops?routeStopPoint(stops.at(-1)!):await resolveRoutePoint(pref.destination, all, mapProvider, deadlineMs);
     if (!origin || !destination) throw new AppError(ErrorCode.VALIDATION_FAILED, '无法识别行程起点或终点');
     const first=validated.find(a=>a.attractionId===origin.attractionId&&pref.mustVisit.includes(a.attractionId));
     const last=validated.find(a=>a!==first&&a.attractionId===destination.attractionId&&pref.mustVisit.includes(a.attractionId));
     validated=[...(first?[first]:[]),...validated.filter(a=>a!==first&&a!==last),...(last?[last]:[])].map((a,i)=>({...a,seq:i+1}));
-    const selectedModes = validated.map(a => a.legMode);
-    if (destinationMode) selectedModes.push(destinationMode);
+    let selectedModes = validated.map(a => a.legMode);
+    if(stops){
+      const identity=(p:NonNullable<Itinerary['origin']>)=>p.stopId?`stop:${p.stopId}`:p.attractionId?`visit:${p.attractionId}`:`coord:${p.coord.lat}:${p.coord.lng}`;
+      let from=origin;
+      selectedModes=visitTargets(pref,validated.map(a=>facts.get(a.attractionId)!),destination).map(node=>{
+        const previous=baseLegs?.find(l=>identity(l.from)===identity(from)&&identity(l.to)===identity(node.point));
+        const mode=previous?.mode ?? (node.attraction?validated.find(a=>a.attractionId===node.attraction!.attractionId)?.legMode:baseLegs?.find(l=>l.toStopId===node.stop!.stopId)?.mode) ?? destinationMode ?? pref.allowedModes?.[0] ?? 'WALK';
+        from=node.point;return mode;
+      });
+    }else if (destinationMode) selectedModes.push(destinationMode);
     const journey = await rebuildJourney(pref, validated.map(a => facts.get(a.attractionId)!), origin, destination, mapProvider, selectedModes, deadlineMs, all);
-    const validation = validate(journey.activities, pref, { attractions: all, legs: journey.legs, origin, destination });
+    const validation = validate(journey.activities, pref, { ...journey, attractions: all });
     if (!validation.passed) throw new AppError(ErrorCode.NO_FEASIBLE_PLAN, `调整未提交：${validation.violations.map(v => v.message).join('；')}。原条件已保留`);
     const warnings = [...journey.legs.flatMap(l => l.warnings ?? []), ...buildNoonShadeNotes(journey.activities, facts),
       ...buildTransportSuggestions(journey.activities, journey.legs), ...(validation.uncertainties ?? []).map(v => v.message)];
-    return { ...journey, status: journey.activities.length ? 'OK' : 'NO_FEASIBLE', validation,
-      summary: buildSummary(journey.activities, validation, journey.legs), explanations: buildExplanations(journey.activities, []),
+    return { ...journey, status: journey.activities.length || stops ? 'OK' : 'NO_FEASIBLE', validation,
+      summary: buildSummary(journey.activities, validation, journey.legs,journey.routeStops), explanations: buildExplanations(journey.activities, []),
       warnings: [...new Set(warnings)], estimated: validation.verdict === 'ESTIMATED',
-      adjustments: journey.activities.length ? [] : ['已移除全部景点，可重新选择景点后生成行程'] };
+      adjustments: journey.activities.length || stops ? [] : ['已移除全部景点，可重新选择景点后生成行程'] };
   } catch (error) {
     if (error instanceof SolveDeadlineError) throw new AppError(ErrorCode.SOLVE_TIMEOUT_NO_CANDIDATE, '调整已达到共同截止时间，原条件已保留，请重试');
     throw error;
@@ -104,7 +119,10 @@ async function rebuildSelection(pref: Preference, selection: ActivitySelection[]
 function commitSelectionPreference(userId: string, expected: Preference, next: Preference): Preference {
   return getDb().transaction(() => {
     assertCurrent(expected, getConfirmedPreference(userId));
-    updatePreference(userId, { mustVisit: next.mustVisit, avoidVisit: next.avoidVisit });
+    const stops=preferenceStops(next,listAttractions());
+    updatePreference(userId, { mustVisit: next.mustVisit, avoidVisit: next.avoidVisit,
+      routeStops:stops??null,waypointMode:next.waypointMode??'MANUAL',
+      origin:stops?.[0]?.name??next.origin,destination:stops?.at(-1)?.name??next.destination });
     confirmPreference(userId);
     return getConfirmedPreference(userId);
   })();
@@ -137,6 +155,23 @@ export async function generateItinerary(userId: string): Promise<Itinerary> {
   }
   return receiptFor(pref, result);
 }
+/** User-requested, independently bounded recommendation task; main route/save stay available. */
+export async function waypointSuggestions(userId:string,basePlanReceipt:string):Promise<WaypointSuggestionSet>{
+ const pref=receiptPreference(userId),{plan,expiresAt}=readPlanReceipt(basePlanReceipt,userId,pref);
+ assertSignedPlanValid(plan,pref);
+ const result=await waypointSuggestionStore.create({owner:userId,conditionKey:conditionKey(pref),basePlanKey:planKey(plan),expiresAt},async (deadline,report)=>{
+  // A solver deadline can finish before an uncooperative provider. Keep that work leased.
+  const pending=new Set<Promise<unknown>>();
+  const track=<T>(operation:Promise<T>):Promise<T>=>{pending.add(operation);operation.then(()=>pending.delete(operation),()=>pending.delete(operation));return operation;};
+  const provider:MapProvider={kind:mapProvider.kind,isOnline:()=>mapProvider.isOnline(),
+    routeTime:(...args)=>track(mapProvider.routeTime(...args)),geocode:(...args)=>track(mapProvider.geocode(...args)),
+    poiSearch:(...args)=>mapProvider.poiSearch(...args)};
+  try{const built=await buildWaypointSuggestions(pref,plan,listAttractions(),deadline,(next,options)=>generateFromPreference(next,{...options,provider}),report);report(built);return built;}
+  finally{await Promise.allSettled([...pending]);}
+ });
+ try{assertCurrent(pref,getConfirmedPreference(userId));}catch(error){waypointSuggestionStore.invalidate(userId);throw error;}
+ return result;
+}
 
 /**
  * 依据显式条件集生成行程（供 recompute / 内部复用）。
@@ -157,8 +192,9 @@ export async function generateFromPreference(pref: Preference, options: Generate
   // 起终点解析（优先景点库，其次高德地理编码）
   let origin, destination;
   try {
-    origin = await resolveRoutePoint(pref.origin, all, provider, deadlineMs);
-    if (origin) destination = await resolveRoutePoint(pref.destination, all, provider, deadlineMs);
+    const stops=preferenceStops(pref,all);
+    origin = stops?routeStopPoint(stops[0]!):await resolveRoutePoint(pref.origin, all, provider, deadlineMs);
+    if (origin) destination = stops?routeStopPoint(stops.at(-1)!):await resolveRoutePoint(pref.destination, all, provider, deadlineMs);
   } catch (error) {
     if (!(error instanceof SolveDeadlineError)) throw error;
     const validation = validate([], pref);
@@ -178,7 +214,7 @@ export async function generateFromPreference(pref: Preference, options: Generate
   const ordered = await order({ pref, candidates, attractions: all, origin, destination, provider, deadlineMs });
 
   // 独立校验（不复用排序中间态）
-  const validation = validate(ordered.activities, pref, { attractions: all, legs: ordered.legs, origin, destination });
+  const validation = validate(ordered.activities, pref, { ...ordered, attractions: all });
 
   // 解释与提示
   const explanations = buildExplanations(ordered.activities, ordered.excluded);
@@ -189,17 +225,21 @@ export async function generateFromPreference(pref: Preference, options: Generate
   if (detectBacktracking(ordered.activities)) {
     warnings.push('行程存在折返路段，可能存在更省时的顺序');
   }
+  if(ordered.routeStops?.some((s,i,rows)=>{
+    const before=rows[i-1],after=rows[i+1];if(!before||!after)return false;
+    return (s.coord.lat-before.coord.lat)*(after.coord.lat-s.coord.lat)+(s.coord.lng-before.coord.lng)*(after.coord.lng-s.coord.lng)<0;
+  }))warnings.push('用户设定的途经顺序包含折返；已按设定顺序编排，可在设点编辑器中自行调整');
 
-  const summary = buildSummary(ordered.activities, validation, ordered.legs);
+  const summary = buildSummary(ordered.activities, validation, ordered.legs,ordered.routeStops);
   const adjustments = validation.passed ? [] : buildAdjustments(validation, pref);
 
   // 状态判定
   let status: Itinerary['status'];
   if (ordered.timedOut) {
-    status = validation.passed && ordered.activities.length > 0
+    status = validation.passed && (ordered.activities.length > 0 || !!ordered.routeStops)
       ? 'TIMEOUT_WITH_CANDIDATE'
       : 'TIMEOUT_NO_CANDIDATE';
-  } else if (validation.passed && ordered.activities.length > 0) {
+  } else if (validation.passed && (ordered.activities.length > 0 || !!ordered.routeStops)) {
     status = 'OK';
   } else {
     status = 'NO_FEASIBLE';
@@ -218,7 +258,9 @@ export async function generateFromPreference(pref: Preference, options: Generate
 
   return receiptFor(pref, {
     status,
+    waypointMode:pref.waypointMode??'MANUAL',
     activities: ordered.activities,
+    ...(ordered.routeStops?{routeStops:ordered.routeStops,waypointMode:ordered.waypointMode,stayEvents:ordered.stayEvents}:{}),
     legs: ordered.legs,
     origin,
     destination,
@@ -251,8 +293,20 @@ export async function recomputeItinerary(
   overrides = validateInput(recomputeSchema, overrides);
   const deadlineMs = Date.now() + SOLVE_TIMEOUT_MS;
   const basePref = receiptPreference(userId);
-  const {plan:before} = readTicket<{plan:Itinerary}>(overrides.basePlanReceipt,'plan',userId,basePref);
+  const {plan:before,expiresAt} = readPlanReceipt(overrides.basePlanReceipt,userId,basePref);
   if (overrides.basePreference) assertCurrent(overrides.basePreference, basePref);
+  if(overrides.waypointSuggestion){
+    const binding={owner:userId,conditionKey:conditionKey(basePref),basePlanKey:planKey(before),expiresAt};
+    const suggestion=waypointSuggestionStore.get(binding,overrides.waypointSuggestion);
+    const stops=preferenceStops(basePref,listAttractions());if(!stops)throw new AppError(ErrorCode.VERSION_CONFLICT,'锚点已失效，请重新生成');
+    const nextPreference={...basePref,routeStops:insertSuggestion(stops,suggestion)};
+    const after=await generateFromPreference(nextPreference,{deadlineMs});assertSignedPlanValid(after,nextPreference);
+    assertCurrent(basePref,getConfirmedPreference(userId));
+    waypointSuggestionStore.get(binding,overrides.waypointSuggestion);
+    const remaining=expiresAt-Date.now();if(remaining<=0)throw new AppError(ErrorCode.VERSION_CONFLICT,'建议已失效，请重新查看建议');
+    const proposalToken=signTicket('proposal',userId,basePref,{before,after,nextPreference,waypointSuggestion:overrides.waypointSuggestion},remaining);
+    return {before,after,beforePreference:basePref,afterPreference:nextPreference,proposalToken,changes:[`新增途经点「${suggestion.stop.name}」：插入「${stops[suggestion.stageIndex]!.name} → ${stops[suggestion.stageIndex+1]!.name}」，默认仅经过`,...diffActivities(before.activities,after.activities),...planChanges(before,after)]};
+  }
   if (overrides.baseActivities && JSON.stringify(overrides.baseActivities) !== JSON.stringify(selectionOf(before))) {
     throw new AppError(ErrorCode.VERSION_CONFLICT,'活动选择与显示方案凭证不一致，请重新生成');
   }
@@ -340,10 +394,10 @@ export async function recomputeItinerary(
     for (const attractionId of normalized.addMust) {
       if (!selected.some(a => a.attractionId === attractionId)) selected.push({ seq: selected.length + 1, attractionId, legMode: before.activities.at(-1)?.legMode ?? basePref.allowedModes?.[0] ?? 'WALK' });
     }
-    after = await rebuildSelection(nextPref, selected.map((row, index) => ({ ...row, seq: index + 1 })), before.legs?.at(-1)?.mode, deadlineMs);
+    after = await rebuildSelection(nextPref, selected.map((row, index) => ({ ...row, seq: index + 1 })), before.legs?.at(-1)?.mode, deadlineMs,before.legs);
   }
   if (after.status === 'TIMEOUT_NO_CANDIDATE') throw new AppError(ErrorCode.SOLVE_TIMEOUT_NO_CANDIDATE, '重算已达到共同截止时间，原条件已保留，请重试');
-  if (!after.validation.passed || after.activities.length === 0) {
+  if (!after.validation.passed || (after.activities.length === 0 && !after.routeStops)) {
     throw new AppError(ErrorCode.NO_FEASIBLE_PLAN, `调整未提交：${after.validation.violations.map(v => v.message).join('；') || '没有可用活动方案'}。原条件已保留`);
   }
   const changes = diffActivities(before.activities, after.activities);
@@ -361,9 +415,14 @@ export function adoptItinerary(userId:string,input:{proposalToken:string}): {aft
   const replay=db.prepare('SELECT before_pref,after_pref,issued_at FROM PLAN_ADOPTION WHERE token_id=? AND user_id=? AND expires_at>?').get(tokenId,userId,Date.now()) as {before_pref:string;after_pref:string;issued_at:number}|undefined;
   const base=replay?JSON.parse(replay.before_pref) as Preference:current;
   if(replay&&conditionKey(current)!==conditionKey(JSON.parse(replay.after_pref) as Preference))throw new AppError(ErrorCode.VERSION_CONFLICT,'采用后条件又发生改变，请重新生成');
-  const record=readTicket<{before:Itinerary;after:Itinerary;nextPreference:Preference}>(input.proposalToken,'proposal',userId,base);
+  const record=readTicket<{before:Itinerary;after:Itinerary;nextPreference:Preference;waypointSuggestion?:WaypointSuggestionSelection}>(input.proposalToken,'proposal',userId,base);
+  if(!replay&&record.waypointSuggestion){
+    const suggestion=waypointSuggestionStore.get({owner:userId,conditionKey:conditionKey(base),basePlanKey:planKey(record.before),expiresAt:Number.MAX_SAFE_INTEGER},record.waypointSuggestion);
+    const stops=preferenceStops(base,listAttractions());
+    if(!stops||canonicalJson(insertSuggestion(stops,suggestion))!==canonicalJson(record.nextPreference.routeStops)||record.nextPreference.waypointMode!==base.waypointMode)throw new AppError(ErrorCode.VERSION_CONFLICT,'建议选择已改变，请重新预览');
+  }
   assertSignedPlanValid(record.after,record.nextPreference);
-  return db.transaction(()=>{
+  const result=db.transaction(()=>{
     const issuedAt=replay?.issued_at??Date.now();
     const afterPreference=replay?JSON.parse(replay.after_pref) as Preference:commitSelectionPreference(userId,current,record.nextPreference);
     const after=receiptFor(afterPreference,record.after,issuedAt);
@@ -375,10 +434,11 @@ export function adoptItinerary(userId:string,input:{proposalToken:string}): {aft
     }
     return {after,afterPreference,planReceipt:after.planReceipt!,undoToken};
   })();
+  waypointSuggestionStore.invalidate(userId);return result;
 }
 function assertSignedPlanValid(plan:Itinerary,pref:Preference):void {
-  if (!plan.origin || !plan.destination || !plan.legs || !plan.activities.length) throw new AppError(ErrorCode.NO_FEASIBLE_PLAN,'当前方案已不可用，请重新生成');
-  const check=validate(plan.activities,pref,{attractions:listAttractions(),legs:plan.legs,origin:plan.origin,destination:plan.destination});
+  if (!plan.origin || !plan.destination || !plan.legs || (!plan.activities.length&&!plan.routeStops)) throw new AppError(ErrorCode.NO_FEASIBLE_PLAN,'当前方案已不可用，请重新生成');
+  const check=validate(plan.activities,pref,{...plan,attractions:listAttractions(),legs:plan.legs,origin:plan.origin,destination:plan.destination});
   if (!check.passed || canonicalJson(check)!==canonicalJson(plan.validation)) throw new AppError(ErrorCode.VERSION_CONFLICT,'景点或条件资料已改变，请重新生成方案');
 }
 /** The client holds route data; an owned revision record recovers only an identical committed undo. */
@@ -395,7 +455,8 @@ export async function undoRecomputeItinerary(userId: string, input: { undoToken:
     const record=readTicket<{before:Itinerary;beforePreference:Preference;afterKey:string}>(body.undoToken,'undo',userId,base);
     const {plan:before}=readTicket<{plan:Itinerary}>(body.basePlanReceipt,'plan',userId,base);
     if(planKey(before)!==record.afterKey) throw new AppError(ErrorCode.VERSION_CONFLICT,'当前显示方案与待撤销调整不一致，请重新生成');
-    const restored = { ...base, mustVisit: record.beforePreference.mustVisit, avoidVisit: record.beforePreference.avoidVisit };
+    const restored = { ...base, mustVisit: record.beforePreference.mustVisit, avoidVisit: record.beforePreference.avoidVisit,
+      routeStops:record.beforePreference.routeStops,waypointMode:record.beforePreference.waypointMode??'MANUAL',origin:record.beforePreference.origin,destination:record.beforePreference.destination };
     assertSignedPlanValid(record.before,restored);
     const issuedAt=replay?.issued_at??Date.now();
     const afterPreference = recovered??commitSelectionPreference(userId, current, restored);
@@ -406,6 +467,7 @@ export async function undoRecomputeItinerary(userId: string, input: { undoToken:
         .run(tokenId,userId,JSON.stringify(base),JSON.stringify(afterPreference),issuedAt,issuedAt+15*60000);
       db.prepare('DELETE FROM PLAN_UNDO WHERE token_id IN (SELECT token_id FROM PLAN_UNDO ORDER BY issued_at DESC LIMIT -1 OFFSET 1000)').run();
     }
+    waypointSuggestionStore.invalidate(userId);
     return { before, after, beforePreference: base, afterPreference,planReceipt:after.planReceipt,
       changes: [...diffActivities(before.activities, after.activities), ...planChanges(before, after)] };
   }).immediate();

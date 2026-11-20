@@ -1,0 +1,881 @@
+diff --git a/dev/askway-android/app/src/main/java/com/askway/app/planning/PlanningFragment.kt b/dev/askway-android/app/src/main/java/com/askway/app/planning/PlanningFragment.kt
+index 08a06eb..762e267 100644
+--- a/dev/askway-android/app/src/main/java/com/askway/app/planning/PlanningFragment.kt
++++ b/dev/askway-android/app/src/main/java/com/askway/app/planning/PlanningFragment.kt
+@@ -1,10 +1,13 @@
+ package com.askway.app.planning
+ 
++import android.app.DatePickerDialog
++import android.app.Dialog
++import android.app.TimePickerDialog
+ import android.os.Bundle
+ import android.text.InputType
+ import android.view.Gravity
+ import android.view.LayoutInflater
+ import android.view.View
+ import android.view.ViewGroup
+ import android.widget.EditText
+ import android.widget.LinearLayout
+@@ -18,35 +21,40 @@ import androidx.lifecycle.Lifecycle
+ import androidx.lifecycle.lifecycleScope
+ import androidx.lifecycle.repeatOnLifecycle
+ import com.askway.app.MainActivity
+ import com.askway.app.R
+ import com.askway.app.data.ApiClient
+ import com.askway.app.data.AppPrefs
+ import com.askway.app.data.dto.*
+ import com.askway.app.databinding.FragmentPlanningBinding
++import com.askway.app.databinding.ItemPlanningStopBinding
+ import com.askway.app.trip.Spot
+ import com.askway.app.trip.TimeFormat
+ import com.google.android.material.button.MaterialButton
+ import kotlinx.coroutines.CancellationException
+ import kotlinx.coroutines.Job
+ import kotlinx.coroutines.launch
+ import java.util.Locale
++import java.util.Calendar
++import java.text.SimpleDateFormat
++import java.text.ParsePosition
+ 
+ /** Planning stays in this tab; proof tokens are never placed in saved state or the execution cache. */
+ class PlanningFragment : Fragment() {
+     private var _binding: FragmentPlanningBinding? = null
+     private val binding get() = _binding!!
+     private lateinit var prefs: AppPrefs
+     private lateinit var memory: PlanningSession
+     private val repository get() = memory.repository
+     private var operation: Job? = null
+     private var uiBusy = false
+-    private var dialog: AlertDialog? = null
++    private var dialog: Dialog? = null
+     private var conditionsExpanded = false
++    private var noticesExpanded = false
+ 
+     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+         _binding = FragmentPlanningBinding.inflate(inflater, container, false)
+         return binding.root
+     }
+     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+         prefs = AppPrefs.get(requireContext())
+         memory = ViewModelProvider(this)[PlanningSession::class.java]
+@@ -57,16 +65,20 @@ class PlanningFragment : Fragment() {
+         binding.btnExampleFamily.setOnClickListener { example("带家人慢慢逛，预算每人100元。") }
+         binding.etMessage.doAfterTextChanged { repository?.setInput(it?.toString().orEmpty()) }
+         binding.btnSend.setOnClickListener { perform { it.sendMessage(binding.etMessage.text.toString()) } }
+         binding.btnGenerate.setOnClickListener { perform { it.generate() } }
+         binding.btnConditionDetails.setOnClickListener {
+             conditionsExpanded = !conditionsExpanded
+             render()
+         }
++        binding.btnPlanNotices.setOnClickListener {
++            noticesExpanded = !noticesExpanded
++            render()
++        }
+         binding.btnRetry.setOnClickListener { perform { it.retry() } }
+         binding.btnAdopt.setOnClickListener { perform { it.adopt() } }
+         binding.btnUndo.setOnClickListener { perform { it.undo() } }
+         binding.btnSave.setOnClickListener { perform { it.save() } }
+         binding.btnConfirmSave.setOnClickListener { perform { it.acceptSaveReview() } }
+         binding.btnDismissComparison.setOnClickListener { repository?.dismissPreview(); render() }
+         binding.btnDismissReview.setOnClickListener { repository?.dismissReview(); render() }
+         binding.btnNew.setOnClickListener {
+@@ -80,39 +92,43 @@ class PlanningFragment : Fragment() {
+             }
+         }
+     }
+     private fun ensureSession() {
+         val active = prefs.session()
+         if (active == null || repository?.session?.scope != active.scope || repository?.session?.epoch != active.epoch) {
+             operation?.cancel(); dialog?.dismiss(); uiBusy = false
+             conditionsExpanded = false
++            noticesExpanded = false
+             memory.repository = active?.let { captured -> PlanningRepository(ApiClient.createPlanningService(captured), captured) { prefs.isCurrent(captured) } }
+             binding.etMessage.setText("")
+         }
+         render()
+         if (active != null && repository?.state?.draft == null && operation?.isActive != true) perform { it.loadDraft() }
+     }
+     override fun onDestroyView() {
+         operation?.cancel(); dialog?.dismiss(); dialog = null
+-        _binding = null; uiBusy = false
++        _binding = null; uiBusy = false; conditionsExpanded = false; noticesExpanded = false
+         super.onDestroyView()
+     }
+     private fun perform(action: suspend (PlanningRepository) -> PlanningOutcome<*>) {
+         val current = repository ?: run { (activity as? MainActivity)?.showAccount(); return }
+         if (!prefs.isCurrent(current.session) || operation?.isActive == true) return
+         uiBusy = true; render()
+         operation = viewLifecycleOwner.lifecycleScope.launch {
+             val before = current.state
+             var result: PlanningOutcome<*>? = null
+             try { result = action(current) }
+             catch (cancelled: CancellationException) { throw cancelled }
+             finally {
+                 if (repository === current && _binding != null && prefs.isCurrent(current.session)) {
+-                    if (before.draft != null && before.draft?.journeyId != current.state.draft?.journeyId) conditionsExpanded = false
++                    if (before.draft != null && before.draft?.journeyId != current.state.draft?.journeyId) {
++                        conditionsExpanded = false; noticesExpanded = false
++                    }
++                    if (before.plan !== current.state.plan) noticesExpanded = false
+                     uiBusy = false; render()
+                     if (result is PlanningOutcome.Data<*>) scrollResultIntoView(current, before)
+                 }
+             }
+         }
+     }
+     private fun scrollResultIntoView(current: PlanningRepository, before: PlanningState) {
+         val after = current.state
+@@ -138,16 +154,39 @@ class PlanningFragment : Fragment() {
+     }
+     private fun visible(view: View, value: Boolean) { view.visibility = if (value) View.VISIBLE else View.GONE }
+     private fun render() {
+         if (_binding == null) return
+         val state = repository?.state ?: PlanningState()
+         val loggedIn = repository != null && prefs.isCurrent(requireNotNull(repository).session)
+         val busy = uiBusy || state.busy != null
+         val enabled = loggedIn && !busy && !state.uncertain
++        val stage = when {
++            state.plan != null && !state.needsRegeneration -> 3
++            state.condition != null && !state.draft?.messages.isNullOrEmpty() -> 2
++            else -> 1
++        }
++        listOf(binding.tvStageIdea, binding.tvStageConditions, binding.tvStageRoute).forEachIndexed { index, label ->
++            val active = index + 1 == stage
++            label.setBackgroundResource(if (active) R.drawable.bg_sea_badge else R.drawable.bg_stage_idle)
++            label.setTextColor(color(if (active) R.color.brand_dark else R.color.ink_secondary))
++        }
++        binding.tvStageIdea.text = if (stage > 1) "1 · 想法已记录，可继续补充" else "1 · 说说想法"
++        binding.tvStageConditions.text = if (stage == 3) "2 · 条件已核对，可展开修改" else "2 · 核对条件"
++        binding.tvStageRoute.text = if (state.saved != null) "3 · 行程已保存，准备出发" else "3 · 看路线，准备出发"
++        binding.tvStageHint.text = when {
++            state.uncertain -> "先确认本次操作结果，再继续下一步。"
++            state.review != null -> "交通参考有变化，请核对下方内容后确认保存。"
++            state.preview != null -> "正在比较调整；采用后才会更新当前路线。"
++            state.needsRegeneration -> "条件已修改，请重新生成与当前条件一致的路线。"
++            state.saved != null -> "已保存的安排可在行程页查看和继续游览。"
++            stage == 3 -> "查看每站时间与交通，再决定是否调整和保存。"
++            stage == 2 -> "展开分组编辑，补齐出行时间、预算交通和偏好。"
++            else -> "从下方输入想法，问途会帮你整理旅行条件。"
++        }
+         visible(binding.welcomeCard, !loggedIn || state.draft?.messages.isNullOrEmpty() && state.plan == null)
+         visible(binding.btnAccount, !loggedIn || state.error?.code == 1002)
+         binding.btnAccount.text = if (state.error?.code == 1002) "重新登录后继续" else "登录后开始规划"
+         visible(binding.planningProgress, busy)
+         binding.btnNew.isEnabled = enabled && state.draft != null
+         binding.btnSend.isEnabled = enabled && state.draft != null
+         binding.etMessage.isEnabled = !busy && !state.uncertain
+         binding.btnExampleSea.isEnabled = !busy && !state.uncertain
+@@ -170,17 +209,17 @@ class PlanningFragment : Fragment() {
+             state.uncertain -> "确认结果 · 重试原请求"
+             state.pending is PendingPlanningOperation.Generate -> "重试生成路线"
+             state.pending is PendingPlanningOperation.Preview -> "重试比较调整"
+             else -> "重试读取"
+         }
+         renderMessages(state)
+         visible(binding.conditionCard, state.condition != null)
+         state.condition?.let { view ->
+-            binding.tvDraftTitle.text = state.draft?.title?.takeIf { it.isNotBlank() } ?: "这次旅行的条件"
++            binding.tvDraftTitle.text = state.draft?.title?.takeIf { it.isNotBlank() }?.let { "核对条件 · $it" } ?: "核对这次旅行的条件"
+             val p = view.preference
+             binding.tvConditionSummary.text = buildList {
+                 add("${p.tripDate ?: "日期待补充"} · ${p.departTime ?: "时间待补充"} · ${p.partySize?.let { "$it 人" } ?: "人数待补充"}")
+                 add("${placeName(p.origin)} → ${placeName(p.destination)}")
+                 add("预算 ${p.budgetAmount?.let { "$it 元" } ?: "待补充"}${when (p.budgetScope) { "PER_PERSON" -> "/人"; "PER_GROUP" -> "/组"; else -> "" }} · ${p.durationLimit?.let { "$it 分钟" } ?: "时长待补充"}")
+                 add("${p.allowedModes.orEmpty().joinToString("、", transform = ::mode).ifBlank { "交通待补充" }} · ${p.walkLimit?.let { "步行上限 $it 米" } ?: "步行上限待补充"}")
+                 if (p.mustVisit.isNotEmpty()) add("必去：${p.mustVisit.joinToString("、") { placeName(it) }}")
+                 if (p.avoidVisit.isNotEmpty()) add("不去：${p.avoidVisit.joinToString("、") { placeName(it) }}")
+@@ -194,34 +233,49 @@ class PlanningFragment : Fragment() {
+                 view.preference.unresolvedPlaces?.let { unresolved ->
+                     if (unresolved.mustVisit.isNotEmpty()) add("必去地点待匹配：${unresolved.mustVisit.joinToString("、")}")
+                     if (unresolved.avoidVisit.isNotEmpty()) add("不去地点待匹配：${unresolved.avoidVisit.joinToString("、")}")
+                 }
+             }.joinToString("\n")
+             renderConditions(view.preference, enabled)
+         }
+         visible(binding.conditionsContainer, conditionsExpanded)
+-        binding.btnConditionDetails.text = if (conditionsExpanded) "收起详细编辑" else "展开详细编辑"
++        binding.btnConditionDetails.text = if (conditionsExpanded) "收起分组编辑" else "按出行时间、预算交通和偏好编辑"
+         binding.btnConditionDetails.isEnabled = !busy
+         binding.btnGenerate.isEnabled = enabled && state.condition?.missing?.isEmpty() == true && state.condition?.conflicts?.isEmpty() == true
+         binding.btnGenerate.text = if (state.plan != null) "重新生成路线" else "确认条件并生成路线"
+         visible(binding.planCard, state.plan != null)
+         state.plan?.let { plan ->
+             binding.tvPlanStatus.text = when (plan.status) {
+                 "OK" -> "为你安排的路线"
+                 "TIMEOUT_WITH_CANDIDATE" -> "可用的候选路线"
+                 "TIMEOUT_NO_CANDIDATE" -> "还需要一点时间"
+                 else -> "暂时没有满足条件的路线"
+             }
+             binding.tvPlanSummary.text = summary(plan)
+             binding.tvEndpoints.text = "出发：${plan.origin?.name ?: "待确定"}\n结束：${plan.destination?.name ?: "待确定"}"
+             binding.planningMap.setSpots(mapSpots(plan, state.attractions))
+             renderActivities(plan, enabled && !state.needsRegeneration && state.review == null)
+-            binding.tvPlanWarnings.text = warnings(plan).joinToString("\n")
+-            visible(binding.tvPlanWarnings, binding.tvPlanWarnings.text.isNotBlank())
++            // Hard violations determine feasibility. Uncertainties and ESTIMATED notices
++            // remain informational; the repository's canSave guard is authoritative.
++            val blockers = buildList {
++                if (!plan.routeComplete) add("路线信息尚不完整，请重新生成或调整条件。")
++                addAll(plan.validation.violations.map { it.message })
++                if (!plan.validation.passed && plan.validation.violations.isEmpty()) add("路线未通过条件校验，请调整条件后重新生成。")
++                if (plan.status !in listOf("OK", "TIMEOUT_WITH_CANDIDATE")) add("目前没有可保存的候选路线，请调整条件或重试生成。")
++                if (plan.origin?.attractionId.isNullOrBlank() || plan.destination?.attractionId.isNullOrBlank()) add("起点或终点尚未匹配到景点资料，请核对出发和结束地点。")
++                if (!plan.validation.passed) addAll(plan.adjustments)
++            }.filter { it.isNotBlank() }.distinct()
++            binding.tvPlanBlockers.text = blockers.joinToString("\n")
++            visible(binding.tvPlanBlockers, blockers.isNotEmpty())
++            val notices = warnings(plan).filter { it !in blockers }
++            binding.tvPlanWarnings.text = notices.joinToString("\n\n")
++            binding.btnPlanNotices.text = if (noticesExpanded) "收起出行提示（${notices.size} 项）" else "展开出行提示（${notices.size} 项）"
++            visible(binding.btnPlanNotices, notices.isNotEmpty())
++            visible(binding.tvPlanWarnings, noticesExpanded && notices.isNotEmpty())
+         }
+         visible(binding.btnUndo, state.undoToken != null)
+         binding.btnUndo.isEnabled = enabled && !state.needsRegeneration && state.review == null
+         binding.btnSave.isEnabled = state.canSave && !busy && state.preview == null
+         binding.btnSave.text = if (state.saved != null) "行程已保存" else if (state.needsRegeneration) "条件已变化，请重新生成" else "保存这次行程"
+         visible(binding.comparisonCard, state.preview != null)
+         state.preview?.let {
+             binding.tvComparison.text = "当前路线\n${summary(it.before)}\n${routeNames(it.before)}\n\n调整后\n${summary(it.after)}\n${routeNames(it.after)}\n\n" +
+@@ -258,43 +312,79 @@ class PlanningFragment : Fragment() {
+             "budgetScope" to when (p.budgetScope) { "PER_PERSON" -> "每人"; "PER_GROUP" -> "全组"; else -> "待补充" },
+             "partySize" to (p.partySize?.let { "$it 人" } ?: "待补充"),
+             "walkLimit" to (p.walkLimit?.let { "$it 米" } ?: "待补充"),
+             "mustVisit" to p.mustVisit.joinToString("、") { placeName(it) }.ifBlank { "暂无" },
+             "avoidVisit" to p.avoidVisit.joinToString("、") { placeName(it) }.ifBlank { "暂无" },
+             "allowedModes" to p.allowedModes.orEmpty().joinToString("、", transform = ::mode).ifBlank { "待补充" },
+             "petNeed" to if (p.petNeed) "带宠物" else "不带宠物")
+         binding.conditionsContainer.removeAllViews()
+-        values.forEach { (field, value) ->
+-            val row = LinearLayout(requireContext()).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+-            row.addView(text("${fieldName(field)}\n$value", 14f), LinearLayout.LayoutParams(0, -2, 1f).apply { topMargin = dp(8); bottomMargin = dp(8) })
+-            row.addView(button("修改") { editField(field, p) }.apply { isEnabled = enabled; contentDescription = "修改${fieldName(field)}" })
+-            binding.conditionsContainer.addView(row)
++        val groups = listOf(
++            "出行时间与地点" to listOf("tripDate", "departTime", "durationLimit", "origin", "destination"),
++            "预算与交通" to listOf("budgetAmount", "budgetScope", "partySize", "allowedModes", "walkLimit"),
++            "偏好与同行要求" to listOf("mustVisit", "avoidVisit", "petNeed")
++        )
++        groups.forEach { (title, fields) ->
++            binding.conditionsContainer.addView(text(title, 16f).apply {
++                setTextColor(color(R.color.brand_dark))
++                setTypeface(typeface, android.graphics.Typeface.BOLD)
++                setPadding(0, dp(20), 0, dp(8))
++            })
++            fields.forEach { field ->
++                val value = values.first { it.first == field }.second
++                binding.conditionsContainer.addView(button("${fieldName(field)}\n$value") { editField(field, p) }.apply {
++                    isEnabled = enabled
++                    gravity = Gravity.START or Gravity.CENTER_VERTICAL
++                    textSize = 14f
++                    contentDescription = "修改${fieldName(field)}，当前$value"
++                    layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) }
++                })
++            }
+         }
+     }
+     private fun editField(field: String, p: PreferenceDto) {
+         val captured = repository ?: return
+         fun submit(value: Any?) { if (repository === captured && prefs.isCurrent(captured.session)) perform { it.editField(field, value) } }
+         when (field) {
++            "tripDate" -> {
++                val initial = Calendar.getInstance()
++                val parser = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply { isLenient = false }
++                p.tripDate?.takeIf { it.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) }?.let { value ->
++                    val position = ParsePosition(0)
++                    parser.parse(value, position)?.takeIf { position.index == value.length }?.let { initial.time = it }
++                }
++                showDialog(DatePickerDialog(requireContext(), { _, year, month, day ->
++                    submit(String.format(Locale.ROOT, "%04d-%02d-%02d", year, month + 1, day))
++                }, initial.get(Calendar.YEAR), initial.get(Calendar.MONTH), initial.get(Calendar.DAY_OF_MONTH)))
++            }
++            "departTime" -> {
++                val initial = Calendar.getInstance()
++                val parts = p.departTime?.takeIf { it.matches(Regex("\\d{2}:\\d{2}")) }?.split(":")
++                val hour = parts?.get(0)?.toIntOrNull()?.takeIf { it in 0..23 } ?: initial.get(Calendar.HOUR_OF_DAY)
++                val minute = parts?.get(1)?.toIntOrNull()?.takeIf { it in 0..59 } ?: initial.get(Calendar.MINUTE)
++                showDialog(TimePickerDialog(requireContext(), { _, selectedHour, selectedMinute ->
++                    submit(String.format(Locale.ROOT, "%02d:%02d", selectedHour, selectedMinute))
++                }, hour, minute, true))
++            }
+             "budgetScope" -> showDialog(AlertDialog.Builder(requireContext()).setTitle("预算口径").setItems(arrayOf("每人预算", "全组预算")) { _, i -> submit(if (i == 0) "PER_PERSON" else "PER_GROUP") }.setNegativeButton("取消", null).create())
+             "petNeed" -> showDialog(AlertDialog.Builder(requireContext()).setTitle("携带宠物").setItems(arrayOf("不带宠物", "带宠物")) { _, i -> submit(i == 1) }.setNegativeButton("取消", null).create())
+             "allowedModes" -> {
+                 val modes = listOf("WALK", "BIKE", "BUS"); val selected = modes.map { it in p.allowedModes.orEmpty() }.toBooleanArray()
+                 val alert = AlertDialog.Builder(requireContext()).setTitle("可接受的交通方式").setMultiChoiceItems(modes.map(::mode).toTypedArray(), selected) { _, i, checked -> selected[i] = checked }
+                     .setPositiveButton("更新", null).setNegativeButton("取消", null).create()
+                 showDialog(alert); alert.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                     val values = modes.filterIndexed { i, _ -> selected[i] }
+                     if (values.isEmpty()) toast("至少选择一种交通方式") else { alert.dismiss(); submit(values) }
+                 }
+             }
+             "mustVisit", "avoidVisit", "origin", "destination" -> choosePlaces(field, p, ::submit)
+             else -> {
+-                val old: Any? = when (field) { "tripDate" -> p.tripDate; "departTime" -> p.departTime; "durationLimit" -> p.durationLimit; "budgetAmount" -> p.budgetAmount; "partySize" -> p.partySize; "walkLimit" -> p.walkLimit; else -> null }
++                val old: Any? = when (field) { "durationLimit" -> p.durationLimit; "budgetAmount" -> p.budgetAmount; "partySize" -> p.partySize; "walkLimit" -> p.walkLimit; else -> null }
+                 val numeric = field in listOf("durationLimit", "budgetAmount", "partySize", "walkLimit")
+-                val input = EditText(requireContext()).apply { setText(old?.toString().orEmpty()); inputType = if (numeric) InputType.TYPE_CLASS_NUMBER else InputType.TYPE_CLASS_TEXT; hint = when (field) { "tripDate" -> "例如 2026-10-17"; "departTime" -> "例如 09:00"; else -> fieldName(field) }; setPadding(dp(20), dp(12), dp(20), dp(12)); isSaveEnabled = false }
++                val input = EditText(requireContext()).apply { setText(old?.toString().orEmpty()); inputType = if (numeric) InputType.TYPE_CLASS_NUMBER else InputType.TYPE_CLASS_TEXT; hint = fieldName(field); setPadding(dp(20), dp(12), dp(20), dp(12)); isSaveEnabled = false }
+                 val alert = AlertDialog.Builder(requireContext()).setTitle("修改${fieldName(field)}").setView(input).setPositiveButton("更新", null).setNegativeButton("取消", null).create()
+                 showDialog(alert); alert.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                     val value = input.text.toString().trim()
+                     val number = value.toIntOrNull()
+                     if (value.isBlank() || numeric && (number == null || number < 0 || number == 0 && field != "budgetAmount")) { input.error = "请输入有效${fieldName(field)}"; return@setOnClickListener }
+                     alert.dismiss(); submit(if (numeric) number else value)
+                 }
+             }
+@@ -312,26 +402,43 @@ class PlanningFragment : Fragment() {
+                 .setMultiChoiceItems(places.map { it.name }.toTypedArray(), selected) { _, i, checked -> selected[i] = checked }
+                 .setPositiveButton("更新") { _, _ -> submit(places.filterIndexed { i, _ -> selected[i] }.map { it.attractionId }) }.setNegativeButton("取消", null).create())
+         }
+     }
+     private fun renderActivities(plan: ItineraryDto, enabled: Boolean) {
+         binding.activitiesContainer.removeAllViews()
+         plan.activities.sortedBy { it.seq }.forEach { item ->
+             val leg = plan.legs.firstOrNull { it.to.attractionId == item.attractionId }
+-            val row = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(16), 0, dp(4)) }
+-            row.addView(text("${item.seq}. ${item.attractionName.ifBlank { placeName(item.attractionId) }}", 17f))
+-            row.addView(text("${TimeFormat.isoToLocalHm(item.plannedArrive, plan.timeZone) ?: "待定"} — ${TimeFormat.isoToLocalHm(item.plannedLeave, plan.timeZone) ?: "待定"} · 停留 ${item.stayDurationMin} 分钟", 13f))
++            val row = ItemPlanningStopBinding.inflate(layoutInflater, binding.activitiesContainer, false)
++            val name = item.attractionName.ifBlank { placeName(item.attractionId) }
++            row.tvSequence.text = item.seq.toString()
++            row.tvStopName.text = name
++            row.tvStopTime.text = "${TimeFormat.isoToLocalHm(item.plannedArrive, plan.timeZone) ?: "到达待定"} → ${TimeFormat.isoToLocalHm(item.plannedLeave, plan.timeZone) ?: "离开待定"}\n停留 ${item.stayDurationMin} 分钟" +
++                if (item.waitMinutes > 0) " · 等待开放 ${item.waitMinutes} 分钟" else ""
+             val seconds = leg?.seconds ?: item.legRouteTime
+-            row.addView(text("${mode(leg?.mode ?: item.legMode)}约 ${(seconds + 59) / 60} 分钟 · ${if (leg?.source == "amap" || item.legSource == "amap") "在线交通参考" else "自有估算"}\n${item.reason}", 13f))
+-            val actions = LinearLayout(requireContext()).apply { orientation = LinearLayout.HORIZONTAL }
+-            actions.addView(button("移除") { perform { it.preview(RecomputeOverrides(addAvoid = listOf(item.attractionId), removeMust = listOf(item.attractionId))) } }.apply { isEnabled = enabled })
+-            actions.addView(button("替换") { replace(item.attractionId, plan) }.apply { isEnabled = enabled })
+-            row.addView(actions)
+-            binding.activitiesContainer.addView(row)
++            row.tvStopTransport.text = "${leg?.from?.name?.let { "从$it · " }.orEmpty()}${mode(leg?.mode ?: item.legMode)}约 ${(seconds + 59) / 60} 分钟\n${if (leg?.source == "amap" || item.legSource == "amap") "在线交通参考" else "自有估算"}"
++            row.btnStopEdit.text = if (enabled) "调整此站 · 查看安排原因" else "查看安排原因"
++            row.btnStopEdit.contentDescription = "${name}，${row.btnStopEdit.text}"
++            row.btnStopEdit.setOnClickListener {
++                val captured = repository ?: return@setOnClickListener
++                if (!prefs.isCurrent(captured.session)) return@setOnClickListener
++                fun showReason() = showDialog(AlertDialog.Builder(requireContext()).setTitle("为什么安排$name")
++                    .setMessage(item.reason.ifBlank { "当前方案未提供此站的安排原因。" }).setPositiveButton("关闭", null).create())
++                if (!enabled) showReason()
++                else showDialog(AlertDialog.Builder(requireContext()).setTitle(name)
++                    .setItems(arrayOf("查看安排原因", "替换此站，先比较", "移除此站，先比较")) { _, index ->
++                        if (repository !== captured || !prefs.isCurrent(captured.session)) return@setItems
++                        when (index) {
++                            0 -> showReason()
++                            1 -> replace(item.attractionId, plan)
++                            2 -> perform { it.preview(RecomputeOverrides(addAvoid = listOf(item.attractionId), removeMust = listOf(item.attractionId))) }
++                        }
++                    }.setNegativeButton("取消", null).create())
++            }
++            binding.activitiesContainer.addView(row.root)
+         }
+         plan.legs.lastOrNull()?.takeIf { it.to.attractionId == plan.destination?.attractionId }?.let { leg ->
+             binding.activitiesContainer.addView(text("前往终点 · ${leg.to.name}\n${mode(leg.mode)}约 ${(leg.seconds + 59) / 60} 分钟 · ${if (leg.source == "amap") "在线交通参考" else "自有估算"}", 14f).apply { setPadding(0, dp(12), 0, 0) })
+         }
+     }
+     private fun replace(from: String, plan: ItineraryDto) {
+         val candidates = repository?.state?.attractions.orEmpty().filter { a -> plan.activities.none { it.attractionId == a.attractionId } }
+         if (candidates.isEmpty()) { toast("暂无其他景点可替换"); return }
+@@ -368,11 +475,11 @@ class PlanningFragment : Fragment() {
+     private fun placeName(id: String?) = id?.let { value -> repository?.state?.attractions?.firstOrNull { it.attractionId == value }?.name ?: value } ?: "待补充"
+     private fun fieldName(field: String) = mapOf("tripDate" to "出行日期", "departTime" to "出发时间", "durationLimit" to "可用时长", "origin" to "出发地点", "destination" to "结束地点", "budgetAmount" to "预算金额", "budgetScope" to "预算口径", "partySize" to "同行人数", "walkLimit" to "步行上限", "mustVisit" to "必去景点", "avoidVisit" to "不去景点", "allowedModes" to "交通方式", "petNeed" to "宠物同行")[field] ?: field
+     private fun mode(value: String) = when (value) { "WALK" -> "步行"; "BIKE" -> "骑行"; "BUS" -> "公交"; else -> "交通" }
+     private fun decimal(value: Double) = String.format(Locale.CHINA, "%.1f", value)
+     private fun text(value: String, size: Float) = TextView(requireContext()).apply { text = value; textSize = size; setTextColor(color(R.color.ink_primary)); setLineSpacing(dp(3).toFloat(), 1f) }
+     private fun button(value: String, action: () -> Unit) = MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply { text = value; minHeight = dp(48); minimumWidth = dp(64); setOnClickListener { action() } }
+     private fun color(id: Int) = requireContext().getColor(id)
+     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+-    private fun showDialog(value: AlertDialog) { dialog?.dismiss(); dialog = value; value.show() }
++    private fun showDialog(value: Dialog) { dialog?.dismiss(); dialog = value; value.show() }
+     private fun toast(value: String) { context?.let { Toast.makeText(it, value, Toast.LENGTH_SHORT).show() } }
+ }
+diff --git a/dev/askway-android/app/src/main/java/com/askway/app/trip/TripCardAdapter.kt b/dev/askway-android/app/src/main/java/com/askway/app/trip/TripCardAdapter.kt
+index eb99017..b3f17b8 100644
+--- a/dev/askway-android/app/src/main/java/com/askway/app/trip/TripCardAdapter.kt
++++ b/dev/askway-android/app/src/main/java/com/askway/app/trip/TripCardAdapter.kt
+@@ -22,19 +22,20 @@ class TripCardAdapter(private val listener: Listener) : RecyclerView.Adapter<Tri
+ 
+     inner class Holder(private val binding: ItemTripCardBinding) : RecyclerView.ViewHolder(binding.root) {
+         fun bind(card: JourneyCard) {
+             val revision = card.versions.firstOrNull { it.versionId == card.executionVersionId } ?: card.versions.first()
+             val summary = revision.summary
+             val snapshot = revision.snapshot
+             val count = summary.spotCount.takeIf { it > 0 } ?: snapshot?.spots?.size ?: 0
+             binding.tvJourneyTitle.text = card.title
+-            binding.tvJourneyDate.text = card.tripDate?.let { "出行日期 $it" }
++            binding.tvJourneyDate.text = card.tripDate?.let { "出行 · $it" }
+                 ?: if (card.legacy) "早期保存的历史安排，统一归在此处" else "出行日期以保存安排为准"
+-            binding.tvJourneyState.text = if (card.executionVersionId != null) "正在游览" else "已保存"
++            binding.tvJourneyDate.textSize = if (card.tripDate != null) 23f else 15f
++            binding.tvJourneyState.text = (if (card.executionVersionId != null) "正在游览" else "已保存") + " · 修订 ${revision.versionNo}"
+             binding.tvJourneySummary.text = buildString {
+                 append("$count 个景点")
+                 if (summary.routeSnapshotKind == "SELECTION_ONLY" || snapshot?.routeEstimatesAvailable == false) {
+                     append(" · 路线时间待查询")
+                 } else {
+                     append(" · 约 ${summary.totalMinutes} 分钟")
+                     append("\n费用约 ${String.format(Locale.CHINA, "%.0f", summary.totalFee)} 元")
+                     if (!summary.feeComplete) append(" · 部分费用待核实")
+@@ -45,15 +46,15 @@ class TripCardAdapter(private val listener: Listener) : RecyclerView.Adapter<Tri
+                     if (spots.size > 3) append(" → …")
+                 }
+             }
+             val cached = card.versions.count { it.snapshot != null }
+             binding.tvJourneyOffline.text = if (cached > 0) "$cached 份安排已保存到本机 · 可恢复游览进度" else "打开后保存到本机，方便旅途中查看"
+             binding.btnOpenJourney.text = if (card.executionVersionId != null) "继续游览" else "查看行程"
+             binding.btnOpenJourney.isEnabled = enabled
+             binding.btnOpenJourney.setOnClickListener { listener.onOpen(card, revision) }
+-            binding.btnJourneyVersions.text = "选择保存安排（${card.versions.size} 份）"
++            binding.btnJourneyVersions.text = "历史修订与安排选择（${card.versions.size} 份）"
+             binding.btnJourneyVersions.visibility = if (card.versions.size > 1) View.VISIBLE else View.GONE
+             binding.btnJourneyVersions.isEnabled = enabled
+             binding.btnJourneyVersions.setOnClickListener { listener.onChooseRevision(card) }
+         }
+     }
+ }
+diff --git a/dev/askway-android/app/src/main/java/com/askway/app/trip/TripDetailFragment.kt b/dev/askway-android/app/src/main/java/com/askway/app/trip/TripDetailFragment.kt
+index c71c962..786fd05 100644
+--- a/dev/askway-android/app/src/main/java/com/askway/app/trip/TripDetailFragment.kt
++++ b/dev/askway-android/app/src/main/java/com/askway/app/trip/TripDetailFragment.kt
+@@ -250,16 +250,19 @@ class TripDetailFragment : Fragment() {
+             viewLifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                 progressRepository.progress.collect { map ->
+                     val arrived = map.filterValues { it.arrived }.keys
+                     val played = map.filterValues { it.played }.keys
+                     val completed = map.filterValues { it.completed }.keys
+                     pendingPlayed.removeAll(played)
+                     adapter.submit(this@TripDetailFragment.snapshot?.displaySpots.orEmpty(), arrived, played, completed)
+                     binding.tvProgress.text = "已到达 ${arrived.size} / ${snapshot.spots.size} · 已完成 ${completed.size} / ${snapshot.spots.size}"
++                    binding.visitProgress.max = snapshot.spots.size.coerceAtLeast(1)
++                    binding.visitProgress.progress = snapshot.spots.count { it.activityId in completed }
++                    binding.visitProgress.contentDescription = "已完成 ${binding.visitProgress.progress} / ${snapshot.spots.size} 站"
+                     updatePrimary()
+                 }
+             }
+         }
+     }
+ 
+     private fun markArrived(spot: Spot) {
+         if (!progressLoaded) return
+@@ -300,22 +303,30 @@ class TripDetailFragment : Fragment() {
+     private fun updatePrimary() {
+         val selected = snapshot ?: return
+         val state = progressRepository.progress.value
+         val completed = state.filterValues { it.completed }.keys
+         primarySpot = ExecutionStops.current(selected.displaySpots,completed)
+         val next = ExecutionStops.next(selected.displaySpots,completed)
+         val current = primarySpot
+         binding.tvCurrentStop.text = current?.let {
+-            "当前：${it.name} · ${if (state[it.activityId]?.arrived == true) "游览中" else "待到达"}" +
++            "第 ${it.seq} 站 · ${it.name}\n${if (state[it.activityId]?.arrived == true) "正在游览" else "等待到达"}" +
+                 (next?.let { n -> "\n下一站：${n.name}" } ?: "\n随后前往终点")
+         } ?: "景点已全部完成，可前往终点"
+         binding.btnPrimary.text = current?.let { if (state[it.activityId]?.arrived == true) "完成当前游览" else "我已到达当前站" } ?: "导航到终点"
+         binding.btnPrimary.isEnabled = progressLoaded
+         binding.btnNavigate.text = current?.let { "导航到 ${it.name}" } ?: "导航到终点"
++        updateGuidePreview()
++    }
++
++    private fun updateGuidePreview() {
++        if (_binding == null) return
++        val guide = currentSpot ?: primarySpot ?: snapshot?.spots?.firstOrNull()
++        binding.tvGuideTitle.text = guide?.let { "讲解 · ${it.name}" } ?: "本站讲解"
++        binding.tvGuidePreview.text = guide?.guideText?.takeIf { it.isNotBlank() } ?: "此景点暂无讲解文本，可查看其他站点或稍后刷新资料。"
+     }
+ 
+     // ---------------- 地图 ----------------
+ 
+     private fun setupMap(savedInstanceState: Bundle?) {
+         val snapshot = snapshot ?: return
+         amapView?.onDestroy()
+         amapView = null
+@@ -540,16 +551,17 @@ class TripDetailFragment : Fragment() {
+         }
+     }
+ 
+     private fun playSpot(spot: Spot, manual: Boolean) {
+         if (!progressLoaded) return
+         val active = session ?: return
+         if (!prefs.isCurrent(active)) return
+         currentSpot = spot
++        updateGuidePreview()
+         binding.tvNowPlaying.text = getString(R.string.detail_now_playing, spot.name)
+         binding.tvAudioSource.text = getString(R.string.detail_audio_loading)
+         audioPlayer.play(spot.attractionId, spot.guideText)
+         if (manual) {
+             triggerEngine.reset()
+         }
+     }
+ 
+diff --git a/dev/askway-android/app/src/main/res/layout/fragment_planning.xml b/dev/askway-android/app/src/main/res/layout/fragment_planning.xml
+index 2d1b62c..ee2159e 100644
+--- a/dev/askway-android/app/src/main/res/layout/fragment_planning.xml
++++ b/dev/askway-android/app/src/main/res/layout/fragment_planning.xml
+@@ -20,63 +20,77 @@
+                         android:minHeight="48dp" android:text="海边半日，步行少一点" />
+                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_example_family" style="@style/Widget.Material3.Button.TextButton"
+                         android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start|center_vertical"
+                         android:minHeight="48dp" android:text="带家人慢慢逛，预算每人 100 元" />
+                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_account"
+                         android:layout_width="match_parent" android:layout_height="wrap_content" android:text="登录后开始规划" />
+                 </LinearLayout>
+             </com.google.android.material.card.MaterialCardView>
+-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
++            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="8dp">
+                 <com.google.android.material.button.MaterialButton android:id="@+id/btn_new" style="@style/Widget.Material3.Button.TextButton"
+-                    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="新建旅行" />
++                    android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="新建旅行" />
+                 <com.google.android.material.button.MaterialButton android:id="@+id/btn_saved_list" style="@style/Widget.Material3.Button.TextButton"
+-                    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="已保存行程" />
++                    android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="已保存行程" />
+             </LinearLayout>
++            <TextView android:id="@+id/tv_stage_idea" style="@style/AskWay.Stage" android:text="1 · 说说想法" />
++            <TextView android:id="@+id/tv_stage_conditions" style="@style/AskWay.Stage" android:layout_marginTop="6dp" android:text="2 · 核对条件" />
++            <TextView android:id="@+id/tv_stage_route" style="@style/AskWay.Stage" android:layout_marginTop="6dp" android:text="3 · 看路线，准备出发" />
++            <TextView android:id="@+id/tv_stage_hint" android:layout_width="match_parent" android:layout_height="wrap_content"
++                android:layout_marginTop="8dp" android:textSize="14sp" android:lineSpacingExtra="3dp" android:textColor="@color/brand_dark"
++                android:accessibilityLiveRegion="polite" />
+             <TextView android:id="@+id/tv_status" android:layout_width="match_parent" android:layout_height="wrap_content"
+                 android:paddingVertical="8dp" android:accessibilityLiveRegion="polite" android:textColor="@color/ink_secondary" android:textSize="14sp" />
+             <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/planning_progress"
+                 android:layout_width="match_parent" android:layout_height="wrap_content" android:indeterminate="true" android:visibility="gone" />
+             <com.google.android.material.button.MaterialButton android:id="@+id/btn_retry" style="@style/Widget.Material3.Button.OutlinedButton"
+                 android:layout_width="match_parent" android:layout_height="wrap_content" android:text="重试" android:visibility="gone" />
+             <LinearLayout android:id="@+id/messages_container" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+             <com.google.android.material.card.MaterialCardView android:id="@+id/condition_card"
+                 android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+-                app:cardCornerRadius="20dp" app:cardBackgroundColor="@android:color/white" app:cardElevation="0dp" app:strokeColor="@color/outline_soft">
++                style="@style/AskWay.Card">
+                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+                     <TextView android:id="@+id/tv_draft_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+-                        android:text="这次旅行的条件" android:textColor="@color/ink_primary" android:textSize="20sp" android:textStyle="bold" />
++                        android:text="核对这次旅行的条件" android:textColor="@color/ink_primary" android:textSize="20sp" android:textStyle="bold" />
+                     <TextView android:id="@+id/tv_condition_summary" android:layout_width="match_parent" android:layout_height="wrap_content"
+                         android:layout_marginTop="10dp" android:textColor="@color/ink_primary" android:textSize="15sp" android:lineSpacingExtra="4dp" />
+                     <TextView android:id="@+id/tv_condition_help" android:layout_width="match_parent" android:layout_height="wrap_content"
+                         android:layout_marginTop="8dp" android:textColor="@color/ink_secondary" android:textSize="14sp" />
+                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_condition_details" style="@style/Widget.Material3.Button.TextButton"
+                         android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="展开详细编辑" />
+                     <LinearLayout android:id="@+id/conditions_container" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone" />
+                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_generate"
+                         android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="确认条件并生成路线" />
+                 </LinearLayout>
+             </com.google.android.material.card.MaterialCardView>
+             <com.google.android.material.card.MaterialCardView android:id="@+id/plan_card"
+                 android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+-                app:cardCornerRadius="20dp" app:cardBackgroundColor="@android:color/white" app:cardElevation="0dp" app:strokeColor="@color/outline_soft" android:visibility="gone">
++                style="@style/AskWay.Card" android:visibility="gone">
+                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+                     <TextView android:id="@+id/tv_plan_status" android:layout_width="match_parent" android:layout_height="wrap_content"
+                         android:textColor="@color/ink_primary" android:textSize="20sp" android:textStyle="bold" />
+                     <TextView android:id="@+id/tv_plan_summary" android:layout_width="match_parent" android:layout_height="wrap_content"
+                         android:layout_marginTop="8dp" android:textColor="@color/ink_primary" android:textSize="16sp" />
+                     <TextView android:id="@+id/tv_endpoints" android:layout_width="match_parent" android:layout_height="wrap_content"
+                         android:layout_marginTop="8dp" android:textColor="@color/ink_secondary" android:textSize="14sp" />
+                     <com.askway.app.map.SimpleMapView android:id="@+id/planning_map" android:layout_width="match_parent"
+                         android:layout_height="220dp" android:layout_marginTop="12dp" android:contentDescription="当前规划的景点位置和顺序示意" />
+                     <TextView android:id="@+id/tv_map_source" android:layout_width="match_parent" android:layout_height="wrap_content"
+                         android:layout_marginTop="6dp" android:text="景点位置示意 · 连线表示游览顺序，实际交通见各段说明" android:textColor="@color/ink_secondary" android:textSize="12sp" />
++                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp"
++                        android:text="按顺序出发" android:textSize="18sp" android:textStyle="bold" android:textColor="@color/ink_primary" />
+                     <LinearLayout android:id="@+id/activities_container" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
++                    <TextView android:id="@+id/tv_plan_blockers" android:layout_width="match_parent" android:layout_height="wrap_content"
++                        android:layout_marginTop="12dp" android:textColor="@color/warn" android:textSize="15sp" android:lineSpacingExtra="4dp"
++                        android:accessibilityLiveRegion="polite" android:visibility="gone" />
++                    <com.google.android.material.button.MaterialButton android:id="@+id/btn_plan_notices" style="@style/AskWay.TextButton"
++                        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
++                        android:text="展开出行提示" android:visibility="gone" />
+                     <TextView android:id="@+id/tv_plan_warnings" android:layout_width="match_parent" android:layout_height="wrap_content"
+-                        android:layout_marginTop="12dp" android:textColor="@color/ink_secondary" android:textSize="14sp" />
++                        android:layout_marginTop="8dp" android:textColor="@color/ink_secondary" android:textSize="14sp" android:lineSpacingExtra="4dp" android:visibility="gone" />
+                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_undo" style="@style/Widget.Material3.Button.OutlinedButton"
+                         android:layout_width="match_parent" android:layout_height="wrap_content" android:text="撤销上次调整" android:visibility="gone" />
+                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_save"
+                         android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="保存这次行程" />
+                 </LinearLayout>
+             </com.google.android.material.card.MaterialCardView>
+             <com.google.android.material.card.MaterialCardView android:id="@+id/comparison_card"
+                 android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+@@ -111,17 +125,17 @@
+                     <TextView android:id="@+id/tv_saved" android:layout_width="match_parent" android:layout_height="wrap_content"
+                         android:textColor="@color/ink_primary" android:textSize="16sp" />
+                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_view_trips" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="查看行程，准备出发" />
+                 </LinearLayout>
+             </com.google.android.material.card.MaterialCardView>
+         </LinearLayout>
+     </androidx.core.widget.NestedScrollView>
+     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+-        android:background="@android:color/white" android:paddingHorizontal="12dp" android:paddingVertical="8dp" android:gravity="center_vertical">
++        android:background="@color/white" android:paddingHorizontal="12dp" android:paddingVertical="8dp" android:gravity="center_vertical">
+         <com.google.android.material.textfield.TextInputLayout android:id="@+id/message_input_layout"
+             style="@style/Widget.Material3.TextInputLayout.OutlinedBox" android:layout_width="0dp" android:layout_height="wrap_content"
+             android:layout_weight="1" android:hint="说说你的旅行想法" app:boxCornerRadiusTopStart="16dp" app:boxCornerRadiusTopEnd="16dp"
+             app:boxCornerRadiusBottomStart="16dp" app:boxCornerRadiusBottomEnd="16dp">
+             <com.google.android.material.textfield.TextInputEditText android:id="@+id/et_message" android:layout_width="match_parent"
+                 android:layout_height="wrap_content" android:minHeight="48dp" android:maxLines="4" android:maxLength="1000"
+                 android:inputType="textCapSentences|textMultiLine" android:saveEnabled="false" />
+         </com.google.android.material.textfield.TextInputLayout>
+diff --git a/dev/askway-android/app/src/main/res/layout/fragment_trip_detail.xml b/dev/askway-android/app/src/main/res/layout/fragment_trip_detail.xml
+index 1ad6fa4..7532565 100644
+--- a/dev/askway-android/app/src/main/res/layout/fragment_trip_detail.xml
++++ b/dev/askway-android/app/src/main/res/layout/fragment_trip_detail.xml
+@@ -10,36 +10,44 @@
+                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="当前游览"
+                         android:background="@drawable/bg_sea_badge" android:padding="6dp" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/brand_dark" />
+                     <TextView android:id="@+id/tv_detail_header" android:layout_width="match_parent" android:layout_height="wrap_content"
+                         android:layout_marginTop="12dp" android:textSize="14sp" android:textColor="@color/ink_secondary" tools:text="珠海海边旅行 · 保存安排 3" />
+                     <TextView android:id="@+id/tv_current_stop" android:layout_width="match_parent" android:layout_height="wrap_content"
+                         android:layout_marginTop="8dp" android:textSize="25sp" android:textStyle="bold" android:textColor="@color/ink_primary" tools:text="第 2 站 · 珠海渔女\n下一站：野狸岛" />
+                     <TextView android:id="@+id/tv_progress" android:layout_width="match_parent" android:layout_height="wrap_content"
+                         android:layout_marginTop="12dp" android:textSize="13sp" android:textColor="@color/brand_dark" android:accessibilityLiveRegion="polite" tools:text="已到达 1 / 4 · 已完成 1 / 4" />
++                    <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/visit_progress"
++                        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
++                        android:indeterminate="false" android:contentDescription="已完成的游览进度" app:trackColor="@color/sea_soft" app:trackThickness="6dp" />
+                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_primary" android:layout_width="match_parent" android:layout_height="wrap_content"
+                         android:layout_marginTop="16dp" android:text="我已到达当前站" />
+                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_navigate" style="@style/AskWay.OutlinedButton" android:layout_width="match_parent"
+                         android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="导航到下一站 / 终点" />
++                    <TextView android:id="@+id/tv_guide_title" android:layout_width="match_parent" android:layout_height="wrap_content"
++                        android:layout_marginTop="20dp" android:text="本站讲解" android:textSize="17sp" android:textStyle="bold" android:textColor="@color/ink_primary" />
++                    <TextView android:id="@+id/tv_guide_preview" android:layout_width="match_parent" android:layout_height="wrap_content"
++                        android:layout_marginTop="8dp" android:textSize="16sp" android:lineSpacingExtra="5dp" android:textColor="@color/ink_secondary"
++                        android:maxLines="5" android:ellipsize="end" tools:text="沿着海岸漫步，看看这座城市与大海相遇的地方。" />
+                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_guide_text" style="@style/AskWay.TextButton" android:layout_width="match_parent"
+-                        android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="查看讲解全文" />
++                        android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="展开讲解全文" />
+                 </LinearLayout>
+             </com.google.android.material.card.MaterialCardView>
+             <com.google.android.material.card.MaterialCardView style="@style/AskWay.Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp">
+                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                     <FrameLayout android:id="@+id/map_container" android:layout_width="match_parent" android:layout_height="220dp" />
+                     <TextView android:id="@+id/tv_map_mode" android:layout_width="match_parent" android:layout_height="wrap_content"
+                         android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="12dp" android:textSize="12sp" android:textColor="@color/ink_secondary" tools:text="本地景点顺序示意 · 不代表导航道路" />
+                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_map_online" style="@style/AskWay.TextButton" android:layout_width="match_parent"
+                         android:layout_height="wrap_content" android:text="启用 / 重试在线地图" />
+                 </LinearLayout>
+             </com.google.android.material.card.MaterialCardView>
+             <com.google.android.material.card.MaterialCardView style="@style/AskWay.Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp">
+                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="随行讲解" android:textStyle="bold" android:textSize="18sp" android:textColor="@color/ink_primary" />
++                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="靠近景点，自动讲解" android:textStyle="bold" android:textSize="18sp" android:textColor="@color/ink_primary" />
+                     <TextView android:id="@+id/tv_track_status" android:layout_width="match_parent" android:layout_height="wrap_content"
+                         android:layout_marginTop="8dp" android:textSize="14sp" android:lineSpacingExtra="4dp" android:textColor="@color/ink_secondary" tools:text="开启精确定位后，靠近景点可自动播放讲解。" />
+                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_track" style="@style/AskWay.OutlinedButton" android:layout_width="match_parent"
+                         android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/detail_start_tracking" />
+                     <TextView android:id="@+id/tv_trigger_status" android:layout_width="match_parent" android:layout_height="wrap_content"
+                         android:layout_marginTop="8dp" android:textSize="13sp" android:textColor="@color/brand_dark" android:accessibilityLiveRegion="polite" />
+                     <TextView android:id="@+id/tv_fallback" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                         android:textSize="14sp" android:textColor="@color/warn" android:lineSpacingExtra="4dp" android:visibility="gone" tools:text="定位不可用，可手动播放讲解。" />
+@@ -77,17 +85,17 @@
+         </LinearLayout>
+     </androidx.core.widget.NestedScrollView>
+     <com.google.android.material.card.MaterialCardView android:id="@+id/player_bar" style="@style/AskWay.Card" android:layout_width="match_parent"
+         android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_marginEnd="12dp" android:layout_marginBottom="12dp">
+         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+             <TextView android:id="@+id/tv_now_playing" android:layout_width="match_parent" android:layout_height="wrap_content"
+                 android:textSize="16sp" android:textStyle="bold" android:textColor="@color/ink_primary" android:maxLines="2" android:ellipsize="end" android:text="选择景点后播放讲解" />
+             <TextView android:id="@+id/tv_audio_source" android:layout_width="match_parent" android:layout_height="wrap_content"
+-                android:layout_marginTop="4dp" android:textSize="12sp" android:textColor="@color/ink_secondary" android:maxLines="2" android:ellipsize="end" android:accessibilityLiveRegion="polite" />
++                android:layout_marginTop="4dp" android:textSize="13sp" android:lineSpacingExtra="3dp" android:textColor="@color/ink_secondary" android:accessibilityLiveRegion="polite" />
+             <ProgressBar android:id="@+id/pb_audio" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="3dp" android:layout_marginTop="12dp" android:max="100" android:progress="0" />
+             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="12dp">
+                 <com.google.android.material.button.MaterialButton android:id="@+id/btn_play_pause" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="2" android:minHeight="48dp" android:text="@string/detail_play" />
+                 <com.google.android.material.button.MaterialButton android:id="@+id/btn_stop" style="@style/AskWay.OutlinedButton" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="48dp" android:layout_marginStart="12dp" android:text="停止" />
+             </LinearLayout>
+         </LinearLayout>
+     </com.google.android.material.card.MaterialCardView>
+ </LinearLayout>
+diff --git a/dev/askway-android/app/src/main/res/layout/fragment_trip_list.xml b/dev/askway-android/app/src/main/res/layout/fragment_trip_list.xml
+index 66614ea..eaaadde 100644
+--- a/dev/askway-android/app/src/main/res/layout/fragment_trip_list.xml
++++ b/dev/askway-android/app/src/main/res/layout/fragment_trip_list.xml
+@@ -3,21 +3,21 @@
+     xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools"
+     android:layout_width="match_parent" android:layout_height="match_parent"
+     android:orientation="vertical" android:paddingStart="20dp" android:paddingEnd="20dp" android:background="@color/askway_bg">
+     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp"
+         android:text="每段旅行，都有自己的安排" android:textSize="23sp" android:textStyle="bold" android:textColor="@color/ink_primary" />
+     <TextView android:id="@+id/tv_list_status" android:layout_width="match_parent" android:layout_height="wrap_content"
+         android:layout_marginTop="8dp" android:textSize="14sp" android:lineSpacingExtra="4dp" android:textColor="@color/ink_secondary"
+         tools:text="本机行程已恢复，可离线继续游览。" android:accessibilityLiveRegion="polite" />
+-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="16dp">
+-        <com.google.android.material.button.MaterialButton android:id="@+id/btn_plan" android:layout_width="0dp" android:layout_height="wrap_content"
+-            android:layout_weight="1" android:text="去问途规划" />
+-        <com.google.android.material.button.MaterialButton android:id="@+id/btn_refresh" style="@style/AskWay.OutlinedButton"
+-            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:text="刷新行程" />
++    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="16dp">
++        <com.google.android.material.button.MaterialButton android:id="@+id/btn_plan" android:layout_width="match_parent" android:layout_height="wrap_content"
++            android:text="去问途规划新的旅行" />
++        <com.google.android.material.button.MaterialButton android:id="@+id/btn_refresh" style="@style/AskWay.TextButton"
++            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="刷新已保存行程" />
+     </LinearLayout>
+     <ProgressBar android:id="@+id/pb_loading" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent"
+         android:layout_height="3dp" android:layout_marginTop="12dp" android:indeterminate="true" android:visibility="gone" />
+     <TextView android:id="@+id/tv_empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="40dp"
+         android:layout_marginBottom="24dp" android:gravity="center" android:text="你的旅行，会在这里相遇" android:textSize="21sp"
+         android:textColor="@color/brand_dark" android:visibility="gone" />
+     <androidx.recyclerview.widget.RecyclerView android:id="@+id/rv_journeys" android:layout_width="match_parent" android:layout_height="0dp"
+         android:layout_weight="1" android:layout_marginTop="16dp" android:clipToPadding="false" android:paddingBottom="12dp"
+diff --git a/dev/askway-android/app/src/main/res/layout/item_trip_card.xml b/dev/askway-android/app/src/main/res/layout/item_trip_card.xml
+index 03c40d8..ab2d599 100644
+--- a/dev/askway-android/app/src/main/res/layout/item_trip_card.xml
++++ b/dev/askway-android/app/src/main/res/layout/item_trip_card.xml
+@@ -1,24 +1,24 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools"
+     style="@style/AskWay.Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp">
+     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+         <TextView android:id="@+id/tv_journey_state" android:layout_width="wrap_content" android:layout_height="wrap_content"
+             android:background="@drawable/bg_sea_badge" android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="5dp" android:paddingBottom="5dp"
+             android:textColor="@color/brand_dark" android:textSize="12sp" android:textStyle="bold" tools:text="正在游览" />
+-        <TextView android:id="@+id/tv_journey_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+-            android:layout_marginTop="12dp" android:textSize="21sp" android:textStyle="bold" android:textColor="@color/ink_primary" tools:text="珠海海边一日旅行" />
+         <TextView android:id="@+id/tv_journey_date" android:layout_width="match_parent" android:layout_height="wrap_content"
+-            android:layout_marginTop="6dp" android:textSize="13sp" android:textColor="@color/ink_secondary" tools:text="出行日期 2026-10-20" />
++            android:layout_marginTop="12dp" android:textSize="23sp" android:textStyle="bold" android:textColor="@color/brand_dark" tools:text="出行 · 2026-10-20" />
++        <TextView android:id="@+id/tv_journey_title" android:layout_width="match_parent" android:layout_height="wrap_content"
++            android:layout_marginTop="8dp" android:textSize="20sp" android:textStyle="bold" android:textColor="@color/ink_primary" tools:text="珠海海边一日旅行" />
+         <TextView android:id="@+id/tv_journey_summary" android:layout_width="match_parent" android:layout_height="wrap_content"
+             android:layout_marginTop="16dp" android:textSize="15sp" android:lineSpacingExtra="6dp" android:textColor="@color/ink_primary"
+             tools:text="4 个景点 · 约 240 分钟\n海滨公园 → 珠海渔女 → 野狸岛 → …" />
+         <TextView android:id="@+id/tv_journey_offline" android:layout_width="match_parent" android:layout_height="wrap_content"
+             android:layout_marginTop="12dp" android:textSize="12sp" android:lineSpacingExtra="3dp" android:textColor="@color/ink_secondary"
+             tools:text="2 份安排已保存到本机 · 可恢复游览进度" />
+         <com.google.android.material.button.MaterialButton android:id="@+id/btn_open_journey" android:layout_width="match_parent"
+             android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="继续游览" />
+         <com.google.android.material.button.MaterialButton android:id="@+id/btn_journey_versions" style="@style/AskWay.TextButton"
+-            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="选择保存安排（2 份）" />
++            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="历史修订与安排选择（2 份）" />
+     </LinearLayout>
+ </com.google.android.material.card.MaterialCardView>
+diff --git a/dev/askway-android/app/src/main/res/values-night/colors.xml b/dev/askway-android/app/src/main/res/values-night/colors.xml
+index 59e97f5..f949010 100644
+--- a/dev/askway-android/app/src/main/res/values-night/colors.xml
++++ b/dev/askway-android/app/src/main/res/values-night/colors.xml
+@@ -1,10 +1,15 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+     <color name="brand">#087EAB</color>
+     <color name="on_brand">#FFFFFF</color>
+     <color name="brand_dark">#075A7B</color>
+-    <color name="askway_bg">#F5F7FA</color>
+-    <color name="ink_primary">#172B3A</color>
+-    <color name="ink_secondary">#647581</color>
++    <color name="white">#FFFFFF</color>
++    <color name="black">#000000</color>
++    <color name="askway_bg">#FAF8F3</color>
++    <color name="ink_primary">#18313F</color>
++    <color name="ink_secondary">#526874</color>
++    <color name="sea_soft">#E5F2F6</color>
++    <color name="outline_soft">#DFE7E8</color>
++    <color name="success">#247760</color>
+     <color name="warn">#C0392B</color>
+ </resources>
+diff --git a/dev/askway-android/app/src/main/res/values/colors.xml b/dev/askway-android/app/src/main/res/values/colors.xml
+index 92ab012..f949010 100644
+--- a/dev/askway-android/app/src/main/res/values/colors.xml
++++ b/dev/askway-android/app/src/main/res/values/colors.xml
+@@ -1,15 +1,15 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+     <color name="brand">#087EAB</color>
+     <color name="on_brand">#FFFFFF</color>
+     <color name="brand_dark">#075A7B</color>
+     <color name="white">#FFFFFF</color>
+     <color name="black">#000000</color>
+-    <color name="askway_bg">#F5F7FA</color>
+-    <color name="ink_primary">#172B3A</color>
+-    <color name="ink_secondary">#647581</color>
+-    <color name="sea_soft">#E5F3F9</color>
+-    <color name="outline_soft">#E3EAF0</color>
++    <color name="askway_bg">#FAF8F3</color>
++    <color name="ink_primary">#18313F</color>
++    <color name="ink_secondary">#526874</color>
++    <color name="sea_soft">#E5F2F6</color>
++    <color name="outline_soft">#DFE7E8</color>
+     <color name="success">#247760</color>
+     <color name="warn">#C0392B</color>
+ </resources>
+diff --git a/dev/askway-android/app/src/main/res/values/themes.xml b/dev/askway-android/app/src/main/res/values/themes.xml
+index bdf38a1..8d990c7 100644
+--- a/dev/askway-android/app/src/main/res/values/themes.xml
++++ b/dev/askway-android/app/src/main/res/values/themes.xml
+@@ -23,22 +23,35 @@
+         <item name="android:textAllCaps">false</item>
+         <item name="cornerRadius">14dp</item>
+     </style>
+     <style name="AskWay.OutlinedButton" parent="Widget.Material3.Button.OutlinedButton">
+         <item name="android:minHeight">48dp</item>
+         <item name="android:insetTop">0dp</item>
+         <item name="android:insetBottom">0dp</item>
+         <item name="cornerRadius">14dp</item>
++        <item name="android:textSize">15sp</item>
+         <item name="android:textAllCaps">false</item>
+     </style>
+     <style name="AskWay.TextButton" parent="Widget.Material3.Button.TextButton">
+         <item name="android:minHeight">48dp</item>
++        <item name="android:textSize">15sp</item>
++        <item name="android:insetTop">0dp</item>
++        <item name="android:insetBottom">0dp</item>
+         <item name="android:textAllCaps">false</item>
+     </style>
++    <style name="AskWay.Stage" parent="android:Widget.TextView">
++        <item name="android:layout_width">match_parent</item>
++        <item name="android:layout_height">wrap_content</item>
++        <item name="android:padding">12dp</item>
++        <item name="android:textSize">14sp</item>
++        <item name="android:textStyle">bold</item>
++        <item name="android:textColor">@color/ink_secondary</item>
++        <item name="android:background">@drawable/bg_stage_idle</item>
++    </style>
+     <style name="AskWay.Card" parent="Widget.Material3.CardView.Elevated">
+         <item name="cardBackgroundColor">@color/white</item>
+         <item name="cardCornerRadius">20dp</item>
+         <item name="cardElevation">0dp</item>
+         <item name="strokeColor">@color/outline_soft</item>
+         <item name="strokeWidth">1dp</item>
+     </style>
+     <style name="AskWay.NavigationIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+NEW FILE: dev/askway-android/app/src/main/res/drawable/bg_stage_idle.xml
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/white" />
+    <corners android:radius="12dp" />
+    <stroke android:width="1dp" android:color="@color/outline_soft" />
+</shape>
+
+NEW FILE: dev/askway-android/app/src/main/res/drawable/bg_timeline_number.xml
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/sea_soft" />
+</shape>
+
+NEW FILE: dev/askway-android/app/src/main/res/layout/item_planning_stop.xml
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:layout_marginTop="16dp">
+    <LinearLayout android:layout_width="40dp" android:layout_height="match_parent"
+        android:orientation="vertical" android:gravity="center_horizontal">
+        <TextView android:id="@+id/tv_sequence" android:layout_width="40dp" android:layout_height="40dp"
+            android:gravity="center" android:background="@drawable/bg_timeline_number"
+            android:textSize="16sp" android:textStyle="bold" android:textColor="@color/brand_dark" />
+        <View android:layout_width="2dp" android:layout_height="0dp" android:layout_weight="1"
+            android:layout_marginTop="6dp" android:background="@color/outline_soft" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:orientation="vertical" android:layout_marginStart="12dp">
+        <TextView android:id="@+id/tv_stop_name" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="18sp" android:textStyle="bold" android:textColor="@color/ink_primary" />
+        <TextView android:id="@+id/tv_stop_time" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:textSize="14sp" android:lineSpacingExtra="3dp" android:textColor="@color/brand_dark" />
+        <TextView android:id="@+id/tv_stop_transport" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:textSize="13sp" android:lineSpacingExtra="3dp" android:textColor="@color/ink_secondary" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btn_stop_edit" style="@style/AskWay.TextButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp"
+            android:gravity="start|center_vertical" android:text="调整此站 · 查看安排原因" />
+    </LinearLayout>
+</LinearLayout>
+

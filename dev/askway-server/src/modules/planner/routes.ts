@@ -12,10 +12,11 @@
 import { Router } from 'express';
 import { AppError, ErrorCode } from '../../shared/errors.js';
 import { asyncHandler } from '../../shared/response.js';
-import { adoptPlanSchema, recomputeSchema, undoRecomputeSchema, validate } from '../../shared/validation.js';
+import { adoptPlanSchema, recomputeSchema, undoRecomputeSchema, waypointSuggestionsSchema, validate } from '../../shared/validation.js';
 import { requireAuth } from '../auth/middleware.js';
-import { adoptItinerary, generateItinerary, recomputeItinerary, undoRecomputeItinerary, statusToCode } from './service.js';
+import { adoptItinerary, generateItinerary, recomputeItinerary, undoRecomputeItinerary, statusToCode, waypointSuggestions } from './service.js';
 import { rateLimit, withOperationLimit } from '../../shared/resource-limits.js';
+import {alongRoutePoiService,createAlongRouteContext} from '../map/along-route-service.js';
 
 /** 规划路由。 */
 export const plannerRouter = Router();
@@ -34,12 +35,13 @@ plannerRouter.post(
   asyncHandler(async (req, res) => {
     const userId = currentUserId(req);
     const itinerary = await withOperationLimit(userId, () => generateItinerary(userId));
+    const data={...itinerary,...(itinerary.planReceipt?{alongRouteContext:createAlongRouteContext(userId,itinerary,itinerary.planReceipt)}:{})};
     const code = statusToCode(itinerary.status);
     if (code === 0) {
-      res.success(itinerary, '行程生成成功');
+      res.success(data, '行程生成成功');
       return;
     }
-    res.business(code, businessMessage(itinerary.status), itinerary);
+    res.business(code, businessMessage(itinerary.status), data);
   })
 );
 
@@ -50,6 +52,7 @@ plannerRouter.post(
     const body = validate(recomputeSchema, req.body);
     const result = await withOperationLimit(userId, () => recomputeItinerary(userId, {
       basePlanReceipt:body.basePlanReceipt,
+      waypointSuggestion:body.waypointSuggestion,
       addMust: body.addMust,
       addAvoid: body.addAvoid,
       removeAvoid: body.removeAvoid,
@@ -62,6 +65,7 @@ plannerRouter.post(
       routeSelections:body.routeSelections,
       routeRefresh:body.routeRefresh,
     }));
+    alongRoutePoiService.rememberPreview(userId,body.basePlanReceipt,result.proposalToken);
     const code = statusToCode(result.after.status);
     if (code === 0) {
       res.success(result, '调整预览已生成，采用后才会更新当前方案');
@@ -70,18 +74,26 @@ plannerRouter.post(
     res.business(code, businessMessage(result.after.status), result);
   })
 );
+plannerRouter.post('/waypoint-suggestions',asyncHandler(async(req,res)=>{
+ const userId=currentUserId(req),body=validate(waypointSuggestionsSchema,req.body);
+ res.success(await waypointSuggestions(userId,body.basePlanReceipt),'建议尚未采用，请逐项查看调整');
+}));
 
 plannerRouter.post('/adopt',asyncHandler(async(req,res)=>{
   const userId=currentUserId(req),body=validate(adoptPlanSchema,req.body);
-  res.success(await withOperationLimit(userId,async()=>adoptItinerary(userId,body)),'已采用调整');
+  const result=await withOperationLimit(userId,async()=>adoptItinerary(userId,body));
+  const alongRouteContext=alongRoutePoiService.adopt(userId,body.proposalToken,result.after,{receipt:result.planReceipt,undoToken:result.undoToken,contextId:body.alongRouteContextId});
+  res.success({...result,...(alongRouteContext?{alongRouteContext}:{})},'已采用调整');
 }));
 
 plannerRouter.post('/undo', asyncHandler(async (req, res) => {
   const userId = currentUserId(req), body = validate(undoRecomputeSchema, req.body);
   const result = await withOperationLimit(userId, () => undoRecomputeItinerary(userId, body));
+  const alongRouteContext=alongRoutePoiService.undo(userId,body.undoToken,result.after,result.planReceipt,body.alongRouteContextId);
+  const data={...result,...(alongRouteContext?{alongRouteContext}:{})};
   const code = statusToCode(result.after.status);
-  if (code === 0) res.success(result, '已撤销上次调整');
-  else res.business(code, businessMessage(result.after.status), result);
+  if (code === 0) res.success(data, '已撤销上次调整');
+  else res.business(code, businessMessage(result.after.status), data);
 }));
 
 /** 状态 → 提示信息。 */

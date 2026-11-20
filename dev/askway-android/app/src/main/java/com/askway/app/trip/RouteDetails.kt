@@ -2,6 +2,7 @@ package com.askway.app.trip
 
 import com.askway.app.data.dto.TripLegDto
 import com.askway.app.data.dto.SummaryDto
+import com.askway.app.data.dto.RouteStepDto
 import com.askway.app.data.dto.TravelModes
 import com.askway.app.map.MapRouteGeometry
 import java.util.Locale
@@ -37,7 +38,7 @@ object RouteDetails {
         } ?: if (leg.mode == "BUS") add("公共交通票价待核实") else if (leg.mode == "TAXI") add("按车费用待核实") else Unit
         if (leg.mode == "DRIVE") add("油费与停车费待核实")
         leg.transitLines.forEach { add("${it.name}：${it.departureStop} 上车 → ${it.arrivalStop} 下车 · 途经 ${it.viaStops} 站") }
-        leg.steps.forEach { val road=it.roadName ?: it.road; add("${maneuverIcon(it.maneuver)} ${it.instruction}${if (road.isBlank()) "" else "（$road）"} · ${it.distanceMeters} 米 · ${(it.durationSeconds + 59) / 60} 分钟") }
+        leg.steps.forEach { val road=it.roadName ?: it.road; add("${maneuverIcon(it.maneuver)} ${stepInstruction(it)}${if (road.isBlank()) "" else "（$road）"} · ${it.distanceMeters} 米 · ${(it.durationSeconds + 59) / 60} 分钟") }
         leg.queriedAt?.let { add("查询时间（上海）：${TimeFormat.isoToLocalDateTime(it)}") }
         addAll(leg.warnings)
     }.joinToString("\n")
@@ -62,6 +63,17 @@ object RouteDetails {
             "PARTIAL" -> "路线待查询 · ${degradation(quality.reason)}；虚线为缺口"
             else -> "路线待查询 · ${degradation(quality?.reason ?: leg.degradationReason)}；虚线不代表道路"
         }
+    }
+    fun stepInstruction(step:RouteStepDto):String {
+        val action=when(step.maneuver) {
+            "STRAIGHT" -> "直行";"LEFT" -> "左转";"RIGHT" -> "右转"
+            "KEEP_LEFT" -> "向左前方／靠左";"KEEP_RIGHT" -> "向右前方／靠右"
+            "UTURN" -> "掉头";"MERGE" -> "汇入道路";"ENTER_MAIN_ROAD" -> "进入主路"
+            "ENTER_SIDE_ROAD" -> "进入辅路";"ROUNDABOUT" -> "进入环岛";"ARRIVE" -> "到达目的地"
+            else -> null
+        }
+        return if(step.instruction.isBlank()) action ?: "方向信息待查询"
+            else if(action!=null&&!step.instruction.contains(action)) "$action · ${step.instruction}" else step.instruction
     }
     fun maneuverIcon(value: String?) = when (value) {
         "STRAIGHT" -> "↑"; "LEFT" -> "↰"; "RIGHT" -> "↱"; "KEEP_LEFT" -> "↖"; "KEEP_RIGHT" -> "↗"

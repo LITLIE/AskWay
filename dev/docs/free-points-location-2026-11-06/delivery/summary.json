@@ -1,0 +1,185 @@
+{
+  "generatedAt": "2026-11-06T03:18:44.491Z",
+  "goalComplete": false,
+  "status": "engineering delivered; actual Web SDK verified; awaiting user physical-phone and Android SDK/location acceptance",
+  "branch": "feat/mobile-ui-0.4.1",
+  "head": "fa29d3f6969dee739b122a0e6f45a87a3f1dc061",
+  "originals": {
+    "files": 819,
+    "bytes": 28919601,
+    "g1Matches": 69,
+    "g1Mismatches": 0,
+    "recovery": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g2\\before"
+  },
+  "testCounts": {
+    "server": {
+      "tests": 353,
+      "passed": 353,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 3387.7575
+    },
+    "rules": {
+      "tests": 72,
+      "passed": 72,
+      "failed": 0,
+      "skipped": 0
+    },
+    "web": {
+      "tests": 231,
+      "passed": 231,
+      "failed": 0,
+      "skipped": 0
+    },
+    "androidStandard": {
+      "tests": 225,
+      "suites": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "staleXml": 0
+    },
+    "androidJvm": {
+      "tests": 243,
+      "failures": 0,
+      "exitCode": 0,
+      "overlapsStandard": true,
+      "instrumentationExecuted": false
+    }
+  },
+  "regressionFloorPassed": true,
+  "nodeChecks": {
+    "count": 14,
+    "exitCode": 0
+  },
+  "continuation": {
+    "nodeEvidence": "verification/resume-node-1/verification.json",
+    "standardEvidence": "verification/resume-standard-1/run.json",
+    "jvmEvidence": "verification/resume-jvm-1/run.json",
+    "apkEvidence": "delivery/resume-apk-1/result.json",
+    "integrityEvidence": "verification/resume-integrity-1/result.json",
+    "productSourceChanged": false,
+    "documentsAndEvidenceOnly": true,
+    "originalEvidencePreserved": true
+  },
+  "browser": {
+    "g1": 13,
+    "legacy": 19,
+    "g2": 23,
+    "failed": 0,
+    "skipped": 0,
+    "pageErrors": 0,
+    "realDom": true,
+    "sdkAndPoiControlled": true,
+    "nativeBrowserGeolocationControlled": true,
+    "actualSdkAdditionalEvidence": {
+      "attempted": true,
+      "actualSdkLoaded": true,
+      "actualMapCreated": true,
+      "passed": true,
+      "physicalGps": false,
+      "locationInput": "Native Chromium geolocation API with explicit synthetic coordinates from shared fixture",
+      "probes": 8,
+      "failureReasonCode": null,
+      "result": "browser/real-sdk/result.json",
+      "sha256": "e8f0f9fcac92c706acf302b9c0470ec0bd9918b086e380baa234ee775ce13f02"
+    }
+  },
+  "actualProvider": {
+    "keywordRequests": 3,
+    "online": 3,
+    "rawPayloadStored": false
+  },
+  "device": {
+    "type": "user-authorized running MuMu emulator",
+    "serial": "127.0.0.1:7555",
+    "android": "12",
+    "physicalPhone": false,
+    "actualAndroidUiSavedV2": true,
+    "actualWebUiReadV2AndSavedV3": true,
+    "webChecks": 6,
+    "actualAndroidUiReadV3": true,
+    "productionRoomDisk": {
+      "passed": true,
+      "fakeDao": false,
+      "anchors": 4,
+      "waypoints": 2,
+      "stayMinutes": 16,
+      "fieldsMissing": 0,
+      "maxCoordinateDelta": 0,
+      "forbiddenKeys": 0,
+      "payloadSchema": 4,
+      "dbVersion": 3,
+      "diskSnapshotCount": 2
+    },
+    "g1CachePreservedThroughCover": true,
+    "forceStopAndBackendUnavailableRestart": true,
+    "globalNetworkDisabled": false,
+    "actualSdkAndPhysicalGpsAccepted": false,
+    "v3SafeExport": "device/web-cross-end/run2/web-v3-for-android.json",
+    "v3SafeExportSha256": "08a796a5d95d8561d51ad5d168b8a3874419335af38c0c27340ea0e72faf1e8c"
+  },
+  "artifact": {
+    "startedAt": "2026-11-06T03:06:04.416Z",
+    "endedAt": "2026-11-06T03:06:04.763Z",
+    "durationSeconds": 0.3456331,
+    "exitCode": 0,
+    "passed": true,
+    "applicationId": "com.askway.app",
+    "versionName": "0.4.2",
+    "versionCode": 7,
+    "minSdk": 24,
+    "targetSdk": 34,
+    "certificateSha256": "57cbc3ce1650a8a3f99f7e3c3f70c7d97e05bdb744d62bf6fbf19874305cbcd1",
+    "matchesBaselineDebugSignature": true,
+    "apk": "D:\\AAA大三上\\软件工程\\问途立项\\dev\\askway-android\\app\\build\\outputs\\apk\\debug\\app-debug.apk",
+    "bytes": 47366269,
+    "sha256": "1fec7b439ca896911175d178491cf1dd2abb9e136e45a50c1f797bd7ec614c16",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a"
+    ],
+    "audioCount": 20,
+    "signatureExitCode": 0,
+    "badgingExitCode": 0,
+    "deviceVerified": false,
+    "deliveredApk": "D:\\AAA大三上\\软件工程\\问途立项\\dev\\交付\\AskWay-0.4.2-free-points-location\\AskWay-0.4.2-free-points-location-debug.apk",
+    "installedApkHashMatches": true,
+    "debugOnly": true
+  },
+  "reviews": [
+    {
+      "path": "verification/review/android-final-r3-review.md",
+      "sha256": "007d9a1fd697fad145e3c1e700fdcfc14908e39fbd8ce310ebe2eb58bd75b354",
+      "remainingP1": 0,
+      "remainingP2": 0
+    },
+    {
+      "path": "verification/review/web-server-final-r2-review.md",
+      "sha256": "60cf0cc3ae00a807f007986f8fccf73025aae35db3330d3d2da7323e7c748423",
+      "remainingP1": 0,
+      "remainingP2": 0
+    }
+  ],
+  "rollback": {
+    "manifest": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g2\\rollback\\manifest.json",
+    "script": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g2\\rollback\\restore-g1.ps1",
+    "dryRunEvidence": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g2\\rollback\\resume-dry-run",
+    "applyExecuted": false
+  },
+  "remaining": [
+    "Physical phone full three-entry/three-role creation and drag/reorder UI",
+    "Actual Android map SDK picks and foreground location/blue circle/follow gesture observations",
+    "Android real IME/permission/approximate/permanent denial/system-off/lifecycle matrix",
+    "Physical phone full Wi-Fi/mobile disconnection recovery and actual account switching",
+    "Phone audio/guide non-trigger and old route flow observation"
+  ],
+  "acceptance": "acceptance.md",
+  "userEntry": "device/USER-ACCEPTANCE.md",
+  "commands": "delivery/commands.json",
+  "sourceDelta": "delivery/source-delta.json",
+  "noCommitPushMergeRelease": true,
+  "noNewSdkOrBackgroundLocation": true,
+  "scope": "G2 only; G3 along-route POI/AUTO/MIXED/reminders/global font sizes not implemented"
+}

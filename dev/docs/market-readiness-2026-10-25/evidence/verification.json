@@ -1,0 +1,22 @@
+{
+  "checkedAt": "2026-10-25T13:18:54.928Z",
+  "node": "22.22.2",
+  "checks": [
+    {
+      "name": "server-build",
+      "exitCode": 0
+    },
+    {
+      "name": "server-assets",
+      "exitCode": 0
+    },
+    {
+      "name": "server-regressions",
+      "exitCode": 0
+    },
+    {
+      "name": "rules-regressions",
+      "exitCode": 1
+    }
+  ]
+}

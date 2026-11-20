@@ -23,6 +23,9 @@ import type {
   RouteAlternative,
   RouteSelection,
   TravelMode,
+  MapPoiResponse,
+  AlongRouteContext, AlongRoutePoiResult, AlongRouteRefreshIntent,
+  WaypointSuggestionSet, WaypointSuggestionSelection,
 } from './types';
 
 // ============ 认证 ============
@@ -65,7 +68,11 @@ export function getMapStatus(): Promise<MapStatus> {
   return api.get<MapStatus>('/api/map/status');
 }
 
-export function queryRouteGeometry(payload: {from:Coord;to:Coord;mode:TravelMode;strategy?:'normal'|'fast'|'cheap';alternatives?:1|2|3;tripDate?:string;departTime?:string},options?:{signal?:AbortSignal}): Promise<RouteOption & {alternatives?:RouteAlternative[]}> {
+export function searchPlaces(keyword: string, options?: { signal?: AbortSignal }): Promise<MapPoiResponse> {
+  return api.post<MapPoiResponse>('/api/map/poi', { keyword, region: '珠海' }, options);
+}
+
+export function queryRouteGeometry(payload: {from:Coord;to:Coord;mode:TravelMode;strategy?:'normal'|'fast'|'cheap';alternatives?:1|2|3;tripDate?:string;departTime?:string;alongRouteContextId?:string},options?:{signal?:AbortSignal}): Promise<RouteOption & {alternatives?:RouteAlternative[];alongRouteContext?:AlongRouteContext}> {
   return api.post('/api/map/route',payload,options);
 }
 
@@ -115,6 +122,7 @@ export function generateItinerary(): Promise<Itinerary> {
 }
 
 export interface RecomputeOverrides {
+  waypointSuggestion?: WaypointSuggestionSelection;
   addMust?: string[];
   addAvoid?: string[];
   removeAvoid?: string[];
@@ -125,15 +133,20 @@ export interface RecomputeOverrides {
   routeRefresh?: { legSeq: number };
 }
 
-export function recomputeItinerary(overrides: RecomputeOverrides & { basePlanReceipt: string }): Promise<RecomputeResult> {
-  return api.post<RecomputeResult>('/api/plan/recompute', overrides);
+/** Read-only recommendation side channel; cancellation never owns the save/adopt busy gate. */
+export function queryWaypointSuggestions(payload: { basePlanReceipt: string }, options?: { signal?: AbortSignal }): Promise<WaypointSuggestionSet> {
+  return api.post('/api/plan/waypoint-suggestions', payload, options);
 }
 
-export function adoptAdjustment(proposalToken: string): Promise<AdoptResult> {
-  return api.post<AdoptResult>('/api/plan/adopt', { proposalToken });
+export function recomputeItinerary(overrides: RecomputeOverrides & { basePlanReceipt: string }, options?: { signal?: AbortSignal }): Promise<RecomputeResult> {
+  return api.post<RecomputeResult>('/api/plan/recompute', overrides, options);
 }
 
-export function undoRecompute(payload: { undoToken: string; basePlanReceipt: string }): Promise<RecomputeResult> {
+export function adoptAdjustment(proposalToken: string, alongRouteContextId?: string): Promise<AdoptResult> {
+  return api.post<AdoptResult>('/api/plan/adopt', { proposalToken, ...(alongRouteContextId ? {alongRouteContextId} : {}) });
+}
+
+export function undoRecompute(payload: { undoToken: string; basePlanReceipt: string; alongRouteContextId?:string }): Promise<RecomputeResult> {
   return api.post<RecomputeResult>('/api/plan/undo', payload);
 }
 
@@ -154,6 +167,15 @@ export function listTrips(): Promise<ListResult<TripVersion>> {
   return api.get<ListResult<TripVersion>>('/api/trips');
 }
 
-export function getTripById(versionId: string, refreshRoute = false): Promise<TripDetail> {
-  return api.get<TripDetail>(`/api/trips/${encodeURIComponent(versionId)}${refreshRoute ? '?refreshRoute=true' : ''}`);
+export function getTripById(versionId: string, refreshRoute = false, alongRouteRefreshIntent?:string): Promise<TripDetail> {
+  const query=refreshRoute?new URLSearchParams({refreshRoute:'true',...(alongRouteRefreshIntent?{alongRouteRefreshIntent}:{})}).toString():'';
+  return api.get<TripDetail>(`/api/trips/${encodeURIComponent(versionId)}${query?'?'+query:''}`);
+}
+
+export function prepareAlongRouteRefreshIntent(versionId:string):Promise<AlongRouteRefreshIntent> {
+  return api.post(`/api/trips/${encodeURIComponent(versionId)}/along-route-refresh-intent`,{});
+}
+
+export function queryAlongRoutePois(context: Pick<AlongRouteContext,'contextId'|'geometryRevision'>):Promise<AlongRoutePoiResult> {
+  return api.post('/api/map/along-route-poi',{contextId:context.contextId,geometryRevision:context.geometryRevision});
 }

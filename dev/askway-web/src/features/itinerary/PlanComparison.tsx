@@ -8,6 +8,7 @@ import MapView from '../map/MapView';
 import { buildPointsFromPlan } from '../map/types';
 import Timeline from './Timeline';
 import ValidationNotice from './ValidationNotice';
+import { isWaypointMode, WAYPOINT_MODE_LABELS } from '../plan/waypoint-suggestion-state';
 
 /** Compare the signed displayed baseline with the proposed result, without changing either. */
 export default function PlanComparison({ before, after, changes, afterLabel, attractions }: {
@@ -18,8 +19,10 @@ export default function PlanComparison({ before, after, changes, afterLabel, att
   const sources = (plan: Itinerary) => [...new Set((plan.legs ?? []).map(leg => leg.source === 'amap' ? '高德查询' : '本地估算'))].join('、') || '来源待核实';
   const walkIncomplete = !isWalkingComplete(before.summary) || !isWalkingComplete(after.summary);
   const walking = (plan: Itinerary) => `${formatMeters(plan.summary.walkMeters)}${isWalkingComplete(plan.summary) ? '' : '（已知步行）'}`;
+  const modeLabel = (plan: Itinerary) => { const mode = plan.waypointMode === undefined ? 'MANUAL' : plan.waypointMode; return isWaypointMode(mode) ? WAYPOINT_MODE_LABELS[mode] : '未知途经模式'; };
   const rows = [
     ['总时长', formatMinutes(before.summary.totalMinutes), formatMinutes(after.summary.totalMinutes)],
+    ['途经模式', modeLabel(before), modeLabel(after)],
     ['已计入费用', formatMoney(before.summary.totalFee), formatMoney(after.summary.totalFee)],
     ['步行', walking(before), walking(after)],
     ['景点数', String(before.activities.length), String(after.activities.length)],
@@ -35,12 +38,14 @@ export default function PlanComparison({ before, after, changes, afterLabel, att
     {walkIncomplete && <Alert severity="info">标注「已知步行」的方案仍有接驳步行待查询，合计尚不完整，不能据此认定减少了总步行。</Alert>}
     <Box><Typography variant="subtitle2">当前景点顺序</Typography><Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>{before.activities.map(a => a.attractionName).join(' → ')}</Typography></Box>
     <Box><Typography variant="subtitle2">{afterLabel}景点顺序</Typography><Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>{after.activities.map(a => a.attractionName).join(' → ') || '暂无可行活动'}</Typography></Box>
+    {before.routeStops?.length ? <Box><Typography variant="subtitle2">当前路线点顺序</Typography><Typography variant="body2">{before.routeStops.map(stop => `${stop.name}（${stop.stayMinutes ? `用户停留 ${stop.stayMinutes} 分` : '仅经过'}）`).join(' → ')}</Typography></Box> : null}
+    {after.routeStops?.length ? <Box><Typography variant="subtitle2">{afterLabel}路线点顺序</Typography><Typography variant="body2">{after.routeStops.map(stop => `${stop.name}（${stop.stayMinutes ? `用户停留 ${stop.stayMinutes} 分` : '仅经过'}）`).join(' → ')}</Typography></Box> : null}
     <Box><Typography variant="subtitle2">变化说明</Typography>{changes.length ? changes.map((change, index) => <Typography variant="body2" key={index} sx={{ mt: 0.5, overflowWrap: 'anywhere' }}>• {change}</Typography>) : <Typography variant="body2">汇总未变化，请继续核对逐段路线与来源。</Typography>}</Box>
     {!after.validation.passed && <Alert severity="error"><Typography variant="subtitle2">当前结果不能采用</Typography>{after.validation.violations.map((violation, i) => <Typography key={i} variant="body2">{violation.message}</Typography>)}{!after.validation.violations.length && '路线查询或完整性检查未通过，请重新查询。'}</Alert>}
     <ValidationNotice validation={after.validation} warnings={after.warnings} title={`${afterLabel}核对`} />
-    <Box component="details"><Box component="summary" sx={{ cursor: 'pointer', fontWeight: 600 }}>查看{afterLabel}路线与导航</Box><Box sx={{ mt: 1 }}>
+    <Box component="details"><Box component="summary" tabIndex={0} sx={{ cursor: 'pointer', fontWeight: 600 }}>查看{afterLabel}路线与导航</Box><Box sx={{ mt: 1 }}>
       <MapView points={buildPointsFromPlan(after.activities, attractions, after)} height={300} selectedId={selectedId} onSelect={setSelectedId} />
-      <Timeline activities={after.activities} origin={after.origin} destination={after.destination} legs={after.legs} routeComplete={after.routeComplete} timeZone={after.timeZone} selectedId={selectedId} onSelect={setSelectedId} />
+      <Timeline routeStops={after.routeStops} waypointMode={after.waypointMode} stayEvents={after.stayEvents} activities={after.activities} origin={after.origin} destination={after.destination} legs={after.legs} routeComplete={after.routeComplete} timeZone={after.timeZone} selectedId={selectedId} onSelect={setSelectedId} />
     </Box></Box>
   </Stack>;
 }

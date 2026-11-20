@@ -1,4 +1,4 @@
-import type { Attraction, Coord, GeometryQuality, JourneyView, PlannedActivity, ResultSource, RouteDegradationReason, RouteGeometryGap, RouteGeometrySegment, RouteOption, TravelMode, TripActivityView, TripLeg } from '../../api/types';
+import type { Attraction, Coord, GeometryQuality, JourneyView, PlannedActivity, ResultSource, RouteDegradationReason, RouteGeometryGap, RouteGeometrySegment, RouteOption, RouteStop, TravelMode, TripActivityView, TripLeg } from '../../api/types';
 
 /** A point plus the incoming segment; missing geometry never implies a road. */
 export interface MapPoint {
@@ -7,7 +7,11 @@ export interface MapPoint {
   name: string;
   lat: number;
   lng: number;
-  role?: 'origin' | 'attraction' | 'destination';
+  role?: 'origin' | 'attraction' | 'waypoint' | 'destination';
+  stopId?: string;
+  stageIndex?: number;
+  stayMinutes?: number;
+  stopSource?: RouteStop['source'];
   legMode: TravelMode | null;
   legSource: ResultSource | null;
   estimated: boolean;
@@ -106,6 +110,27 @@ export function parsePolyline(polyline?: string): Coord[] {
 }
 
 function withJourney(points: MapPoint[], journey?: JourneyView, offline = false): MapPoint[] {
+  if (journey?.routeStops?.length) {
+    const stops = journey.routeStops;
+    const anchor = (stop: RouteStop, seq: number): MapPoint => ({ seq, id: stop.stopId, stopId: stop.stopId, name: stop.name, ...stop.coord,
+      role: stop.role === 'ORIGIN' ? 'origin' : stop.role === 'DESTINATION' ? 'destination' : 'waypoint',
+      stayMinutes: stop.stayMinutes ?? 0, stopSource: stop.source, legMode: null, legSource: null, estimated: false,
+      geometryQuality: 'NONE', degradationReason: offline ? 'OFFLINE_GEOMETRY' : 'NO_RESULT' });
+    const result: MapPoint[] = [anchor(stops[0], 0)];
+    stops.slice(1).forEach((stop, stageIndex) => {
+      const stageLegs = (journey.legs ?? []).filter(leg => leg.stageIndex === stageIndex);
+      for (const leg of stageLegs) {
+        const target = stops.find(item => item.stopId === (leg.toStopId ?? leg.to.stopId));
+        result.push({ ...(target ? anchor(target, result.length) : {
+          seq: result.length, id: leg.to.attractionId ?? `leg-${leg.seq}-arrival`, name: leg.to.name, ...leg.to.coord,
+          role: 'attraction' as const, legMode: null, legSource: null, estimated: false,
+        }), ...incomingLeg(leg, offline) });
+      }
+      if (!stageLegs.length) result.push(...points.filter(point => point.stageIndex === stageIndex));
+      if (!result.some(point => point.stopId === stop.stopId)) result.push(anchor(stop, result.length));
+    });
+    return result.filter(validCoord);
+  }
   if (journey?.legs?.length && (journey.routeComplete || journey.legs.length === points.length + 1)) {
     const first = journey.origin ?? journey.legs[0]!.from;
     return [
@@ -130,13 +155,13 @@ export function buildPointsFromPlan(activities: PlannedActivity[], attractions: 
   const byId = new Map(attractions.map((a) => [a.attractionId, a]));
   const points: MapPoint[] = activities.flatMap((activity) => {
     const spot = byId.get(activity.attractionId);
-    return spot ? [{ seq: activity.seq, id: activity.attractionId, name: activity.attractionName, lat: spot.lat, lng: spot.lng, role: 'attraction' as const, legMode: activity.legMode, legSource: activity.legSource, estimated: activity.legSource === 'estimate' }] : [];
+    return spot ? [{ seq: activity.seq, stageIndex: activity.stageIndex, id: activity.attractionId, name: activity.attractionName, lat: spot.lat, lng: spot.lng, role: 'attraction' as const, legMode: activity.legMode, legSource: activity.legSource, estimated: activity.legSource === 'estimate' }] : [];
   });
   return withJourney(points, journey);
 }
 
 export function buildPointsFromTrip(activities: TripActivityView[], journey?: JourneyView, offline = true): MapPoint[] {
-  return withJourney(activities.map((a) => ({ seq: a.seq, id: a.attractionId, name: a.attractionName, lat: a.lat, lng: a.lng, role: 'attraction', legMode: a.legMode, legSource: a.legSource ?? null, estimated: a.legSource === 'estimate', geometryQuality: 'NONE', degradationReason: offline ? 'OFFLINE_GEOMETRY' : 'NO_RESULT' })), journey, offline);
+  return withJourney(activities.map((a) => ({ seq: a.seq, stageIndex: a.stageIndex, id: a.attractionId, name: a.attractionName, lat: a.lat, lng: a.lng, role: 'attraction', legMode: a.legMode, legSource: a.legSource ?? null, estimated: a.legSource === 'estimate', geometryQuality: 'NONE', degradationReason: offline ? 'OFFLINE_GEOMETRY' : 'NO_RESULT' })), journey, offline);
 }
 
 export function pointLabel(point: MapPoint): string {

@@ -82,6 +82,18 @@ for aid, name, text in rows:
         if os.path.getsize(mp3) < 20000:
             raise RuntimeError(f"MP3 过小（{os.path.getsize(mp3)} 字节），疑似编码失败")
 
+        # mp3_mf 的输出可能带有过短的 Info 帧计数，导致播放器提前显示100%。
+        # 仅重新封装并重建时长/索引，不重新编码声音。
+        indexed_mp3 = os.path.join(TMP_DIR, f"{aid}-indexed.mp3")
+        r = subprocess.run(
+            [FFMPEG, "-y", "-loglevel", "error", "-i", mp3,
+             "-map", "0:a:0", "-codec:a", "copy", "-write_xing", "1", indexed_mp3],
+            capture_output=True, text=True,
+        )
+        if r.returncode != 0:
+            raise RuntimeError(f"MP3 时长索引修复失败: {r.stderr.strip()[:200]}")
+        os.replace(indexed_mp3, mp3)
+
         # 复制到安卓 assets
         with open(mp3, "rb") as f_in, open(os.path.join(OUT_ANDROID, f"{aid}.mp3"), "wb") as f_out:
             f_out.write(f_in.read())

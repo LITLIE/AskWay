@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-11-09T15:08:04.688Z",
+  "goalStatus": "complete",
+  "goalComplete": true,
+  "hostDeliveryVerified": true,
+  "deviceAcceptance": "COMPLETE_APPROVED_MUMU_CONTROLLED_A6",
+  "scope": "G4 AUTO/MIXED recommendation loop and Android foreground reminders; G5 not started",
+  "regressions": {
+    "server": {
+      "tests": 431,
+      "passed": 431,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 3411.3752
+    },
+    "rules": {
+      "tests": 72,
+      "passed": 72,
+      "failed": 0,
+      "skipped": 0
+    },
+    "web": {
+      "tests": 335,
+      "passed": 335,
+      "failed": 0,
+      "skipped": 0
+    },
+    "androidStandard": {
+      "tests": 414,
+      "suites": 45,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "stale": 0
+    },
+    "androidJvm": {
+      "tests": 432,
+      "failures": 0,
+      "skipped": 0,
+      "overlapsStandard": true
+    }
+  },
+  "browser": {
+    "original": [
+      13,
+      19,
+      23,
+      8,
+      17,
+      17
+    ],
+    "originalTotal": 97,
+    "g4": 37,
+    "sourceFilesMatched": 18,
+    "physicalGps": false,
+    "controlledRoadsAndPositions": true
+  },
+  "apk": {
+    "path": "dev/交付/AskWay-0.4.2-waypoint-reminders/AskWay-0.4.2-G4-waypoint-reminders-debug.apk",
+    "sha256": "e34b0d46eeb926dfdf914653a0a83618ee74b06de0cf0f4c7b1e352604548429",
+    "bytes": 47544633,
+    "deltaFromG3Bytes": 179295,
+    "applicationId": "com.askway.app",
+    "versionName": "0.4.2",
+    "versionCode": 7,
+    "certificateSha256": "57cbc3ce1650a8a3f99f7e3c3f70c7d97e05bdb744d62bf6fbf19874305cbcd1",
+    "audioCount": 20,
+    "soCount": 2,
+    "nativeLibrariesMatchG3": true,
+    "permissionsMatchG3": true,
+    "buildInputs": 172,
+    "buildBindingSha256": "e05edc7378c14b6232ecf4d910acabaab42cc2da4c9fe2e9f96ccf425c42984c",
+    "deviceVerified": true
+  },
+  "remaining": [],
+  "evidence": {
+    "workspace": "verification/verification-final-001/workspace/verification.json",
+    "standard": "verification/verification-resume-final-001/android-standard/summary.json",
+    "jvm": "verification/verification-resume-final-001/jvm-tests.log",
+    "browser": "browser/g4-controlled-final-006/result.json",
+    "g3": "browser/regression-g3-full-summary-002/summary.json",
+    "apk": "delivery/apk-inspection-resume-005/result.json",
+    "build": "verification/verification-resume-build-001/build-binding.json",
+    "sourceDelta": "delivery/source-delta.json",
+    "independentA6Audit": "verification/a6-final-audit-001/result-final.json",
+    "finalDeliveryAudit": "verification/final-close-audit-004/result.json"
+  },
+  "failuresRetained": [
+    "Initial G4 browser limiter failures retained; final37 passed",
+    "APK inspection001 date argument auto-conversion;002 aapt Unicode absolute path;003 invalid all-arm64 assumption;004 stale resource-id assumption;005 passed",
+    "Rollback RED2/11 then GREEN11/11; no rollback applied",
+    "Old A6 observer remoteUnknown/ALREADY_INVOKING and exploratory/noise/first-fix probes retained; excluded from successful boundary cases",
+    "Initial cleanup exec-out stdin timed out; successful shell -T dd restore bytes matched, failed evidence retained",
+    "Initial UI capture immediately after launch failed focus gate; fresh original-account UI capture succeeded",
+    "Independent initial audit broad setValue scan falsely matched host connector parameters; corrected final audit passed, initial report retained",
+    "Initial final-close audit expected browser sourceHashes array; actual map shape corrected, fresh final-close002 passed",
+    "Final-close003 preflight rejected its own not-yet-created report link; fixed exact self-report exception and retained failed003"
+  ],
+  "preservation": "G1-G3 originals and prior/refused evidence retained; no reset/clean/commit/push/merge/release",
+  "deviceEvidence": {
+    "installedApk": "device/files/installed-g4-hash-001/result.json",
+    "roomModes": "verification/room-all-three-modes-room-002-IwgztX/result.json",
+    "roomAdopted": "verification/room-adopted-and-modes-room-003-D77Ynp/result.json",
+    "productionColdUi": [
+      "device/mumu/cold-auto-detail-ui-001/ui-safe.json",
+      "device/mumu/cold-mixed-detail-ui-001/ui-safe.json",
+      "device/mumu/cold-manual-detail-ui-001/ui-safe.json",
+      "device/mumu/cold-v4-detail-ui-002/ui-safe.json"
+    ],
+    "contextHttp": "verification/a6-context-http-001/result.json",
+    "firstTipOnly": "device/mumu/a6-first-pair-screen-001/screen.png",
+    "firstObserverOutcome": "remote_unknown_3second_deadline; retained as failed A6 session",
+    "controlledPoiCategory": "SCENIC from typecode110000; not PARK",
+    "sourceAndAccountPreservation": "Original admin payload/state/progress matched real Room captures",
+    "a6": "verification/a6-controlled-final-001/result.json",
+    "inputLedger": "verification/a6-input-ledger-001.json",
+    "androidModeEditor": "device/mumu/final-route-mode-editor-ui-001/ui-safe.json",
+    "finalRoom": "verification/room-final-original-account-room-001-lEtSyx/result.json",
+    "finalInstalledApk": "device/files/final-installed-package-001/result.json",
+    "cleanup": "device/cleanup/final-cleanup-verification-001.json",
+    "stateRestore": "device/cleanup/final-state-restore-002/result.json",
+    "ownedHostCleanup": "device/cleanup/owned-host-processes-001.json",
+    "sameVisit": {
+      "appPid": 10809,
+      "journeyId": "J-f3dacc02-ded6-450d-a8a1-4c2336c75a98",
+      "countReached": 6,
+      "seventhSuppressed": true,
+      "repeatAfterTenMinutesSuppressed": true,
+      "repeatLowerBoundMillis": 812314,
+      "offReturnOnCounts": [
+        4,
+        4,
+        5,
+        6,
+        6
+      ],
+      "sourceRestored": true
+    },
+    "scope": "Real installed App and real Room/UI with controlled synthetic roads/positions. Physical GPS and instrumentation not executed; busy audio/navigation/follow/map-object invariants are registered regression coverage."
+  },
+  "instrumentation": {
+    "executed": false,
+    "notClaimed": true
+  },
+  "stageComplete": true,
+  "goalCompletion": {
+    "toolConfirmed": true,
+    "status": "complete",
+    "threadId": "01a1c0b8-da9d-7160-9770-f456f7719a2f",
+    "record": "delivery/goal-completion.json",
+    "tokensUsed": 495632,
+    "timeUsedSeconds": 2479
+  },
+  "g5": {
+    "started": false,
+    "handoff": "dev/docs/superpowers/plans/2026-11-09-askway-g4-plan.md#8-g4-完成后的-g5-接手"
+  }
+}

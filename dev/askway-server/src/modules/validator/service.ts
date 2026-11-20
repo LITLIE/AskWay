@@ -1,8 +1,9 @@
 /** Independent final-journey validation; no planner or provider dependency. */
-import type { Attraction, PlannedActivity, Preference, RoutePoint, TripLeg, ValidationResult, Violation } from '../../shared/types.js';
+import type { Attraction, PlannedActivity, Preference, RoutePoint, RouteStop, StopStayEvent, TripLeg, ValidationResult, Violation, WaypointMode } from '../../shared/types.js';
+import { normalizeRouteStops, routeStopPoint, sameStopCoord, waypointModeSchema } from '../../shared/route-stops.js';
 
 export const BUS_DAY_PASS_FEE = 20;
-export interface ValidationContext { attractions: Attraction[]; legs: TripLeg[]; origin: RoutePoint; destination: RoutePoint }
+export interface ValidationContext { attractions: Attraction[]; legs: TripLeg[]; origin: RoutePoint; destination: RoutePoint; routeStops?: RouteStop[]; waypointMode?: WaypointMode; stayEvents?: StopStayEvent[] }
 function budget(pref: Preference): number | null {
   return pref.budgetAmount === null ? null : pref.budgetAmount * (pref.budgetScope === 'PER_PERSON' ? pref.partySize ?? 1 : 1);
 }
@@ -17,7 +18,60 @@ function samePoint(a: RoutePoint | undefined, b: RoutePoint): boolean {
   return !!a && !!a.coord && Number.isFinite(a.coord.lat) && Number.isFinite(a.coord.lng) &&
     Math.abs(a.coord.lat) <= 90 && Math.abs(a.coord.lng) <= 180 &&
     Math.abs(a.coord.lat - b.coord.lat) < 0.000001 && Math.abs(a.coord.lng - b.coord.lng) < 0.000001 &&
-    (!b.attractionId || a.attractionId === b.attractionId);
+    (!b.attractionId || a.attractionId === b.attractionId) && (!b.stopId || a.stopId===b.stopId);
+}
+
+/** Independently consume each leg target as either the next activity or next authoritative anchor. */
+function manualChain(activities:PlannedActivity[],stops:RouteStop[],context:ValidationContext,base:number,dayEnd:number,facts:Map<string,Attraction>,add:(code:string,message:string,field:string)=>void){
+  const points:RoutePoint[]=[routeStopPoint(stops[0]!)],incoming:number[]=[],prior:number[]=[],departures:number[]=[];
+  let clock=base,nextStop=1,nextActivity=0,eventIndex=0,userMinutes=0,previousActivity:PlannedActivity|undefined;
+  const events=context.stayEvents??[];
+  const stay=(stop:RouteStop,stage:number,absorbed=0)=>{
+    const minutes=Math.max(0,stop.stayMinutes-absorbed);
+    if(!minutes)return;
+    const e=events[eventIndex++],leave=clock+minutes*60000;
+    if(!e||e.stopId!==stop.stopId||e.stageIndex!==stage||e.stayMinutes!==minutes||Date.parse(e.plannedArrive??'')!==clock||Date.parse(e.plannedLeave??'')!==leave)
+      add('USER_STAY_INVALID',`「${stop.name}」用户停留事件与确认条件或时刻不符`,'stayEvents');
+    userMinutes+=minutes;clock=leave;
+    if(clock>=dayEnd)add('SINGLE_DAY_EXCEEDED','用户停留未能在出行当日内完成','durationLimit');
+  };
+  const first=activities[0],firstFact=first?facts.get(first.attractionId):undefined;
+  const absorbsOrigin=firstFact&&sameStopCoord({lat:firstFact.lat,lng:firstFact.lng},stops[0]!.coord)&&context.legs[0]?.to.attractionId===firstFact.attractionId;
+  stay(stops[0]!,0,absorbsOrigin?firstFact.stayDurationMin:0);
+  context.legs.forEach((leg,index)=>{
+    const stage=nextStop-1,expectedStop=stops[nextStop];
+    departures[index]=clock;
+    const next=activities[nextActivity],fact=next?facts.get(next.attractionId):undefined;
+    let target:RoutePoint;
+    if(leg.toStopId!==undefined){
+      target=expectedStop?routeStopPoint(expectedStop):context.destination;
+      if(!expectedStop||leg.toStopId!==expectedStop.stopId||!samePoint(leg.to,target))add('WAYPOINT_ORDER_INVALID',`第 ${index+1} 段没有按确认顺序到达下一个锚点`,'routeStops');
+      if(expectedStop){nextStop++;}
+    }else if(next&&fact){
+      target={name:fact.name,attractionId:fact.attractionId,coord:{lat:fact.lat,lng:fact.lng}};
+      incoming[nextActivity]=index;prior[nextActivity]=clock;nextActivity++;
+      if(next.stageIndex!==stage)add('STAGE_INDEX_INVALID',`「${fact.name}」活动区间与锚点访问顺序不符`,'activities');
+    }else{target=context.destination;add('ROUTE_DISCONNECTED',`第 ${index+1} 段不是下一个活动或用户锚点`,'legs');}
+    const from=points.at(-1)!;
+    if(leg.stageIndex!==stage)add('STAGE_INDEX_INVALID',`第 ${index+1} 段区间与实际锚点顺序不符`,'legs');
+    if(leg.fromStopId!==from.stopId||leg.toStopId!==target.stopId||leg.from.stopId!==from.stopId||leg.to.stopId!==target.stopId||
+      leg.to.attractionId!==target.attractionId||leg.from.attractionId!==from.attractionId)add('STOP_REFERENCE_INVALID',`第 ${index+1} 段锚点身份与端点投影不符`,'legs');
+    points.push(target);
+    clock+=finite(leg.seconds)?Math.ceil(leg.seconds/60)*60000:0;
+    if(leg.toStopId!==undefined&&expectedStop){
+      const previousFact=previousActivity?facts.get(previousActivity.attractionId):undefined;
+      const absorbed=previousFact&&leg.noMovement&&sameStopCoord({lat:previousFact.lat,lng:previousFact.lng},expectedStop.coord)?previousFact.stayDurationMin:0;
+      stay(expectedStop,stage,absorbed);previousActivity=undefined;
+    }else if(next&&fact){
+      clock+=(finite(next.waitMinutes??0)?next.waitMinutes??0:0)*60000+(finite(fact.stayDurationMin)?fact.stayDurationMin:0)*60000;
+      if(clock>=dayEnd)add('SINGLE_DAY_EXCEEDED','库内活动未能在出行当日内完成','durationLimit');
+      previousActivity=next;
+    }
+  });
+  if(nextStop!==stops.length)add('WAYPOINT_ORDER_INVALID','路线未按序覆盖全部用户锚点并抵达终点','routeStops');
+  if(nextActivity!==activities.length)add('ROUTE_INCOMPLETE','路线未覆盖全部库内游览活动','activities');
+  if(eventIndex!==events.length)add('USER_STAY_INVALID','存在未绑定用户选择的额外停留事件','stayEvents');
+  return {points,incoming,prior,departures,userMinutes};
 }
 
 /** Missing context is a hard failure, including for legacy two-argument callers. */
@@ -28,6 +82,18 @@ export function validate(activities: PlannedActivity[], pref: Preference, contex
   const legs = context?.legs ?? [];
   const facts = new Map((context?.attractions ?? []).map(a => [a.attractionId, a]));
   const allowed = pref.allowedModes ?? ['WALK', 'BIKE', 'BUS'];
+  let stops:RouteStop[]|undefined;
+  const prefMode=pref.waypointMode===undefined?'MANUAL':pref.waypointMode;
+  const planMode=context?.waypointMode===undefined?'MANUAL':context.waypointMode;
+  if(!waypointModeSchema.safeParse(prefMode).success || !waypointModeSchema.safeParse(planMode).success || prefMode!==planMode) add('WAYPOINT_MODE_INVALID','方案途经模式未知或与确认条件不一致','waypointMode');
+  if(pref.routeStops){
+    try{stops=normalizeRouteStops(pref.routeStops,context?.attractions);}catch{add('ROUTE_STOPS_INVALID','用户锚点角色、坐标、数量或库内身份无效','routeStops');}
+    if(stops&&context){
+      const key=(rows:RouteStop[])=>JSON.stringify(rows.map(s=>[s.stopId,s.role,s.name,s.coord.lat,s.coord.lng,s.system,s.source,s.verified,s.attractionId??null,s.stayMinutes,s.note??'']));
+      if(!context.routeStops||key(context.routeStops)!==key(stops))add('WAYPOINT_ORDER_INVALID','方案锚点与权威确认条件不一致','routeStops');
+      if(!samePoint(context.origin,routeStopPoint(stops[0]!))||!samePoint(context.destination,routeStopPoint(stops.at(-1)!)))add('ENDPOINT_CHANGED','路线起终点与确认锚点坐标或身份不符','routeStops');
+    }
+  }else if(context?.routeStops)add('ROUTE_STOPS_UNBOUND','方案锚点未绑定确认条件','routeStops');
   if(context)for(const endpoint of [context.origin,context.destination]){
     if(endpoint.attractionId){
       const fact=facts.get(endpoint.attractionId);
@@ -39,26 +105,28 @@ export function validate(activities: PlannedActivity[], pref: Preference, contex
   const base = Date.parse(`${pref.tripDate}T${pref.departTime}:00+08:00`);
   const dayStart = Date.parse(`${pref.tripDate}T00:00:00+08:00`), dayEnd = dayStart + 86400000;
   if (!Number.isFinite(base) || !Number.isFinite(dayStart)) add('INVALID_TIME_BASE', '日期或出发时间缺失/无效', 'departTime');
-  if (!context || legs.length !== activities.length + 1) add('ROUTE_INCOMPLETE', '路线必须包含起点、所有活动及最后到终点的一段', 'destination');
+  if (!context || legs.length !== activities.length + (stops?stops.length-1:1)) add('ROUTE_INCOMPLETE', '路线必须连续覆盖起点、所有活动和锚点并抵达终点', 'destination');
+  const chain=stops&&context?manualChain(activities,stops,context,base,dayEnd,facts,add):undefined;
   if (allowed.length === 0) add('NO_ALLOWED_MODE', '至少允许一种交通方式', 'allowedModes');
   const visited = new Set<string>();
   let stayMinutes = 0, waitMinutes = 0, admissionFee = 0, previousLeave = base;
-  const expectedPoints: RoutePoint[] = context ? [context.origin] : [];
+  const expectedPoints: RoutePoint[] = chain?chain.points:context ? [context.origin] : [];
 
   activities.forEach((activity, index) => {
     const fact = facts.get(activity.attractionId);
     if (activity.seq !== index + 1 || visited.has(activity.attractionId)) add('ACTIVITY_SEQUENCE_INVALID', '活动序号不连续或包含重复景点', 'activities');
     visited.add(activity.attractionId);
     if (!fact) { add('ATTRACTION_UNKNOWN', `没有景点 ${activity.attractionId} 的服务端事实`, 'activities'); return; }
-    expectedPoints.push({ name: fact.name, attractionId: fact.attractionId, coord: { lat: fact.lat, lng: fact.lng } });
+    if(!chain)expectedPoints.push({ name: fact.name, attractionId: fact.attractionId, coord: { lat: fact.lat, lng: fact.lng } });
     if (!finite(fact.stayDurationMin) || !finite(activity.stayDurationMin) || activity.stayDurationMin !== fact.stayDurationMin) add('STAY_DURATION_INVALID', `「${fact.name}」停留时长与服务端事实不符`, 'activities');
     stayMinutes += finite(fact.stayDurationMin) ? fact.stayDurationMin : 0;
     const waiting = activity.waitMinutes ?? 0;
     if (!finite(waiting)) add('WAIT_INVALID', `「${fact.name}」等待时长无效`, 'activities');
     waitMinutes += finite(waiting) ? waiting : 0;
     const arrive = Date.parse(activity.plannedArrive ?? ''), leave = Date.parse(activity.plannedLeave ?? '');
-    const leg = legs[index], travel = leg && finite(leg.seconds) ? Math.ceil(leg.seconds / 60) * 60000 : 0;
-    if (!Number.isFinite(arrive) || !Number.isFinite(leave) || arrive !== previousLeave + travel + waiting * 60000 || leave !== arrive + fact.stayDurationMin * 60000) add('ACTIVITY_TIME_INVALID', `「${fact.name}」到达、等待、停留与前序时间不连续`, 'activities');
+    const leg = legs[chain?chain.incoming[index]!:index], travel = leg && finite(leg.seconds) ? Math.ceil(leg.seconds / 60) * 60000 : 0;
+    const priorLeave=chain?chain.prior[index]:previousLeave;
+    if (!Number.isFinite(arrive) || !Number.isFinite(leave) || arrive !== priorLeave! + travel + waiting * 60000 || leave !== arrive + fact.stayDurationMin * 60000) add('ACTIVITY_TIME_INVALID', `「${fact.name}」到达、等待、停留与前序时间不连续`, 'activities');
     if (leg && (activity.legMode !== leg.mode || activity.legRouteTime !== leg.seconds || activity.legMeters !== leg.meters || activity.legSource !== leg.source)) add('ACTIVITY_LEG_MISMATCH', `「${fact.name}」入段数据与完整路线不一致`, 'activities');
     previousLeave = leave;
 
@@ -84,7 +152,7 @@ export function validate(activities: PlannedActivity[], pref: Preference, contex
       else if (fact.petPolicy !== 'ALLOWED') uncertain('PET_POLICY_UNKNOWN', `「${fact.name}」携宠规则未知，请出行前核实`, 'petNeed');
     }
   });
-  if (context) expectedPoints.push(context.destination);
+  if (context&&!chain) expectedPoints.push(context.destination);
   if(context){
     const used=new Set([...visited,context.origin.attractionId,context.destination.attractionId]);
     for(const fact of context.attractions)if(used.has(fact.attractionId)&&fact.coordinateReference){
@@ -95,7 +163,7 @@ export function validate(activities: PlannedActivity[], pref: Preference, contex
 
   let routeMinutes = 0, walkMeters = 0, busFee = 0, otherTransportFee = 0;
   legs.forEach((leg, index) => {
-    if(leg.noMovement && (leg.seconds!==0||leg.meters!==0||!samePoint(leg.from,{...leg.to,attractionId:undefined}))) add('NO_MOVEMENT_INVALID','零移动路段必须位于同一点且距离与用时为零','legs');
+    if(leg.noMovement && (leg.seconds!==0||leg.meters!==0||!samePoint(leg.from,{...leg.to,attractionId:undefined,stopId:undefined}))) add('NO_MOVEMENT_INVALID','零移动路段必须位于同一点且距离与用时为零','legs');
     if (leg.source !== 'amap' && leg.source !== 'estimate') add('ROUTE_SOURCE_INVALID', `第 ${index + 1} 段路线来源无效`, 'legs');
     if (!finite(leg.seconds) || !finite(leg.meters)) add('ROUTE_METRIC_INVALID', `第 ${index + 1} 段路线耗时或距离无效`, 'legs');
     routeMinutes += finite(leg.seconds) ? Math.ceil(leg.seconds / 60) : 0;
@@ -121,7 +189,7 @@ export function validate(activities: PlannedActivity[], pref: Preference, contex
     if (!allowed.includes(leg.mode)) add('MODE_NOT_ALLOWED', `第 ${index + 1} 段使用了未允许的交通方式 ${leg.mode}`, 'allowedModes');
     const from = expectedPoints[index], to = expectedPoints[index + 1];
     if (leg.seq !== index + 1 || !from || !to || !samePoint(leg.from, from) || !samePoint(leg.to, to)) add('ROUTE_DISCONNECTED', `第 ${index + 1} 段起终点与活动链不一致`, 'legs');
-    const depart = index === 0 ? base : Date.parse(activities[index - 1]?.plannedLeave ?? '');
+    const depart = chain?chain.departures[index]:index === 0 ? base : Date.parse(activities[index - 1]?.plannedLeave ?? '');
     const legDepart = Date.parse(leg.plannedDepart), legArrive = Date.parse(leg.plannedArrive);
     if (!Number.isFinite(legDepart) || !Number.isFinite(legArrive) || legDepart !== depart || legArrive !== legDepart + Math.ceil(leg.seconds / 60) * 60000) add('ROUTE_TIME_INVALID', `第 ${index + 1} 段时间与前后行程不连续`, 'legs');
     if (legArrive >= dayEnd || legDepart < dayStart) add('SINGLE_DAY_EXCEEDED', '行程未能在上海时区的出行当日内完成', 'durationLimit');
@@ -142,7 +210,7 @@ export function validate(activities: PlannedActivity[], pref: Preference, contex
     uncertain('BUS_FARE_ESTIMATED', '本地巴士估算按一日票约20元/人计一次，价格与适用线路需以运营方为准', 'feeInfo');
   }
   if (legs.some(l => !l.noMovement&&l.mode === 'BIKE')) uncertain('BIKE_COST_UNKNOWN', '骑行按可使用自行车估算；租赁费用未计入，请核实车辆和收费', 'feeInfo');
-  const totalFee = admissionFee + busFee + otherTransportFee, totalMinutes = stayMinutes + waitMinutes + routeMinutes;
+  const totalFee = admissionFee + busFee + otherTransportFee, totalMinutes = stayMinutes + waitMinutes + routeMinutes + (chain?.userMinutes??0);
   const resolve = (ref: string) => context?.attractions.find(a => a.attractionId === ref || a.name === ref)?.attractionId ?? ref;
   const mustVisitMissing = pref.mustVisit.filter(ref => !visited.has(resolve(ref))), avoidVisitHit = pref.avoidVisit.filter(ref => visited.has(resolve(ref)));
   if (mustVisitMissing.length) add('MUST_VISIT_MISSING', `必去景点未覆盖：${mustVisitMissing.join('、')}`, 'mustVisit');

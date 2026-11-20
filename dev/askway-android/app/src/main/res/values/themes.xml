@@ -1,39 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.AskWay" parent="Theme.Material3.Light.NoActionBar">
+    <style name="Theme.AskWay" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/brand</item>
-        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorOnPrimary">@color/on_brand</item>
         <item name="colorPrimaryContainer">@color/sea_soft</item>
         <item name="colorOnPrimaryContainer">@color/brand_dark</item>
         <item name="colorSecondary">@color/brand_dark</item>
-        <item name="colorSurface">@color/white</item>
+        <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/ink_primary</item>
+        <item name="colorSurfaceVariant">@color/surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/on_surface_variant</item>
+        <item name="colorError">@color/warn</item>
+        <item name="colorOnError">@color/on_error</item>
+        <item name="android:textColorPrimary">@color/ink_primary</item>
+        <item name="android:textColorSecondary">@color/ink_secondary</item>
         <item name="android:windowBackground">@color/askway_bg</item>
-        <item name="android:statusBarColor">@color/white</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:navigationBarColor">@color/white</item>
-        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:statusBarColor">@color/surface</item>
+        <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
+        <item name="android:navigationBarColor">@color/surface</item>
+        <item name="android:windowLightNavigationBar">@bool/light_system_bars</item>
+        <item name="motionDurationShort1">100</item>
+        <item name="motionDurationShort2">150</item>
+        <item name="motionDurationShort3">200</item>
+        <item name="motionDurationShort4">200</item>
+        <item name="motionDurationMedium1">200</item>
+        <item name="motionDurationMedium2">200</item>
+        <item name="motionDurationMedium3">200</item>
+        <item name="motionDurationMedium4">200</item>
+        <item name="motionDurationLong1">200</item>
+        <item name="motionDurationLong2">200</item>
+        <item name="motionDurationLong3">200</item>
+        <item name="motionDurationLong4">200</item>
         <item name="materialButtonStyle">@style/AskWay.Button</item>
+        <item name="viewInflaterClass">com.askway.app.ui.typography.TypographyViewInflater</item>
     </style>
     <style name="AskWay.Button" parent="Widget.Material3.Button">
         <item name="android:minHeight">48dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
-        <item name="android:textSize">15sp</item>
+        <item name="android:textSize">@dimen/text_body_standard</item>
         <item name="android:textAllCaps">false</item>
         <item name="cornerRadius">14dp</item>
     </style>
     <style name="AskWay.OutlinedButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:textColor">@color/text_action</item>
         <item name="android:minHeight">48dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="cornerRadius">14dp</item>
-        <item name="android:textSize">15sp</item>
+        <item name="android:textSize">@dimen/text_body_standard</item>
         <item name="android:textAllCaps">false</item>
     </style>
     <style name="AskWay.TextButton" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textColor">@color/text_action</item>
         <item name="android:minHeight">48dp</item>
-        <item name="android:textSize">15sp</item>
+        <item name="android:textSize">@dimen/text_body_standard</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:textAllCaps">false</item>
@@ -42,13 +63,13 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:padding">12dp</item>
-        <item name="android:textSize">14sp</item>
+        <item name="android:textSize">@dimen/text_body_standard</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/ink_secondary</item>
         <item name="android:background">@drawable/bg_stage_idle</item>
     </style>
     <style name="AskWay.Card" parent="Widget.Material3.CardView.Elevated">
-        <item name="cardBackgroundColor">@color/white</item>
+        <item name="cardBackgroundColor">@color/surface</item>
         <item name="cardCornerRadius">20dp</item>
         <item name="cardElevation">0dp</item>
         <item name="strokeColor">@color/outline_soft</item>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="text_body_small">13sp</dimen>
+    <dimen name="text_body_standard">14sp</dimen>
+    <dimen name="text_body_large">15sp</dimen>
+    <dimen name="text_secondary_small">11sp</dimen>
+    <dimen name="text_secondary_standard">12sp</dimen>
+    <dimen name="text_secondary_large">13sp</dimen>
+    <dimen name="text_title_small">17sp</dimen>
+    <dimen name="text_title_standard">18sp</dimen>
+    <dimen name="text_title_large">20sp</dimen>
+    <dimen name="text_emphasis_small">22sp</dimen>
+    <dimen name="text_emphasis_standard">24sp</dimen>
+    <dimen name="text_emphasis_large">26sp</dimen>
+    <dimen name="space_4">4dp</dimen>
+    <dimen name="space_8">8dp</dimen>
+    <dimen name="space_12">12dp</dimen>
+    <dimen name="space_16">16dp</dimen>
+    <dimen name="space_24">24dp</dimen>
+    <dimen name="touch_target_min">48dp</dimen>
+    <dimen name="map_glyph_min">48dp</dimen>
+    <dimen name="map_badge_visual_min">32dp</dimen>
+    <dimen name="map_glyph_padding">8dp</dimen>
+</resources>

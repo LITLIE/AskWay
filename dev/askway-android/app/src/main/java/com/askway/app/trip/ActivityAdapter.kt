@@ -1,5 +1,8 @@
 package com.askway.app.trip
 
+import com.askway.app.ui.typography.AppTypography
+import com.askway.app.ui.typography.TextRole
+
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
@@ -69,6 +72,7 @@ class ActivityAdapter(
 
         /** 绑定一个站点。 */
         fun bind(spot: Spot) {
+            AppTypography.applyTree(binding.root)
             binding.tvSeq.text = spot.seq.toString()
             binding.tvName.text = spot.name
 

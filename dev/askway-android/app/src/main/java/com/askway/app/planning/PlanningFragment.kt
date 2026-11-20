@@ -1,12 +1,15 @@
 package com.askway.app.planning
 
-import android.app.DatePickerDialog
+import com.askway.app.ui.typography.AppTypography
+import com.askway.app.ui.typography.TextRole
+import com.askway.app.ui.typography.DateTimeInput
+
 import android.app.Dialog
-import android.app.TimePickerDialog
 import android.content.Intent
 import android.content.ActivityNotFoundException
 import android.net.Uri
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Log
 import android.text.InputType
 import android.view.Gravity
@@ -16,6 +19,7 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.ScrollView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.doAfterTextChanged
@@ -28,15 +32,21 @@ import com.askway.app.MainActivity
 import com.askway.app.R
 import com.askway.app.data.ApiClient
 import com.askway.app.data.AppPrefs
+import com.askway.app.location.ForegroundLocationController
+import com.askway.app.location.LocationManager
+import com.askway.app.location.PermissionHelper
+import com.askway.app.time.ViewCallbackScheduler
 import com.askway.app.data.dto.*
 import com.askway.app.databinding.FragmentPlanningBinding
 import com.askway.app.databinding.ItemPlanningStopBinding
-import com.askway.app.map.MapPoint
-import com.askway.app.map.MapRouteGeometry
 import com.askway.app.map.RouteGeometryRefresher
 import com.askway.app.map.RouteGeometryQueryException
 import com.askway.app.map.asAlternative
-import com.askway.app.trip.Spot
+import com.askway.app.map.AlongRoutePoiController
+import com.askway.app.map.AlongRoutePoiDialog
+import com.askway.app.map.AlongRoutePoiItem
+import com.askway.app.map.AlongRoutePoiQueryException
+import com.askway.app.trip.NavigationLinks
 import com.askway.app.trip.TimeFormat
 import com.askway.app.trip.RouteDetails
 import com.askway.app.trip.RouteLegDetailsDialog
@@ -44,6 +54,13 @@ import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import com.askway.app.AskWayApp
+import com.askway.app.data.local.TripCacheRepository
+import com.askway.app.trip.SavedTripCache
+import com.askway.app.trip.SavedTripCacheStatus
+import com.askway.app.trip.TripRepository
 import java.util.Locale
 import java.util.Calendar
 import java.text.SimpleDateFormat
@@ -57,6 +74,8 @@ class PlanningFragment : Fragment() {
     private lateinit var memory: PlanningSession
     private val repository get() = memory.repository
     private var operation: Job? = null
+    private var savedCacheWatch: Job? = null
+    private val operationCompletion=AlongRouteOperationCompletion()
     private var uiBusy = false
     private var dialog: Dialog? = null
     private var conditionsExpanded = false
@@ -71,6 +90,18 @@ class PlanningFragment : Fragment() {
     private var geometryChanges = emptyMap<Int,MapRouteResultDto>()
     private var geometryRefresher: RouteGeometryRefresher? = null
     private var geometryFetching = false
+    private var stopEditor: RouteStopEditorDialog?=null
+    private var waypointDialog: WaypointSuggestionDialog?=null
+    private var waypointOperation: Job?=null
+    private var locationController: ForegroundLocationController?=null
+    private var poiController:AlongRoutePoiController?=null
+    private var poiDialog:AlongRoutePoiDialog?=null
+    private var poiRepository:PlanningRepository?=null
+    private val locationPermission=PermissionHelper.buildLauncher(this) { granted,permanent ->
+        if(_binding!=null && repository?.session?.let(prefs::isCurrent)==true) {
+            if(granted) requestMapLocation() else binding.tvPlanningLocation.text=PermissionHelper.deniedMessage(permanent)
+        }
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentPlanningBinding.inflate(inflater, container, false)
@@ -78,6 +109,7 @@ class PlanningFragment : Fragment() {
     }
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         prefs = AppPrefs.get(requireContext())
+        AppTypography.bind(view, viewLifecycleOwner)
         memory = ViewModelProvider(this)[PlanningSession::class.java]
         savedMapState = savedInstanceState?.getBundle("planning_map_state")
         val map = binding.planningMap
@@ -91,6 +123,21 @@ class PlanningFragment : Fragment() {
         binding.btnPlanningMapSatellite.setOnClickListener { map.setSatellite(true) }
         binding.btnPlanningMapTraffic.setOnClickListener { map.setTraffic(!map.traffic) }
         binding.btnPlanningMapFit.setOnClickListener { map.fitRoute() }
+        binding.btnRouteStops.setOnClickListener { openStopEditor() }
+        binding.btnWaypointMode.setOnClickListener {openStopEditor()}
+        binding.btnWaypointSuggestions.setOnClickListener {requestWaypointSuggestions()}
+        binding.btnWaypointIgnore.setOnClickListener {ignoreWaypointSuggestions()}
+        binding.btnPlanningPois.setOnClickListener { showAlongRoutePois() }
+        map.onPoiSelected={ids->showAlongRoutePois(ids)}
+        binding.btnPlanningLocate.setOnClickListener {
+            if(locationController?.requested==true) {
+                locationController?.stop(); map.clearLocation(); binding.btnPlanningLocate.text="开启位置预览"; binding.tvPlanningLocation.text="位置预览已关闭，仍可手动选点"
+                poiController?.updateLocation(null,SystemClock.elapsedRealtime())
+            } else requestMapLocation()
+        }
+        binding.btnPlanningRecenter.setOnClickListener { if(!map.recenter()) { requestMapLocation(); binding.tvPlanningLocation.text="等待新鲜有效位置后，可再次回中" } }
+        binding.btnPlanningFollow.setOnClickListener { requestMapLocation(); if(!map.setFollowing(!map.following)) binding.tvPlanningLocation.text="跟随已请求，等待有效位置" }
+        map.onFollowChanged={ following -> _binding?.btnPlanningFollow?.text=if(following) "关闭跟随" else "开启跟随" }
         binding.btnAccount.setOnClickListener { (activity as? MainActivity)?.showAccount() }
         binding.btnSavedList.setOnClickListener { (activity as? MainActivity)?.showTripList() }
         binding.btnViewTrips.setOnClickListener { (activity as? MainActivity)?.showTripList() }
@@ -126,6 +173,9 @@ class PlanningFragment : Fragment() {
                     // Hidden root tabs remain STARTED: release their old SDK
                     // immediately, while draft loading still waits for resume.
                     if (_binding != null && repository?.session?.let(prefs::isCurrent) != true) {
+                        repository?.clearWaypointSuggestions();waypointOperation?.cancel();waypointDialog?.dismiss();waypointDialog=null
+                        closeAlongRoutePois()
+                        locationController?.stop(); locationController=null; stopEditor?.dismiss(); stopEditor=null
                         binding.planningMap.clear(); mapConfigured = false; mapPlan = null; savedMapState = null
                     }
                     if (viewLifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) ensureSession()
@@ -136,20 +186,51 @@ class PlanningFragment : Fragment() {
     private fun ensureSession() {
         val active = prefs.session()
         if (active == null || repository?.session?.scope != active.scope || repository?.session?.epoch != active.epoch) {
-            operation?.cancel(); dialog?.dismiss(); uiBusy = false
+            repository?.clearWaypointSuggestions();waypointOperation?.cancel();waypointDialog?.dismiss();waypointDialog=null
+            closeAlongRoutePois()
+            operationCompletion.invalidate();operation?.cancel(); dialog?.dismiss(); uiBusy = false
+            locationController?.stop(); locationController=null; stopEditor?.dismiss(); stopEditor=null
             geometryJob?.cancel(); geometryBase=null; geometryLegs=emptyList(); geometryChanges=emptyMap(); geometryRefresher=null; geometryFetching=false
             conditionsExpanded = false
             conditionsReviewed = false
             noticesExpanded = false
             binding.planningMap.clear(); mapConfigured = false; mapPlan = null; savedMapState = null
-            memory.repository = active?.let { captured -> PlanningRepository(ApiClient.createPlanningService(captured), captured) { prefs.isCurrent(captured) } }
+            memory.repository = active?.let { captured ->
+                val app=requireContext().applicationContext as AskWayApp
+                val sessionPrefs=prefs
+                val cache=TripCacheRepository(app,captured.scope)
+                val reader=TripRepository(ApiClient.createService(captured),captured.scope.userId) { cache.cached(it) }
+                val downloader=SavedTripCache(captured.scope.userId,{reader.fetchLatest(it)},
+                    {cache.cacheSaved(it)}) {sessionPrefs.isCurrent(captured)}
+                PlanningRepository(ApiClient.createPlanningService(captured), captured,
+                    ApiClient.createWaypointSuggestionService(captured)) { sessionPrefs.isCurrent(captured) }.also { repository ->
+                    // The acknowledged save's download may finish after this Fragment closes.
+                    // It captures application/session/planning state, never a View.
+                    repository.bindSavedTripCache { saved ->
+                        downloader.downloadForSave(app.localWriteScope,saved) { status ->
+                            withContext(Dispatchers.Main.immediate) { repository.publishSavedTripCache(saved.versionId!!,status) }
+                        }
+                    }
+                }
+            }
             binding.etMessage.setText("")
+        }
+        savedCacheWatch?.cancel();savedCacheWatch=null
+        val watched=repository;val owner=_binding
+        if(watched!=null && owner!=null) savedCacheWatch=viewLifecycleOwner.lifecycleScope.launch {
+            watched.savedCacheUpdates.collect {
+                if(repository===watched && _binding===owner && prefs.isCurrent(watched.session)) render()
+            }
         }
         render()
         if (active != null && repository?.state?.draft == null && operation?.isActive != true) perform { it.loadDraft() }
     }
     override fun onDestroyView() {
-        operation?.cancel(); dialog?.dismiss(); dialog = null
+        savedCacheWatch?.cancel();savedCacheWatch=null
+        repository?.cancelWaypointQuery();waypointOperation?.cancel();waypointOperation=null;waypointDialog?.dismiss();waypointDialog=null
+        closeAlongRoutePois()
+        locationController?.stop(); locationController=null; stopEditor?.dismiss(); stopEditor=null
+        operationCompletion.invalidate();operation?.cancel(); dialog?.dismiss(); dialog = null
         geometryJob?.cancel(); geometryBase=null; geometryLegs=emptyList(); geometryChanges=emptyMap(); geometryRefresher=null; geometryFetching=false
         binding.planningMap.onDestroy(); mapConfigured = false; mapPlan = null; savedMapState = null
         _binding = null; uiBusy = false; conditionsExpanded = false; conditionsReviewed = false; noticesExpanded = false
@@ -157,24 +238,25 @@ class PlanningFragment : Fragment() {
     }
     override fun onResume() {
         super.onResume()
-        if (_binding != null && ::memory.isInitialized) { ensureSession(); binding.planningMap.onResume() }
+        if (_binding != null && ::memory.isInitialized) { ensureSession(); binding.planningMap.onResume(); locationController?.visible(true); stopEditor?.onResume();poiController?.visible(true) }
     }
-    override fun onPause() { _binding?.planningMap?.onPause(); super.onPause() }
+    override fun onPause() { waypointDialog?.dismiss();waypointDialog=null;poiDialog?.dismiss();poiController?.visible(false);locationController?.visible(false); stopEditor?.onPause(); _binding?.planningMap?.onPause(); super.onPause() }
     override fun onSaveInstanceState(outState: Bundle) {
         _binding?.planningMap?.saveMapState()?.let { outState.putBundle("planning_map_state",it) }
         super.onSaveInstanceState(outState)
     }
-    private fun perform(action: suspend (PlanningRepository) -> PlanningOutcome<*>) {
+    private fun perform(afterCompleted:((PlanningRepository,PlanningOutcome<*>?)->Unit)?=null,action: suspend (PlanningRepository) -> PlanningOutcome<*>) {
         val current = repository ?: run { (activity as? MainActivity)?.showAccount(); return }
+        val ownerView=_binding ?: return
         if (!prefs.isCurrent(current.session) || operation?.isActive == true) return
         uiBusy = true; render()
-        operation = viewLifecycleOwner.lifecycleScope.launch {
+        var result: PlanningOutcome<*>? = null
+        val job = viewLifecycleOwner.lifecycleScope.launch(start=kotlinx.coroutines.CoroutineStart.LAZY) {
             val before = current.state
-            var result: PlanningOutcome<*>? = null
             try { result = action(current) }
             catch (cancelled: CancellationException) { throw cancelled }
             finally {
-                if (repository === current && _binding != null && prefs.isCurrent(current.session)) {
+                if (repository === current && _binding === ownerView && prefs.isCurrent(current.session)) {
                     if (before.draft != null && before.draft?.journeyId != current.state.draft?.journeyId) {
                         conditionsExpanded = false; conditionsReviewed = false; noticesExpanded = false
                     }
@@ -184,6 +266,12 @@ class PlanningFragment : Fragment() {
                 }
             }
         }
+        operation=job
+        operationCompletion.arm(job,
+            {_binding===ownerView&&repository===current&&prefs.isCurrent(current.session)&&isResumed&&!uiBusy&&current.state.busy==null&&!current.state.uncertain},
+            {callback->ownerView.root.post {callback()}},
+            {if(operation===job){operation=null;afterCompleted?.invoke(current,result);consumeAlongRouteSelection()}})
+        job.start()
     }
     private fun scrollResultIntoView(current: PlanningRepository, before: PlanningState) {
         val after = current.state
@@ -259,7 +347,9 @@ class PlanningFragment : Fragment() {
         visible(binding.welcomeCard, !loggedIn || stage == 1)
         visible(binding.btnAccount, !loggedIn || state.error?.code == 1002)
         binding.btnAccount.text = if (state.error?.code == 1002) "重新登录后继续" else "登录后开始规划"
-        visible(binding.planningProgress, busy)
+        val firstLoading=busy && state.condition==null && state.plan==null
+        visible(binding.planningProgress,busy && !firstLoading)
+        visible(binding.planningLoadingSkeleton,firstLoading)
         binding.btnNew.isEnabled = enabled && state.draft != null
         binding.btnSend.isEnabled = enabled && state.draft != null
         binding.etMessage.isEnabled = !busy && !state.uncertain
@@ -293,6 +383,7 @@ class PlanningFragment : Fragment() {
             binding.tvConditionSummary.text = buildList {
                 add("${p.tripDate ?: "日期待补充"} · ${p.departTime ?: "时间待补充"} · ${p.partySize?.let { "$it 人" } ?: "人数待补充"}")
                 add("${placeName(p.origin)} → ${placeName(p.destination)}")
+                add("路线模式：${waypointModeLabel(p.waypointMode)} · ${p.routeStops.orEmpty().count {it.role=="WAYPOINT"}} 个已确认途经点")
                 add("预算 ${p.budgetAmount?.let { "$it 元" } ?: "待补充"}${when (p.budgetScope) { "PER_PERSON" -> "/人"; "PER_GROUP" -> "/组"; else -> "" }} · ${p.durationLimit?.let { "$it 分钟" } ?: "时长待补充"}")
                 add("${p.allowedModes.orEmpty().joinToString("、", transform = ::mode).ifBlank { "交通待补充" }} · ${p.walkLimit?.let { "步行上限 $it 米" } ?: "步行上限待补充"}")
                 if (p.mustVisit.isNotEmpty()) add("必去：${p.mustVisit.joinToString("、") { placeName(it) }}")
@@ -317,12 +408,29 @@ class PlanningFragment : Fragment() {
         binding.btnGenerate.isEnabled = enabled && state.condition?.missing?.isEmpty() == true && state.condition?.conflicts?.isEmpty() == true
         binding.btnGenerate.text = if (state.plan != null) "重新生成路线" else "确认条件并生成路线"
         visible(binding.planCard, state.plan != null)
-        if (state.plan == null && (mapConfigured || mapPlan != null)) {
-            binding.planningMap.clear(); mapConfigured = false; mapPlan = null; savedMapState = null
+        visible(binding.planningMapCard,loggedIn)
+        binding.btnRouteStops.isEnabled=enabled && state.condition!=null
+        visible(binding.waypointSuggestionCard,loggedIn && state.condition!=null)
+        repository?.let {current ->
+            binding.tvWaypointStatus.text=waypointSuggestionStatus(current)
+            binding.btnWaypointMode.isEnabled=enabled && state.condition!=null
+            binding.btnWaypointSuggestions.isEnabled=!uiBusy && current.canRequestWaypointSuggestions && !current.waypointSuggestions.busy
+            binding.btnWaypointSuggestions.text=if(current.waypointSuggestions.busy) "正在查看建议…" else "查看建议"
+            binding.btnWaypointIgnore.isEnabled=current.canDismissWaypointSuggestions &&
+                (current.waypointSuggestions.busy || current.waypointSuggestions.result!=null)
+            waypointDialog?.render()
+        }
+        if(loggedIn && !mapConfigured) {
+            mapConfigured=true;configurePlanningMap(prefs.onlineMapConsent,savedMapState);savedMapState=null
+        }
+        if (state.plan == null) {
+            syncAlongRoutePois(emptyList(),null)
+            binding.planningMap.setRoute(emptyList(),emptyList()); mapPlan=null
         }
         state.plan?.let { plan ->
             prepareGeometry(plan)
             val display = if (geometryBase === plan) plan.copy(legs=geometryLegs) else plan
+            syncAlongRoutePois(display.legs,repository?.alongRouteContext)
             binding.tvPlanStatus.text = when (plan.status) {
                 "OK" -> "为你安排的路线"
                 "TIMEOUT_WITH_CANDIDATE" -> "可用的候选路线"
@@ -332,12 +440,14 @@ class PlanningFragment : Fragment() {
             if (geometryFetching) binding.tvPlanStatus.append(" · 正在补查道路路线")
             else if (geometryChanges.isNotEmpty()) binding.tvPlanStatus.append(" · 已查询待比较")
             binding.tvPlanSummary.text = summary(plan)
-            binding.tvEndpoints.text = "出发：${plan.origin?.name ?: "待确定"}\n结束：${plan.destination?.name ?: "待确定"}"
+            binding.tvEndpoints.text = plan.routeStops?.joinToString("\n") {
+                "${when(it.role) { "ORIGIN" -> "出发"; "DESTINATION" -> "结束"; else -> "途经" }}：${it.name} · ${it.visitLabel}\n${it.disclosure}"
+            } ?: "出发：${plan.origin?.name ?: "待确定"}\n结束：${plan.destination?.name ?: "待确定"}"
             if (!mapConfigured) {
                 mapConfigured = true
-                binding.planningMap.configure(prefs.onlineMapConsent,savedMapState); savedMapState = null
+                configurePlanningMap(prefs.onlineMapConsent,savedMapState);savedMapState=null
             }
-            binding.planningMap.setRoute(mapSpots(display,state.attractions),display.legs,refit = mapPlan != null && mapPlan !== plan)
+            binding.planningMap.setRoute(planningMapSpots(display,state.attractions),display.legs,refit = mapPlan != null && mapPlan !== plan)
             mapPlan = plan
             renderMapControls()
             renderActivities(display, enabled && !state.needsRegeneration && state.review == null)
@@ -348,7 +458,7 @@ class PlanningFragment : Fragment() {
                 addAll(plan.validation.violations.map { it.message })
                 if (!plan.validation.passed && plan.validation.violations.isEmpty()) add("路线未通过条件校验，请调整条件后重新生成。")
                 if (plan.status !in listOf("OK", "TIMEOUT_WITH_CANDIDATE")) add("目前没有可保存的候选路线，请调整条件或重试生成。")
-                if (plan.origin?.attractionId.isNullOrBlank() || plan.destination?.attractionId.isNullOrBlank()) add("起点或终点尚未匹配到景点资料，请核对出发和结束地点。")
+                if (!plan.hasSaveableEndpoints) add("起终点或途经点尚未确认可信坐标，请核对地点后重新生成。")
                 if (!plan.validation.passed) addAll(plan.adjustments)
             }.filter { it.isNotBlank() }.distinct()
             binding.tvPlanBlockers.text = blockers.joinToString("\n")
@@ -367,7 +477,7 @@ class PlanningFragment : Fragment() {
         state.preview?.let {
             binding.tvComparison.text = "当前路线\n${summary(it.before)}\n${routeNames(it.before)}\n\n调整后\n${summary(it.after)}\n${routeNames(it.after)}\n\n" +
                 (it.changes + warnings(it.after)).joinToString("\n")
-            binding.btnAdopt.isEnabled = enabled && it.after.validation.passed && it.after.activities.isNotEmpty() && !it.proposalToken.isNullOrBlank()
+            binding.btnAdopt.isEnabled = enabled && it.after.validation.passed && it.after.hasRouteSelection && !it.proposalToken.isNullOrBlank()
         }
         binding.btnDismissComparison.isEnabled = enabled
         visible(binding.reviewCard, state.review != null)
@@ -378,14 +488,22 @@ class PlanningFragment : Fragment() {
         }
         binding.btnDismissReview.isEnabled = enabled
         visible(binding.savedCard, state.saved != null)
-        state.saved?.let { binding.tvSaved.text = "这次旅行已保存（修订 ${it.versionNo}）。\n${it.warnings.joinToString("\n")}" }
+        state.saved?.let {
+            val local=when(state.savedCacheStatus) {
+                SavedTripCacheStatus.READY -> "本机离线资料已就绪，可离线查看和游览。"
+                SavedTripCacheStatus.PARTIAL -> "本机行程已保存，部分讲解资料尚未下载；请联网打开行程补齐。"
+                SavedTripCacheStatus.UNAVAILABLE -> if(state.busy=="正在下载离线行程") "正在准备本机离线资料，请保持联网。"
+                    else "本机离线资料尚未就绪，请联网打开行程下载。"
+            }
+            binding.tvSaved.text = "这次旅行已保存到云端（修订 ${it.versionNo}）。\n$local\n${it.warnings.joinToString("\n")}" }
+        consumeAlongRouteSelection()
     }
     private fun renderMessages(state: PlanningState) {
         binding.messagesContainer.removeAllViews()
         state.draft?.messages.orEmpty().forEach { message ->
-            binding.messagesContainer.addView(text("${if (message.role == "user") "你" else "问途"}\n${message.text}", 15f).apply {
+            binding.messagesContainer.addView(text("${if (message.role == "user") "你" else "问途"}\n${message.text}").apply {
                 setPadding(dp(16), dp(12), dp(16), dp(12))
-                setBackgroundColor(color(if (message.role == "user") R.color.sea_soft else android.R.color.white))
+                setBackgroundColor(color(if (message.role == "user") R.color.sea_soft else R.color.surface))
                 layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8); marginStart = if (message.role == "user") dp(24) else 0; marginEnd = if (message.role == "user") 0 else dp(24) }
             })
         }
@@ -410,7 +528,7 @@ class PlanningFragment : Fragment() {
             "偏好与同行要求" to listOf("mustVisit", "avoidVisit", "petNeed")
         )
         groups.forEach { (title, fields) ->
-            binding.conditionsContainer.addView(text(title, 16f).apply {
+            binding.conditionsContainer.addView(text(title).apply {
                 setTextColor(color(R.color.brand_dark))
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
                 setPadding(0, dp(20), 0, dp(8))
@@ -420,7 +538,7 @@ class PlanningFragment : Fragment() {
                 binding.conditionsContainer.addView(button("${fieldName(field)}\n$value") { editField(field, p) }.apply {
                     isEnabled = enabled
                     gravity = Gravity.START or Gravity.CENTER_VERTICAL
-                    textSize = 14f
+                    AppTypography.apply(this, TextRole.BODY)
                     contentDescription = "修改${fieldName(field)}，当前$value"
                     layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) }
                 })
@@ -431,25 +549,29 @@ class PlanningFragment : Fragment() {
         val captured = repository ?: return
         fun submit(value: Any?) { if (repository === captured && prefs.isCurrent(captured.session)) perform { it.editField(field, value) } }
         when (field) {
-            "tripDate" -> {
-                val initial = Calendar.getInstance()
-                val parser = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply { isLenient = false }
-                p.tripDate?.takeIf { it.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) }?.let { value ->
-                    val position = ParsePosition(0)
-                    parser.parse(value, position)?.takeIf { position.index == value.length }?.let { initial.time = it }
+            "tripDate", "departTime" -> {
+                val date = field == "tripDate"
+                val initial = (if (date) p.tripDate?.let(DateTimeInput::date) else p.departTime?.let(DateTimeInput::time))
+                    ?: SimpleDateFormat(if (date) "yyyy-MM-dd" else "HH:mm", Locale.ROOT).format(java.util.Date())
+                val content = LinearLayout(requireContext()).apply {
+                    orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(8), dp(16), dp(8))
                 }
-                showDialog(DatePickerDialog(requireContext(), { _, year, month, day ->
-                    submit(String.format(Locale.ROOT, "%04d-%02d-%02d", year, month + 1, day))
-                }, initial.get(Calendar.YEAR), initial.get(Calendar.MONTH), initial.get(Calendar.DAY_OF_MONTH)))
-            }
-            "departTime" -> {
-                val initial = Calendar.getInstance()
-                val parts = p.departTime?.takeIf { it.matches(Regex("\\d{2}:\\d{2}")) }?.split(":")
-                val hour = parts?.get(0)?.toIntOrNull()?.takeIf { it in 0..23 } ?: initial.get(Calendar.HOUR_OF_DAY)
-                val minute = parts?.get(1)?.toIntOrNull()?.takeIf { it in 0..59 } ?: initial.get(Calendar.MINUTE)
-                showDialog(TimePickerDialog(requireContext(), { _, selectedHour, selectedMinute ->
-                    submit(String.format(Locale.ROOT, "%02d:%02d", selectedHour, selectedMinute))
-                }, hour, minute, true))
+                content.addView(text(if (date) "按年-月-日输入，例如 2026-11-11。确认后更新出行日期。" else "按小时:分钟输入，例如 08:00。使用24小时制，确认后更新出发时间。"))
+                val input = EditText(requireContext()).apply {
+                    setText(initial); setSelection(text.length); hint = fieldName(field); contentDescription = fieldName(field)
+                    inputType = InputType.TYPE_CLASS_DATETIME or if (date) InputType.TYPE_DATETIME_VARIATION_DATE else InputType.TYPE_DATETIME_VARIATION_TIME
+                    isSaveEnabled = false; AppTypography.apply(this, TextRole.BODY)
+                }
+                content.addView(input, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+                val scroll = ScrollView(requireContext()).apply { addView(content, ViewGroup.LayoutParams(-1, -2)) }
+                val alert = AlertDialog.Builder(requireContext()).setTitle("修改${fieldName(field)}").setView(scroll)
+                    .setPositiveButton("更新", null).setNegativeButton("取消", null).create()
+                showDialog(alert)
+                alert.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                    val value = if (date) DateTimeInput.date(input.text.toString()) else DateTimeInput.time(input.text.toString())
+                    if (value == null) input.error = if (date) "请输入有效日期，例如 2026-11-11" else "请输入有效时间，小时0–23、分钟0–59"
+                    else { alert.dismiss(); submit(value) }
+                }
             }
             "budgetScope" -> showDialog(AlertDialog.Builder(requireContext()).setTitle("预算口径").setItems(arrayOf("每人预算", "全组预算")) { _, i -> submit(if (i == 0) "PER_PERSON" else "PER_GROUP") }.setNegativeButton("取消", null).create())
             "petNeed" -> showDialog(AlertDialog.Builder(requireContext()).setTitle("携带宠物").setItems(arrayOf("不带宠物", "带宠物")) { _, i -> submit(i == 1) }.setNegativeButton("取消", null).create())
@@ -462,7 +584,8 @@ class PlanningFragment : Fragment() {
                     if (values.isEmpty()) toast("至少选择一种交通方式") else { alert.dismiss(); submit(values) }
                 }
             }
-            "mustVisit", "avoidVisit", "origin", "destination" -> choosePlaces(field, p, ::submit)
+            "origin", "destination" -> openStopEditor(if(field=="origin") "ORIGIN" else "DESTINATION")
+            "mustVisit", "avoidVisit" -> choosePlaces(field, p, ::submit)
             else -> {
                 val old: Any? = when (field) { "durationLimit" -> p.durationLimit; "budgetAmount" -> p.budgetAmount; "partySize" -> p.partySize; "walkLimit" -> p.walkLimit; else -> null }
                 val numeric = field in listOf("durationLimit", "budgetAmount", "partySize", "walkLimit")
@@ -477,12 +600,158 @@ class PlanningFragment : Fragment() {
             }
         }
     }
+    private fun requestMapLocation() {
+        val current=repository ?: return
+        if(!prefs.isCurrent(current.session) || !isResumed) return
+        if(!PermissionHelper.hasLocationPermission(requireContext())) {
+            binding.tvPlanningLocation.text="允许定位可预览位置；精确设点需要精确位置权限，拒绝后仍可手动选择"
+            locationPermission.launch(PermissionHelper.LOCATION_PERMISSIONS); return
+        }
+        val controller=locationController ?: ForegroundLocationController(LocationManager(requireContext().applicationContext),
+            SystemClock::elapsedRealtime,{ _binding!=null && repository===current && prefs.isCurrent(current.session) },
+            { fix -> _binding?.planningMap?.updateFix(fix); stopEditor?.onLocation(fix);poiController?.updateLocation(fix,SystemClock.elapsedRealtime()) },
+            { status -> _binding?.tvPlanningLocation?.text=status },{ event ->
+                if(event.kind!=ForegroundLocationController.UnavailableKind.REJECTED) {
+                    _binding?.planningMap?.clearLocation(); stopEditor?.onLocationUnavailable(event.reason)
+                    poiController?.updateLocation(null,SystemClock.elapsedRealtime())
+                }
+            },ViewCallbackScheduler(binding.root)).also { locationController=it }
+        controller.visible(true); controller.request()
+        binding.btnPlanningLocate.text="关闭位置预览"
+    }
+    private fun openStopEditor(role: String="ORIGIN",point:PointCandidate?=null,at:Int=1,stay:Int=0) {
+        val current=repository ?: return
+        val preference=current.state.condition?.preference ?: return
+        if(!prefs.isCurrent(current.session) || current.state.uncertain || current.state.busy!=null || uiBusy) return
+        if(point?.source=="LIBRARY" && current.state.attractions.none {it.attractionId==point.attractionId && it.name.trim()==point.name && it.coordSystem=="GCJ02" && kotlin.math.abs(it.lat-point.coord.lat)<0.000001 && kotlin.math.abs(it.lng-point.coord.lng)<0.000001}){toast("自有目录身份已变化，请重新选择");return}
+        fun endpoint(id: String?,role: String): RouteStopDto {
+            val place=current.state.attractions.firstOrNull { it.attractionId==id && it.coordSystem=="GCJ02" }
+            return RouteStopDto(java.util.UUID.randomUUID().toString(),role,place?.name ?: if(role=="ORIGIN") "待选择起点" else "待选择终点",
+                place?.let { CoordinateDto(it.lat,it.lng) },source=if(place!=null) "LIBRARY" else "USER_TEXT",attractionId=place?.attractionId)
+        }
+        val stops=preference.routeStops ?: listOf(endpoint(preference.origin,"ORIGIN"),endpoint(preference.destination,"DESTINATION"))
+        val editor=RouteStopEditState(current.session.scope.key,preference.prefId,stops,preference.waypointMode) {
+            _binding!=null && repository===current && prefs.isCurrent(current.session) && current.state.condition?.preference?.prefId==preference.prefId
+        }
+        if(point!=null) {if(!editor.insertWaypoint(point,at,stay)){toast(editor.error ?: "无法加入途经点，请核对上限、重复地点与当前状态");return}}
+        else stops.firstOrNull { it.role==role }?.let { editor.select(it.stopId) }
+        stopEditor?.dismiss()
+        stopEditor=RouteStopEditorDialog(requireContext(),editor,current.state.attractions,ApiClient.createService(current.session),
+            viewLifecycleOwner.lifecycleScope,{ locationController?.fresh() },::requestMapLocation,
+            { selection -> current.updateRouteSelection(selection) },{ current.state.conditionUncertain },{ current.retry() },
+            { current.state.condition?.preference?.routeStops },{ if(_binding!=null && repository===current) render() },
+            {if(point!=null && _binding!=null && repository===current && prefs.isCurrent(current.session))perform {it.generate()}})
+        stopEditor?.dialog?.show()
+    }
+    private fun requestWaypointSuggestions() {
+        val current=repository ?: return
+        val owner=_binding ?: return
+        if(!prefs.isCurrent(current.session) || !current.canRequestWaypointSuggestions || waypointOperation?.isActive==true) return
+        val job=viewLifecycleOwner.lifecycleScope.launch(start=kotlinx.coroutines.CoroutineStart.LAZY) {
+            try {current.requestWaypointSuggestions()}
+            finally {if(repository===current && _binding===owner && prefs.isCurrent(current.session)) render()}
+        }
+        waypointOperation=job
+        job.invokeOnCompletion {owner.root.post {if(waypointOperation===job) waypointOperation=null}}
+        job.start();render();showWaypointSuggestions(current)
+    }
+    private fun showWaypointSuggestions(current: PlanningRepository) {
+        waypointDialog?.dismiss()
+        waypointDialog=WaypointSuggestionDialog(requireContext(),current,
+            {repository===current && prefs.isCurrent(current.session) && !uiBusy && current.state.busy==null && !current.state.uncertain},
+            ::requestWaypointSuggestions,
+            {id -> if(repository===current && prefs.isCurrent(current.session)) {
+                waypointDialog?.dismiss();waypointDialog=null;perform {it.previewWaypointSuggestion(id)}
+            }},
+            {id -> if(repository===current && current.removeWaypointSuggestion(id)) render() else toast("请先确认当前操作结果")},
+            ::ignoreWaypointSuggestions)
+        waypointDialog?.show()
+    }
+    private fun ignoreWaypointSuggestions() {
+        val current=repository ?: return
+        if(current.ignoreWaypointSuggestions()) render() else toast("采用结果尚未确认，请先重试原请求")
+    }
+    private fun closeAlongRoutePois(){poiDialog?.dismiss();poiDialog=null;poiController?.close();poiController=null;poiRepository=null;_binding?.planningMap?.setAlongRoutePois(emptyList())}
+    private fun syncAlongRoutePois(legs:List<TripLegDto>,reference:AlongRouteContextDto?) {
+        val current=repository ?: return
+        if(poiRepository!==current){closeAlongRoutePois();poiRepository=current
+            poiController=AlongRoutePoiController(viewLifecycleOwner.lifecycleScope,query={body->
+                val response=ApiClient.createMapService(current.session).alongRoutePois(body)
+                response.data?.takeIf {response.code==0} ?: throw AlongRoutePoiQueryException(if(response.code==429)"RATE_LIMITED" else "UNAVAILABLE")
+            },isCurrent={_binding!=null && repository===current && prefs.isCurrent(current.session)},changed={state->
+                _binding?.planningMap?.setAlongRoutePois(state.visibleItems,state.selectedId);_binding?.tvPlanningPois?.text=state.notice
+                poiDialog?.render(state)
+            })
+        }
+        poiController?.visible(isResumed)
+        poiController?.bind(current.session.scope.key+":"+current.session.epoch,current.state.condition?.preference?.prefId.orEmpty(),reference,legs,false)
+    }
+    private fun cannotAddPoi(item:AlongRoutePoiItem):String? {
+        val current=repository ?: return "请先登录并恢复规划草稿"
+        if(!prefs.isCurrent(current.session) || current.state.busy!=null || current.state.uncertain || uiBusy || stopEditor?.dialog?.isShowing==true)return "请先完成当前编辑或保存操作"
+        val stops=current.state.condition?.preference?.routeStops.orEmpty()
+        if(stops.count {it.role=="WAYPOINT"}>=5)return "最多 5 个途经点，请先删除或替换一个"
+        if(stops.any {stop->stop.coord?.let {kotlin.math.abs(it.lat-item.coord.lat)<0.000001 && kotlin.math.abs(it.lng-item.coord.lng)<0.000001}==true})return "此地点已在路线点中"
+        if(AlongRouteCandidate.from(item,current.state.attractions)==null)return "无法核验自有目录身份，请重新读取目录"
+        return null
+    }
+    private fun showAlongRoutePois(ids:List<String>?=null) {
+        val controller=poiController ?: return
+        if(repository?.session?.let(prefs::isCurrent)!=true || !isResumed)return
+        if(ids?.size==1)controller.select(ids.first())
+        poiDialog=poiDialog ?: AlongRoutePoiDialog(requireContext(),controller,::navigatePoi,{item->
+            val current=repository ?: return@AlongRoutePoiDialog
+            AlongRouteCandidate.from(item,current.state.attractions)?.let(::requestPoiInsertion)
+        },::cannotAddPoi)
+        poiDialog?.show(ids)
+    }
+    private fun navigatePoi(item:AlongRoutePoiItem) {
+        val modes=TravelModes.details
+        showDialog(AlertDialog.Builder(requireContext()).setTitle("选择导航方式").setItems(modes.map {it.label}.toTypedArray()){_,index->
+            if(repository?.session?.let(prefs::isCurrent)!=true)return@setItems
+            val links=try{NavigationLinks.forPoint(RoutePointDto(item.name,item.coord),modes[index].value)}catch(_:Exception){toast("导航坐标不可用");return@setItems}
+            try{startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(links.app)).setPackage("com.autonavi.minimap"))}
+            catch(_:ActivityNotFoundException){try{startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(links.web)))}catch(_:Exception){toast("没有可打开地图的应用")}}
+            catch(_:SecurityException){toast("系统未允许打开地图")}
+        }.setNegativeButton("取消",null).create())
+    }
+    private fun requestPoiInsertion(point:PointCandidate) {
+        val current=repository ?: return;val pref=current.state.condition?.preference ?: return
+        if(!prefs.isCurrent(current.session) || uiBusy || current.state.busy!=null || current.state.uncertain)return
+        val stops=pref.routeStops.orEmpty();val labels=if(stops.size>=2)stops.dropLast(1).map {"在 ${it.name} 之后"}else listOf("起点与终点之间，随后补齐起终点")
+        showDialog(AlertDialog.Builder(requireContext()).setTitle("${point.name} · 选择插入位置").setItems(labels.toTypedArray()){_,index->
+            val box=LinearLayout(requireContext()).apply {orientation=LinearLayout.VERTICAL}
+            val name=EditText(requireContext()).apply {hint="路线点名称（1–64字，长名称请填短名称）";setText(point.name.takeIf {it.length<=64}.orEmpty());filters=arrayOf(android.text.InputFilter.LengthFilter(64));isSaveEnabled=false;minHeight=dp(48)}
+            val input=EditText(requireContext()).apply {hint="停留分钟（0–1440，0 表示仅经过）";inputType=InputType.TYPE_CLASS_NUMBER;setText("0");isSaveEnabled=false;minHeight=dp(48)}
+            box.addView(name);box.addView(input)
+            val confirm=AlertDialog.Builder(requireContext()).setTitle("确认加入途经草稿").setMessage("应用整组路线点后会确认条件并重新生成；已保存版本继续保留。").setView(box).setPositiveButton("确认加入草稿",null).setNegativeButton("取消",null).create()
+            showDialog(confirm);confirm.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val stay=input.text.toString().toIntOrNull()
+                val selected=AlongRouteCandidate.named(point,name.text.toString())
+                if(selected==null){name.error="请输入1–64字路线点名称";return@setOnClickListener}
+                if(stay==null || stay !in 0..1440){input.error="请输入 0–1440 分钟";return@setOnClickListener}
+                if(repository!==current || !prefs.isCurrent(current.session) || current.state.condition?.preference?.prefId!=pref.prefId){confirm.dismiss();toast("规划草稿已变化，请重新选择目标");return@setOnClickListener}
+                confirm.dismiss();openStopEditor(point=selected,at=index+1,stay=stay)
+            }
+        }.setNegativeButton("取消",null).create())
+    }
+    private fun consumeAlongRouteSelection() {
+        if(!isResumed || uiBusy || operation?.isActive==true)return
+        val current=repository ?: return;val pref=current.state.condition?.preference ?: return
+        if(current.state.busy!=null || current.state.uncertain || AlongRouteSelectionMemory.inbox.peek()==null)return
+        val intent=AlongRouteSelectionMemory.inbox.consume(current.session.scope.key,current.session.epoch,pref.prefId,System.currentTimeMillis())
+        if(intent==null){toast("账号或目标草稿已变化，沿途选点未应用");return}
+        if(!intent.newDraft)requestPoiInsertion(intent.point)
+        else perform(afterCompleted={repo,result ->
+            val created=(result as? PlanningOutcome.Data<*>)?.data as? PlanningDraftDto
+            if(created!=null&&repo.state.condition?.preference?.prefId==created.condition.preference.prefId&&
+                repo.state.draft?.journeyId==created.journeyId&&System.currentTimeMillis()-intent.createdAt in 0..120_000)requestPoiInsertion(intent.point)
+        }) {it.newPlanning()}
+    }
     private fun choosePlaces(field: String, p: PreferenceDto, submit: (Any?) -> Unit) {
         val places = repository?.state?.attractions.orEmpty()
         if (places.isEmpty()) { toast("景点资料尚未读到，请先重试读取"); return }
-        if (field == "origin" || field == "destination") {
-            showDialog(AlertDialog.Builder(requireContext()).setTitle("选择${fieldName(field)}").setItems(places.map { it.name }.toTypedArray()) { _, i -> submit(places[i].attractionId) }.setNegativeButton("取消", null).create())
-        } else {
+        run {
             val original = if (field == "mustVisit") p.mustVisit else p.avoidVisit
             val selected = places.map { it.attractionId in original }.toBooleanArray()
             showDialog(AlertDialog.Builder(requireContext()).setTitle("选择${fieldName(field)}，可留空")
@@ -492,8 +761,8 @@ class PlanningFragment : Fragment() {
     }
     private fun renderActivities(plan: ItineraryDto, enabled: Boolean) {
         binding.activitiesContainer.removeAllViews()
-        plan.activities.sortedBy { it.seq }.forEach { item ->
-            val leg = plan.legs.firstOrNull { it.to.attractionId == item.attractionId }
+        fun renderActivity(item: PlannedActivityDto) {
+            val leg = plan.legs.firstOrNull { it.to.attractionId == item.attractionId && (item.stageIndex == null || it.stageIndex == item.stageIndex) }
             val row = ItemPlanningStopBinding.inflate(layoutInflater, binding.activitiesContainer, false)
             val name = item.attractionName.ifBlank { placeName(item.attractionId) }
             row.tvSequence.text = item.seq.toString()
@@ -523,8 +792,20 @@ class PlanningFragment : Fragment() {
             }
             binding.activitiesContainer.addView(row.root)
         }
-        plan.legs.lastOrNull()?.takeIf { it.to.attractionId == plan.destination?.attractionId }?.let { leg ->
-            binding.activitiesContainer.addView(text("前往终点 · ${leg.to.name}\n${mode(leg.mode)}约 ${(leg.seconds + 59) / 60} 分钟 · ${if (leg.source == "amap") "在线交通参考" else "自有估算"}\n${RouteDetails.geometryStatus(leg)} · 点击查看末段", 14f).apply { setPadding(0, dp(12), 0, 0); setOnClickListener { showRouteLeg(leg,enabled) } })
+        if (plan.routeStops != null) plan.routeStops.forEachIndexed { index, stop ->
+            val event=plan.stayEvents.orEmpty().firstOrNull { it.stopId == stop.stopId }
+            val label="${index+1}. ${stop.name} · ${stop.visitLabel}\n${stop.disclosure}" +
+                (event?.let { "\n${TimeFormat.isoToLocalHm(it.plannedArrive,plan.timeZone) ?: "到达待定"} → ${TimeFormat.isoToLocalHm(it.plannedLeave,plan.timeZone) ?: "离开待定"} · 额外停留 ${it.stayMinutes} 分钟" } ?: "")
+            binding.activitiesContainer.addView(text(label).apply { setPadding(0,dp(12),0,0) })
+            plan.activities.filter { (it.stageIndex ?: 0) == index }.sortedBy { it.seq }.forEach(::renderActivity)
+            plan.legs.filter { it.stageIndex == index }.forEach { leg ->
+                binding.activitiesContainer.addView(text("${leg.from.name} → ${leg.to.name}\n${mode(leg.mode)} · ${RouteDetails.geometryStatus(leg)} · 点击查看此段").apply {
+                    setPadding(0,dp(8),0,0); setOnClickListener { showRouteLeg(leg,enabled) }
+                })
+            }
+        } else plan.activities.sortedBy { it.seq }.forEach(::renderActivity)
+        plan.legs.lastOrNull()?.takeIf { plan.routeStops == null && it.to.attractionId == plan.destination?.attractionId }?.let { leg ->
+            binding.activitiesContainer.addView(text("前往终点 · ${leg.to.name}\n${mode(leg.mode)}约 ${(leg.seconds + 59) / 60} 分钟 · ${if (leg.source == "amap") "在线交通参考" else "自有估算"}\n${RouteDetails.geometryStatus(leg)} · 点击查看末段").apply { setPadding(0, dp(12), 0, 0); setOnClickListener { showRouteLeg(leg,enabled) } })
         }
     }
     private fun replace(from: String, plan: ItineraryDto) {
@@ -535,26 +816,6 @@ class PlanningFragment : Fragment() {
             if (repository === current) perform { it.preview(RecomputeOverrides(replace = ReplaceAttractionDto(from, candidates[i].attractionId))) }
         }.setNegativeButton("取消", null).create())
     }
-    private fun mapSpots(plan: ItineraryDto, attractions: List<AttractionDto>): List<Spot> = buildList {
-        fun point(name: String, id: String, seq: Int, coord: CoordinateDto) = Spot("planning-$seq-$id", seq, id, name, coord.lat, coord.lng,
-            0.0, 0, null, null, 0, 0, "WALK", "", "", "", true, "")
-        fun valid(coord: CoordinateDto?) = coord?.takeIf { MapRouteGeometry.valid(MapPoint(it.lat,it.lng)) }
-        plan.origin?.let {
-            val coord = valid(plan.legs.minByOrNull { leg -> leg.seq }?.from?.coord) ?: it.coord
-            add(point("出发：${it.name}",it.attractionId.orEmpty(),0,coord))
-        }
-        plan.activities.sortedBy { it.seq }.forEach { activity ->
-            val attraction = attractions.firstOrNull { it.attractionId == activity.attractionId }
-            val coord = valid(plan.legs.firstOrNull { it.to.attractionId == activity.attractionId }?.to?.coord)
-                ?: valid(plan.legs.firstOrNull { it.from.attractionId == activity.attractionId }?.from?.coord)
-                ?: attraction?.let { CoordinateDto(it.lat,it.lng) } ?: CoordinateDto()
-            add(point(activity.attractionName.ifBlank { attraction?.name ?: activity.attractionId },activity.attractionId,activity.seq,coord))
-        }
-        plan.destination?.let {
-            val coord = valid(plan.legs.maxByOrNull { leg -> leg.seq }?.to?.coord) ?: it.coord
-            add(point("结束：${it.name}",it.attractionId.orEmpty(),(plan.activities.maxOfOrNull { a -> a.seq } ?: 0)+1,coord))
-        }
-    }
     private fun renderMapControls() {
         val map = binding.planningMap
         binding.btnPlanningMapNormal.text = if (!map.satellite) "普通地图 · 已选" else "切换普通地图"
@@ -562,17 +823,22 @@ class PlanningFragment : Fragment() {
         binding.btnPlanningMapTraffic.text = if (map.traffic) "实时交通已开启 · 点击关闭" else "实时交通已关闭 · 点击开启"
         listOf(binding.btnPlanningMapNormal,binding.btnPlanningMapSatellite,binding.btnPlanningMapTraffic,binding.btnPlanningMapFit).forEach { it.isEnabled = map.onlineEnabled }
     }
+    private fun configurePlanningMap(consent:Boolean,saved:Bundle?=null,retry:Boolean=false) {
+        val current=repository ?: return;val map=_binding?.planningMap ?: return
+        map.configure(consent,saved,"${current.session.scope.key}:${current.session.epoch}",
+            {_binding?.planningMap===map&&repository===current&&prefs.isCurrent(current.session)},retry)
+    }
     private fun enableMap() {
         val captured = repository ?: return
-        if (!prefs.isCurrent(captured.session) || captured.state.plan == null) return
+        if (!prefs.isCurrent(captured.session)) return
         fun enable() {
-            if (_binding != null && repository === captured && prefs.isCurrent(captured.session) && captured.state.plan != null) {
-                prefs.onlineMapConsent = true; binding.planningMap.configure(true); renderMapControls()
+            if (_binding != null && repository === captured && prefs.isCurrent(captured.session)) {
+                prefs.onlineMapConsent=true;configurePlanningMap(true,retry=true);renderMapControls()
             }
         }
         if (prefs.onlineMapConsent) enable()
         else showDialog(AlertDialog.Builder(requireContext()).setTitle("启用高德在线地图")
-            .setMessage("启用后，高德地图 SDK 会联网加载底图并按其隐私政策处理设备与网络信息。拒绝后仍可使用本地景点示意、手动到达和讲解。")
+            .setMessage("启用后，高德地图 SDK 会联网加载底图并按其隐私政策处理设备与网络信息。此同意与系统定位权限独立；仍可使用库内、搜索和手工坐标选点。")
             .setPositiveButton("同意并启用") { _,_ -> enable() }
             .setNeutralButton("查看隐私政策") { _,_ ->
                 try { startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://lbs.amap.com/pages/privacy/"))) }
@@ -592,7 +858,7 @@ class PlanningFragment : Fragment() {
         plan.legs.forEach { leg -> addAll(leg.warnings.map { "${leg.from.name} → ${leg.to.name}：$it" }) }
         addAll(plan.explanations.filter { !it.included }.map { "${it.name}：${it.reason}" })
     }.filter { it.isNotBlank() }.distinct()
-    private fun routeNames(plan: ItineraryDto) = plan.activities.sortedBy { it.seq }.joinToString(" → ") { it.attractionName.ifBlank { placeName(it.attractionId) } }
+    private fun routeNames(plan: ItineraryDto) = plan.routeStops?.joinToString(" → ") { "${it.name}（${it.visitLabel}）" } ?: plan.activities.sortedBy { it.seq }.joinToString(" → ") { it.attractionName.ifBlank { placeName(it.attractionId) } }
     private fun placeName(id: String?) = id?.let { value -> repository?.state?.attractions?.firstOrNull { it.attractionId == value }?.name ?: value } ?: "待补充"
     private fun fieldName(field: String) = mapOf("tripDate" to "出行日期", "departTime" to "出发时间", "durationLimit" to "可用时长", "origin" to "出发地点", "destination" to "结束地点", "budgetAmount" to "预算金额", "budgetScope" to "预算口径", "partySize" to "同行人数", "walkLimit" to "步行上限", "mustVisit" to "必去景点", "avoidVisit" to "不去景点", "allowedModes" to "交通方式", "petNeed" to "宠物同行")[field] ?: field
     private fun mode(value: String) = TravelModes.label(value)
@@ -603,6 +869,8 @@ class PlanningFragment : Fragment() {
         geometryFetching=false
         val generation=captured.repairGeneration
         val expectedReceipt=plan.planReceipt ?: return
+        var pendingContext=captured.alongRouteContext
+        val publishContext=captured.geometryContextPublisher(plan,generation)
         val refresher=captured.routeGeometryRefresher({ body ->
             val response=ApiClient.createMapService(captured.session).route(body)
             response.data?.takeIf { response.code == 0 } ?: throw RouteGeometryQueryException("NO_RESULT")
@@ -611,8 +879,12 @@ class PlanningFragment : Fragment() {
         geometryFetching=true
         geometryJob=viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val result=refresher.refresh(plan.legs,captured.state.condition?.preference?.tripDate,captured.state.condition?.preference?.departTime)
+                val result=refresher.refresh(plan.legs,captured.state.condition?.preference?.tripDate,captured.state.condition?.preference?.departTime,
+                    alongRouteContextId=pendingContext?.contextId,onGeometryContext={reference->
+                        if(_binding!=null && repository===captured && prefs.isCurrent(captured.session) && captured.state.plan===plan && geometryBase===plan && captured.repairGeneration==generation && pendingContext?.acceptsNewer(reference)==true)pendingContext=reference
+                    })
                 if (_binding == null || repository !== captured || !prefs.isCurrent(captured.session) || captured.state.plan !== plan || geometryBase !== plan || captured.repairGeneration != generation) return@launch
+                publishContext(pendingContext)
                 geometryLegs=result.legs; geometryChanges=result.changed; render()
                 // Initial generation may still be synchronizing its baseline. Never race that request.
                 operation?.join()
@@ -643,10 +915,10 @@ class PlanningFragment : Fragment() {
             onStep={ index -> _binding?.planningMap?.highlightStep(leg.seq,index) }))
     }
     private fun decimal(value: Double) = String.format(Locale.CHINA, "%.1f", value)
-    private fun text(value: String, size: Float) = TextView(requireContext()).apply { text = value; textSize = size; setTextColor(color(R.color.ink_primary)); setLineSpacing(dp(3).toFloat(), 1f) }
-    private fun button(value: String, action: () -> Unit) = MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply { text = value; minHeight = dp(48); minimumWidth = dp(64); setOnClickListener { action() } }
+    private fun text(value: String, role: TextRole = TextRole.BODY) = TextView(requireContext()).apply { text = value; AppTypography.apply(this, role); setTextColor(color(R.color.ink_primary)); setLineSpacing(dp(3).toFloat(), 1f) }
+    private fun button(value: String, action: () -> Unit) = MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply { text = value; AppTypography.apply(this,TextRole.BODY); setTextColor(context.getColorStateList(R.color.text_action)); minHeight = dp(48); minimumWidth = dp(64); setOnClickListener { action() } }
     private fun color(id: Int) = requireContext().getColor(id)
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
-    private fun showDialog(value: Dialog) { dialog?.dismiss(); dialog = value; value.show() }
-    private fun toast(value: String) { context?.let { Toast.makeText(it, value, Toast.LENGTH_SHORT).show() } }
+    private fun showDialog(value: Dialog) { dialog?.dismiss(); dialog = value; AppTypography.show(value) }
+    private fun toast(value: String) { view?.let { AppTypography.message(it,value) } }
 }

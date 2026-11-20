@@ -19,7 +19,8 @@ class RouteGeometryRefresher(private val query: suspend (MapRouteRequestDto) -> 
     private val semaphore = Semaphore(3)
     private fun quality(leg: TripLegDto) = MapRouteGeometry.build(listOf(leg),emptyList()).qualities.firstOrNull()?.quality ?: "NONE"
     fun hasPending(legs: List<TripLegDto>): Boolean = legs.any { !it.noMovement && quality(it) != "FULL" && !synchronized(attempted) { it.seq in attempted } }
-    suspend fun refresh(legs: List<TripLegDto>, tripDate: String? = null, departTime: String? = null): RouteGeometryRefresh = coroutineScope {
+    suspend fun refresh(legs: List<TripLegDto>, tripDate: String? = null, departTime: String? = null,
+        alongRouteContextId:String?=null,onGeometryContext:(AlongRouteContextDto)->Unit = {}): RouteGeometryRefresh = coroutineScope {
         val quotes=ConcurrentHashMap<Int,RouteSelectionDto>()
         val rows = legs.map { leg -> async {
             if (leg.noMovement || quality(leg) == "FULL") return@async leg to null
@@ -29,7 +30,8 @@ class RouteGeometryRefresher(private val query: suspend (MapRouteRequestDto) -> 
                     // Reuse the minSdk 24 formatter; java.time would require a new desugaring dependency.
                     val departure=TimeFormat.isoToLocalDateTime(leg.plannedDepart)?.takeIf { Regex("^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}$").matches(it) }
                     val response=withTimeout(budgetMillis) { query(MapRouteRequestDto(leg.from.coord,leg.to.coord,leg.mode,
-                        tripDate=departure?.substringBefore(' ') ?: tripDate,departTime=departure?.substringAfter(' ') ?: departTime)) }
+                        tripDate=departure?.substringBefore(' ') ?: tripDate,departTime=departure?.substringAfter(' ') ?: departTime,
+                        alongRouteContextId=alongRouteContextId)) }
                     val matching = response.takeIf { it.routeId == leg.routeId && it.mode == leg.mode }
                         ?: response.alternatives.orEmpty().firstOrNull { it.routeId == leg.routeId && it.mode == leg.mode }?.asResult()
                     val candidate=matching ?: response
@@ -54,6 +56,7 @@ class RouteGeometryRefresher(private val query: suspend (MapRouteRequestDto) -> 
                             gaps=matching.gaps,degradationReason=matching.degradationReason,polyline=matching.polyline,
                             steps=matching.steps,transitLines=matching.transitLines,queriedAt=matching.queriedAt,queryDepart=matching.queryDepart)
                         val checked=MapRouteGeometry.build(listOf(replacement),emptyList()).qualities.single()
+                        response.alongRouteContext?.let(onGeometryContext)
                         replacement.copy(geometryQuality=checked.quality,degradationReason=checked.reason) to null
                     } else {
                         leg.copy(warnings=(leg.warnings.orEmpty()+"路线已查询，将通过比较采用同步时间与费用；当前路线待查询").distinct()) to candidate.copy(alternatives=response.alternatives)

@@ -20,7 +20,8 @@ import { parseTransit } from './transit.js';
 import { parseAmapLocation, toAmapLocation } from './geo.js';
 import { parseRoadRoute, withRouteChoices } from './route-parser.js';
 import { LruCache } from './cache.js';
-import type { GeocodeResult, MapProvider, MapRequestOptions, Poi, RouteEstimate } from './provider.js';
+import type { GeocodeResult, MapProvider, MapRequestOptions, Poi, PoiSearchReasonCode, PoiSearchResult, RouteEstimate } from './provider.js';
+import type { AlongRouteCandidate, AroundPoiResult, PoiReason } from './along-route-types.js';
 
 /** 进程内缓存容量上限（条）。 */
 const CACHE_MAX = 1000;
@@ -49,7 +50,7 @@ interface AmapBaseResponse {
 }
 
 class ProviderFailure extends Error {
-  constructor(readonly reasonCode:RouteDegradationReason){super('路线服务调用失败');}
+  constructor(readonly reasonCode:RouteDegradationReason, readonly poiReasonCode?: PoiSearchReasonCode){super('路线服务调用失败');}
 }
 function failureCode(error:unknown):RouteDegradationReason {
   if(error instanceof ProviderFailure)return error.reasonCode;
@@ -64,6 +65,7 @@ const REASON_TEXT:Record<RouteDegradationReason,string>={
 };
 const MODE_ENDPOINTS:Partial<Record<TravelMode,string>>={WALK:'/v3/direction/walking',BIKE:'/v4/direction/bicycling',
   BUS:'/v5/direction/transit/integrated',DRIVE:'/v5/direction/driving',TAXI:'/v5/direction/driving'};
+const poiText = (value: unknown): string => typeof value === 'string' ? value : typeof value === 'number' && Number.isFinite(value) ? String(value) : '';
 
 /**
  * AmapMapProvider —— 真实高德在线实现，带本地降级兜底。
@@ -133,12 +135,12 @@ export class AmapMapProvider implements MapProvider {
     const url = `${this.baseUrl}${path}?${search}`;
     const res = await fetch(url, { signal });
     if (!res.ok) {
-      throw new ProviderFailure(res.status===401 || res.status===403 ? 'INVALID_KEY' : 'NETWORK_ERROR');
+      throw new ProviderFailure(res.status===401 || res.status===403 ? 'INVALID_KEY' : 'NETWORK_ERROR', res.status===429 ? 'RATE_LIMITED' : undefined);
     }
     const json = (await res.json()) as T;
     if (path.startsWith('/v4/') ? Number(json.errcode) !== 0 : json.status !== '1') {
       const code=String(json.infocode ?? json.errcode ?? '');
-      throw new ProviderFailure(['10001','10002','10004','10005','10006','10007','10008','10009','10012','10013','10016','10017'].includes(code) ? 'INVALID_KEY' : 'NO_RESULT');
+      throw new ProviderFailure(['10001','10002','10004','10005','10006','10007','10008','10009','10012','10013','10016','10017'].includes(code) ? 'INVALID_KEY' : 'NO_RESULT', ['10003','10004'].includes(code) ? 'RATE_LIMITED' : undefined);
     }
     return json;
   }
@@ -280,13 +282,47 @@ export class AmapMapProvider implements MapProvider {
    * @returns POI 列表
    */
   public async poiSearch(keyword: string, region?: string, options?: MapRequestOptions): Promise<Poi[]> {
+    return (await this.poiSearchWithStatus(keyword, region, options)).items;
+  }
+
+  /** Fixed v5 request; no provider logging, paging, retry, details fetch or raw cache. */
+  public async poiAround(coord: Coord, options?: MapRequestOptions): Promise<AroundPoiResult> {
+    if (!this.apiKey) return {items:[],status:'DEGRADED',reasonCode:'UNCONFIGURED',pageLimited:false};
+    try {
+      const json=await this.getJson<AmapBaseResponse & {pois?:unknown;count?:unknown}>('/v5/place/around',{
+        location:toAmapLocation(coord),radius:'300',types:'110000|110100|060000|061000|050000',sortrule:'distance',page_size:'10',show_fields:'business',
+      },options);
+      if(!Array.isArray(json.pois))throw new ProviderFailure('PARSE_FAILED');
+      const text=(v:unknown)=>typeof v==='string'?v.trim():'';
+      const items:AlongRouteCandidate[]=json.pois.slice(0,10).flatMap(value=>{
+        if(!value||typeof value!=='object')return [];
+        const p=value as Record<string,unknown>,name=text(p.name),location=parseAmapLocation(p.location);
+        if(!name||!location)return [];
+        const business=p.business&&typeof p.business==='object'&&!Array.isArray(p.business)?p.business as Record<string,unknown>:{};
+        const rawRating=business.rating??(p.biz_ext as Record<string,unknown>|undefined)?.rating;
+        const rating=typeof rawRating==='number'?rawRating:typeof rawRating==='string'&&/^\d+(?:\.\d+)?$/.test(rawRating.trim())?Number(rawRating):undefined;
+        const summary=text(business.tag)||text(business.rectag)||text(business.keytag)||text(p.tag);
+        return [{id:text(p.id),name:name.slice(0,128),typecode:text(p.typecode).slice(0,128),coord:location,source:'amap' as const,
+          ...(rating!==undefined&&Number.isFinite(rating)&&rating>0&&rating<=5?{rating}:{}),...(summary?{summary:summary.slice(0,256)}:{})}];
+      });
+      return {items,status:'ONLINE',pageLimited:json.pois.length>=10||Number(json.count)>10};
+    } catch(error) {
+      const cancelled=options?.signal?.aborted&&options.signal.reason?.name!=='TimeoutError';
+      const code=error instanceof ProviderFailure?error.poiReasonCode??error.reasonCode:failureCode(error);
+      const reasonCode:PoiReason=cancelled?'CANCELLED':code==='NO_RESULT'?'PARSE_FAILED':code as PoiReason;
+      return {items:[],status:'DEGRADED',reasonCode,pageLimited:false};
+    }
+  }
+
+  public async poiSearchWithStatus(keyword: string, region?: string, options?: MapRequestOptions): Promise<PoiSearchResult> {
     options?.signal?.throwIfAborted();
     if (this.apiKey === '') {
-      return this.fallback.poiSearch(keyword);
+      const items = await this.fallback.poiSearch(keyword, region, options);
+      return { total: items.length, items, searchStatus: 'DEGRADED', reasonCode: 'UNCONFIGURED' };
     }
     const cacheKey = `${region ?? ''}|${keyword}`;
     const cached = this.cacheEnabled ? this.poiCache.get(cacheKey) : undefined;
-    if (cached) return cached;
+    if (cached) return { total: cached.length, items: cached, searchStatus: 'ONLINE' };
     try {
       const params: Record<string, string> = { keywords: keyword, offset: '20', page: '1' };
       // v3 text search uses city + citylimit; region belongs to other API versions.
@@ -303,28 +339,32 @@ export class AmapMapProvider implements MapProvider {
         }>;
       }>('/v3/place/text', params, options);
 
-      const pois: Poi[] = (json.pois ?? []).flatMap((p) => {
+      if (!Array.isArray(json.pois)) throw new ProviderFailure('PARSE_FAILED');
+      const pois: Poi[] = json.pois.flatMap((p) => {
+        if (!p || typeof p.name !== 'string' || !p.name.trim()) return [];
         const coord = parseAmapLocation(p.location);
         if(!coord)return [];
         return [{
-          id: p.id ?? '',
-          name: p.name ?? '',
-          type: p.type ?? '',
+          id: poiText(p.id),
+          name: p.name,
+          type: poiText(p.type),
           coord,
-          address: p.address ?? '',
-          tel: p.tel ?? '',
-          rating: p.biz_ext?.rating ?? '',
-          openTime: p.biz_ext?.open_time ?? '',
+          address: poiText(p.address),
+          tel: poiText(p.tel),
+          rating: poiText(p.biz_ext?.rating),
+          openTime: poiText(p.biz_ext?.open_time),
           source: 'amap' as const,
         }];
       });
       if (this.cacheEnabled) this.poiCache.set(cacheKey, pois);
-      return pois;
+      return { total: pois.length, items: pois, searchStatus: 'ONLINE' };
     } catch (err) {
       options?.signal?.throwIfAborted();
       if (options?.deadlineMs && Date.now() >= options.deadlineMs) throw err;
-      logger.warn({event:'poi-search-degraded',reasonCode:failureCode(err)});
-      return this.fallback.poiSearch(keyword, region);
+      const reasonCode = err instanceof ProviderFailure ? err.poiReasonCode ?? err.reasonCode as PoiSearchReasonCode : failureCode(err) as PoiSearchReasonCode;
+      logger.warn({event:'poi-search-degraded',reasonCode});
+      const items = await this.fallback.poiSearch(keyword, region, options);
+      return { total: items.length, items, searchStatus: 'DEGRADED', reasonCode };
     }
   }
 }

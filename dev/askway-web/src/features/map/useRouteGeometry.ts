@@ -1,16 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { RouteSelection, TripLeg } from '../../api/types';
+import type { AlongRouteContext, RouteSelection, TripLeg } from '../../api/types';
 import { queryRouteGeometry } from '../../api/endpoints';
 import { mergeRouteGeometry, repairRouteGeometry, routeQueryCalendar } from './route-repair';
 import type { RouteRepairResult } from './route-repair';
+import { newerAlongContext } from './along-route-state';
 
-interface GeometrySession {key:string;sequences:Set<number>;results:Record<number,RouteRepairResult>}
+interface GeometrySession {key:string;sequences:Set<number>;results:Record<number,RouteRepairResult>;context?:AlongRouteContext;contextMissing?:boolean}
 // A single active plan cache survives page remounts; account/receipt changes discard it. Memory only.
 let cachedSession: GeometrySession = {key:'',sequences:new Set(),results:{}};
 
 /** Response geometry lives only in React memory. The active plan and its receipt remain the execution basis. */
-export function useRouteGeometry(legs: TripLeg[] | undefined, sessionKey: string, options: {enabled: boolean}) {
-  const [state,setState] = useState<{key:string;results:Record<number,RouteRepairResult>}>({key:'',results:{}});
+export function useRouteGeometry(legs: TripLeg[] | undefined, sessionKey: string, options: {enabled: boolean;alongRouteContext?:AlongRouteContext}) {
+  const [state,setState] = useState<{key:string;results:Record<number,RouteRepairResult>;context?:AlongRouteContext;contextMissing?:boolean}>({key:'',results:{}});
   const [running,setRunning] = useState(false);
   if (cachedSession.key !== sessionKey) cachedSession = {key:sessionKey,sequences:new Set(),results:{}};
   const session = cachedSession;
@@ -24,7 +25,10 @@ export function useRouteGeometry(legs: TripLeg[] | undefined, sessionKey: string
       if (controller.signal.aborted) return;
       await repairRouteGeometry(legs.filter(leg=>!session.sequences.has(leg.seq)), (leg,signal) => {
         session.sequences.add(leg.seq);
-        return queryRouteGeometry({from:leg.from.coord,to:leg.to.coord,mode:leg.mode,strategy:'normal',alternatives:3,...routeQueryCalendar(leg)}, {signal});
+        return queryRouteGeometry({...(options.alongRouteContext ? {alongRouteContextId:options.alongRouteContext.contextId}:{}),from:leg.from.coord,to:leg.to.coord,mode:leg.mode,strategy:'normal',alternatives:3,...routeQueryCalendar(leg)}, {signal}).then(response => {
+          if (mergeRouteGeometry(leg,response).kind === 'repaired') { session.context=newerAlongContext(session.context,response.alongRouteContext); if(!response.alongRouteContext)session.contextMissing=true; }
+          return response;
+        });
       },
         (seq,result) => {
           session.results = {...session.results,[seq]:result};
@@ -33,7 +37,7 @@ export function useRouteGeometry(legs: TripLeg[] | undefined, sessionKey: string
       if (!controller.signal.aborted) setRunning(false);
     });
     return () => controller.abort();
-  }, [legs,sessionKey,options.enabled]);
+  }, [legs,sessionKey,options.enabled,options.alongRouteContext?.contextId]);
   const results = state.key === sessionKey ? state.results : session.results;
   const currentResults = useMemo(()=>legs?.map(leg=>{
     const result=results[leg.seq];
@@ -45,5 +49,5 @@ export function useRouteGeometry(legs: TripLeg[] | undefined, sessionKey: string
   const routeSelections = useMemo(()=>(currentResults ?? []).flatMap(result=>result?.autoEligible === false ? [] : quoteRef(result)),[currentResults]);
   const manualRouteSelections = useMemo(()=>(currentResults ?? []).flatMap(result=>result?.kind === 'changed' ? quoteRef(result) : []),[currentResults]);
   const protectedLegSeqs = (currentResults ?? []).filter(result=>result?.kind === 'changed' && result.autoEligible === false).map(result=>result!.leg.seq);
-  return {legs:displayLegs,changedLegSeqs,routeSelections,manualRouteSelections,protectedLegSeqs,running};
+  return {alongRouteContext:session.contextMissing ? undefined : newerAlongContext(options.alongRouteContext,session.context),legs:displayLegs,changedLegSeqs,routeSelections,manualRouteSelections,protectedLegSeqs,running};
 }

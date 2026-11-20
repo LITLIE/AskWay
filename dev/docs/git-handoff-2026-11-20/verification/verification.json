@@ -1,0 +1,277 @@
+{
+  "checkedAt": "2026-11-20T12:11:36.511Z",
+  "node": "22.23.1",
+  "checks": [
+    {
+      "name": "server-build",
+      "startedAt": "2026-11-20T12:11:00.179Z",
+      "endedAt": "2026-11-20T12:11:02.023Z",
+      "durationSeconds": 1.8409173,
+      "exitCode": 0
+    },
+    {
+      "name": "server-assets",
+      "startedAt": "2026-11-20T12:11:02.024Z",
+      "endedAt": "2026-11-20T12:11:02.101Z",
+      "durationSeconds": 0.07634980000000019,
+      "exitCode": 0
+    },
+    {
+      "name": "server-regressions",
+      "startedAt": "2026-11-20T12:11:02.101Z",
+      "endedAt": "2026-11-20T12:11:05.691Z",
+      "durationSeconds": 3.5901044,
+      "exitCode": 0,
+      "counts": {
+        "tests": 431,
+        "passed": 431,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 3518.4397
+      }
+    },
+    {
+      "name": "rules-regressions",
+      "startedAt": "2026-11-20T12:11:05.693Z",
+      "endedAt": "2026-11-20T12:11:05.777Z",
+      "durationSeconds": 0.08383929999999964,
+      "exitCode": 0,
+      "counts": {
+        "tests": 72,
+        "passed": 72,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "web-typecheck",
+      "startedAt": "2026-11-20T12:11:05.777Z",
+      "endedAt": "2026-11-20T12:11:08.829Z",
+      "durationSeconds": 3.051493700000001,
+      "exitCode": 0
+    },
+    {
+      "name": "web-state-regressions",
+      "startedAt": "2026-11-20T12:11:08.829Z",
+      "endedAt": "2026-11-20T12:11:09.713Z",
+      "durationSeconds": 0.8843793000000005,
+      "exitCode": 0,
+      "counts": {
+        "tests": 50,
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "web-ui-regressions",
+      "startedAt": "2026-11-20T12:11:09.714Z",
+      "endedAt": "2026-11-20T12:11:13.841Z",
+      "durationSeconds": 4.1273097,
+      "exitCode": 0,
+      "counts": {
+        "tests": 35,
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "web-map-regressions",
+      "startedAt": "2026-11-20T12:11:13.842Z",
+      "endedAt": "2026-11-20T12:11:14.167Z",
+      "durationSeconds": 0.3251998999999996,
+      "exitCode": 0,
+      "counts": {
+        "tests": 15,
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "web-route-experience",
+      "startedAt": "2026-11-20T12:11:14.167Z",
+      "endedAt": "2026-11-20T12:11:17.639Z",
+      "durationSeconds": 3.4714749999999985,
+      "exitCode": 0,
+      "counts": {
+        "tests": 27,
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "web-route-stops",
+      "startedAt": "2026-11-20T12:11:17.639Z",
+      "endedAt": "2026-11-20T12:11:19.948Z",
+      "durationSeconds": 2.3082294,
+      "exitCode": 0,
+      "counts": {
+        "tests": 46,
+        "passed": 46,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "web-point-selection",
+      "startedAt": "2026-11-20T12:11:19.948Z",
+      "endedAt": "2026-11-20T12:11:21.299Z",
+      "durationSeconds": 1.3505397000000012,
+      "exitCode": 0,
+      "counts": {
+        "tests": 28,
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "web-place-search",
+      "startedAt": "2026-11-20T12:11:21.299Z",
+      "endedAt": "2026-11-20T12:11:21.889Z",
+      "durationSeconds": 0.5903690000000024,
+      "exitCode": 0,
+      "counts": {
+        "tests": 10,
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "web-location-state",
+      "startedAt": "2026-11-20T12:11:21.890Z",
+      "endedAt": "2026-11-20T12:11:22.377Z",
+      "durationSeconds": 0.48703310000000055,
+      "exitCode": 0,
+      "counts": {
+        "tests": 20,
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "web-along-route-pois",
+      "startedAt": "2026-11-20T12:11:22.377Z",
+      "endedAt": "2026-11-20T12:11:25.212Z",
+      "durationSeconds": 2.834446600000003,
+      "exitCode": 0,
+      "counts": {
+        "tests": 57,
+        "passed": 57,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "web-waypoint-modes",
+      "startedAt": "2026-11-20T12:11:25.212Z",
+      "endedAt": "2026-11-20T12:11:25.442Z",
+      "durationSeconds": 0.23009330000000044,
+      "exitCode": 0,
+      "counts": {
+        "tests": 8,
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "web-waypoint-suggestions",
+      "startedAt": "2026-11-20T12:11:25.443Z",
+      "endedAt": "2026-11-20T12:11:27.332Z",
+      "durationSeconds": 1.8894644000000007,
+      "exitCode": 0,
+      "counts": {
+        "tests": 39,
+        "passed": 39,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "web-typography-layout",
+      "startedAt": "2026-11-20T12:11:27.332Z",
+      "endedAt": "2026-11-20T12:11:28.168Z",
+      "durationSeconds": 0.8359398000000001,
+      "exitCode": 0,
+      "counts": {
+        "tests": 7,
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "android-typography-resources",
+      "startedAt": "2026-11-20T12:11:28.169Z",
+      "endedAt": "2026-11-20T12:11:28.236Z",
+      "durationSeconds": 0.06707419999999911,
+      "exitCode": 0
+    },
+    {
+      "name": "android-typography-colors",
+      "startedAt": "2026-11-20T12:11:28.236Z",
+      "endedAt": "2026-11-20T12:11:28.306Z",
+      "durationSeconds": 0.07026900000000023,
+      "exitCode": 0
+    },
+    {
+      "name": "g5-device-transport",
+      "startedAt": "2026-11-20T12:11:28.307Z",
+      "endedAt": "2026-11-20T12:11:28.697Z",
+      "durationSeconds": 0.3903809000000001,
+      "exitCode": 0,
+      "counts": {
+        "tests": 20,
+        "passed": 20,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 328.031
+      }
+    },
+    {
+      "name": "g5-viewport-contract",
+      "startedAt": "2026-11-20T12:11:28.698Z",
+      "endedAt": "2026-11-20T12:11:28.837Z",
+      "durationSeconds": 0.13952829999999813,
+      "exitCode": 0,
+      "counts": {
+        "tests": 8,
+        "passed": 8,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 78.7788
+      }
+    },
+    {
+      "name": "g5-card-corners",
+      "startedAt": "2026-11-20T12:11:28.838Z",
+      "endedAt": "2026-11-20T12:11:28.976Z",
+      "durationSeconds": 0.13879870000000302,
+      "exitCode": 0,
+      "counts": {
+        "tests": 7,
+        "passed": 7,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 76.628
+      }
+    },
+    {
+      "name": "web-build",
+      "startedAt": "2026-11-20T12:11:28.977Z",
+      "endedAt": "2026-11-20T12:11:36.511Z",
+      "durationSeconds": 7.5341013999999955,
+      "exitCode": 0
+    }
+  ]
+}

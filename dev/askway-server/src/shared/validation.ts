@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import { AppError, ErrorCode } from './errors.js';
 import { TRAVEL_MODES } from './types.js';
+import { routeStopsSchema, waypointModeSchema } from './route-stops.js';
 
 /** 通用分页查询参数。 */
 export const paginationSchema = z.object({
@@ -38,6 +39,8 @@ const calendarDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value
 
 /** 条件字段更新（部分字段可选，供 PATCH 式合并）。 */
 export const conditionPatchSchema = z.object({
+  routeStops: routeStopsSchema.nullable().optional(),
+  waypointMode: waypointModeSchema.optional(),
   tripDate: calendarDateSchema.nullable().optional(),
   departTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/).nullable().optional(),
   durationLimit: z.number().int().positive().nullable().optional(),
@@ -68,6 +71,7 @@ export const mapRouteSchema = z.object({
   alternatives: z.number().int().min(1).max(3).default(3),
   tripDate: calendarDateSchema.optional(),
   departTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/).optional(),
+  alongRouteContextId: z.string().min(1).max(128).optional(),
 });
 
 /** 地理编码探测请求体。 */
@@ -82,6 +86,11 @@ export const mapPoiSchema = z.object({
   region: z.string().min(1).max(32).optional(),
 });
 
+/** Only an owned server-created reference, never arbitrary client geometry or a URL. */
+export const mapAlongRoutePoiSchema = z.object({
+  contextId:z.string().min(1).max(128),geometryRevision:z.string().min(1).max(128),
+}).strict();
+
 /** 对话消息请求体。 */
 export const dialogMessageSchema = z.object({
   text: z.string().min(1).max(1000),
@@ -95,24 +104,28 @@ export const activitySelectionSchema = z.object({
 });
 // A comparison snapshot only. These values never replace the account's stored conditions.
 export const preferenceGuardSchema = conditionPatchSchema.required().extend({
+  routeStops: routeStopsSchema.nullable().optional(), waypointMode: waypointModeSchema.optional(),
   prefId: z.string().min(1), userId: z.string().min(1), status: z.literal('CONFIRMED'), updatedAt: z.string(),
   unresolvedPlaces: z.object({ mustVisit: z.array(z.string()), avoidVisit: z.array(z.string()) }).optional(),
 });
+export const waypointSuggestionSelectionSchema=z.object({suggestionSetId:z.string().min(1).max(128),suggestionId:z.string().min(1).max(128)}).strict();
+export const waypointSuggestionsSchema=z.object({basePlanReceipt:z.string().min(1).max(900*1024)}).strict();
 export const recomputeSchema = z.object({
   basePlanReceipt: z.string().max(900 * 1024).optional(),
+  waypointSuggestion:waypointSuggestionSelectionSchema.optional(),
   addMust: z.array(z.string().min(1)).optional(),
   addAvoid: z.array(z.string().min(1)).optional(),
   removeAvoid: z.array(z.string().min(1)).optional(),
   removeMust: z.array(z.string().min(1)).max(100).optional(),
   replace: z.object({fromAttractionId:z.string().min(1),toAttractionId:z.string().min(1)}).optional(),
-  baseActivities: z.array(activitySelectionSchema).min(1).max(100).optional(),
+  baseActivities: z.array(activitySelectionSchema).max(100).optional(),
   basePreference: preferenceGuardSchema.optional(),
   destinationLegMode: travelModeSchema.optional(),
-  routeSelection: z.object({legSeq:z.number().int().positive().max(101),routeId:z.string().trim().min(1).max(256)}).optional(),
-  routeSelections: z.array(z.object({legSeq:z.number().int().positive().max(101),routeId:z.string().trim().min(1).max(256)})).min(1).max(101)
+  routeSelection: z.object({legSeq:z.number().int().positive().max(107),routeId:z.string().trim().min(1).max(256)}).optional(),
+  routeSelections: z.array(z.object({legSeq:z.number().int().positive().max(107),routeId:z.string().trim().min(1).max(256)})).min(1).max(107)
     .refine(rows=>new Set(rows.map(row=>row.legSeq)).size===rows.length,'不能重复选择同一段').optional(),
-  routeRefresh: z.object({legSeq:z.number().int().positive().max(101)}).optional(),
-}).refine(body => !body.baseActivities || !!body.basePreference, {
+  routeRefresh: z.object({legSeq:z.number().int().positive().max(107)}).optional(),
+}).refine(body=>!body.waypointSuggestion || (!!body.basePlanReceipt && [body.addMust,body.addAvoid,body.removeMust,body.removeAvoid,body.replace,body.baseActivities,body.destinationLegMode,body.routeSelection,body.routeSelections,body.routeRefresh].every(v=>v===undefined)),{message:'途经建议必须单独预览，不能同时修改其他选择',path:['waypointSuggestion']}).refine(body => !body.baseActivities || !!body.basePreference, {
   message: '局部修改必须携带显示行程对应的条件快照', path: ['basePreference'],
 }).refine(body=>[body.routeSelection,body.routeRefresh,body.routeSelections].filter(Boolean).length<=1,{message:'方案切换、批量补拉采用与路线补查不能同时提交',path:['routeSelection']});
 
@@ -120,8 +133,9 @@ export const undoRecomputeSchema = z.object({
   undoToken: z.string().max(900 * 1024),
   basePlanReceipt: z.string().max(900 * 1024).optional(),
   basePreference: preferenceGuardSchema.optional(),
+  alongRouteContextId: z.string().min(1).max(128).optional(),
 });
-export const adoptPlanSchema = z.object({proposalToken:z.string().max(900 * 1024)});
+export const adoptPlanSchema = z.object({proposalToken:z.string().max(900 * 1024),alongRouteContextId:z.string().min(1).max(128).optional()});
 
 /** 行程活动项（保存入参）。 */
 const plannedActivitySchema = z.object({
@@ -158,7 +172,9 @@ export const tripSaveSchema = z.object({
  * @returns 解析后的类型安全数据
  * @throws {AppError} 参数校验失败（code 1001）
  */
-export function validate<T>(schema: z.ZodSchema<T>, data: unknown): T {
+export const alongRouteRefreshIntentSchema = z.object({}).strict();
+
+export function validate<S extends z.ZodTypeAny>(schema: S, data: unknown): z.output<S> {
   const result = schema.safeParse(data);
   if (!result.success) {
     const issues = result.error.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`).join('; ');

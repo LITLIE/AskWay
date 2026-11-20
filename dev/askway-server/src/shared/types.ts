@@ -39,7 +39,19 @@ export interface Coord {
   lng: number;
 }
 
-export interface RoutePoint { name: string; coord: Coord; attractionId?: string }
+export const WAYPOINT_MODES = ['MANUAL', 'AUTO', 'MIXED'] as const;
+export type WaypointMode = (typeof WAYPOINT_MODES)[number];
+export type RouteStopRole = 'ORIGIN' | 'WAYPOINT' | 'DESTINATION';
+export type RouteStopSource = 'LIBRARY' | 'POI_SEARCH' | 'MAP_PICK' | 'MY_LOCATION' | 'USER_TEXT';
+export interface RouteStop {
+  stopId: string; role: RouteStopRole; name: string; coord: Coord; system: 'GCJ02';
+  source: RouteStopSource; verified: false; attractionId?: string; stayMinutes: number; note?: string;
+}
+/** Applied user stay, after subtracting a co-located library visit at this arrival. */
+export interface StopStayEvent {
+  stopId: string; stageIndex: number; stayMinutes: number; plannedArrive: string | null; plannedLeave: string | null;
+}
+export interface RoutePoint { name: string; coord: Coord; attractionId?: string; stopId?: string }
 export type GeometryQuality = 'FULL' | 'PARTIAL' | 'NONE';
 export type GeometryGapReason = 'MISSING_POLYLINE' | 'INVALID_COORDINATE' | 'DISCONNECTED_STEPS' | 'INSUFFICIENT_POINTS' | 'UNSUPPORTED_COMPONENT';
 export type RouteDegradationReason = 'UNCONFIGURED' | 'TIMEOUT' | 'NO_RESULT' | 'GEOMETRY_GAP' | 'PARSE_FAILED' | 'NETWORK_ERROR' | 'INVALID_KEY' | 'OFFLINE_GEOMETRY';
@@ -81,6 +93,9 @@ export interface RouteOption {
 export interface RouteAlternative extends RouteOption { routeId: string; label: string }
 export interface RouteSelection { legSeq: number; routeId: string }
 export interface TripLeg extends RouteOption {
+  stageIndex?: number;
+  fromStopId?: string;
+  toStopId?: string;
   /** Same trusted point; no provider request, transfer, fare or transport is required. */
   noMovement?: boolean;
   seq: number;
@@ -95,6 +110,9 @@ export interface TripLeg extends RouteOption {
   userSelected?: boolean;
 }
 export interface Journey {
+  routeStops?: RouteStop[];
+  waypointMode?: WaypointMode;
+  stayEvents?: StopStayEvent[];
   activities: PlannedActivity[];
   legs: TripLeg[];
   origin: RoutePoint;
@@ -113,6 +131,8 @@ export interface User {
 
 /** 条件集（偏好）。 */
 export interface Preference {
+  routeStops?: RouteStop[] | null;
+  waypointMode?: WaypointMode;
   prefId: string;
   userId: string;
   tripDate: string | null;
@@ -218,6 +238,7 @@ export interface JourneyGroup {
  * 规划后的活动项（规划内部完整形态；保存时映射为 TripActivity）。
  */
 export interface PlannedActivity {
+  stageIndex?: number;
   waitMinutes?: number;
   feeState?: InfoState;
   notices?: string[];
@@ -324,6 +345,9 @@ export type SolveStatus =
 
 /** 行程生成结果。 */
 export interface Itinerary {
+  routeStops?: RouteStop[];
+  waypointMode?: WaypointMode;
+  stayEvents?: StopStayEvent[];
   /** Short-lived signed receipt; keep in memory only, never persist provider payloads. */
   planReceipt?: string;
   origin?: RoutePoint;

@@ -59,7 +59,8 @@ data class TripActivityDto(
     val guideText: String? = null,
     val waitMinutes: Int = 0,
     val feeState: String? = null,
-    val notices: List<String> = emptyList()
+    val notices: List<String> = emptyList(),
+    val stageIndex: Int? = null
 )
 
 /**
@@ -85,7 +86,9 @@ data class TripLatestDto(
     val versionId: String? = null,
     val versionNo: Int? = null,
     val status: String? = null,
-    val createdAt: String? = null
+    val createdAt: String? = null,
+    val routeStops: List<RouteStopDto>? = null, val waypointMode: String = "MANUAL", val stayEvents: List<StayEventDto> = emptyList(),
+    val alongRouteContext: AlongRouteContextDto? = null
 ) {
     /** 归一化出一个 TripVersionDto（无论嵌套还是平铺）。 */
     fun normalizedVersion(): TripVersionDto? {
@@ -103,7 +106,7 @@ data class TripLatestDto(
 }
 
 data class CoordinateDto(val lat: Double = 0.0, val lng: Double = 0.0)
-data class RoutePointDto(val name: String = "", val coord: CoordinateDto = CoordinateDto(), val attractionId: String? = null)
+data class RoutePointDto(val name: String = "", val coord: CoordinateDto = CoordinateDto(), val attractionId: String? = null, val stopId: String? = null)
 data class TripLegDto(
     val seq: Int = 0, val from: RoutePointDto = RoutePointDto(), val to: RoutePointDto = RoutePointDto(),
     val mode: String = "WALK", val seconds: Int = 0, val meters: Int = 0, val source: String = "unknown",
@@ -119,7 +122,8 @@ data class TripLegDto(
     /** BUS request departure in UTC, used by the server to flag timetable revalidation. Memory only. */
     val queryDepart: String? = null,
     /** Server marks singular route adoption; a supplemental recommendation cannot replace it. */
-    val userSelected: Boolean = false
+    val userSelected: Boolean = false,
+    val stageIndex: Int? = null, val fromStopId: String? = null, val toStopId: String? = null
 )
 
 data class RouteFareDto(val amount: Double? = null, val scope: String = "PER_PERSON", val source: String = "estimate", val state: String? = null)
@@ -138,7 +142,8 @@ data class RouteAlternativeDto(
     val queriedAt: String? = null, val noMovement: Boolean = false, val queryDepart: String? = null
 )
 data class MapRouteRequestDto(val from: CoordinateDto, val to: CoordinateDto, val mode: String,
-    val strategy: String = "normal", val alternatives: Int = 3, val tripDate: String? = null, val departTime: String? = null)
+    val strategy: String = "normal", val alternatives: Int = 3, val tripDate: String? = null, val departTime: String? = null,
+    val alongRouteContextId: String? = null)
 data class MapRouteResultDto(
     val mode: String = "WALK", val seconds: Int = 0, val meters: Int = 0, val source: String = "unknown",
     val geometryQuality: String? = null, val geometrySegments: List<RouteGeometrySegmentDto> = emptyList(),
@@ -146,7 +151,8 @@ data class MapRouteResultDto(
     val routeId: String? = null, val label: String? = null, val roadSummary: String? = null,
     val polyline: String? = null, val walkingMeters: Int? = null, val fare: RouteFareDto? = null,
     val steps: List<RouteStepDto> = emptyList(), val transitLines: List<TransitLineDto> = emptyList(),
-    val queriedAt: String? = null, val alternatives: List<RouteAlternativeDto> = emptyList(), val queryDepart: String? = null
+    val queriedAt: String? = null, val alternatives: List<RouteAlternativeDto> = emptyList(), val queryDepart: String? = null,
+    val alongRouteContext: AlongRouteContextDto? = null
 )
 data class TransitLineDto(val name: String = "", val departureStop: String = "", val arrivalStop: String = "", val viaStops: Int = 0)
 data class OnlineJourneyDto(
@@ -154,5 +160,6 @@ data class OnlineJourneyDto(
     val origin: RoutePointDto? = null, val destination: RoutePointDto? = null,
     val timeZone: String? = null, val routeComplete: Boolean = false,
     val summary: SummaryDto = SummaryDto(), val validation: Map<String, Any>? = null,
-    val warnings: List<String> = emptyList(), val queriedAt: String? = null
+    val warnings: List<String> = emptyList(), val queriedAt: String? = null,
+    val routeStops: List<RouteStopDto>? = null, val waypointMode: String = "MANUAL", val stayEvents: List<StayEventDto> = emptyList()
 )

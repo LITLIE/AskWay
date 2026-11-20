@@ -24,32 +24,41 @@ interface TripCacheDao {
     @Upsert suspend fun putState(row: TripStateEntity)
 }
 
-class TripCacheRepository(context: Context, private val scope: SessionScope) {
+/** Persistence boundary: Room in the app; tests substitute only DAO/transaction I/O. */
+interface TripCacheStore {
+    val dao: TripCacheDao
+    suspend fun <T> transaction(block: suspend () -> T): T
+    suspend fun progressCount(scopeKey: String,versionId: String): Int
+}
+
+class TripCacheRepository(private val store: TripCacheStore, private val scope: SessionScope) {
+    constructor(context: Context,scope: SessionScope) : this(RoomTripCacheStore(context),scope)
     data class Saved(val execution: TripSnapshot?, val latest: TripSnapshot?)
-    private val db = AppDatabase.get(context)
-    private val dao = db.tripCacheDao()
+    private val dao = store.dao
     suspend fun history(): List<TripSnapshot> = dao.snapshots(scope.key).mapNotNull {
         OwnedSnapshotCodec.decode(it.payload)?.takeIf { snapshot -> snapshot.userId == scope.userId && snapshot.versionId == it.versionId }
     }.sortedWith(compareByDescending<TripSnapshot> { it.versionNo }.thenByDescending { it.fetchedAtMillis })
-    suspend fun restore(): Saved = db.withTransaction {
+    suspend fun restore(): Saved = store.transaction {
         val row = dao.state(scope.key)
         Saved(read(row?.executionVersionId),read(row?.latestVersionId))
     }
     suspend fun cached(versionId: String): TripSnapshot? = read(versionId)
-    suspend fun cacheLatest(snapshot: TripSnapshot?) = db.withTransaction {
+    /** A new saved revision enters offline history without changing the selected tour. */
+    suspend fun cacheSaved(snapshot: TripSnapshot) = store.transaction { write(snapshot) }
+    suspend fun cacheLatest(snapshot: TripSnapshot?) = store.transaction {
         val state = dao.state(scope.key) ?: TripStateEntity(scope.key)
         val accepted = snapshot?.let { write(it) }
         dao.putState(state.copy(latestVersionId = accepted?.versionId))
         accepted
     }
-    suspend fun select(snapshot: TripSnapshot) = db.withTransaction {
+    suspend fun select(snapshot: TripSnapshot) = store.transaction {
         val accepted = write(snapshot)
         val state = dao.state(scope.key) ?: TripStateEntity(scope.key)
         dao.putState(state.copy(executionVersionId = accepted.versionId))
         accepted
     }
     suspend fun progressCount(versionId: String): Int =
-        db.progressDao().getByVersion(scope.key,versionId).count { it.arrived || it.played }
+        store.progressCount(scope.key,versionId)
     private suspend fun write(snapshot: TripSnapshot): TripSnapshot {
         require(snapshot.userId == scope.userId) { "不能保存其他账号的行程" }
         val previous = read(snapshot.versionId)

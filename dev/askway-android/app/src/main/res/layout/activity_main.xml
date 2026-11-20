@@ -4,8 +4,8 @@
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:fitsSystemWindows="true" android:background="@color/askway_bg">
     <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="56dp"
-        android:background="@color/white" app:title="问途" app:titleTextColor="@color/ink_primary"
+        android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp"
+        android:background="@color/surface" app:title="问途" app:titleTextColor="@color/ink_primary"
         app:subtitleTextColor="@color/ink_secondary" app:navigationIconTint="@color/ink_primary" />
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/fragment_container" android:layout_width="match_parent"
@@ -13,7 +13,7 @@
     <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/outline_soft" />
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_navigation" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:minHeight="64dp" android:background="@color/white" app:menu="@menu/main_navigation"
+        android:minHeight="64dp" android:background="@color/surface" app:menu="@menu/main_navigation"
         app:itemIconTint="@color/nav_item_tint" app:itemTextColor="@color/nav_item_tint"
         app:itemActiveIndicatorStyle="@style/AskWay.NavigationIndicator" app:labelVisibilityMode="labeled" />
 </LinearLayout>

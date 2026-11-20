@@ -11,6 +11,8 @@ export const FIELD_LABELS: Record<string, string> = {
   durationLimit: '可用时长',
   origin: '起点',
   destination: '终点',
+  routeStops: '路线点',
+  waypointMode: '路线点模式',
   budgetScope: '预算口径',
   budgetAmount: '预算金额',
   partySize: '同行人数',

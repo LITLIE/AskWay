@@ -14,7 +14,7 @@ export default function ValidationNotice({ validation, warnings = [], title = '�
     </Alert>}
     {items.length > 0 && <Alert severity="warning" sx={{ my: 1, py: 0.25, '& .MuiAlert-message': { width: '100%', minWidth: 0 } }}>
       <Box component="details">
-        <Box component="summary" sx={{ cursor: 'pointer', fontSize: 14 }}>{title} · {items.length} 项提示与待核实信息</Box>
+        <Box component="summary" tabIndex={0} sx={{ cursor: 'pointer', fontSize: 14 }}>{title} · {items.length} 项提示与待核实信息</Box>
         {items.map((message, index) => <Typography key={index} variant="body2" sx={{ mt: 0.5 }}>• {message}</Typography>)}
       </Box>
     </Alert>}

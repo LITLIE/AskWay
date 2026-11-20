@@ -1,0 +1,13 @@
+# Web saved-version explicit refresh intent
+
+This change gives a real refresh click one private in-memory operation and keeps passive version reads passive. Only the dedicated refresh action prepares an intent with empty JSON, then reads the same saved version using that intent. A retry uses the same intent and never silently prepares a replacement. An explicit new click starts a new operation.
+
+VersionRouteRefreshOperation retains only the projected opaque intent and its expiry in private memory. Its public state contains a phase, safe local notice, and retry availability. It binds account and version, cancels on selection/account changes and unmount, and rejects stale preparation/GET results. AppContext wrappers additionally fence session epochs and operation ownership before accepting success or handling errors. Explicit errors expose safe categories while keeping existing authentication/ownership handling; passive readers retain their existing handling.
+
+Preparation unavailable on an older server does not block the main route GET. Its unsolicited POI context is discarded. An expired intent stays the same on retry and preserves the readable main route without granting a fresh POI context. A missing context has an explicit-refresh notice. No intent is stored in Preference, trip/version DTOs, AppContext state, storage, or logging. Existing location subscriptions, route editing, saves, baseline execution data, and main planning paths are unchanged.
+
+Stable controls: trip-online-refresh (刷新当前在线路线参考), trip-online-refresh-retry (重试同一次刷新), trip-along-refresh-needed. Each new button has a minimum 48 px height.
+
+Validation: red-001 44/56, exit 1 before implementation; green-001 56/56, exit 0; red-002 56/57, exit 1 for active error-message privacy; final green-002 288/288 across all nine actual Web test files, comprising the prior 231 tests, prior 43 G3 assertions and 14 new functional assertions. Typecheck exit 0; isolated workspace Vite build exit 0; scoped git diff --check exit 0. Native API/UI boundaries are controlled in these tests. No browser, server business database, live vendor, or device check was performed by this agent.
+
+The current-G3 snapshot version-intent-web-before-001 retains all five existing full files with verified SHA and records the new operation path as absent. It is separate from and does not replace the pre-G3 rollback originals or whitespace-before-001. All writes and the isolated build remain under the authorized workspace. Full final source SHA and command timing/exit/count metadata are in green-002/source-audit.json and the per-run JSON files. Root owns final source registration, integration/browser checks and main delivery documents.

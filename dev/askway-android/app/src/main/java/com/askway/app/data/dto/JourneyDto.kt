@@ -8,5 +8,6 @@ data class JourneyDto(
     val tripDate: String? = null,
     val versions: List<TripVersionDto> = emptyList(),
     val latestVersionId: String? = null,
-    val latestVersionNo: Int = 0
+    val latestVersionNo: Int = 0,
+    val routeStops: List<RouteStopDto>? = null, val waypointMode: String = "MANUAL", val stayEvents: List<StayEventDto> = emptyList()
 )

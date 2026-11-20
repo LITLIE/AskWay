@@ -14,6 +14,9 @@ import com.askway.app.data.local.TripCacheRepository
 import com.askway.app.databinding.DialogEditTextBinding
 import com.askway.app.databinding.FragmentAccountBinding
 import com.askway.app.trip.TripRepository
+import com.askway.app.R
+import com.askway.app.ui.typography.AppTypography
+import com.askway.app.ui.typography.TextScale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -33,6 +36,31 @@ class AccountFragment : Fragment() {
     }
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         prefs = AppPrefs.get(requireContext())
+        AppTypography.bind(view, viewLifecycleOwner)
+        fun selectedScale(id: Int): TextScale = when (id) {
+            R.id.text_scale_small -> TextScale.SMALL
+            R.id.text_scale_large -> TextScale.LARGE
+            else -> TextScale.STANDARD
+        }
+        binding.textScaleChoices.check(when (prefs.textScale) {
+            TextScale.SMALL -> R.id.text_scale_small
+            TextScale.STANDARD -> R.id.text_scale_standard
+            TextScale.LARGE -> R.id.text_scale_large
+        })
+        binding.textScaleChoices.setOnCheckedChangeListener { _, id ->
+            if (id != View.NO_ID) prefs.textScale = selectedScale(id)
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            prefs.textScaleChanges.collect { scale ->
+                binding.textScaleChoices.check(when (scale) {
+                    TextScale.SMALL -> R.id.text_scale_small
+                    TextScale.STANDARD -> R.id.text_scale_standard
+                    TextScale.LARGE -> R.id.text_scale_large
+                })
+            }
+        }
+        binding.switchAlongRouteReminders.isChecked=prefs.alongRouteRemindersEnabled
+        binding.switchAlongRouteReminders.setOnCheckedChangeListener { _, enabled -> prefs.alongRouteRemindersEnabled=enabled }
         binding.etAccount.setText(prefs.account.orEmpty())
         binding.btnLogin.setOnClickListener { authenticate(false) }
         binding.btnRegister.setOnClickListener { authenticate(true) }
@@ -47,13 +75,13 @@ class AccountFragment : Fragment() {
         binding.btnFeedback.setOnClickListener {
             AlertDialog.Builder(requireContext()).setTitle("帮助与反馈")
                 .setMessage("规划：在问途页描述出行需求，核对条件后生成路线。\n行程：已保存旅行可查看修订和继续游览。\n离线：已经打开并保存到本机的活动、讲解文字和各修订进度可继续使用；在线地图和交通参考需要网络。\n\n遇到问题时，请记录页面提示、操作时间和行程名称，交给项目维护人员。")
-                .setPositiveButton("知道了", null).show()
+                .setPositiveButton("知道了", null).show().also { AppTypography.bindDialog(it) }
         }
         render()
     }
     override fun onResume() {
         super.onResume()
-        if (_binding != null) render()
+        if (_binding != null) {binding.switchAlongRouteReminders.isChecked=prefs.alongRouteRemindersEnabled;render()}
     }
     override fun onDestroyView() {
         requests.advance(); authJob?.cancel(); cacheJob?.cancel()
@@ -141,7 +169,7 @@ class AccountFragment : Fragment() {
                 } catch (error: IllegalArgumentException) { input.etInput.error = error.message ?: "请输入有效地址" }
             }
         }
-        dialog.show()
+        AppTypography.show(dialog)
     }
-    private fun toast(text: String) { context?.let { Toast.makeText(it, text, Toast.LENGTH_SHORT).show() } }
+    private fun toast(text: String) { view?.let { AppTypography.message(it,text) } }
 }

@@ -42,7 +42,8 @@ object JourneyGrouping {
         }
         return groups.values.filter { it.revisions.isNotEmpty() }.map { group ->
             val revisions = group.revisions.values.sortedByDescending { it.versionNo }
-            JourneyCard(group.id, group.title, group.date, revisions,
+            val date=group.date ?: revisions.firstNotNullOfOrNull { it.snapshot?.tripDate }
+            JourneyCard(group.id, group.title, date, revisions,
                 execution?.takeIf { it.userId == userId }?.versionId?.takeIf { it in group.revisions }, group.id == LEGACY_KEY ||
                     group.id.startsWith("legacy") || group.id.startsWith("J-history-"))
         }.sortedWith(compareByDescending<JourneyCard> { it.executionVersionId != null }

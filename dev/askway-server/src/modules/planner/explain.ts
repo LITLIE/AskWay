@@ -14,6 +14,7 @@ import type {
   Preference,
   TravelMode,
   TripLeg,
+  RouteStop,
   ValidationResult,
 } from '../../shared/types.js';
 import type { ExcludedSpot } from './order.js';
@@ -149,7 +150,8 @@ export function buildAdjustments(validation: ValidationResult, pref: Preference)
 export function buildSummary(
   activities: PlannedActivity[],
   validation: ValidationResult,
-  legs: TripLeg[] = []
+  legs: TripLeg[] = [],
+  routeStops?: RouteStop[]
 ): ItinerarySummary {
   const modes = new Set<TravelMode>();
   for (const a of activities) modes.add(a.legMode);
@@ -158,7 +160,7 @@ export function buildSummary(
     totalMinutes: validation.metrics.totalMinutes,
     totalFee: validation.metrics.totalFee,
     walkMeters: validation.metrics.walkMeters,
-    walkComplete: legs.length === activities.length + 1 && !(validation.uncertainties ?? []).some(v => v.code === 'TRANSIT_WALK_UNKNOWN'),
+    walkComplete: legs.length === activities.length + (routeStops?routeStops.length-1:1) && !(validation.uncertainties ?? []).some(v => v.code === 'TRANSIT_WALK_UNKNOWN'),
     spotCount: activities.length,
     travelModes: [...modes],
     feeComplete: !(validation.uncertainties ?? []).some(v => v.field === 'feeInfo'),

@@ -2,6 +2,10 @@ package com.askway.app.planning
 
 import com.askway.app.data.*
 import com.askway.app.data.dto.*
+import com.askway.app.data.local.*
+import com.askway.app.trip.SavedTripCache
+import com.askway.app.trip.SavedTripCacheStatus
+import com.askway.app.trip.TripSnapshot
 import kotlinx.coroutines.*
 import org.junit.Assert.*
 import org.junit.Test
@@ -31,6 +35,7 @@ class PlanningRepositoryTest {
         var draftFailure: Throwable? = null
         var draftCode = 0
         var fieldFailure: Throwable? = null
+        val fields=mutableListOf<DialogFieldRequest>()
         var generateFailure: Throwable? = null
         var generateCalls = 0
         var undoFailure: Throwable? = null
@@ -39,27 +44,181 @@ class PlanningRepositoryTest {
         var recomputeReply: RecomputeDto? = null
         var adoptedPlan: ItineraryDto? = null
         var undonePlan: ItineraryDto? = null
+        var adoptedPreference: PreferenceDto? = null
+        var undonePreference: PreferenceDto? = null
+        var editedPreference: PreferenceDto? = null
         var adoptedReceipt = "adopted-receipt"
         var adoptedUndoToken = "undo"
         override suspend fun draft(): ApiResponse<PlanningDraftDto> { draftFailure?.let { throw it }; return ApiResponse(code=draftCode,data=if (draftCode == 0) PlanningDraftDto("j1","海边一天",current) else null) }
         override suspend fun newPlanning(body: NewPlanningRequest) = ApiResponse(code=0,data=PlanningDraftDto("j2","新旅行",condition(id="p2")))
         override suspend fun condition() = ApiResponse(code=0,data=current)
         override suspend fun message(body: DialogMessageRequest) = ApiResponse(code=0,data=DialogReplyDto(current.preference,messages=listOf("已记录")))
-        override suspend fun field(body: DialogFieldRequest): ApiResponse<DialogReplyDto> { fieldFailure?.let { throw it }; current = current.copy(preference=current.preference.copy(budgetAmount=50, updatedAt="field-edit")); return message(DialogMessageRequest("")) }
+        override suspend fun field(body: DialogFieldRequest): ApiResponse<DialogReplyDto> { fields+=body; fieldFailure?.let { throw it }; current = current.copy(preference=editedPreference ?: current.preference.copy(budgetAmount=50, updatedAt="field-edit")); return message(DialogMessageRequest("")) }
         override suspend fun confirm(body: Map<String,String>) = ApiResponse(code=0,data=current)
         override suspend fun generate(body: Map<String,String>): ApiResponse<ItineraryDto> { generateCalls += 1; generateFailure?.let { throw it }; generateBlock?.invoke(); return generated }
         override suspend fun recompute(body: RecomputeRequest): ApiResponse<RecomputeDto> { recomputes += body; return ApiResponse(code=0,data=recomputeReply ?: RecomputeDto(before=plan(),after=plan(""),proposalToken="proposal",changes=listOf("移除海边"))) }
         override suspend fun adopt(body: AdoptRequest): ApiResponse<AdoptDto> {
             adoptions += body; adoptFailure?.let { throw it }
-            current = condition("adopted")
+            current = adoptedPreference?.let { ConditionViewDto(it) } ?: condition("adopted")
             return ApiResponse(code=0,data=AdoptDto(adoptedPlan ?: plan(adoptedReceipt),current.preference,adoptedReceipt,adoptedUndoToken))
         }
-        override suspend fun undo(body: UndoRequest): ApiResponse<RecomputeDto> { undos += body; undoFailure?.let { throw it }; current=condition("restored"); return ApiResponse(code=0,data=RecomputeDto(after=undonePlan ?: plan("restored"),afterPreference=current.preference,planReceipt="restored")) }
+        override suspend fun undo(body: UndoRequest): ApiResponse<RecomputeDto> { undos += body; undoFailure?.let { throw it }; current=undonePreference?.let { ConditionViewDto(it) } ?: condition("restored"); return ApiResponse(code=0,data=RecomputeDto(after=undonePlan ?: plan("restored"),afterPreference=current.preference,planReceipt="restored")) }
         override suspend fun save(body: SaveTripRequest): ApiResponse<SaveResponseDto> { saves += body; saveFailure?.let { throw it }; return ApiResponse(code=0,data=saveReply) }
         override suspend fun latest() = ApiResponse(code=0,data=TripLatestDto(version=TripVersionDto(versionId="v2",userId="u1",versionNo=2)))
         override suspend fun attractions() = ApiResponse(code=0,data=AttractionListDto())
     }
     private suspend fun ready(api: FakeApi = FakeApi()): PlanningRepository = PlanningRepository(api,session) { true }.also { it.loadDraft(); it.generate() }
+
+    @Test fun successfulSaveDownloadsItsExactVersionBeforeReturning() = runBlocking {
+        val api=FakeApi();val repository=ready(api);val downloaded=mutableListOf<String>()
+        repository.bindSavedTripCache { saved -> downloaded+=saved.versionId!!;com.askway.app.trip.SavedTripCacheStatus.READY }
+        val result=repository.save()
+        assertTrue(result is PlanningOutcome.Data)
+        assertEquals(listOf("v3"),downloaded)
+        assertEquals(com.askway.app.trip.SavedTripCacheStatus.READY,repository.state.savedCacheStatus)
+        assertEquals("v3",repository.state.saved?.versionId)
+        assertNull(repository.state.busy)
+    }
+    @Test fun localDownloadFailureDoesNotRetryAcknowledgedServerSave() = runBlocking {
+        val api=FakeApi();val repository=ready(api)
+        repository.bindSavedTripCache { throw IOException("offline after cloud save") }
+        val result=repository.save()
+        assertTrue(result is PlanningOutcome.Data)
+        assertEquals("v3",repository.state.saved?.versionId)
+        assertEquals(com.askway.app.trip.SavedTripCacheStatus.UNAVAILABLE,repository.state.savedCacheStatus)
+        assertFalse(repository.state.saveUncertain)
+        assertNull(repository.state.pending)
+        assertNull(repository.state.busy)
+        assertEquals(1,api.saves.size)
+    }
+    @Test fun partialGuideDownloadIsNotAdvertisedAsCompleteOfflineData() = runBlocking {
+        val repository=ready()
+        repository.bindSavedTripCache { com.askway.app.trip.SavedTripCacheStatus.PARTIAL }
+        repository.save()
+        assertEquals(com.askway.app.trip.SavedTripCacheStatus.PARTIAL,repository.state.savedCacheStatus)
+        assertTrue(repository.state.notice?.contains("部分") == true)
+    }
+    @Test fun reviewedSaveDownloadsOnlyAfterExplicitConfirmation() = runBlocking {
+        val api=FakeApi();val repository=ready(api);val downloaded=mutableListOf<String>()
+        repository.bindSavedTripCache { downloaded+=it.versionId!!;com.askway.app.trip.SavedTripCacheStatus.READY }
+        api.saveReply=SaveResponseDto(status="REVIEW_REQUIRED",refreshedPlan=plan("new"),canSave=true,reviewToken="review")
+        repository.save();assertTrue(downloaded.isEmpty())
+        api.saveReply=SaveResponseDto(status="SAVED",versionId="v3",versionNo=3,created=true)
+        repository.acceptSaveReview();assertEquals(listOf("v3"),downloaded)
+    }
+    @Test fun acknowledgedIdempotentSaveAlsoPreparesOfflineData() = runBlocking {
+        val api=FakeApi().apply { saveReply=saveReply.copy(created=false) };val repository=ready(api);var downloads=0
+        repository.bindSavedTripCache { downloads++;com.askway.app.trip.SavedTripCacheStatus.READY }
+        repository.save();assertEquals(1,downloads)
+        assertEquals(com.askway.app.trip.SavedTripCacheStatus.READY,repository.state.savedCacheStatus)
+    }
+    private class OfflineStore:TripCacheStore {
+        val rows=mutableMapOf<Pair<String,String>,OwnedSnapshotEntity>()
+        val states=mutableMapOf<String,TripStateEntity>()
+        override val dao=object:TripCacheDao {
+            override suspend fun snapshots(scopeKey:String)=rows.values.filter {it.scopeKey==scopeKey}
+            override suspend fun state(scopeKey:String)=states[scopeKey]
+            override suspend fun snapshot(scopeKey:String,versionId:String)=rows[scopeKey to versionId]
+            override suspend fun putSnapshot(row:OwnedSnapshotEntity){rows[row.scopeKey to row.versionId]=row}
+            override suspend fun putState(row:TripStateEntity){states[row.scopeKey]=row}
+        }
+        override suspend fun <T> transaction(block:suspend()->T):T=block()
+        override suspend fun progressCount(scopeKey:String,versionId:String)=0
+    }
+    @Test fun cacheCompletionPublishesRetainedSaveStatusAfterSavingViewCloses()=runBlocking {
+        val repository=ready(anchorApi());val cache=TripCacheRepository(OfflineStore(),session.scope)
+        val entered=CompletableDeferred<Unit>();val finish=CompletableDeferred<Unit>()
+        val appScope=CoroutineScope(SupervisorJob()+Dispatchers.Unconfined)
+        val observed=mutableListOf<SavedTripCacheStatus>()
+        val observer=launch(start=CoroutineStart.UNDISPATCHED){repository.savedCacheUpdates.collect {observed+=repository.state.savedCacheStatus}}
+        try {
+            val snapshot=TripSnapshot("v3",3,"CONFIRMED",SummaryDto(),emptyList(),"2026-11-16T05:00:00Z",1000L,"u1",
+                routeStops=anchorStops(),tripDate="2026-11-20")
+            val downloader=SavedTripCache("u1",{entered.complete(Unit);finish.await();ApiResult.Success(snapshot)},{cache.cacheSaved(it)}){true}
+            repository.bindSavedTripCache {saved->downloader.downloadForSave(appScope,saved) {status->repository.publishSavedTripCache(saved.versionId!!,status)}}
+            val caller=launch(start=CoroutineStart.UNDISPATCHED){repository.save()}
+            entered.await();caller.cancelAndJoin();finish.complete(Unit)
+            appScope.coroutineContext[Job]!!.children.toList().joinAll()
+            yield() // Deliver the queued UI observer update before asserting its rendered state.
+            assertEquals("v3",cache.history().singleOrNull()?.versionId)
+            assertEquals(SavedTripCacheStatus.READY,repository.state.savedCacheStatus)
+            assertEquals(SavedTripCacheStatus.READY,observed.last())
+            assertFalse(repository.state.saveUncertain);assertNull(repository.state.busy)
+        } finally { observer.cancel();appScope.cancel() }
+    }
+    @Test fun lateCacheCompletionCannotPublishAnotherSavedVersion()=runBlocking {
+        val repository=ready();repository.save()
+        repository.publishSavedTripCache("other-version",SavedTripCacheStatus.READY)
+        assertEquals(SavedTripCacheStatus.UNAVAILABLE,repository.state.savedCacheStatus)
+        assertEquals("v3",repository.state.saved?.versionId)
+    }
+    @Test fun signedOutCacheCompletionCannotPublishReadyStatus()=runBlocking {
+        var current=true;val repository=PlanningRepository(FakeApi(),session){current}
+        repository.loadDraft();repository.generate();repository.save();current=false
+        repository.publishSavedTripCache("v3",SavedTripCacheStatus.READY)
+        assertEquals(SavedTripCacheStatus.UNAVAILABLE,repository.state.savedCacheStatus)
+    }
+
+    private fun anchorStops(): List<RouteStopDto> {
+        val file=generateSequence(java.io.File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
+            .map { java.io.File(it,"fixtures/route-stops.json") }.first { it.isFile }
+        return com.google.gson.JsonParser.parseString(file.readText(Charsets.UTF_8)).asJsonObject.getAsJsonArray("cases")
+            .first { it.asJsonObject.get("id").asString == "web-two" }.asJsonObject.getAsJsonArray("routeStops")
+            .map { com.google.gson.Gson().fromJson(it,RouteStopDto::class.java) }
+    }
+    private fun anchorPlan(stops: List<RouteStopDto> = anchorStops())=plan().copy(activities=emptyList(),routeStops=stops,
+        origin=stops.first().point(),destination=stops.last().point(),stayEvents=listOf(StayEventDto(stops[1].stopId,0,stops[1].stayMinutes)))
+    private fun anchorApi()=FakeApi().apply { current=current.copy(preference=current.preference.copy(routeStops=anchorStops()));generated=ApiResponse(code=0,data=anchorPlan()) }
+    @Test fun routeEditorAppliesOneCompleteArrayThroughRepositoryAndInvalidatesGeneratedPlan() = runBlocking {
+        val api=anchorApi(); val repository=ready(api); val original=anchorStops()
+        val editor=RouteStopEditState(session.scope.key,"p1",original) { true }
+        editor.select(original.first().stopId); editor.offer(editor.beginSelection()!!,PointCandidate("合成新起点",CoordinateDto(22.3,113.7),"MAP_PICK")); editor.confirmCandidate()
+        api.editedPreference=api.current.preference.copy(routeStops=editor.stops,status="DRAFT")
+        assertTrue(api.fields.isEmpty()); assertNotNull(repository.state.plan)
+        assertTrue(editor.apply { repository.editField("routeStops",it) })
+        assertEquals("routeStops",api.fields.single().field); assertEquals(editor.stops,api.fields.single().value)
+        assertEquals(original.map { it.stopId },repository.state.condition!!.preference.routeStops!!.map { it.stopId })
+        assertNull(repository.state.plan); assertTrue(repository.state.needsRegeneration); assertFalse(repository.state.canSave)
+    }
+    @Test fun routeEditorReconciliationUsesOriginalRepositoryReadWithoutAnotherWrite() = runBlocking {
+        val api=anchorApi(); val repository=ready(api); val editor=RouteStopEditState(session.scope.key,"p1",anchorStops()) { true }
+        api.fieldFailure=IOException("response lost")
+        assertFalse(editor.apply { repository.editField("routeStops",it) }); assertTrue(repository.state.conditionUncertain)
+        val draft=editor.stops; assertTrue(editor.reconcile { repository.retry() })
+        assertEquals(1,api.fields.size); assertEquals(draft,editor.stops); assertTrue(editor.open); assertFalse(repository.state.conditionUncertain)
+    }
+    @Test fun pureAnchorSaveRetryRetainsProofAndVersionBaselineWithoutFakeAttraction() = runBlocking {
+        val api=anchorApi();val repository=ready(api);assertTrue(repository.state.canSave)
+        api.saveFailure=IOException("lost response");repository.save();assertTrue(repository.state.saveUncertain)
+        api.saveFailure=null;repository.retry()
+        assertEquals(listOf(SaveTripRequest(planReceipt="receipt",expectedVersionNo=2),SaveTripRequest(planReceipt="receipt",expectedVersionNo=2)),api.saves)
+        assertEquals("v3",repository.state.saved?.versionId);assertTrue(repository.state.plan!!.activities.isEmpty())
+    }
+    @Test fun coordinateOnlyConditionChangeInvalidatesExistingReceiptBeforeSave() = runBlocking {
+        val api=anchorApi();val repository=ready(api)
+        api.current=api.current.copy(preference=api.current.preference.copy(routeStops=anchorStops().mapIndexed { i,s -> if(i==1) s.copy(coord=CoordinateDto(22.225,113.325)) else s }))
+        repository.save();assertTrue(api.saves.isEmpty());assertNull(repository.state.plan);assertTrue(repository.state.needsRegeneration)
+    }
+    @Test fun pureAnchorPreviewAdoptAndUndoRestoreOrderCoordinatesAndStayEvents() = runBlocking {
+        val api=anchorApi();val before=anchorPlan();val changed=anchorStops().mapIndexed { i,s -> if(i==1) s.copy(stayMinutes=25) else s }
+        val after=anchorPlan(changed).copy(planReceipt="",stayEvents=listOf(StayEventDto(changed[1].stopId,0,25)))
+        api.recomputeReply=RecomputeDto(before=before,after=after,proposalToken="proposal")
+        api.adoptedPlan=after;api.adoptedPreference=api.current.preference.copy(routeStops=changed)
+        api.undonePlan=before;api.undonePreference=api.current.preference
+        val repository=ready(api);repository.preview(RecomputeOverrides(routeSelection=RouteSelectionDto(1,"synthetic-route")))
+        assertEquals(15,repository.state.plan!!.routeStops!![1].stayMinutes)
+        repository.adopt();assertEquals(changed,repository.state.plan!!.routeStops);assertEquals(25,repository.state.plan!!.stayEvents.single().stayMinutes)
+        assertTrue(repository.state.canSave);repository.undo()
+        assertEquals(before.routeStops,repository.state.plan!!.routeStops);assertEquals(before.stayEvents,repository.state.plan!!.stayEvents)
+        assertEquals(before.routeStops,repository.state.condition!!.preference.routeStops);assertTrue(repository.state.canSave)
+    }
+    @Test fun legacyEndpointEditResponseDropsAnchorsAndCannotReuseTheOldPlan() = runBlocking {
+        val api=anchorApi();val repository=ready(api)
+        api.editedPreference=api.current.preference.copy(origin="新的未解析起点",routeStops=null,status="DRAFT")
+        repository.editField("origin","新的未解析起点")
+        assertNull(repository.state.condition!!.preference.routeStops);assertNull(repository.state.plan);assertFalse(repository.state.canSave)
+        assertEquals("新的未解析起点",repository.state.condition!!.preference.origin)
+    }
 
     @Test fun segmentAlternativeReusesCompareAdoptUndoAndServerSchedule() = runBlocking {
         val api=FakeApi()

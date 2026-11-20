@@ -9,6 +9,7 @@
  */
 
 import type { Coord, TravelMode, RouteInstruction, RouteOption, RouteAlternative } from '../../shared/types.js';
+import type { AroundPoiResult } from './along-route-types.js';
 
 /** 结果来源：真实高德 / 本地估算。 */
 export type ResultSource = 'amap' | 'estimate';
@@ -61,6 +62,8 @@ export interface GeocodeResult {
 export interface Poi {
   /** 高德 POI id / 本地景点 id。 */
   id: string;
+  /** Only a self-owned catalog search may supply this identity. Provider ids are never catalog ids. */
+  attractionId?: string;
   /** 名称。 */
   name: string;
   /** 类型。 */
@@ -77,6 +80,15 @@ export interface Poi {
   openTime: string;
   /** 数据来源标记。 */
   source: ResultSource;
+}
+
+export type PoiSearchStatus = 'ONLINE' | 'LOCAL' | 'DEGRADED';
+export type PoiSearchReasonCode = 'UNCONFIGURED' | 'LOCAL_MODE' | 'NETWORK_ERROR' | 'TIMEOUT' | 'RATE_LIMITED' | 'INVALID_KEY' | 'PARSE_FAILED' | 'NO_RESULT';
+export interface PoiSearchResult {
+  total: number;
+  items: Poi[];
+  searchStatus: PoiSearchStatus;
+  reasonCode?: PoiSearchReasonCode;
 }
 
 /**
@@ -111,6 +123,18 @@ export interface MapProvider {
    */
   poiSearch(keyword: string, region?: string, options?: MapRequestOptions): Promise<Poi[]>;
 
+  /** Status is carried alongside the list, including valid empty online results. Legacy providers stay compatible. */
+  poiSearchWithStatus?(keyword: string, region?: string, options?: MapRequestOptions): Promise<PoiSearchResult>;
+
+  /** One bounded, all-category around query. Results remain in session memory. */
+  poiAround?(coord: Coord, options?: MapRequestOptions): Promise<AroundPoiResult>;
+
   /** 是否处于在线可用状态（local 恒 false）。 */
   isOnline(): boolean;
+}
+
+export async function searchPoiWithStatus(provider: MapProvider, keyword: string, region?: string, options?: MapRequestOptions): Promise<PoiSearchResult> {
+  if (provider.poiSearchWithStatus) return provider.poiSearchWithStatus(keyword, region, options);
+  const items = await provider.poiSearch(keyword, region, options);
+  return { total: items.length, items, searchStatus: provider.kind === 'local' ? 'LOCAL' : 'ONLINE' };
 }

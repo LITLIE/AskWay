@@ -1,0 +1,1775 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-20T12:23:06.089Z",
+  "baseline": "Current full G1-G4 working bytes, not HEAD or pre-G4",
+  "files": [
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/account/AccountFragment.kt",
+      "sha256": "08ce81743d99de71c3ee9573ae1545bddd1d6d135363234eaeac3211d2494d58",
+      "bytes": 9741,
+      "existedBefore": true,
+      "beforeSha256": "f7d2ac0cd6005d1210340b1edf33fe43e5bfbc10f9f7e69ef9623ff0364943e4",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/account/AccountFragment.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/AppPrefs.kt",
+      "sha256": "e44de9373d4e2a2a59105ab6af4eaa0eb1487869d51d8c6b2718302e8814e188",
+      "bytes": 5053,
+      "existedBefore": true,
+      "beforeSha256": "3dc221bdf044a000d77346a8ec2645ecd2d5a7c5110a99db7898560e8249f239",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/data/AppPrefs.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/MainActivity.kt",
+      "sha256": "f810d2215944a4e2fc44b3b8a4c56f705fdb3a63994def3a5327a390ea851544",
+      "bytes": 5330,
+      "existedBefore": true,
+      "beforeSha256": "27f6bb808ff3b49233c8233e91940240f3a1856d63b182f014bc83c42ae8f079",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/MainActivity.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/map/AlongRoutePoiDialog.kt",
+      "sha256": "7578290f016108c4a89ebfb193a415509d3ec1e844b60a5bca8708e4feafa76d",
+      "bytes": 6110,
+      "existedBefore": true,
+      "beforeSha256": "0bed6d7da3ccc3079866f6182da2f6f091011be03f3246435bd06ba8d0682e86",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/map/AlongRoutePoiDialog.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/map/AmapViewWrapper.kt",
+      "sha256": "ade22a6002cb56b7ad207037bc75b7c14b556afd2bca58480798ba0b71542e81",
+      "bytes": 23476,
+      "existedBefore": true,
+      "beforeSha256": "7abc6829d21b90e023e13ba3255fff9750a36d4d49adee68dca7c5818f42d73e",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/map/AmapViewWrapper.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/map/RouteMapHost.kt",
+      "sha256": "fa4cb282d139abfce74ff5dc78f5be53bdc91f58dd8c84ea489de0ff9bd942ec",
+      "bytes": 15432,
+      "existedBefore": true,
+      "beforeSha256": "ab8daccb46e567c0db82195bd7fd2bd9b81a69282ef6e073960ed35cebef708b",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/map/RouteMapHost.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/map/SimpleMapView.kt",
+      "sha256": "36af5f0ccaa6799e00724c18ca17d91f4ea1a4326b8f1db59cc56523ca6ce891",
+      "bytes": 10241,
+      "existedBefore": true,
+      "beforeSha256": "80d0a2191751ddfc2236c98ff977b462fce68bead355f5e13bc646e35dfb6aec",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/map/SimpleMapView.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/PlanningFragment.kt",
+      "sha256": "4a1eae5630881cc84ee01c31343fb4ca87117eed02620247df0153b0f2fc8306",
+      "bytes": 69753,
+      "existedBefore": true,
+      "beforeSha256": "454150aa909309ce859a5daa80c8a015bb660eb6def7d3f0205f2d97ad0d176e",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/planning/PlanningFragment.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/RouteStopAdapter.kt",
+      "sha256": "3a075c72d43a35360f69a3bf4fbc8c6be39408bf24a2c6c95f8fe640eafa843c",
+      "bytes": 2354,
+      "existedBefore": true,
+      "beforeSha256": "34d68ab481a4aafd44cb035e6a7a202ba49dd20b8561d096a39488ed1cc1d620",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/planning/RouteStopAdapter.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/RouteStopEditorDialog.kt",
+      "sha256": "a466efc478f7dca229ee56d879a7e1579f1fdad49607e9daacfad2a768db6d3b",
+      "bytes": 18121,
+      "existedBefore": true,
+      "beforeSha256": "ea21c5f20995c355a6ee87952facd3a43b382acc9d84eed7656633508f85d53f",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/planning/RouteStopEditorDialog.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/WaypointSuggestionDialog.kt",
+      "sha256": "d38f348d08e49fe406c5ad1071c22effd1503e955bface3858f260a1d6f1777e",
+      "bytes": 6685,
+      "existedBefore": true,
+      "beforeSha256": "5bae467087498457d3bf58d80fbdf4684c6b4218ef65205ded5b3bb5d639414e",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/planning/WaypointSuggestionDialog.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/trip/ActivityAdapter.kt",
+      "sha256": "13412825155a46e586f305ee3a54d9740cef1a7b9a3240cfd0ad25789e71d4b6",
+      "bytes": 5273,
+      "existedBefore": true,
+      "beforeSha256": "67c2909bbed01608758753c2eaffab0972cb63fc9c361209293e8a1b9ad5c109",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/trip/ActivityAdapter.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/trip/RouteLegDetailsDialog.kt",
+      "sha256": "13ffb2c260d64fcb245dea234804a4f32c3929b54decbba74afd386976a33f37",
+      "bytes": 4554,
+      "existedBefore": true,
+      "beforeSha256": "d61b99e73dc22ea9919ff6899e77298d4d932915816dee4d3b9aae7ac96dc396",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/trip/RouteLegDetailsDialog.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/trip/TripCardAdapter.kt",
+      "sha256": "1a436a89098871f95d386b07007ebefb606a576e8f8fc4dbc680b4235ba0d75d",
+      "bytes": 4077,
+      "existedBefore": true,
+      "beforeSha256": "7f603e4fadccaf5030e6e2720bd36c03ea2487f63cef178e619ca559b5bd2e96",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/trip/TripCardAdapter.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/trip/TripDetailFragment.kt",
+      "sha256": "d7f44ba8c4fe56e12d69569c38d9bee1bc4c6c70354d09cfc9e71e5866eaca30",
+      "bytes": 64319,
+      "existedBefore": true,
+      "beforeSha256": "1bf71a4abdad1c3d35f4a3c35d92ea3c634700c55c852b09c5f3a40d07615d10",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/trip/TripDetailFragment.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/trip/TripListFragment.kt",
+      "sha256": "567a4391f0c3c42e97d6d951410cac99acf69e59ac3b376768ccf5ada4b3abdd",
+      "bytes": 13982,
+      "existedBefore": true,
+      "beforeSha256": "03b67ccff7a00d35c15b7dbf677fe8790df0e5cfa956c5b2269a27b21e340770",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/trip/TripListFragment.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/trip/WarningsDialog.kt",
+      "sha256": "2192bc0612b99ad867e73b3eadbcb016c2cbe48e246a782e4fbffa43d3d2378a",
+      "bytes": 1664,
+      "existedBefore": true,
+      "beforeSha256": "44fb024593475b31dc247435aef141f1c0732569597b8fe5cbc5db56b5cc52cf",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/trip/WarningsDialog.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/color/nav_item_tint.xml",
+      "sha256": "ba362ede91500880780b013cc43a52e65afb66e42d0c57e5711fe16271b31e37",
+      "bytes": 247,
+      "existedBefore": true,
+      "beforeSha256": "9441b0cd0ffadf297a18a6e643a7085c9f210e2e7dfb77892678029979d495cb",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/res/color/nav_item_tint.xml",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/drawable/bg_sea_badge.xml",
+      "sha256": "c911ac63bb4be60a2e0bd69a4697b0461f2a85a196a3941a5ec3ac8a08ddbf02",
+      "bytes": 240,
+      "existedBefore": true,
+      "beforeSha256": "c911ac63bb4be60a2e0bd69a4697b0461f2a85a196a3941a5ec3ac8a08ddbf02",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/res/drawable/bg_sea_badge.xml",
+      "changed": false
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/drawable/bg_stage_idle.xml",
+      "sha256": "fbaae48c58700837c0ef52f7ef86d50da0c4c63f120807931827b6193ba95dae",
+      "bytes": 269,
+      "existedBefore": true,
+      "beforeSha256": "5f66bca0ae643dc54a1ec81874607c7e49dfeebe7005baddcbde124cba3c2b16",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/res/drawable/bg_stage_idle.xml",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/layout/activity_main.xml",
+      "sha256": "f37e7c0f1d3348e344b0983892a30fedd353bb1080c2ddb7844a8bd7a97aa880",
+      "bytes": 1561,
+      "existedBefore": true,
+      "beforeSha256": "8839ceade5eae4eb714662fc3dfa70a16e9997483a28adb54acccedc3fd90e03",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/res/layout/activity_main.xml",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/layout/dialog_edit_text.xml",
+      "sha256": "b53ddd1a593ada2d0b4e005c70df909244bf1d36ec46968719b177eabb241b13",
+      "bytes": 983,
+      "existedBefore": true,
+      "beforeSha256": "67e7361cda25c326fe78ed11a18578a64da13f80f366836bf479699e19203daf",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/res/layout/dialog_edit_text.xml",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/layout/fragment_account.xml",
+      "sha256": "427a557d7b4254257aa90c98dcdf411fbbd2991340d4003e1814faafcc2c2857",
+      "bytes": 15116,
+      "existedBefore": true,
+      "beforeSha256": "ce6f1e81c0136699594eac0b1dc1cd27e6b3b72e20efba6e72a4027d09fd9a34",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/res/layout/fragment_account.xml",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/layout/fragment_planning.xml",
+      "sha256": "b7e04a1fc9acd663ab7461de357b7e1f3aac56122c938ffa8ba280713d845404",
+      "bytes": 32768,
+      "existedBefore": true,
+      "beforeSha256": "33178d7293db6e5bf4a72642914eac159dd751243d9f09aa9f715e0e8359ede9",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/res/layout/fragment_planning.xml",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/layout/fragment_trip_detail.xml",
+      "sha256": "37a81055b137e282a46834d262284937a4e3aa58acfbb9783a80f26b8899b216",
+      "bytes": 26621,
+      "existedBefore": true,
+      "beforeSha256": "af723a70d124a60f05384c0166747fb40680b265b1160556c32793b0f05bd3f2",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/res/layout/fragment_trip_detail.xml",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/layout/fragment_trip_list.xml",
+      "sha256": "be7b3bcb2d99d3bad59cdcc7c931f5d8a85f36344863d9ba7fd8dad3f4f75bdb",
+      "bytes": 4350,
+      "existedBefore": true,
+      "beforeSha256": "fdd893920f36a7c5975093c98d4a46b6036f37c99733aba17a33270df2e976ff",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/res/layout/fragment_trip_list.xml",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/layout/item_activity.xml",
+      "sha256": "01458232d49f1ef982248bed1ebf6daddbf66c020dafa6555374c2e1c1e57b29",
+      "bytes": 3630,
+      "existedBefore": true,
+      "beforeSha256": "e8e671caf38e54ea2f239a1fc6c749d54234df983f6bfcd2160575455730ec52",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/res/layout/item_activity.xml",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/layout/item_planning_stop.xml",
+      "sha256": "c5405b21dee1187acccf17e8b3381882f12819a436f71aef145b03e3f084ca1a",
+      "bytes": 2956,
+      "existedBefore": true,
+      "beforeSha256": "f2fbffec4239db62b2c64490a269a14097667f8155387142f6580f10917bc299",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/res/layout/item_planning_stop.xml",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/layout/item_trip_card.xml",
+      "sha256": "e40e6027d67c7a92df98cfca040efc460c5e053ffb30bb10b382dd35afe10136",
+      "bytes": 3870,
+      "existedBefore": true,
+      "beforeSha256": "7f1375d60444e4b07f91dd5b2ed7c95cf2353dc3044bf79e2127726ae3f9ff5e",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/res/layout/item_trip_card.xml",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/values-night/colors.xml",
+      "sha256": "f6fee9a9616cf42dde3ec15e431a3f2ca65a55dad44bf82ab7a6b25385a3380e",
+      "bytes": 1076,
+      "existedBefore": true,
+      "beforeSha256": "d7d242bfeda94b3db9ef1eed9e61e560da708feee78816aa90b5dfe32b4acaed",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/res/values-night/colors.xml",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/values-night/waypoint_suggestions.xml",
+      "sha256": "518b61d4f28961b1d13831b27486996d570f8b4df794ae151469831c394a8b3e",
+      "bytes": 261,
+      "existedBefore": true,
+      "beforeSha256": "733dade29a4e12cc2cdf6235925ba3ee1e95e24a3e0ad39c8a03309984fdb309",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/res/values-night/waypoint_suggestions.xml",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/values/colors.xml",
+      "sha256": "a7831373c742907556824dca936e03244233a4f9a42d4f7ca7740f3b19bcbfc3",
+      "bytes": 1076,
+      "existedBefore": true,
+      "beforeSha256": "d7d242bfeda94b3db9ef1eed9e61e560da708feee78816aa90b5dfe32b4acaed",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/res/values/colors.xml",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/values/dimens.xml",
+      "sha256": "609b2009ad4eb8a3e9f3617386b56df0a81b4b5a960a34146b88b071cb55a8f8",
+      "bytes": 1059,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/values/ids.xml",
+      "sha256": "13b8a8b61057ad1cd1edc55eb5ce2abd71cd7eec7bc98a4c7b3677bdf8a8a0cf",
+      "bytes": 274,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/values/strings.xml",
+      "sha256": "264c11e72ff8f240f4a75d0fd034e6ff4ac2010a21050f13bee13de6ab8722f9",
+      "bytes": 5145,
+      "existedBefore": true,
+      "beforeSha256": "264c11e72ff8f240f4a75d0fd034e6ff4ac2010a21050f13bee13de6ab8722f9",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/res/values/strings.xml",
+      "changed": false
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/values/themes.xml",
+      "sha256": "b7c27fb25701fda16c95bff5e3400fe2e30a0cefaa053c6c29fd0a6c32dd63b9",
+      "bytes": 4532,
+      "existedBefore": true,
+      "beforeSha256": "55ab76525ece4a9a802cab407490bba65d33ba61a0eb8c6f71ccc2b9dc7d1f60",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/res/values/themes.xml",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/values/typography.xml",
+      "sha256": "86ca151a063f1970938429009da297edf5b87b75bec21a7849826432ac4dab62",
+      "bytes": 2401,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/values/waypoint_suggestions.xml",
+      "sha256": "518b61d4f28961b1d13831b27486996d570f8b4df794ae151469831c394a8b3e",
+      "bytes": 261,
+      "existedBefore": true,
+      "beforeSha256": "7e4e846b001cc2740c566d3da2d6001e752bf4c3c9222b71ce8845ef35dafe11",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/res/values/waypoint_suggestions.xml",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/scripts/run-pure-jvm-tests.ps1",
+      "sha256": "b785d0e8bca27523cb407d3019b3d68f4400a66fdd492870362372b081fb07d3",
+      "bytes": 18674,
+      "existedBefore": true,
+      "beforeSha256": "28506a1d6897785a480b17a696e1cabbc4794e3288c6b1f31a98cedb16988af1",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/scripts/run-pure-jvm-tests.ps1",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-web/src/components/MainLayout.tsx",
+      "sha256": "d4db397910677cabd70bded75a1941c853925e417d8b76cdc82eab1832e68cd8",
+      "bytes": 4713,
+      "existedBefore": true,
+      "beforeSha256": "6e2d2ff325a08bce946d3da6f77e889c73546b0986b88de5072f1e0ed4a03ff7",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-web/src/components/MainLayout.tsx",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-web/src/features/condition/ConditionCard.tsx",
+      "sha256": "9c434fa392221bf08ded4fef723b6e21bc358f77e1185b9a7aa03b2dc315c11f",
+      "bytes": 17500,
+      "existedBefore": true,
+      "beforeSha256": "04306a11991c205508eaf269ebaac4b9dee8389e268f218bbe97be761a5a1e7e",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-web/src/features/condition/ConditionCard.tsx",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-web/src/features/condition/PlaceSearch.tsx",
+      "sha256": "89c179fc022468befcf1ea953573202a0cd6b627a798d18ae54ff500035429d8",
+      "bytes": 3387,
+      "existedBefore": true,
+      "beforeSha256": "32c04643175382d9a0e88960ace9b38df2d01bde29f4128cb43ef187087806d5",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-web/src/features/condition/PlaceSearch.tsx",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-web/src/features/condition/RouteStopEditor.tsx",
+      "sha256": "44d4fba2a1243fd640bb3ee4258460777e1b99fc0e86ffe2ae7fefb21f0aa09e",
+      "bytes": 15564,
+      "existedBefore": true,
+      "beforeSha256": "c6fba960a241a9577e57ab7b911431e1d8e0292753fb5eb645e762a049f96eb1",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-web/src/features/condition/RouteStopEditor.tsx",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-web/src/features/itinerary/ItineraryPanel.tsx",
+      "sha256": "2891086464f63081482c27d13f4de0bb06bf43ce898cbdc8c63374ed568fe761",
+      "bytes": 29135,
+      "existedBefore": true,
+      "beforeSha256": "e4a3cbce3d22bd5d0a1b1a341f1b439ea45fbecb3bc58526d8e607dfbc0f27c9",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-web/src/features/itinerary/ItineraryPanel.tsx",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-web/src/features/itinerary/PlanComparison.tsx",
+      "sha256": "5fb9b676f5ee3eec2ff145fb71d3a5540c66f5c0e4dcc401bb02353c5abc38cd",
+      "bytes": 5963,
+      "existedBefore": true,
+      "beforeSha256": "e5b02a0321bdf469a7b986d98d0b9eeb04bbafc4fbf9838ad123f8c62197876d",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-web/src/features/itinerary/PlanComparison.tsx",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-web/src/features/itinerary/Timeline.tsx",
+      "sha256": "de5eab2cfbcf905d7ec7da44839b059ce72464554fe7c7600418d71d38530700",
+      "bytes": 19108,
+      "existedBefore": true,
+      "beforeSha256": "678751532188f0ad2b77719b6d1d4dce498e79e7c540bb856e6ca84d078853ed",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-web/src/features/itinerary/Timeline.tsx",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-web/src/features/map/AlongRoutePoiPanel.tsx",
+      "sha256": "662f08c1a42235cd1dd9adebfe48b500355c71a071d925e8a4c5821a2c0d2077",
+      "bytes": 7644,
+      "existedBefore": true,
+      "beforeSha256": "dd30f314e4b46eb9e2c4fdbba158cda561c05b83ddf3531cc1d057b79e3574ce",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-web/src/features/map/AlongRoutePoiPanel.tsx",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-web/src/features/plan/PlanPage.tsx",
+      "sha256": "68ee450e1e9f3b27f94b529815f9f7562ae6ff14d8f95da4e9983057c1accfc9",
+      "bytes": 3682,
+      "existedBefore": true,
+      "beforeSha256": "68ee450e1e9f3b27f94b529815f9f7562ae6ff14d8f95da4e9983057c1accfc9",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-web/src/features/plan/PlanPage.tsx",
+      "changed": false
+    },
+    {
+      "path": "dev/askway-web/src/features/plan/WaypointSuggestionPanel.tsx",
+      "sha256": "a263b91d4d8e61175d3797a17b88d498da50aa151f4e7827e0b8b6de2f762c66",
+      "bytes": 7034,
+      "existedBefore": true,
+      "beforeSha256": "2a420e8490c7682722e9e5a3fee5721e56a382225d3272a849e7507ef37497f7",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-web/src/features/plan/WaypointSuggestionPanel.tsx",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-web/src/features/trips/TripsPage.tsx",
+      "sha256": "48aada424fe2af2ee7884eed1d504695b854d68a823a0ca54aa1d63399ff56c7",
+      "bytes": 20560,
+      "existedBefore": true,
+      "beforeSha256": "bb416e7d327861b517c542b07de5d4a5dda1dd5233ad1e3e0ddab85f9e872333",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-web/src/features/trips/TripsPage.tsx",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-web/src/styles/index.css",
+      "sha256": "012a4a6f836583327d19d8972492b2b399574e9ed609d6366af76602f924b797",
+      "bytes": 1049,
+      "existedBefore": true,
+      "beforeSha256": "a4fead044ae9773a4c0b6ad5515f3cc193defd8e0c64025a7ac315c25c6b8418",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-web/src/styles/index.css",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-web/src/styles/theme.ts",
+      "sha256": "781be3adc4e9de4e45aa6f1244f5d3360bb7dc6d2bdaa857c22438445dbf3883",
+      "bytes": 2199,
+      "existedBefore": true,
+      "beforeSha256": "bcf432520385d8ff92fdb261e4e83fb6bb13b11b77ff4472adf805fb9ac9eb9d",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-web/src/styles/theme.ts",
+      "changed": true
+    },
+    {
+      "path": "dev/README.md",
+      "sha256": "7850c66cc3553362e555ad651680bce2e294f10e0273f7691072d9c267f5eea3",
+      "bytes": 50499,
+      "existedBefore": true,
+      "beforeSha256": "30e691fe94d9b48ecd0d33c227ba59d40e5dc0d359b6b4f4ef342eb050caa40c",
+      "original": ".agent_tmp/askway-g5/before/files/dev/README.md",
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/g5-snapshot.mjs",
+      "sha256": "185ae4aca8229cb3bd9ee4a88232d1d387b91ff80074d216fe59e31667ceaba4",
+      "bytes": 2643,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/verification-paths.test.mjs",
+      "sha256": "78de914a315de12663ef6f1b95aa4c25426b8838e7b68364d58ca2f3f7bfea23",
+      "bytes": 3049,
+      "existedBefore": true,
+      "beforeSha256": "5b4c1eccd5f43000601c727666ea1c844fc47652b1c5c5437bd99e0566992eb0",
+      "original": ".agent_tmp/askway-g5/before/files/dev/scripts/verification-paths.test.mjs",
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/verify-workspace.mjs",
+      "sha256": "9dec23a77f5deec776bdc5a07a0b735bd4a3d72e1a835cb14cc4c4e3adeb7bc0",
+      "bytes": 7463,
+      "existedBefore": true,
+      "beforeSha256": "0cf6a0a4b40f2087ab4e13e935bcf450d3bd1b86fe366a5beb63da76ec28a804",
+      "original": ".agent_tmp/askway-g5/before/files/dev/scripts/verify-workspace.mjs",
+      "changed": true
+    },
+    {
+      "path": "dev/docs/typography-polish-2026-11-10/contract.md",
+      "sha256": "a89875e26de684a9bdbe92117799fdbc41df1eb80fb9054176038f11259179c0",
+      "bytes": 5455,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/docs/typography-polish-2026-11-10/ui-inventory.json",
+      "sha256": "c090befaa8c008f6b4b1145016bc5dcd88874784091c39f2f35f039d04e8c823",
+      "bytes": 210237,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/docs/typography-polish-2026-11-10/progress.md",
+      "sha256": "cb8ced8af3d2b12c2d0b878a975af6de8e5713d5b85294d88b733c54033cb89b",
+      "bytes": 65266,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/docs/typography-polish-2026-11-10/REPORT.md",
+      "sha256": "143b65c681fc60fdcff9cf40bb61f4dcd26058caa3a848b5a9148ebadadb9ed3",
+      "bytes": 53192,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/docs/typography-polish-2026-11-10/acceptance.md",
+      "sha256": "07538922b18d6a6460f34428e96ebd259b7f3ae6b404ab8fa38e933574e842a5",
+      "bytes": 42894,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/docs/typography-polish-2026-11-10/baseline/handoff-001.json",
+      "sha256": "ca913dd7b11d83266e7aa8d2a20adcc77e82f5e522ba93d9728cd5da9b6ece5f",
+      "bytes": 108539,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/docs/typography-polish-2026-11-10/baseline/git-status-001.txt",
+      "sha256": "d23e745e5f2de7f0ad49bc96b3d561eb0cc328d0d8c1ecd5d0ac95c28442649b",
+      "bytes": 16086,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/docs/typography-polish-2026-11-10/verification/path-red-001.log",
+      "sha256": "dd50a2d71a7025099e365968be6a6eb85408e6231427e3b7d2eb3feced3d266b",
+      "bytes": 5288,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/docs/typography-polish-2026-11-10/verification/path-green-001.log",
+      "sha256": "59858ad8b243238ba129fedcd71d56b4ad17d277eb11abb3b515f9ba3ae66a9e",
+      "bytes": 3374,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/docs/typography-polish-2026-11-10/delivery/summary.json",
+      "sha256": "cb7e651c5c1988ad8f189ff354b7fb2587a5d3c05e0088cc8895901bb6e852fa",
+      "bytes": 189725,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/archive-g5-android-tests.mjs",
+      "sha256": "8c0de612eb0d7246396149fb39d44422e599493fff1fe162a87bd9802a05e452",
+      "bytes": 1953,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/fixtures/typography.json",
+      "sha256": "8221f6273677701d5b14bb66124b291f0af63f0a52833e139c9f2cce47c49f43",
+      "bytes": 759,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/verify-typography-resources.mjs",
+      "sha256": "67f540fa3b0f82ba628c4fb4dea61de539e8eb4b631e82b0616d5d309fb0fa25",
+      "bytes": 3591,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/run-typography-jvm.mjs",
+      "sha256": "b37d87e0c826b57c155c68e0158d0c20b99b88c419d7becd831dca0cdae17c07",
+      "bytes": 5999,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/ui/typography/TextScale.kt",
+      "sha256": "6f3fb87a3eaa3283f356a9f8f58d3bba69f5f4fe4ae6e3ca516c220a31c31c22",
+      "bytes": 273,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/ui/typography/TextScalePreference.kt",
+      "sha256": "d36660d4aed6a06b3cb437e9d344b2f0a6aadbd9a46d29b162c15b7fc5f69934",
+      "bytes": 584,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/ui/typography/TypographyResources.kt",
+      "sha256": "69ad1ca6e3b80422fd64a89e23f18f8073fb235eab03b24871b97eb5eeb3239a",
+      "bytes": 1220,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/ui/typography/TypographyBinding.kt",
+      "sha256": "40bbf46800b19a00cceedffc35a996988913adcf6760d127ac9572435bc543c2",
+      "bytes": 469,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/ui/typography/AppTypography.kt",
+      "sha256": "ab39be2f076ba0b93953ff08e5647a4f12ae515fac5ed911a1a8b379cc9805ed",
+      "bytes": 19489,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/ui/typography/TextScalePreferenceTest.kt",
+      "sha256": "98eaf53f1381135f95884b1749be1c5ed8225988b265d76b166ee466ed2d95c2",
+      "bytes": 2848,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/ui/typography/TypographyResourcesTest.kt",
+      "sha256": "b938d2693bdbc1ab44b197a96238992fb24633d79243950000ec4f0e11cdd2b4",
+      "bytes": 1636,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/ui/typography/TypographyBindingTest.kt",
+      "sha256": "7128f54717fa95bb7a6bbde9679e94b3412e283f39a0d580878b235de107fadd",
+      "bytes": 2423,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/scripts/jvm-tests/stubs/com/askway/app/R.java",
+      "sha256": "41caf95ad8a10c24ff9c6efc9c174b00649848a1c6e908c6abb6045194b9f919",
+      "bytes": 606,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/scripts/jvm-tests/TextScaleSessionTest.kt",
+      "sha256": "62564c9a4f8921dbd1f690924702f80693ec03d4ccadb891c2ff0c77d094c139",
+      "bytes": 4223,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/ui/typography/TypographyTree.kt",
+      "sha256": "f97714233a4f723f24fd573bead97571f533fb3ecbe5d91837c6e1a8a6167bcd",
+      "bytes": 681,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/ui/typography/TypographyTreeTest.kt",
+      "sha256": "e2a00889a24d75478387b3a1d6074586da9eacef6bd95af1774c36fe6693a7ba",
+      "bytes": 3992,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/debug/java/com/askway/app/testing/G5TypographyInspection.kt",
+      "sha256": "ab2021d93f4c484d3f08d44db5d3bcb5f721d28a21c5956cd8bdb916a3fbeb7e",
+      "bytes": 4421,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/verify-typography-colors.mjs",
+      "sha256": "cae5645be85d270d572c07d6cf02b333bdb6a0ac54d29aaec80a236079978c56",
+      "bytes": 6158,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/ui/typography/GlyphFrame.kt",
+      "sha256": "365f002a977a0125c1ab70e5f0419245bfc38aa4ecae4be4a3e2ec881e81fdf0",
+      "bytes": 1429,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/ui/typography/GlyphFrameTest.kt",
+      "sha256": "929b03cb131cd937400b71d04f6a16eaadeb8834df4b1f5d2bce91026cdcdc64",
+      "bytes": 2794,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/values/system_ui.xml",
+      "sha256": "b829cc8d232b8568a8206dfc7f6d8121d567e4b1121881ef7af6356e5bbd292c",
+      "bytes": 66,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/values-night/system_ui.xml",
+      "sha256": "0e975f4fe835d5fb6e921c27c621d1a8fc6f994a88a251000b2cc4c9b099751a",
+      "bytes": 67,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/ui/StaticSkeleton.kt",
+      "sha256": "81240c1222d7fedd284b3257e377eba136cb8cef7076151b74463a8ecdf57be7",
+      "bytes": 925,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/ui/typography/TypographyViewInflater.kt",
+      "sha256": "ec210f2f2ee525ddcb5a170c368b4b49448514ec8a8223d0c69a7878c539f3e4",
+      "bytes": 1025,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/color/text_action.xml",
+      "sha256": "9e3eccf1e8258b9ddbf27e19136ce4285543b0719750dcfb99651ec3e9578690",
+      "bytes": 209,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/ui/typography/TypographyRefreshGate.kt",
+      "sha256": "5265709323f28ed7e8932c966855f3ccef295c61243cce4e6579f9b44ee5272b",
+      "bytes": 494,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/ui/typography/TypographyRefreshGateTest.kt",
+      "sha256": "910b8c0661551c147ab6e9cd8f1592e4587190c0e5855f6899e0b32808f67b22",
+      "bytes": 1620,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/probe-typography-browser-zoom.mjs",
+      "sha256": "b594331a9673867d26cbfd914fe4d7a9e4d5c632017dd92bf61ed02a3dd54e6e",
+      "bytes": 4560,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-web/tests/typography-layout.cjs",
+      "sha256": "de4785cdce21330d116a1115489f5004eb9b226132ad771fdb5a02a2455ac16d",
+      "bytes": 5411,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/verify-typography-browser.mjs",
+      "sha256": "cd640ae80810fb12307f6d27bb7acbb2222a740d38db0771d88cd0273a2996ab",
+      "bytes": 14789,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/record-g5-apk-build.mjs",
+      "sha256": "dd3d31834b6bf5c86639baf7dfc9463bc09b5ecf18b818b8ad873285ef1d2306",
+      "bytes": 3000,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/verify-typography-apk.mjs",
+      "sha256": "dc31288408f9ddd11bf20d425231617870142ffc7edfc80fb7bb0e80c51bd91c",
+      "bytes": 7249,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/finalize-typography-polish.mjs",
+      "sha256": "7f120ccee8468b5bf8b8289cdb2753daff1333b825b662f416473f7e363d30ec",
+      "bytes": 2288,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/verify-g5-rollback.mjs",
+      "sha256": "456a7f63ec2ac638b962713e72e15eb035318663dc6899909787bc10f721aedf",
+      "bytes": 5218,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/g5-rollback.test.mjs",
+      "sha256": "f2185c7f27bd390ae2dc54fe3d19f1c7aebdb576a6cee9b9b7d6aba26d84e8ac",
+      "bytes": 6033,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/docs/typography-polish-2026-11-10/delivery/rollback.md",
+      "sha256": "98d567e8e848a44e0d250c9cc4bc0c5c9bdb034f50bb74cb8d316fd169798a6b",
+      "bytes": 1693,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-001-debug.apk",
+      "sha256": "f6ecc6892e4f900ea41ec087589928bd66d02b2a2d6eba668ab501d38409ccaa",
+      "bytes": 47551296,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/SHA256SUMS-candidate-001.txt",
+      "sha256": "3e40e41a4423a0d3d7d83772e9fd3594436646c8874432f7cc5188ba080fd7b6",
+      "bytes": 107,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/说明.md",
+      "sha256": "299aa702f8e891fc9c51f9f355ec539704119000dbbc0b0959dfd571a8fc36ff",
+      "bytes": 10882,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/docs/typography-polish-2026-11-10/device/permission-plan.md",
+      "sha256": "94cfc2c7117ae9322a3179338e1c1c09a6e862f156c20e6b02bf642dcb63f366",
+      "bytes": 5087,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/docs/typography-polish-2026-11-10/verification/resume-static-001/result.json",
+      "sha256": "affc0ffcf0fd0ba5b1ca3a642172f27d6633236850fba03fdfa0e8d4082ef78a",
+      "bytes": 1410,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/docs/typography-polish-2026-11-10/verification/resume-static-001/dynamic-review.json",
+      "sha256": "79e5cf6daf9d87318621b074a62735d49889022af075f5b96081832930203bea",
+      "bytes": 4626,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/docs/typography-polish-2026-11-10/browser/regression-001/acceptance.json",
+      "sha256": "61f48c0520409c1503e140872600018307bbf0bc0ea12f9aabc129ad3295cb1f",
+      "bytes": 14801,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/docs/typography-polish-2026-11-10/verification/verification-cross-end-standard-001/evidence-links.json",
+      "sha256": "1a2ff6380a6423fb7ea341120178ab43c471e13e7b2d0df8eec3810ebe3c044d",
+      "bytes": 1505,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/docs/typography-polish-2026-11-10/verification/resumed-blocked-audit-001.json",
+      "sha256": "c3aa3fda2de934546bb1f5d634164ed18b24bff0c2a592513b427943c1040ec6",
+      "bytes": 746,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/docs/typography-polish-2026-11-10/verification/blocker-clarification-001.json",
+      "sha256": "80e715bea4d8ecbc0517d0c852919b45e9a5f9829c730bc5431384a0c954f032",
+      "bytes": 1099,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-002-debug.apk",
+      "sha256": "780354aacc97633d082fee36ce1680e404feaaf69e695150d32710dfb77d2d61",
+      "bytes": 47551296,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/SHA256SUMS-candidate-002.txt",
+      "sha256": "202521e332d24eadae8aa4f0b81387f3e96333506df27209ccff624dac4ebb10",
+      "bytes": 107,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/audit-typography-device.mjs",
+      "sha256": "243053339c8ea74d3d0d228949c34d5ef6084313c28d621beb7348764b2716dd",
+      "bytes": 3084,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/ui/typography/DateTimeInput.kt",
+      "sha256": "494dd8602e564648d72d4641319ee8ba46ade9b648fcf49630bb01a43ae1823d",
+      "bytes": 1080,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/ui/typography/DateTimeInputTest.kt",
+      "sha256": "cc2648f4a915b516955262833b88697acda7adcc0d6274d95d249756b83191d5",
+      "bytes": 957,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/color/selection_control_tint.xml",
+      "sha256": "f170125dc06b8849e380f04460ef43fea7608685b3636247716a8216da65e551",
+      "bytes": 347,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/g5-adb-transport.mjs",
+      "sha256": "4e321c8af164a874ad0f37991c877b8c412b501d67b32d492a1e8b4e2af4906a",
+      "bytes": 9879,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/g5-adb-transport.test.mjs",
+      "sha256": "8d6be7a343856e2e2c733b2fb4a25762293be78fdda51ad71c9e7631361a26d2",
+      "bytes": 13832,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/g5-adb-bridge.mjs",
+      "sha256": "0366b38d94032017703b16a1bc324219bb8642850258f11f5a86f1d1f61da819",
+      "bytes": 11802,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/verify-typography-viewport.mjs",
+      "sha256": "02bd1c386b53948b9f5e7e853a536789443b706463cfea5a9656ea9364999a3a",
+      "bytes": 2947,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/typography-viewport.test.mjs",
+      "sha256": "a3120e66476da2f0b4df8f9f46ceb671632224a31176f500e104297783d29884",
+      "bytes": 2246,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-009-debug.apk",
+      "sha256": "e47556ed9e8198131fd39f833a0e3089311c95f40e22ac7fa6fd77a188e5c3ca",
+      "bytes": 47946022,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-web/src/features/itinerary/ValidationNotice.tsx",
+      "sha256": "2232570afd4196358dd756bb3fc47e5baf3361f6f5639a1baf92cbeaf611e1d1",
+      "bytes": 1501,
+      "existedBefore": true,
+      "beforeSha256": "03c1b4151a769ff764c46963b44e14af6ae1fa51c71e218a4b158740bad2d526",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-web/src/features/itinerary/ValidationNotice.tsx",
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/verify-typography-card-corners.mjs",
+      "sha256": "2ef5f3a6d9f0b9fcf7b7a50d466867f93fd7d81a7cbc8029c07e518825752569",
+      "bytes": 3840,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/typography-card-corners.test.mjs",
+      "sha256": "3d41cf3d75bdf213eeeb91c3e4c86d7328ff86ace7a672cc1cf8b41bd3e04808",
+      "bytes": 1264,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/ui/typography/MapLabelLayout.kt",
+      "sha256": "69db9bd690dc75e3cd5369c2465b49366571dbf1ccfda9d48f96cbfd02516897",
+      "bytes": 1544,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/ui/typography/MapLabelLayoutTest.kt",
+      "sha256": "3abdb3c1b86bb84907dc152ce1724c251aefc2816d46024bcb24cc63edc2432d",
+      "bytes": 3588,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/verify-poi-glyph-artifacts.mjs",
+      "sha256": "ca8703dfffdf4f0f0ac727ad742ec26dbbd11c5171d8bccabe304846aab70081",
+      "bytes": 18320,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/poi-glyph-artifacts.test.mjs",
+      "sha256": "6564d029f20d12335117f5dadb7032d37accda9eb78781ec7fca9399ac6d8f17",
+      "bytes": 1995,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/docs/typography-polish-2026-11-10/current-status.md",
+      "sha256": "dbeab221f6b854ec95055578c2741330cb4e57812dbe19a84e542f17826b44a8",
+      "bytes": 23612,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-001.mp3",
+      "sha256": "4bc8e7527fa2b21284a104551eb89c137e3c2a46239c750073e07742468ec1b5",
+      "bytes": 189723,
+      "existedBefore": true,
+      "beforeSha256": "cbb247bb56e89022301e5ca1b8b3fd5f4b4286d78c0a2a061dcc264141ef71de",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-001.mp3",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-001.sha256",
+      "sha256": "9b05463e245fbd07bfdd10e2767bf910acb7400529a5a817c8d813d7bd871f55",
+      "bytes": 132,
+      "existedBefore": true,
+      "beforeSha256": "9bd898f2ce0589e612287e5d5b177be2e06d2c517310a431f7b4ccf03bf16379",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-001.sha256",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-002.mp3",
+      "sha256": "68c8d2c10f238f1c464369cc813c92f585808d82728598731203e12b296f6fc9",
+      "bytes": 172195,
+      "existedBefore": true,
+      "beforeSha256": "0bd061f6af68c9354a08b31dc92a6fbfd4dbff5b8179be8dc5d4602a172b3d06",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-002.mp3",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-002.sha256",
+      "sha256": "4b50c7f528291b32fd6adbdf5a79b7b80af6af4e7c8c52392ca0ab47e720fbf0",
+      "bytes": 132,
+      "existedBefore": true,
+      "beforeSha256": "18e03f6570b241ca3e0dc862521c865de4db5ca8c08be5e7742e0be41ab9c9fb",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-002.sha256",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-003.mp3",
+      "sha256": "09bb60a3e5ea594838af51749fd03030ad4c26eb43fa7062cae5006eefc2b891",
+      "bytes": 176577,
+      "existedBefore": true,
+      "beforeSha256": "ecb9565b2dbe1703dd2bf9b08aea82f7926ae944fb69581e0604c2f53fc37779",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-003.mp3",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-003.sha256",
+      "sha256": "3ffb8231a403e21634d95a38c63dd3340a3f66ef09d172395dc2b86d16876766",
+      "bytes": 132,
+      "existedBefore": true,
+      "beforeSha256": "d7ba841ae02477f7b7ad67f2ce87fe91d1498e00456b715295e551e2005aa9b2",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-003.sha256",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-004.mp3",
+      "sha256": "890462b90fdc5cf0655193f9f4926d94b89c2109f938fd41b8aba824484875af",
+      "bytes": 225092,
+      "existedBefore": true,
+      "beforeSha256": "8a469fe6b122ae107414c3b23d3206d2ede9cc46cdefdde71a68ce2aac0c73e8",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-004.mp3",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-004.sha256",
+      "sha256": "76fdb9aa8ebd4e8cdfc60c7b0a601fa65298a339d1a1a789f8159836b0cea029",
+      "bytes": 132,
+      "existedBefore": true,
+      "beforeSha256": "17b6f74f71c56d80b0b18f8e540b1fa58c603cf147666bf0ee4d836e47fed82f",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-004.sha256",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-005.mp3",
+      "sha256": "f9aecd0a0b0ead76b3862d5fd19f8fb6eb96b51ca3af03cdd2acd76d3c26604d",
+      "bytes": 117107,
+      "existedBefore": true,
+      "beforeSha256": "228c45d1d3c3276aeb96136ad5d8d65e7c04f336fe9c1efa2f4207b0b963f507",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-005.mp3",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-005.sha256",
+      "sha256": "4ef57fdb1a8d20b8e7aeabb2494ec8df527303ee8f515f7367279df0e4483fbd",
+      "bytes": 132,
+      "existedBefore": true,
+      "beforeSha256": "44a32956e5f52660650025b1cdd42190884e5cfa1681d21c67c365b790c170b3",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-005.sha256",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-006.mp3",
+      "sha256": "392f04f3d5d45cc527855218b991d7e87645695d190945e3bac69e9887327703",
+      "bytes": 98953,
+      "existedBefore": true,
+      "beforeSha256": "7de3f1d75b4944f1ca81ae0d326261b71b80b4c683fd99950702734fb0798680",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-006.mp3",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-006.sha256",
+      "sha256": "1c914080bc56414a0afcae62eb368bc3988f7a088b79aaa702ba408e3e7fc156",
+      "bytes": 132,
+      "existedBefore": true,
+      "beforeSha256": "20a8a98561e99474fa2bdb7667dc62ced6ff33e43d1607d9df0ff9fb89475e02",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-006.sha256",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-007.mp3",
+      "sha256": "c531d7a71bb32c5976ffc4d8f9aa649b2c65b50820ed7d9f0d5cffad73b60507",
+      "bytes": 86746,
+      "existedBefore": true,
+      "beforeSha256": "ec07ee72d27ccbe295079d0a8cf3cf353b5b69ffd89e4b354ffafd7a89e1d8bc",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-007.mp3",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-007.sha256",
+      "sha256": "b5fbe24cca66801ee96bf51a5fa239fc69d7dab8fb111ee73db14215cfe402db",
+      "bytes": 132,
+      "existedBefore": true,
+      "beforeSha256": "a2e6d043025863ec8683ce5f4a282c58209f5d3c06b44ba963085c78638bd201",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-007.sha256",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-008.mp3",
+      "sha256": "af558ca8707ea09714b7073baae22afa0f7b1d94fa4d5820113eebbd3cd3de91",
+      "bytes": 218832,
+      "existedBefore": true,
+      "beforeSha256": "a0cf16e64b16d85663c2b9b1a7ab60104c83b30c7c745183f688b3cc6b2fb85a",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-008.mp3",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-008.sha256",
+      "sha256": "42477c99cadeb9fa81746b8774161d9d58f7560da6aa5af05e38bcb49d735acd",
+      "bytes": 132,
+      "existedBefore": true,
+      "beforeSha256": "e95230128082fd79c76d591012be760211688de30351d385fcc11a1f7e4d771d",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-008.sha256",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-009.mp3",
+      "sha256": "d018bf29e703eee950d871ba825dccdef552476892cef423c8212821b3488830",
+      "bytes": 146216,
+      "existedBefore": true,
+      "beforeSha256": "c4433bc9d18218d08104d44c51b58a6ae931522cf3abf65f227463017eb35811",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-009.mp3",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-009.sha256",
+      "sha256": "c91f961826efa6dda18d2b3e9f5e37a24c0e9986f4f0a3fe35156ee14846b83d",
+      "bytes": 132,
+      "existedBefore": true,
+      "beforeSha256": "4df5a6c557aca81a9d14d78ede2eaa23165193d9f3ed4508858a1f373f2f3d36",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-009.sha256",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-010.mp3",
+      "sha256": "a3efc1f7189bbfb8c27ece041a3fbcc9d78f0cc5a1172462b43a2d03a7bdea89",
+      "bytes": 106152,
+      "existedBefore": true,
+      "beforeSha256": "f98ae25f8785e5ac6fd85937fddbe431b69cf8cd44e992bc17072d5f458d3406",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-010.mp3",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-010.sha256",
+      "sha256": "4c17567751a7629071e458a6dcb47c0366e27259b071b540d3b8cb211ef1b965",
+      "bytes": 132,
+      "existedBefore": true,
+      "beforeSha256": "3477ebee572bf7de67da1de0f0af3af2700d05555f391e03943b39ebda6fc61e",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-010.sha256",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-011.mp3",
+      "sha256": "5fb5b05eeca50cbef0a10747ec2fddddec53353c5f22f1eeb23c97dcb9e58f54",
+      "bytes": 98327,
+      "existedBefore": true,
+      "beforeSha256": "f522fd8b7e7cca4ef3dc93f688139a58754f976afee8026b5f07eb9fa16d8b09",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-011.mp3",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-011.sha256",
+      "sha256": "dacb8e0d3d5de31851a43038a70e914f36383c7efc88f0f72cfa57716ea198e3",
+      "bytes": 132,
+      "existedBefore": true,
+      "beforeSha256": "c803b2f3e607e42c7745e9512a96ccdca4fc12b1d5b65908ac801fa28ae2b51c",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-011.sha256",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-012.mp3",
+      "sha256": "183bd0dd1ac6bfba800c29ea96ac2b2983b4f6b12d08f393fcfa7a2c70ef73f3",
+      "bytes": 86746,
+      "existedBefore": true,
+      "beforeSha256": "8d159e36830770309b162f9371c5e804e7902fded388fcc71926285910ff3a26",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-012.mp3",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-012.sha256",
+      "sha256": "06bfdd6ea9cd7980b2931e082957988c8cb939082a452ddc808eb86a634b49fa",
+      "bytes": 132,
+      "existedBefore": true,
+      "beforeSha256": "d1cae5bb3272ef2034082469b7ba356759d36a955c5e4a95bf0a7930322c25ed",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-012.sha256",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-013.mp3",
+      "sha256": "d3e10bf7bc9d6ea0e073165a685dfe911a02fb076ab8a6760fe67ce0035770aa",
+      "bytes": 100831,
+      "existedBefore": true,
+      "beforeSha256": "879a8c35471704fe0f01559fe7a3839bd6e8765eadef38527d2ab99ccc1bdad3",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-013.mp3",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-013.sha256",
+      "sha256": "1e43b01cd3bc1a1451b96576ec4d8bdaf02c231922c551ee72cdff7a2d57f399",
+      "bytes": 132,
+      "existedBefore": true,
+      "beforeSha256": "f5a8028a7e589692644b357e7588548b8f7eeff14caa45cdf9dc952794dafb61",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-013.sha256",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-014.mp3",
+      "sha256": "0f730ed4838dbf165016af196e2a4cc87ae26b0e419fb92ac2e4752b9ead896b",
+      "bytes": 102709,
+      "existedBefore": true,
+      "beforeSha256": "f67135acc08bbfe562ab7373cab4141a53580b690200db601705b7cd61537ed6",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-014.mp3",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-014.sha256",
+      "sha256": "6bf5b0b239c452484cbd632403a94e0011a7adc5d2e91db9103e290cf9d6cb67",
+      "bytes": 132,
+      "existedBefore": true,
+      "beforeSha256": "abf9f51031aa2b956176d7979e59ff051cd2018fa8e1cda835a1d6f5fc0faedf",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-014.sha256",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-015.mp3",
+      "sha256": "40cd8ae42a84d0ab144f2e1894f9e48e35e4536904d6e8c6727b3f6dee0c140f",
+      "bytes": 79234,
+      "existedBefore": true,
+      "beforeSha256": "14deaaf0a1a1b9af884daff5699d3f57146cf5d87d2db5b83ace95ab9e0919a4",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-015.mp3",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-015.sha256",
+      "sha256": "7c8a7b9d0a4316e2d444afd74192cc9ce7c32b5489ea39fc16ca40d100e941ec",
+      "bytes": 132,
+      "existedBefore": true,
+      "beforeSha256": "3ff8c70c3f42d94ccca5716ad58ad2436a399862714945c755482ece48736345",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-015.sha256",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-016.mp3",
+      "sha256": "956bde0c88686fa5a39d410564724899d978da810e3284f72d2e296f581cb920",
+      "bytes": 99579,
+      "existedBefore": true,
+      "beforeSha256": "175e0d908f0d92aeb0d91695b9467b9c7718a506fd2fd4efef822ec77f03adde",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-016.mp3",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-016.sha256",
+      "sha256": "ff81a4d2d6700901e8ff671f31adca2e7103f5577cf0a808f940356054208ef8",
+      "bytes": 132,
+      "existedBefore": true,
+      "beforeSha256": "77c18556bcc2d14c10ee88eac373aaa1ae71f70904bea013ec0813495df9c5cd",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-016.sha256",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-017.mp3",
+      "sha256": "1b1333ff3515bdfd90d4c0c3e6504f3d1291b5b1270af49a84587a43ef115276",
+      "bytes": 108030,
+      "existedBefore": true,
+      "beforeSha256": "75c058904737ce218eb960d93470e9ae123630246d53dc1d4cc3ac7dabb88f60",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-017.mp3",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-017.sha256",
+      "sha256": "279ba470ad2cd170910c11b7634bd241d6d54dd2da8cac0de9ad35c2ced652ce",
+      "bytes": 132,
+      "existedBefore": true,
+      "beforeSha256": "3ed658dcd68c5c49b30322f0e21b2ac78889849bbf14ecbd3e64d9ba3d0ac839",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-017.sha256",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-018.mp3",
+      "sha256": "8121db439bc4c8bdee1c1b8c65fbf6646b5b54a9c7bbc4ca1eb42ebd6ce86812",
+      "bytes": 114290,
+      "existedBefore": true,
+      "beforeSha256": "728900fc72f0c9e834459a25f94b3f610d908f2427004867c4cd4a524c904173",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-018.mp3",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-018.sha256",
+      "sha256": "d79ede471982ca222c718ef65dd40e94f372541a223a3cd43749f1ef82248344",
+      "bytes": 132,
+      "existedBefore": true,
+      "beforeSha256": "840f06ebc2e647f77a2ed962c10cdd5c3734d5317e2486213437813ce97d0994",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-018.sha256",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-019.mp3",
+      "sha256": "5e9d1a24b93817aa006c009962be6d5cff18a988ca37cb6998f9eb081b9b300e",
+      "bytes": 87059,
+      "existedBefore": true,
+      "beforeSha256": "e1a3b6b2d050627e8959396661e198a4d662e637e1f81fe0336a8b3e6db82c41",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-019.mp3",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-019.sha256",
+      "sha256": "ef50ab2c2fcdfe4d8f7ca845b9f7fdb0e7347718ca847b870b1da875e6bcb3be",
+      "bytes": 132,
+      "existedBefore": true,
+      "beforeSha256": "3c0dddee466d4b6603ee2ecaabe3beed3b11cfb07e0fae7ad9e6299a5bd56056",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-019.sha256",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-020.mp3",
+      "sha256": "cf222399152ef7732fb6261cae8e7b019eb8b66bc6c702997d06a92a0c340481",
+      "bytes": 125871,
+      "existedBefore": true,
+      "beforeSha256": "51725cd208f205fd3bbc3e640a18a430098e9e27c4bf4aafb54f18cec6333978",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-020.mp3",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/assets/audio/ZS-020.sha256",
+      "sha256": "b6f8ddc16c434931f207c78a61879c9dfb8be0b475501d605e861ddb429f107b",
+      "bytes": 132,
+      "existedBefore": true,
+      "beforeSha256": "737daeed72897b57452a95beb5c89bb979c38828cd5a011018b9f5425ee1bfa6",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/assets/audio/ZS-020.sha256",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/AskWayApp.kt",
+      "sha256": "2d7df5ffc8581fb647e6ba44ae353824764eebc8b8f9f00d7cb485a65e924f13",
+      "bytes": 788,
+      "existedBefore": true,
+      "beforeSha256": "c6375b82ef0d28a1325edd439a8ab8c3c7bdc7b15836fda919f0fee134dd1522",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/AskWayApp.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/local/TripCacheRepository.kt",
+      "sha256": "921592bd2dba8097c034f9bc8ca76d94742f378ead3f911cd9785cb5b0750967",
+      "bytes": 4286,
+      "existedBefore": true,
+      "beforeSha256": "8bf92a88f3780d09e3de2f60a679d4fb4f9caf2b709c7db487653ce7ac980497",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/data/local/TripCacheRepository.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/trip/JourneyGrouping.kt",
+      "sha256": "0beb81c09022578a2776b0592d26fce49e84e90fc4897465738d1851d9b5a554",
+      "bytes": 3418,
+      "existedBefore": true,
+      "beforeSha256": "2943f441828a00d0d30bb9031fed7c561905d748f97b8ba4b104b7cff05c5185",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/trip/JourneyGrouping.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/trip/TripModels.kt",
+      "sha256": "ed4f5082cefcb82a4c226c09e2693973dc0bad2506e0968fde8c00f071664c57",
+      "bytes": 9940,
+      "existedBefore": true,
+      "beforeSha256": "0d7fdbaa1a13ad2d9c2bada79b52c34fa3fc1bd9dd8fdaaf390bb9a050cfa27b",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/trip/TripModels.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/PlanningState.kt",
+      "sha256": "802b102cb09feeb00804982471f5f143d217096da013761a41c12da933119792",
+      "bytes": 2640,
+      "existedBefore": true,
+      "beforeSha256": "20a2bfaead7219fdd824cf04de6b759e255553754137d58a56299676ecb7fa00",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/planning/PlanningState.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/trip/TripRepository.kt",
+      "sha256": "49fe83b24cc4aa646c447432bbebb3823db623ebe1abdd3ae703a93d6e23b205",
+      "bytes": 12376,
+      "existedBefore": true,
+      "beforeSha256": "5158a64944f09ee4bf7cc49c9dd0744876d085028dfa7693148f46e7912d99db",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/trip/TripRepository.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/trip/OwnedSnapshotCodec.kt",
+      "sha256": "32968d35fd5ed4159e68d5fd37534f359a803a2cadd7988fb83a8f200207d775",
+      "bytes": 9347,
+      "existedBefore": true,
+      "beforeSha256": "ca92ae9de523c364a070420966d4b3e37d416561d0ef1457621f0f9d72d16ad8",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/trip/OwnedSnapshotCodec.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/PlanningRepository.kt",
+      "sha256": "c20793eedd1c47b279eb5ad1f5ec467a2e60c9767adb41ff7b2e5d8e01d500c5",
+      "bytes": 38025,
+      "existedBefore": true,
+      "beforeSha256": "0bf474076bcbd67de230b547051a52d73d1bf17657ec5b0b74d98724815609f4",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/planning/PlanningRepository.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/planning/PlanningRepositoryTest.kt",
+      "sha256": "61ed4004261b7f7a17b4bc0b6dedcf4d8e1f83c2748f4faa3f9f3478ed51c94e",
+      "bytes": 45715,
+      "existedBefore": true,
+      "beforeSha256": "60b5bdc02b8366e99fdc6f252162c4ecf2a81dd2fc3dca6bcfc6ee2313879c3a",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/test/java/com/askway/app/planning/PlanningRepositoryTest.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/_tools/gen_audio.py",
+      "sha256": "2b2cc155d3367130db09c8c77fad4820e59316dd1627123d8d1cc8adb21b9932",
+      "bytes": 4376,
+      "existedBefore": true,
+      "beforeSha256": "dfe0f6bc5b5847e5fe2f9eaacd1ef5e15b6b799115a229749192ab01e009bd21",
+      "original": ".agent_tmp/askway-g5/before/files/dev/_tools/gen_audio.py",
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/audio-duration-regression.mjs",
+      "sha256": "a4a872f191d205e9e39b24cd60ed587c80f63cdf57add84093154b4f72eb32b1",
+      "bytes": 2631,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/repair-audio-duration.mjs",
+      "sha256": "e0ce05e8a42d5d3d4efe81f7d30d9cc76f041626a9e88dbb4987f4bdad1e5039",
+      "bytes": 3465,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/trip/SavedTripCache.kt",
+      "sha256": "c94fef22a7934b574634a2badbb3669a1910912c125fa6ab9bd020e2fe70ae62",
+      "bytes": 2021,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/trip/SavedTripCacheTest.kt",
+      "sha256": "226ca6b10b89e48cc7839c82dad9e9c28c8f7c75bb1a25c7ecafa068bde6b62e",
+      "bytes": 7694,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/local/RoomTripCacheStore.kt",
+      "sha256": "31c987304827f3dd658675296ad12007ebe06000089b0a02c5de7de77e1736bd",
+      "bytes": 638,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/map/MapRouteGeometry.kt",
+      "sha256": "629c10b030af79bbc8dc7bda1da20aaffd52aaa1f433ba7cbaaeb2bc9f334847",
+      "bytes": 7924,
+      "existedBefore": true,
+      "beforeSha256": "7f9102bceecd06011b60242f7d54f100a9f30a3718d2557eb34655b5bdf74266",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/map/MapRouteGeometry.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/trip/RouteDetails.kt",
+      "sha256": "caddd2ae89c83567376e857ce3ebcc59ddcb059c23ba9d611e6c0e3957b0556f",
+      "bytes": 5652,
+      "existedBefore": true,
+      "beforeSha256": "80f39d981f4848e4082ff00625421e00ad63bb41e6726690d9d289b5ca45f6c5",
+      "original": ".agent_tmp/askway-g5/before/files/dev/askway-android/app/src/main/java/com/askway/app/trip/RouteDetails.kt",
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/map/MapDirectionMarkerTest.kt",
+      "sha256": "e07543dff13066fb11829e499dfef7261f25520a5ef364fcb13a71775b0dfe5b",
+      "bytes": 3460,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/trip/RouteStepInstructionTest.kt",
+      "sha256": "3007b549bc2e6e1447fc56d1ff6dae635f8981537ee66ae801172449d432ddcb",
+      "bytes": 1148,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/scripts/dialog-title-reach-regression.mjs",
+      "sha256": "48e7e4a4c1f14f905e41d6464c5b064b01c04dc04272af35da59f31e1ab59450",
+      "bytes": 2305,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/docs/typography-polish-2026-11-10/long-dialog-title-fix-2026-11-19.md",
+      "sha256": "5a71b3b19a0b01a8582bec005de9d7292f81f45c69e011f11897fdf6bdd0f1a0",
+      "bytes": 2935,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/docs/typography-polish-2026-11-10/G5完成记录-2026-11-20.md",
+      "sha256": "103d015758dcaf58a731e02c4fbb569a4ce8a64618b0c4c77510d5d747a7f74a",
+      "bytes": 1603,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    },
+    {
+      "path": "dev/docs/typography-polish-2026-11-10/delivery/goal-completion.json",
+      "sha256": "8ac6ef6c6cb0421e05f24aaf8dfe7afd90771fd22a39dce31e035c4090321811",
+      "bytes": 2653,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null,
+      "changed": true
+    }
+  ],
+  "registeredOriginals": 203,
+  "unusedRegisteredPaths": [
+    "dev/docs/typography-polish-2026-11-10/delivery/source-delta.json",
+    "dev/docs/typography-polish-2026-11-10/visual-matrix.json",
+    "dev/docs/typography-polish-2026-11-10/visual/visual-matrix.json",
+    "dev/docs/typography-polish-2026-11-10/verification/integrated-flow.json",
+    "dev/docs/typography-polish-2026-11-10/final-acceptance-2026-11-19.md",
+    "dev/docs/typography-polish-2026-11-10/delivery/accepted-2026-11-19/summary.json",
+    "dev/docs/typography-polish-2026-11-10/delivery/accepted-2026-11-19/source-bindings.json",
+    "dev/交付/AskWay-0.4.2-typography-polish/最终说明-2026-11-19.md"
+  ],
+  "manifestSelfExcluded": true,
+  "evidenceRetainedOnApply": true
+}

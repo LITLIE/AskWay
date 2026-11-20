@@ -7,7 +7,6 @@ import android.location.LocationListener
 import android.location.LocationManager as SystemLocationManager
 import android.os.Bundle
 import android.os.Looper
-import android.util.Log
 
 /**
  * LocationManager —— 前台定位封装（基于系统 LocationManager）。
@@ -21,7 +20,7 @@ import android.util.Log
  *
  * 注意：调用前须确保已授予定位权限，否则内部捕获 SecurityException 并回调失败。
  */
-class LocationManager(private val context: Context) {
+class LocationManager(private val context: Context) : ForegroundLocationController.Source {
 
     /** 定位回调。 */
     interface Callback {
@@ -45,10 +44,12 @@ class LocationManager(private val context: Context) {
 
     private var callback: Callback? = null
     private var running = false
+    private var generation=0L
+    private var listener: LocationListener?=null
 
-    private val listener = object : LocationListener {
+    private fun listener(captured: Long) = object : LocationListener {
         override fun onLocationChanged(location: Location) {
-            dispatchSystemLocation(location)
+            if(captured==generation) dispatchSystemLocation(location)
         }
 
         @Deprecated("Deprecated in API 29", ReplaceWith(""))
@@ -57,7 +58,7 @@ class LocationManager(private val context: Context) {
         override fun onProviderEnabled(provider: String) { /* no-op */ }
 
         override fun onProviderDisabled(provider: String) {
-            if (running && !anyProviderEnabled()) {
+            if (captured==generation && running && !anyProviderEnabled()) {
                 callback?.onFailure("定位服务已关闭，请在系统设置中开启")
             }
         }
@@ -71,6 +72,7 @@ class LocationManager(private val context: Context) {
     fun start(callback: Callback) {
         stop()
         this.callback = callback
+        val activeListener=listener(generation).also { listener=it }
         if (!anyProviderEnabled()) {
             callback.onFailure("设备未开启定位服务")
             return
@@ -85,7 +87,7 @@ class LocationManager(private val context: Context) {
             var registered = false
             for (provider in providers) {
                 if (system.isProviderEnabled(provider)) {
-                    system.requestLocationUpdates(provider, minTimeMs, minDistanceM, listener, Looper.getMainLooper())
+                    system.requestLocationUpdates(provider, minTimeMs, minDistanceM, activeListener, Looper.getMainLooper())
                     registered = true
                 }
             }
@@ -99,23 +101,26 @@ class LocationManager(private val context: Context) {
             callback.onFailure("定位权限缺失，无法获取位置")
             stop()
         } catch (t: Throwable) {
-            Log.w(TAG, "start 失败", t)
-            callback.onFailure("定位启动失败：${t.message ?: "未知错误"}")
+            callback.onFailure("定位启动失败，可重试或使用手动选点")
             stop()
         }
     }
 
     /** 停止定位并移除监听。 */
-    fun stop() {
+    override fun stop() {
+        generation++
         callback = null
         try {
-            system.removeUpdates(listener)
-        } catch (t: Throwable) {
-            Log.w(TAG, "stop 失败", t)
+            listener?.let { system.removeUpdates(it) }
+        } catch (_: Throwable) {
         } finally {
-            running = false
+            running = false; listener=null
         }
     }
+    override fun start(onFix: (LocationFix)->Unit,onFailure: (String)->Unit) = start(object : Callback {
+        override fun onLocation(fix: LocationFix) = onFix(fix)
+        override fun onFailure(reason: String) = onFailure.invoke(reason)
+    })
 
     /** 是否正在定位。 */
     val isRunning: Boolean
@@ -164,7 +169,4 @@ class LocationManager(private val context: Context) {
             false
         }
 
-    companion object {
-        private const val TAG = "AskWayLocation"
-    }
 }

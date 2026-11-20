@@ -4,106 +4,124 @@
     android:orientation="vertical" android:background="@color/askway_bg">
     <androidx.core.widget.NestedScrollView android:id="@+id/route_scroll" android:layout_width="match_parent" android:layout_height="0dp"
         android:layout_weight="1" android:fillViewport="true">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/space_16">
             <com.google.android.material.card.MaterialCardView style="@style/AskWay.Card" android:layout_width="match_parent" android:layout_height="wrap_content">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/space_16">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="当前游览"
-                        android:background="@drawable/bg_sea_badge" android:padding="6dp" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/brand_dark" />
+                        android:background="@drawable/bg_sea_badge" android:padding="6dp" android:textStyle="bold" android:textColor="@color/brand_dark"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></TextView>
                     <TextView android:id="@+id/tv_detail_header" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp" android:textSize="14sp" android:textColor="@color/ink_secondary" tools:text="珠海海边旅行 · 保存安排 3" />
+                        android:layout_marginTop="@dimen/space_12" android:textColor="@color/ink_secondary" tools:text="珠海海边旅行 · 保存安排 3"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></TextView>
                     <TextView android:id="@+id/tv_current_stop" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp" android:textSize="25sp" android:textStyle="bold" android:textColor="@color/ink_primary" tools:text="第 2 站 · 珠海渔女\n下一站：野狸岛" />
+                        android:layout_marginTop="@dimen/space_8" android:textStyle="bold" android:textColor="@color/ink_primary" tools:text="第 2 站 · 珠海渔女\n下一站：野狸岛"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></TextView>
                     <TextView android:id="@+id/tv_progress" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp" android:textSize="13sp" android:textColor="@color/brand_dark" android:accessibilityLiveRegion="polite" tools:text="已到达 1 / 4 · 已完成 1 / 4" />
+                        android:layout_marginTop="@dimen/space_12" android:textColor="@color/brand_dark" android:accessibilityLiveRegion="polite" tools:text="已到达 1 / 4 · 已完成 1 / 4"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></TextView>
                     <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/visit_progress"
-                        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_8"
                         android:indeterminate="false" android:contentDescription="已完成的游览进度" app:trackColor="@color/sea_soft" app:trackThickness="6dp" />
+                    <LinearLayout android:id="@+id/along_route_reminder_panel" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:orientation="vertical" android:layout_marginTop="@dimen/space_12" android:padding="@dimen/space_12" android:background="@color/waypoint_background" android:saveEnabled="false">
+                        <TextView android:id="@+id/tv_along_route_reminder" android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:minHeight="48dp" android:text="@string/reminder_idle" android:lineSpacingExtra="3dp" android:textColor="@color/waypoint_ink" android:saveEnabled="false"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></TextView>
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                            <com.google.android.material.button.MaterialButton android:id="@+id/btn_reminder_close" style="@style/AskWay.TextButton"
+                                android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="48dp"
+                                android:text="@string/reminder_close" android:textColor="@color/waypoint_ink" android:enabled="false" android:saveEnabled="false"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
+                            <com.google.android.material.button.MaterialButton android:id="@+id/btn_reminder_detail" style="@style/AskWay.TextButton"
+                                android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="48dp"
+                                android:text="@string/reminder_detail" android:textColor="@color/waypoint_ink" android:enabled="false" android:saveEnabled="false"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
+                        </LinearLayout>
+                    </LinearLayout>
                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_primary" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp" android:text="我已到达当前站" />
+                        android:layout_marginTop="@dimen/space_16" android:text="我已到达当前站"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_navigate" style="@style/AskWay.OutlinedButton" android:layout_width="match_parent"
-                        android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="导航到下一站 / 终点" />
+                        android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_8" android:text="导航到下一站 / 终点"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
                     <TextView android:id="@+id/tv_guide_title" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp" android:text="本站讲解" android:textSize="17sp" android:textStyle="bold" android:textColor="@color/ink_primary" />
+                        android:layout_marginTop="@dimen/space_16" android:text="本站讲解" android:textStyle="bold" android:textColor="@color/ink_primary"  android:textAppearance="@style/TextAppearance.AskWay.Title"><tag android:id="@id/askway_text_role" android:value="TITLE" /></TextView>
                     <TextView android:id="@+id/tv_guide_preview" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp" android:textSize="16sp" android:lineSpacingExtra="5dp" android:textColor="@color/ink_secondary"
-                        android:maxLines="5" android:ellipsize="end" tools:text="沿着海岸漫步，看看这座城市与大海相遇的地方。" />
+                        android:layout_marginTop="@dimen/space_8" android:lineSpacingExtra="5dp" android:textColor="@color/ink_secondary"
+                        tools:text="沿着海岸漫步，看看这座城市与大海相遇的地方。"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></TextView>
                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_guide_text" style="@style/AskWay.TextButton" android:layout_width="match_parent"
-                        android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="展开讲解全文" />
+                        android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_4" android:text="展开讲解全文"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-            <com.google.android.material.card.MaterialCardView style="@style/AskWay.Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp">
+            <com.google.android.material.card.MaterialCardView style="@style/AskWay.Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_16">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-                    <com.askway.app.map.RouteMapHost android:id="@+id/map_container" android:layout_width="match_parent" android:layout_height="220dp"
+                    <TextView android:id="@+id/tv_map_location" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:paddingStart="@dimen/space_16" android:paddingEnd="@dimen/space_16"
+                        android:paddingTop="@dimen/space_12" android:paddingBottom="@dimen/space_8"
+                        android:text="定位预览独立于自动讲解；跟随默认关闭" android:textColor="@color/ink_secondary" android:accessibilityLiveRegion="polite"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></TextView>
+<com.google.android.material.button.MaterialButton android:id="@+id/btn_map_locate" style="@style/AskWay.TextButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="开启位置预览"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
+<com.google.android.material.button.MaterialButton android:id="@+id/btn_map_recenter" style="@style/AskWay.TextButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="回中一次"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
+<com.google.android.material.button.MaterialButton android:id="@+id/btn_map_follow" style="@style/AskWay.TextButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="开启跟随"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton><com.askway.app.map.RouteMapHost android:id="@+id/map_container" android:layout_width="match_parent" android:layout_height="220dp"
                         android:contentDescription="游览地图与本次路线；双指缩放，拖动查看" />
                     <TextView android:id="@+id/tv_map_mode" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="12dp" android:textSize="12sp" android:textColor="@color/ink_secondary" tools:text="本地景点顺序示意 · 不代表导航道路" />
+                        android:paddingStart="@dimen/space_16" android:paddingEnd="@dimen/space_16" android:paddingTop="12dp" android:textColor="@color/ink_secondary" tools:text="本地景点顺序示意 · 不代表导航道路"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></TextView>
+                    <TextView android:id="@+id/tv_tour_pois" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="@dimen/space_16" android:paddingEnd="@dimen/space_16" android:paddingTop="8dp" android:text="沿途信息等待在线路线" android:textColor="@color/ink_secondary" android:accessibilityLiveRegion="polite" android:saveEnabled="false"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></TextView>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btn_tour_pois" style="@style/AskWay.TextButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="沿途地点 · 分类、列表与详情"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_map_online" style="@style/AskWay.TextButton" android:layout_width="match_parent"
-                        android:layout_height="wrap_content" android:text="启用 / 重试在线地图" />
+                        android:layout_height="wrap_content" android:text="启用 / 重试在线地图"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_map_normal" style="@style/AskWay.TextButton"
-                        android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="普通地图" />
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="普通地图"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_map_satellite" style="@style/AskWay.TextButton"
-                        android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="卫星地图" />
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="卫星地图"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_map_traffic" style="@style/AskWay.TextButton"
-                        android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="实时交通图层" />
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="实时交通图层"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_map_fit" style="@style/AskWay.TextButton"
-                        android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="查看完整路线" />
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="查看完整路线"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-            <com.google.android.material.card.MaterialCardView style="@style/AskWay.Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="靠近景点，自动讲解" android:textStyle="bold" android:textSize="18sp" android:textColor="@color/ink_primary" />
+            <com.google.android.material.card.MaterialCardView style="@style/AskWay.Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_16">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/space_16">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="靠近景点，自动讲解" android:textStyle="bold" android:textColor="@color/ink_primary"  android:textAppearance="@style/TextAppearance.AskWay.Title"><tag android:id="@id/askway_text_role" android:value="TITLE" /></TextView>
                     <TextView android:id="@+id/tv_track_status" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp" android:textSize="14sp" android:lineSpacingExtra="4dp" android:textColor="@color/ink_secondary" tools:text="开启精确定位后，靠近景点可自动播放讲解。" />
+                        android:layout_marginTop="@dimen/space_8" android:lineSpacingExtra="4dp" android:textColor="@color/ink_secondary" tools:text="开启精确定位后，靠近景点可自动播放讲解。"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></TextView>
                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_track" style="@style/AskWay.OutlinedButton" android:layout_width="match_parent"
-                        android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/detail_start_tracking" />
+                        android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_12" android:text="@string/detail_start_tracking"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
                     <TextView android:id="@+id/tv_trigger_status" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp" android:textSize="13sp" android:textColor="@color/brand_dark" android:accessibilityLiveRegion="polite" />
-                    <TextView android:id="@+id/tv_fallback" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
-                        android:textSize="14sp" android:textColor="@color/warn" android:lineSpacingExtra="4dp" android:visibility="gone" tools:text="定位不可用，可手动播放讲解。" />
+                        android:layout_marginTop="@dimen/space_8" android:textColor="@color/brand_dark" android:accessibilityLiveRegion="polite"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></TextView>
+                    <TextView android:id="@+id/tv_fallback" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_8" android:textColor="@color/warn" android:lineSpacingExtra="4dp" android:visibility="gone" tools:text="定位不可用，可手动播放讲解。"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></TextView>
                     <com.google.android.material.button.MaterialButton android:id="@+id/btn_location_details" style="@style/AskWay.TextButton" android:layout_width="match_parent"
-                        android:layout_height="wrap_content" android:text="定位与手动操作" />
+                        android:layout_height="wrap_content" android:text="定位与手动操作"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
                     <LinearLayout android:id="@+id/location_details" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-                        <TextView android:id="@+id/tv_location" android:layout_width="match_parent" android:layout_height="wrap_content"
-                            android:textSize="13sp" android:textColor="@color/ink_secondary" android:lineSpacingExtra="4dp" />
+                        <TextView android:id="@+id/tv_location" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/ink_secondary" android:lineSpacingExtra="4dp"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></TextView>
                         <TextView android:id="@+id/tv_nearest" android:layout_width="match_parent" android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp" android:textSize="13sp" android:textColor="@color/ink_secondary" />
+                            android:layout_marginTop="@dimen/space_8" android:textColor="@color/ink_secondary"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></TextView>
                         <com.google.android.material.button.MaterialButton android:id="@+id/btn_manual_select" style="@style/AskWay.TextButton" android:layout_width="match_parent"
-                            android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/detail_manual_select" />
+                            android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_8" android:text="@string/detail_manual_select"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
                         <com.google.android.material.button.MaterialButton android:id="@+id/btn_manual_arrive" style="@style/AskWay.TextButton" android:layout_width="match_parent"
-                            android:layout_height="wrap_content" android:text="@string/detail_manual_arrive" />
+                            android:layout_height="wrap_content" android:text="@string/detail_manual_arrive"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
                         <com.google.android.material.button.MaterialButton android:id="@+id/btn_location_settings" style="@style/AskWay.TextButton" android:layout_width="match_parent"
-                            android:layout_height="wrap_content" android:text="应用权限设置（精确定位）" />
+                            android:layout_height="wrap_content" android:text="应用权限设置（精确定位）"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
                         <com.google.android.material.button.MaterialButton android:id="@+id/btn_location_service" style="@style/AskWay.TextButton" android:layout_width="match_parent"
-                            android:layout_height="wrap_content" android:text="系统定位开关" />
+                            android:layout_height="wrap_content" android:text="系统定位开关"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-            <com.google.android.material.card.MaterialCardView style="@style/AskWay.Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="完整行程" android:textStyle="bold" android:textSize="18sp" android:textColor="@color/ink_primary" />
+            <com.google.android.material.card.MaterialCardView style="@style/AskWay.Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_16">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/space_16">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="完整行程" android:textStyle="bold" android:textColor="@color/ink_primary"  android:textAppearance="@style/TextAppearance.AskWay.Title"><tag android:id="@id/askway_text_role" android:value="TITLE" /></TextView>
                     <TextView android:id="@+id/tv_detail_summary" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp" android:textSize="14sp" android:lineSpacingExtra="4dp" android:textColor="@color/ink_secondary" />
-                    <com.google.android.material.button.MaterialButton android:id="@+id/btn_route_details" style="@style/AskWay.TextButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="查看全程路线详情" />
-                    <com.google.android.material.button.MaterialButton android:id="@+id/btn_refresh_route" style="@style/AskWay.TextButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="刷新本次在线路线参考" />
-                    <com.google.android.material.button.MaterialButton android:id="@+id/btn_warnings" style="@style/AskWay.TextButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="查看全部核实提示" android:visibility="gone" />
-                    <com.google.android.material.button.MaterialButton android:id="@+id/btn_all_steps" style="@style/AskWay.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="展开全部站点与撤销操作" />
+                        android:layout_marginTop="@dimen/space_8" android:lineSpacingExtra="4dp" android:textColor="@color/ink_secondary"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></TextView>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btn_route_details" style="@style/AskWay.TextButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="查看全程路线详情"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btn_refresh_route" style="@style/AskWay.TextButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="刷新本次在线路线参考"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btn_warnings" style="@style/AskWay.TextButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="查看全部核实提示" android:visibility="gone"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btn_all_steps" style="@style/AskWay.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_8" android:text="展开全部站点与撤销操作"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
                     <androidx.recyclerview.widget.RecyclerView android:id="@+id/rv_steps" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp" android:nestedScrollingEnabled="false" android:clipToPadding="false" android:paddingBottom="8dp" android:visibility="gone" />
+                        android:layout_marginTop="@dimen/space_12" android:nestedScrollingEnabled="false" android:clipToPadding="false" android:paddingBottom="8dp" android:visibility="gone" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
     <com.google.android.material.card.MaterialCardView android:id="@+id/player_bar" style="@style/AskWay.Card" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_marginEnd="12dp" android:layout_marginBottom="12dp">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-            <TextView android:id="@+id/tv_now_playing" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:textSize="16sp" android:textStyle="bold" android:textColor="@color/ink_primary" android:maxLines="2" android:ellipsize="end" android:text="选择景点后播放讲解" />
+        android:layout_height="wrap_content" android:layout_marginStart="@dimen/space_12" android:layout_marginEnd="@dimen/space_12" android:layout_marginBottom="@dimen/space_12">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/space_16">
+            <TextView android:id="@+id/tv_now_playing" android:layout_width="match_parent" android:layout_height="wrap_content" android:textStyle="bold" android:textColor="@color/ink_primary" android:text="选择景点后播放讲解"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></TextView>
             <TextView android:id="@+id/tv_audio_source" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="4dp" android:textSize="13sp" android:lineSpacingExtra="3dp" android:textColor="@color/ink_secondary" android:accessibilityLiveRegion="polite" />
-            <ProgressBar android:id="@+id/pb_audio" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="3dp" android:layout_marginTop="12dp" android:max="100" android:progress="0" />
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="12dp">
-                <com.google.android.material.button.MaterialButton android:id="@+id/btn_play_pause" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="2" android:minHeight="48dp" android:text="@string/detail_play" />
-                <com.google.android.material.button.MaterialButton android:id="@+id/btn_stop" style="@style/AskWay.OutlinedButton" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="48dp" android:layout_marginStart="12dp" android:text="停止" />
+                android:layout_marginTop="@dimen/space_4" android:lineSpacingExtra="3dp" android:textColor="@color/ink_secondary" android:accessibilityLiveRegion="polite"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></TextView>
+            <ProgressBar android:id="@+id/pb_audio" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="3dp" android:layout_marginTop="@dimen/space_12" android:max="100" android:progress="0" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="@dimen/space_12">
+                <com.google.android.material.button.MaterialButton android:id="@+id/btn_play_pause" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="48dp" android:text="@string/detail_play"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
+                <com.google.android.material.button.MaterialButton android:id="@+id/btn_stop" style="@style/AskWay.OutlinedButton" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="48dp" android:layout_marginStart="@dimen/space_12" android:text="停止"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
             </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>

@@ -63,6 +63,10 @@ export function initDatabase(): Database.Database {
       addColumn('PREFERENCE', 'allowed_modes', `TEXT NOT NULL DEFAULT '["WALK","BIKE","BUS"]'`);
       addColumn('PREFERENCE', 'field_notes', `TEXT NOT NULL DEFAULT '{}'`);
       addColumn('PREFERENCE', 'unresolved_places', `TEXT NOT NULL DEFAULT '{"mustVisit":[],"avoidVisit":[]}'`);
+      addColumn('PREFERENCE', 'route_stops', 'TEXT');
+      addColumn('PREFERENCE', 'waypoint_mode', `TEXT NOT NULL DEFAULT 'MANUAL'`);
+      connection.prepare('INSERT OR IGNORE INTO DATA_MIGRATION(migration_id,applied_at) VALUES(?,?)')
+        .run('route-stops-2026-11-05-v1', new Date().toISOString());
       addColumn('ATTRACTION', 'pet_policy', `TEXT NOT NULL DEFAULT 'UNKNOWN'`);
       addColumn('TRIP_VERSION', 'journey_snapshot', `TEXT NOT NULL DEFAULT '{}'`);
       addColumn('TRIP_VERSION', 'journey_id', 'TEXT REFERENCES JOURNEY_GROUP(journey_id)');

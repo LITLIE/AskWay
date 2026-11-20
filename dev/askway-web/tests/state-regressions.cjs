@@ -70,6 +70,13 @@ function createHarness() {
     if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx };
     if (name === '../api/endpoints') return api;
     if (name === '../api/client') return client;
+    if (name === '../features/plan/waypoint-suggestion-state') {
+      const helper = { exports: {} };
+      const helperSource = fs.readFileSync(path.join(webRoot, 'src/features/plan/waypoint-suggestion-state.ts'), 'utf8');
+      const helperCode = ts.transpileModule(helperSource, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
+      vm.runInNewContext(helperCode, { exports: helper.exports, module: helper, Date, Math, Map, Set, Error, Promise, AbortController, setTimeout, clearTimeout });
+      return helper.exports;
+    }
     if (name === '../utils/tripSave') {
       const helper = { exports: {} };
       const helperSource = fs.readFileSync(path.join(webRoot, 'src/utils/tripSave.ts'), 'utf8');
@@ -78,7 +85,7 @@ function createHarness() {
       return helper.exports;
     }
     throw new Error(`Unexpected import ${name}`);
-  }, Date, Math, Map, Error, Promise, AbortController, window: { addEventListener() {}, removeEventListener() {} } }, { filename: source });
+  }, Date, Math, Map, Set, Error, Promise, AbortController, setTimeout, clearTimeout, window: { addEventListener() {}, removeEventListener() {} } }, { filename: source });
   const render = () => { cursor = 0; module.exports.AppProvider({ children: null }); return context.value; };
   return { api, client, plan, render, login: async (name = 'A') => { await render().doLogin(name, 'password'); return render(); } };
 }
@@ -451,7 +458,8 @@ const cases = [
   }],
 ];
 
-(async () => {
+module.exports = { createHarness, deferred };
+if (require.main === module) (async () => {
   let failed = 0;
   for (const [name, fn] of cases) {
     try { await fn(); process.stdout.write(`PASS ${name}\n`); }

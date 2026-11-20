@@ -16,4 +16,5 @@ interface AskWayApi {
     @GET("api/attractions") suspend fun attractions(): ApiResponse<AttractionListDto>
     @GET("api/guides") suspend fun guides(): ApiResponse<GuideListDto>
     @GET("api/health") suspend fun health(): ApiResponse<HealthDto>
+    @POST("api/map/poi") suspend fun searchPlaces(@Body body: PlaceSearchRequest): ApiResponse<PlaceSearchDto>
 }

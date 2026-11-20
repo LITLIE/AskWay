@@ -1,0 +1,30 @@
+{
+  "startedAt": "2026-11-06T02:21:43.839Z",
+  "endedAt": "2026-11-06T02:21:44.146Z",
+  "durationSeconds": 0.3050992,
+  "exitCode": 0,
+  "passed": true,
+  "applicationId": "com.askway.app",
+  "versionName": "0.4.2",
+  "versionCode": 7,
+  "minSdk": 24,
+  "targetSdk": 34,
+  "certificateSha256": "57cbc3ce1650a8a3f99f7e3c3f70c7d97e05bdb744d62bf6fbf19874305cbcd1",
+  "matchesBaselineDebugSignature": true,
+  "apk": "D:\\AAA大三上\\软件工程\\问途立项\\dev\\交付\\AskWay-0.4.2-free-points-location\\AskWay-0.4.2-free-points-location-debug.apk",
+  "bytes": 47366269,
+  "sha256": "1fec7b439ca896911175d178491cf1dd2abb9e136e45a50c1f797bd7ec614c16",
+  "abis": [
+    "arm64-v8a",
+    "armeabi-v7a"
+  ],
+  "audioCount": 20,
+  "signatureExitCode": 0,
+  "badgingExitCode": 0,
+  "deviceVerified": false,
+  "sourceApk": "D:\\AAA大三上\\软件工程\\问途立项\\dev\\askway-android\\app\\build\\outputs\\apk\\debug\\app-debug.apk",
+  "preparedAt": "2026-11-06T02:23:27.922Z",
+  "debugOnly": true,
+  "physicalPhoneAccepted": false,
+  "notes": "Built and verified in this G2 run. MuMu execution is separately recorded; real phone/location SDK acceptance remains pending. No release/commit/push."
+}

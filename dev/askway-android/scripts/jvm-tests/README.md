@@ -6,6 +6,8 @@ These files are outside app/src and are never included in Gradle's unit tests or
 
 SessionContinuityTest executes the real AppPrefs against an in-memory SharedPreferences boundary. It checks failed same-account renewal, stale request rejection, changed accounts, registration, server changes, and explicit logout. This harness does not replace device persistence/process recreation testing.
 
+RouteStopCacheRoundtripTest executes the production TripLatestDto, TripRepository, OwnedSnapshotCodec schema 4, and TripCacheRepository. Only HTTP and the DAO/transaction boundary use in-memory doubles; this is not evidence of Android Room disk persistence or process recreation. The production Context constructor still uses RoomTripCacheStore and the original Room transactions. JVM Room annotations and the fail-fast RoomTripCacheStore declaration only provide the compilation boundary; they are outside app/src and never enter the APK. The shared synthetic route-stops.json covers 0/1/5 waypoints and two equal names at different coordinates. Set ASKWAY_ROUTE_STOPS_EXPORT to a browser saved-trip whitelist JSON export to require the same production pipeline to consume that file; a configured missing or malformed file fails. An unset variable runs the shared fixture regression and prints its narrower evidence scope.
+
 Run from askway-android with an existing JDK and dependency cache:
 
     ./scripts/run-pure-jvm-tests.ps1 -RunName tts-check

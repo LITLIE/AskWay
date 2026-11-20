@@ -4,6 +4,8 @@ import com.askway.app.data.dto.SummaryDto
 import com.askway.app.data.dto.RoutePointDto
 import com.askway.app.data.dto.TripLegDto
 import com.askway.app.data.dto.OnlineJourneyDto
+import com.askway.app.data.dto.RouteStopDto
+import com.askway.app.data.dto.StayEventDto
 
 /**
  * Spot —— 安卓执行端的「执行站点」领域模型。
@@ -54,12 +56,15 @@ data class Spot(
     val waitMinutes: Int = 0,
     val safetyNote: String = "",
     val busScheduleText: String = "",
-    val verified: Boolean = false
+    val verified: Boolean = false,
+    val stageIndex: Int? = null,
+    /** Map-only user coordinates distinguish explicit (0,0) from legacy missing-coordinate sentinels. */
+    val coordinateConfirmed: Boolean = false
 ) {
     /** 是否有坐标（无坐标的站点不参与到点触发与地图绘制）。 */
     val hasCoordinate: Boolean
         get() = lat.isFinite() && lng.isFinite() && lat in -90.0..90.0 && lng in -180.0..180.0 &&
-            (lat != 0.0 || lng != 0.0)
+            (coordinateConfirmed || lat != 0.0 || lng != 0.0)
 }
 
 /**
@@ -94,10 +99,22 @@ data class TripSnapshot(
     /** Owned download-state notices; persist so offline recovery never conceals a partial refresh. */
     val contentWarnings: List<String> = emptyList(),
     val journeyId: String? = summary.journeyId,
-    val journeyTitle: String? = summary.journeyTitle
+    val journeyTitle: String? = summary.journeyTitle,
+    val routeStops: List<RouteStopDto>? = null,
+    val waypointMode: String = "MANUAL",
+    val stayEvents: List<StayEventDto> = emptyList(),
+    /** Online query reference is excluded by OwnedSnapshotCodec's explicit projection. */
+    val alongRouteContext: com.askway.app.data.dto.AlongRouteContextDto? = null,
+    /** User-confirmed departure date, independent of live route estimates. */
+    val tripDate: String? = null
 ) {
     fun sameSelectionAs(other: TripSnapshot): Boolean = userId == other.userId && versionId == other.versionId &&
-        spots.map { it.activityId to it.attractionId } == other.spots.map { it.activityId to it.attractionId }
+        spots.map { it.activityId to it.attractionId } == other.spots.map { it.activityId to it.attractionId } &&
+        routeStops == other.routeStops && waypointMode == other.waypointMode &&
+        (routeStops == null || spots.map { it.stageIndex } == other.spots.map { it.stageIndex } &&
+            stayEvents.orEmpty().map { Triple(it.stopId,it.stageIndex,it.stayMinutes) } == other.stayEvents.orEmpty().map { Triple(it.stopId,it.stageIndex,it.stayMinutes) } &&
+            legs.map { listOf(it.seq,it.stageIndex,it.fromStopId,it.toStopId,it.mode,it.from,it.to) } ==
+            other.legs.map { listOf(it.seq,it.stageIndex,it.fromStopId,it.toStopId,it.mode,it.from,it.to) })
     val hasOwnedRouteEstimate: Boolean
         get() = summary.routeSnapshotKind == "LOCAL_ESTIMATE" && legs.isNotEmpty() &&
              legs.all { it.source == "estimate" && it.polyline == null && it.geometrySegments.orEmpty().isEmpty() &&
@@ -109,7 +126,8 @@ data class TripSnapshot(
     /** Reject a response which attempts to overlay another selection or reorder it. */
     val liveJourney: OnlineJourneyDto? get() = onlineJourney?.takeIf { online ->
         !offline && onlineStatus == "available" && online.activities.map { it.activityId } == spots.map { it.activityId } &&
-            online.activities.zip(spots).all { (activity, spot) -> activity.attractionId == spot.attractionId }
+            online.activities.zip(spots).all { (activity, spot) -> activity.attractionId == spot.attractionId } &&
+            online.routeStops == routeStops && online.waypointMode == waypointMode
     }
     val displaySpots: List<Spot> get() {
         val online = liveJourney ?: return spots
@@ -120,6 +138,7 @@ data class TripSnapshot(
     val displaySummary: SummaryDto get() = liveJourney?.summary ?: summary
     val displayLegs: List<TripLegDto> get() = liveJourney?.legs ?: legs
     val displayTimeZone: String? get() = liveJourney?.timeZone ?: timeZone
+    val displayStayEvents: List<StayEventDto> get() = liveJourney?.stayEvents ?: stayEvents.orEmpty()
     /** Optional validation payloads may contain fields introduced by newer servers. */
     val onlineWarnings: List<String> get() {
         val online = liveJourney ?: return emptyList()
@@ -129,7 +148,8 @@ data class TripSnapshot(
         return (online.warnings + conflicts).distinct()
     }
     val displayWarnings: List<String> get() = (warnings.distinct().map { "【已保存安排】$it" } +
-        onlineWarnings.map { "【本次在线参考】$it" } + contentWarnings.distinct().map { "【内容更新】$it" })
+        onlineWarnings.map { "【本次在线参考】$it" } + contentWarnings.distinct().map { "【内容更新】$it" } +
+        routeStops.orEmpty().map { "${it.name} · ${it.visitLabel} · ${it.disclosure}" })
     val displayRouteAvailable: Boolean get() = liveJourney?.routeComplete == true || routeEstimatesAvailable
 
     /** 含坐标的站点（供地图/触发使用）。 */
@@ -138,7 +158,7 @@ data class TripSnapshot(
 
     /** Map-only endpoints never enter arrival/progress/automatic-guide target lists. */
     val mapSpots: List<Spot>
-        get() = buildList {
+        get() = if (routeStops != null) anchorMapSpots(routeStops,spots) else buildList {
             origin?.let { add(endpoint(it,0,"起点")) }
             addAll(spots)
             destination?.let { add(endpoint(it,(spots.maxOfOrNull { spot -> spot.seq } ?: 0)+1,"终点")) }
@@ -151,3 +171,15 @@ data class TripSnapshot(
         reason = "行程$label", guideText = "", openInfoText = "", openInfoUnknown = true, feeInfoText = ""
     )
 }
+
+/** All anchor identities are disjoint from activity markers, including equal names/coordinates. */
+fun anchorMapSpots(stops: List<RouteStopDto>, activities: List<Spot>): List<Spot> = buildList {
+    stops.forEachIndexed { index, stop ->
+        stop.coord?.let { coord -> add(Spot("@route-stop:${stop.stopId}",size,stop.attractionId.orEmpty(),
+            "${when(stop.role) { "ORIGIN" -> "起点"; "DESTINATION" -> "终点"; else -> "途经点" }}：${stop.name} · ${stop.visitLabel}",
+            coord.lat,coord.lng,0.0,stop.stayMinutes,null,null,0,0,"WALK",stop.disclosure,"","",true,"",coordinateConfirmed=true)) }
+        if (index < stops.lastIndex) activities.filter { (it.stageIndex ?: 0) == index }.sortedBy { it.seq }.forEach {
+            add(it.copy(activityId="@activity:${it.activityId}",seq=size))
+        }
+    }
+}.filter { it.hasCoordinate }

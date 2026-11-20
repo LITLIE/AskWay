@@ -73,7 +73,7 @@ export default function MainLayout() {
           {user ? (
             <>
               <IconButton aria-label="账号菜单" onClick={(e) => setAnchor(e.currentTarget)} size="small" sx={{ ml: 0.5 }}>
-                <Avatar sx={{ width: 28, height: 28, bgcolor: 'secondary.main', fontSize: 14 }}>
+                <Avatar sx={{ width: 28, height: 28, bgcolor: 'secondary.main', color: 'text.primary', fontSize: 14 }}>
                   {user.nickname.slice(0, 1)}
                 </Avatar>
               </IconButton>
@@ -98,7 +98,9 @@ export default function MainLayout() {
       </AppBar>
 
       {busy && (
-        <Box sx={{ height: 3, bgcolor: 'secondary.main', animation: 'pulse 1.2s ease-in-out infinite' }} />
+        <Box role="status" aria-live="polite" sx={{ px: 2, py: 0.5, bgcolor: 'background.paper', borderBottom: '3px solid', borderColor: 'secondary.main' }}>
+          <Typography variant="body2">正在处理，请稍候…</Typography>
+        </Box>
       )}
 
       <GlobalFeedback />

@@ -1,0 +1,13 @@
+{
+  "stage": "G5",
+  "candidate": "019",
+  "status": "accepted_by_user",
+  "applicationId": "com.askway.app",
+  "versionName": "0.4.2",
+  "versionCode": 7,
+  "bytes": 48072155,
+  "sha256": "a57afd7cad6792074192d7b20a29fa35b9579625bc6554257a311710ab8735a3",
+  "apkCommitted": false,
+  "reason": "CONTRIBUTING.md and .gitignore exclude APK/signing keys; rebuild with your own configuration or obtain original signed artifact separately.",
+  "byteIdenticalRebuildGuaranteed": false
+}

@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-20",
+  "exitCode": 0,
+  "tests": 504,
+  "logSha256": "e68b79dfb4263d5dfc9fbd1261f1b8b9c20606b767d706dec87a4e23af9407e6",
+  "scope": "Independent JVM/stub/shared synthetic fixture regression; browser export not configured; not physical Room/instrumentation.",
+  "overlap": "Overlaps standard Android tests; counts remain separate."
+}

@@ -1,5 +1,8 @@
 package com.askway.app.trip
 
+import com.askway.app.ui.typography.AppTypography
+import com.askway.app.ui.typography.TextRole
+
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -22,6 +25,7 @@ class TripCardAdapter(private val listener: Listener) : RecyclerView.Adapter<Tri
 
     inner class Holder(private val binding: ItemTripCardBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(card: JourneyCard) {
+            AppTypography.applyTree(binding.root)
             val revision = card.versions.firstOrNull { it.versionId == card.executionVersionId } ?: card.versions.first()
             val summary = revision.summary
             val snapshot = revision.snapshot
@@ -29,7 +33,7 @@ class TripCardAdapter(private val listener: Listener) : RecyclerView.Adapter<Tri
             binding.tvJourneyTitle.text = card.title
             binding.tvJourneyDate.text = card.tripDate?.let { "出行 · $it" }
                 ?: if (card.legacy) "早期保存的历史安排，统一归在此处" else "出行日期以保存安排为准"
-            binding.tvJourneyDate.textSize = if (card.tripDate != null) 23f else 15f
+            AppTypography.apply(binding.tvJourneyDate,if (card.tripDate != null) TextRole.EMPHASIS else TextRole.BODY)
             binding.tvJourneyState.text = (if (card.executionVersionId != null) "正在游览" else "已保存") + " · 修订 ${revision.versionNo}"
             binding.tvJourneySummary.text = buildString {
                 append("$count 个景点")
@@ -40,6 +44,9 @@ class TripCardAdapter(private val listener: Listener) : RecyclerView.Adapter<Tri
                     append("\n费用约 ${String.format(Locale.CHINA, "%.0f", summary.totalFee)} 元")
                     if (!summary.feeComplete) append(" · 部分费用待核实")
                     if (summary.walkComplete != true) append("\n步行统计待核实")
+                }
+                snapshot?.routeStops?.let { stops ->
+                    append("\n${stops.joinToString(" → ") { "${it.name}（${it.visitLabel}）" }}")
                 }
                 snapshot?.displaySpots?.takeIf { it.isNotEmpty() }?.let { spots ->
                     append("\n${spots.take(3).joinToString(" → ") { it.name }}")

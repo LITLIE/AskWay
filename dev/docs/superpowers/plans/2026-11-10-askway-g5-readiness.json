@@ -1,0 +1,2292 @@
+{
+  "schemaVersion": 1,
+  "planningDate": "2026-11-10",
+  "inspectedAtUtc": "2026-11-10T01:04:28.8257454Z",
+  "workspaceRoot": "D:\\AAA大三上\\软件工程",
+  "repositoryRoot": "D:\\AAA大三上\\软件工程\\问途立项",
+  "branch": "feat/mobile-ui-0.4.1",
+  "head": "fa29d3f6969dee739b122a0e6f45a87a3f1dc061",
+  "currentUpgradesUncommitted": true,
+  "scope": "Planning-only read-only G4 integrity/source inspection. No product build/test/browser/device/vendor API was executed. This JSON and planning documents are workspace-local outputs.",
+  "archivedCompletion": {
+    "goalComplete": true,
+    "goalStatus": "complete",
+    "toolConfirmed": true,
+    "remaining": [],
+    "record": "dev/docs/waypoint-reminders-2026-11-09/delivery/goal-completion.json"
+  },
+  "counts": {
+    "manifestFiles": 185,
+    "manifestMismatches": 0,
+    "buildInputs": 172,
+    "buildMismatches": 0
+  },
+  "manifestSha256": "c9dad91560153e8a356652838c982c856aa8b403cd4d6166c8a39287bb952526",
+  "manifestChecks": [
+    {
+      "path": "dev/交付/AskWay-0.4.2-waypoint-reminders/说明.md",
+      "expectedSha256": "8257d7ec5ab483b432ba9a25949d8be2892433f010104c6ffebfc24515db262a",
+      "actualSha256": "8257d7ec5ab483b432ba9a25949d8be2892433f010104c6ffebfc24515db262a",
+      "matches": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-waypoint-reminders/AskWay-0.4.2-G4-waypoint-reminders-debug.apk",
+      "expectedSha256": "e34b0d46eeb926dfdf914653a0a83618ee74b06de0cf0f4c7b1e352604548429",
+      "actualSha256": "e34b0d46eeb926dfdf914653a0a83618ee74b06de0cf0f4c7b1e352604548429",
+      "matches": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-waypoint-reminders/SHA256SUMS.txt",
+      "expectedSha256": "ab78a390b8bef3af068a3b11e768a0e1fea9f0f4f1d6d4109893d8b4f8a9afc0",
+      "actualSha256": "ab78a390b8bef3af068a3b11e768a0e1fea9f0f4f1d6d4109893d8b4f8a9afc0",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/debug/java/com/askway/app/testing/G4ForegroundSimulation.kt",
+      "expectedSha256": "69e315128cf5963481b560da3a12f3d43c34f63fe2db47aa013922f106f6da67",
+      "actualSha256": "69e315128cf5963481b560da3a12f3d43c34f63fe2db47aa013922f106f6da67",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/account/AccountFragment.kt",
+      "expectedSha256": "f7d2ac0cd6005d1210340b1edf33fe43e5bfbc10f9f7e69ef9623ff0364943e4",
+      "actualSha256": "f7d2ac0cd6005d1210340b1edf33fe43e5bfbc10f9f7e69ef9623ff0364943e4",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/AlongRouteReminderPreference.kt",
+      "expectedSha256": "d1d6302026ef60a02b374aa70d8712a33ed6ebe15e06757a62c793f000ca46ea",
+      "actualSha256": "d1d6302026ef60a02b374aa70d8712a33ed6ebe15e06757a62c793f000ca46ea",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/ApiClient.kt",
+      "expectedSha256": "ff6998d1085520d057b412bcc28f6b40a6b5a2f349c238392498c638bf95cf1a",
+      "actualSha256": "ff6998d1085520d057b412bcc28f6b40a6b5a2f349c238392498c638bf95cf1a",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/AppPrefs.kt",
+      "expectedSha256": "3dc221bdf044a000d77346a8ec2645ecd2d5a7c5110a99db7898560e8249f239",
+      "actualSha256": "3dc221bdf044a000d77346a8ec2645ecd2d5a7c5110a99db7898560e8249f239",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/dto/PlanningDto.kt",
+      "expectedSha256": "1bdb063cde5cc7ae0b0b2e1a3fb09dd8e264af411e58f2b75e534b2813d11d90",
+      "actualSha256": "1bdb063cde5cc7ae0b0b2e1a3fb09dd8e264af411e58f2b75e534b2813d11d90",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/dto/RouteStopDto.kt",
+      "expectedSha256": "e6b8703444bb4951e93d589c8222e31fffe2a2c8d6abb5af2ec847715cd794d4",
+      "actualSha256": "e6b8703444bb4951e93d589c8222e31fffe2a2c8d6abb5af2ec847715cd794d4",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/dto/WaypointSuggestionDto.kt",
+      "expectedSha256": "1dcd2ccceefe307ec959075cc50c4a5dd79060803c57affaf9dca2e61ad84af9",
+      "actualSha256": "1dcd2ccceefe307ec959075cc50c4a5dd79060803c57affaf9dca2e61ad84af9",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/WaypointSuggestionApi.kt",
+      "expectedSha256": "9e0f588923f5ca2ba96090dda6b130d64afdfa9ee43b3fae5137b013c5977e8d",
+      "actualSha256": "9e0f588923f5ca2ba96090dda6b130d64afdfa9ee43b3fae5137b013c5977e8d",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/guide/AlongRouteReminderAdapter.kt",
+      "expectedSha256": "5e2c5d27ef28c3350300bbb1be58f1650bbbfbdbaf11e5328521b87ed37b816f",
+      "actualSha256": "5e2c5d27ef28c3350300bbb1be58f1650bbbfbdbaf11e5328521b87ed37b816f",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/guide/AlongRouteReminderEngine.kt",
+      "expectedSha256": "76b4506c1ea2570e6ad028e492faa2b7c1090cda05431b00021695181203054f",
+      "actualSha256": "76b4506c1ea2570e6ad028e492faa2b7c1090cda05431b00021695181203054f",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/guide/AlongRouteReminderMotion.kt",
+      "expectedSha256": "b4540af91d1162ca6d1a13e3d7253f5a039ccba2598e1b7de6af566682f668c0",
+      "actualSha256": "b4540af91d1162ca6d1a13e3d7253f5a039ccba2598e1b7de6af566682f668c0",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/guide/AlongRouteReminderSession.kt",
+      "expectedSha256": "741195f671ae77a6c49e671c29704b4f14760e482c8abd2a67477d86e9cbb54f",
+      "actualSha256": "741195f671ae77a6c49e671c29704b4f14760e482c8abd2a67477d86e9cbb54f",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/PlanningFragment.kt",
+      "expectedSha256": "454150aa909309ce859a5daa80c8a015bb660eb6def7d3f0205f2d97ad0d176e",
+      "actualSha256": "454150aa909309ce859a5daa80c8a015bb660eb6def7d3f0205f2d97ad0d176e",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/PlanningRepository.kt",
+      "expectedSha256": "0bf474076bcbd67de230b547051a52d73d1bf17657ec5b0b74d98724815609f4",
+      "actualSha256": "0bf474076bcbd67de230b547051a52d73d1bf17657ec5b0b74d98724815609f4",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/PlanningState.kt",
+      "expectedSha256": "20a2bfaead7219fdd824cf04de6b759e255553754137d58a56299676ecb7fa00",
+      "actualSha256": "20a2bfaead7219fdd824cf04de6b759e255553754137d58a56299676ecb7fa00",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/RouteStopEditorDialog.kt",
+      "expectedSha256": "ea21c5f20995c355a6ee87952facd3a43b382acc9d84eed7656633508f85d53f",
+      "actualSha256": "ea21c5f20995c355a6ee87952facd3a43b382acc9d84eed7656633508f85d53f",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/RouteStopEditState.kt",
+      "expectedSha256": "1ddcdd99966cbd5d42f809c4564f58a90eed01c15b4869f93880b1e2168d6899",
+      "actualSha256": "1ddcdd99966cbd5d42f809c4564f58a90eed01c15b4869f93880b1e2168d6899",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/WaypointSuggestionDialog.kt",
+      "expectedSha256": "5bae467087498457d3bf58d80fbdf4684c6b4218ef65205ded5b3bb5d639414e",
+      "actualSha256": "5bae467087498457d3bf58d80fbdf4684c6b4218ef65205ded5b3bb5d639414e",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/WaypointSuggestionState.kt",
+      "expectedSha256": "5c090aa8a727aa0e56c15a22deb90453dda87fac57099a1da62d8687c60ecbcc",
+      "actualSha256": "5c090aa8a727aa0e56c15a22deb90453dda87fac57099a1da62d8687c60ecbcc",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/trip/OwnedSnapshotCodec.kt",
+      "expectedSha256": "ca92ae9de523c364a070420966d4b3e37d416561d0ef1457621f0f9d72d16ad8",
+      "actualSha256": "ca92ae9de523c364a070420966d4b3e37d416561d0ef1457621f0f9d72d16ad8",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/trip/TripDetailFragment.kt",
+      "expectedSha256": "1bf71a4abdad1c3d35f4a3c35d92ea3c634700c55c852b09c5f3a40d07615d10",
+      "actualSha256": "1bf71a4abdad1c3d35f4a3c35d92ea3c634700c55c852b09c5f3a40d07615d10",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/layout/fragment_account.xml",
+      "expectedSha256": "ce6f1e81c0136699594eac0b1dc1cd27e6b3b72e20efba6e72a4027d09fd9a34",
+      "actualSha256": "ce6f1e81c0136699594eac0b1dc1cd27e6b3b72e20efba6e72a4027d09fd9a34",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/layout/fragment_planning.xml",
+      "expectedSha256": "33178d7293db6e5bf4a72642914eac159dd751243d9f09aa9f715e0e8359ede9",
+      "actualSha256": "33178d7293db6e5bf4a72642914eac159dd751243d9f09aa9f715e0e8359ede9",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/layout/fragment_trip_detail.xml",
+      "expectedSha256": "af723a70d124a60f05384c0166747fb40680b265b1160556c32793b0f05bd3f2",
+      "actualSha256": "af723a70d124a60f05384c0166747fb40680b265b1160556c32793b0f05bd3f2",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/values-night/waypoint_suggestions.xml",
+      "expectedSha256": "733dade29a4e12cc2cdf6235925ba3ee1e95e24a3e0ad39c8a03309984fdb309",
+      "actualSha256": "733dade29a4e12cc2cdf6235925ba3ee1e95e24a3e0ad39c8a03309984fdb309",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/values/along_route_reminders.xml",
+      "expectedSha256": "abe63aecbf292a064e9c606367881629374e04a0e06e9e1eaff3d236aa37881d",
+      "actualSha256": "abe63aecbf292a064e9c606367881629374e04a0e06e9e1eaff3d236aa37881d",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/values/waypoint_suggestions.xml",
+      "expectedSha256": "7e4e846b001cc2740c566d3da2d6001e752bf4c3c9222b71ce8845ef35dafe11",
+      "actualSha256": "7e4e846b001cc2740c566d3da2d6001e752bf4c3c9222b71ce8845ef35dafe11",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/data/AlongRouteReminderPreferenceTest.kt",
+      "expectedSha256": "d4c8ce487f3db22d2f467f02b1baf40221b8003472212365fa556673468baaf3",
+      "actualSha256": "d4c8ce487f3db22d2f467f02b1baf40221b8003472212365fa556673468baaf3",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/guide/AlongRouteReminderEngineTest.kt",
+      "expectedSha256": "2e12a62bf5d3738cd9846866cf09c0e45f18313b6628fc4bbc7edc68e3bb4cec",
+      "actualSha256": "2e12a62bf5d3738cd9846866cf09c0e45f18313b6628fc4bbc7edc68e3bb4cec",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/guide/AlongRouteReminderLifecycleTest.kt",
+      "expectedSha256": "22e7fb3d597eecbb5dc55df93ee4dd2d2b9a1446a0528e47ca196258c5b9c421",
+      "actualSha256": "22e7fb3d597eecbb5dc55df93ee4dd2d2b9a1446a0528e47ca196258c5b9c421",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/guide/AlongRouteReminderMotionTest.kt",
+      "expectedSha256": "38bd1c2e2e12f9e4cd14a5a7c82ef06616b096c827043ce21f19224e2db2257d",
+      "actualSha256": "38bd1c2e2e12f9e4cd14a5a7c82ef06616b096c827043ce21f19224e2db2257d",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/guide/AlongRouteReminderSessionTest.kt",
+      "expectedSha256": "d2ddea8067bb223fe97527d0968c2142f0b68dba850cc094becd9f0d660ae919",
+      "actualSha256": "d2ddea8067bb223fe97527d0968c2142f0b68dba850cc094becd9f0d660ae919",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/planning/WaypointSuggestionApiContractTest.kt",
+      "expectedSha256": "3dd0ebf6d2081ed1e7cbc90cb5264ae7e780b37134083a61620b130eec303057",
+      "actualSha256": "3dd0ebf6d2081ed1e7cbc90cb5264ae7e780b37134083a61620b130eec303057",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/planning/WaypointSuggestionStateTest.kt",
+      "expectedSha256": "8bea363a04f66de4badfc3585fc50c8898ed3a0ea7901d19cf383577fe78e434",
+      "actualSha256": "8bea363a04f66de4badfc3585fc50c8898ed3a0ea7901d19cf383577fe78e434",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/trip/RouteStopContractTest.kt",
+      "expectedSha256": "65d17accc04d902c06941053cd85ccbdbd57e2e6c933b58dd9974d05aa22b19c",
+      "actualSha256": "65d17accc04d902c06941053cd85ccbdbd57e2e6c933b58dd9974d05aa22b19c",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/trip/WaypointModeContractTest.kt",
+      "expectedSha256": "ddf7c33006059c9f4da42e0b9e5451ea57f178721c08075e62fecf0cdcb3c083",
+      "actualSha256": "ddf7c33006059c9f4da42e0b9e5451ea57f178721c08075e62fecf0cdcb3c083",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-android/scripts/run-pure-jvm-tests.ps1",
+      "expectedSha256": "28506a1d6897785a480b17a696e1cabbc4794e3288c6b1f31a98cedb16988af1",
+      "actualSha256": "28506a1d6897785a480b17a696e1cabbc4794e3288c6b1f31a98cedb16988af1",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-server/src/modules/planner/order.ts",
+      "expectedSha256": "0b5a1d44d70dc27aa34447f60ae60e543b9224d9da4f16a0fbd9d7605eb3d52d",
+      "actualSha256": "0b5a1d44d70dc27aa34447f60ae60e543b9224d9da4f16a0fbd9d7605eb3d52d",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-server/src/modules/planner/receipt.ts",
+      "expectedSha256": "efb0b8f4baa24a55d539923e5dbffb13b59369b2abc2d70cc210859bcffa3450",
+      "actualSha256": "efb0b8f4baa24a55d539923e5dbffb13b59369b2abc2d70cc210859bcffa3450",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-server/src/modules/planner/route-selection.ts",
+      "expectedSha256": "d39afabb5774f3fc549be1c16e3e13609cd56979806ded6b3485fa1b77c2163c",
+      "actualSha256": "d39afabb5774f3fc549be1c16e3e13609cd56979806ded6b3485fa1b77c2163c",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-server/src/modules/planner/routes.ts",
+      "expectedSha256": "2c52dfc5081187ca58f7596d10056b2fb6dbddc25d5a60ada4a0de42147d1afb",
+      "actualSha256": "2c52dfc5081187ca58f7596d10056b2fb6dbddc25d5a60ada4a0de42147d1afb",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-server/src/modules/planner/service.ts",
+      "expectedSha256": "fb7dfc0cdade513e52776f02395cef2f5dc45ce24d9ebc9df5ac49e8c1212164",
+      "actualSha256": "fb7dfc0cdade513e52776f02395cef2f5dc45ce24d9ebc9df5ac49e8c1212164",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-server/src/modules/planner/waypoint-recommendations.ts",
+      "expectedSha256": "01d23e0a1a8f0377d9444a3eb513d39d5d2cbb895a4f2da130d3d02ed9454795",
+      "actualSha256": "01d23e0a1a8f0377d9444a3eb513d39d5d2cbb895a4f2da130d3d02ed9454795",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-server/src/modules/planner/waypoint-suggestion-store.ts",
+      "expectedSha256": "675d5f8c9a3274ab1e213c6fff2d63dd3c4ba2509c6864953e9e66f898a3dc0e",
+      "actualSha256": "675d5f8c9a3274ab1e213c6fff2d63dd3c4ba2509c6864953e9e66f898a3dc0e",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-server/src/modules/tripplan/service.ts",
+      "expectedSha256": "cc3b4837d0ceea180240059604f9857fa8e20b30e526b06e79721af8bcf4ed0f",
+      "actualSha256": "cc3b4837d0ceea180240059604f9857fa8e20b30e526b06e79721af8bcf4ed0f",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-server/src/modules/validator/service.ts",
+      "expectedSha256": "9d1a6b85990db550b8d244173fbf01003b02e377c60a41fe99c4627ce9634305",
+      "actualSha256": "9d1a6b85990db550b8d244173fbf01003b02e377c60a41fe99c4627ce9634305",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-server/src/shared/route-stops.ts",
+      "expectedSha256": "22e9ce8492b6ac68b97f3d08ab4bc0d23e9f79b7c3b3f038dea98c43cc897e92",
+      "actualSha256": "22e9ce8492b6ac68b97f3d08ab4bc0d23e9f79b7c3b3f038dea98c43cc897e92",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-server/src/shared/types.ts",
+      "expectedSha256": "920f270096904cc43f31059718736d9b00f77416d272e195859b5a10c631b03d",
+      "actualSha256": "920f270096904cc43f31059718736d9b00f77416d272e195859b5a10c631b03d",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-server/src/shared/validation.ts",
+      "expectedSha256": "400e6447817308f7df5451cc62944327c46b58c04bbc179a2d5d2382e221c559",
+      "actualSha256": "400e6447817308f7df5451cc62944327c46b58c04bbc179a2d5d2382e221c559",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-server/tests/route-stops-contract.test.mjs",
+      "expectedSha256": "dc473fe1795b4fe3ba44f67c74fd19138d85b449d3aea07ccd6a02e4346e8ac2",
+      "actualSha256": "dc473fe1795b4fe3ba44f67c74fd19138d85b449d3aea07ccd6a02e4346e8ac2",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-server/tests/waypoint-modes.test.mjs",
+      "expectedSha256": "b3f967e9b0753244fbd4ef9f92ab0965490c638d98e126dc41b5a8ce77aabd49",
+      "actualSha256": "b3f967e9b0753244fbd4ef9f92ab0965490c638d98e126dc41b5a8ce77aabd49",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-server/tests/waypoint-recommendations.test.mjs",
+      "expectedSha256": "8ffab4cddf4c0d158d9e4c5187c6388efde57ccebb6134fc7ea6734286c65556",
+      "actualSha256": "8ffab4cddf4c0d158d9e4c5187c6388efde57ccebb6134fc7ea6734286c65556",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-server/tests/waypoint-suggestion-adoption.test.mjs",
+      "expectedSha256": "72a8c8131376a02a0eaa8884a68b9cedbddd4843093b2bab08463f4765d22362",
+      "actualSha256": "72a8c8131376a02a0eaa8884a68b9cedbddd4843093b2bab08463f4765d22362",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-server/tests/waypoint-suggestion-store.test.mjs",
+      "expectedSha256": "1d79c773835f56a3cbf1839ac816fbfc344bc0845689b94f8b99563468fa9081",
+      "actualSha256": "1d79c773835f56a3cbf1839ac816fbfc344bc0845689b94f8b99563468fa9081",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-web/src/api/endpoints.ts",
+      "expectedSha256": "1cd459203c74a4c0e5be04d42bac1866a1e7b2fa4487a7d83512c89bd2e15a2c",
+      "actualSha256": "1cd459203c74a4c0e5be04d42bac1866a1e7b2fa4487a7d83512c89bd2e15a2c",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-web/src/api/types.ts",
+      "expectedSha256": "005d97a19c9cd31652f4188fb5e7e7cfd43fbaa4b280cae941af52bd19eeba96",
+      "actualSha256": "005d97a19c9cd31652f4188fb5e7e7cfd43fbaa4b280cae941af52bd19eeba96",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-web/src/features/condition/ConditionCard.tsx",
+      "expectedSha256": "04306a11991c205508eaf269ebaac4b9dee8389e268f218bbe97be761a5a1e7e",
+      "actualSha256": "04306a11991c205508eaf269ebaac4b9dee8389e268f218bbe97be761a5a1e7e",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-web/src/features/condition/route-stop-selection.ts",
+      "expectedSha256": "c7ea1932f92451fcd1ded535f36da835cc142dd97906c826faf0100353d192e3",
+      "actualSha256": "c7ea1932f92451fcd1ded535f36da835cc142dd97906c826faf0100353d192e3",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-web/src/features/condition/RouteStopEditor.tsx",
+      "expectedSha256": "c6fba960a241a9577e57ab7b911431e1d8e0292753fb5eb645e762a049f96eb1",
+      "actualSha256": "c6fba960a241a9577e57ab7b911431e1d8e0292753fb5eb645e762a049f96eb1",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-web/src/features/itinerary/ItineraryPanel.tsx",
+      "expectedSha256": "e4a3cbce3d22bd5d0a1b1a341f1b439ea45fbecb3bc58526d8e607dfbc0f27c9",
+      "actualSha256": "e4a3cbce3d22bd5d0a1b1a341f1b439ea45fbecb3bc58526d8e607dfbc0f27c9",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-web/src/features/itinerary/PlanComparison.tsx",
+      "expectedSha256": "e5b02a0321bdf469a7b986d98d0b9eeb04bbafc4fbf9838ad123f8c62197876d",
+      "actualSha256": "e5b02a0321bdf469a7b986d98d0b9eeb04bbafc4fbf9838ad123f8c62197876d",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-web/src/features/plan/PlanPage.tsx",
+      "expectedSha256": "68ee450e1e9f3b27f94b529815f9f7562ae6ff14d8f95da4e9983057c1accfc9",
+      "actualSha256": "68ee450e1e9f3b27f94b529815f9f7562ae6ff14d8f95da4e9983057c1accfc9",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-web/src/features/plan/waypoint-suggestion-state.ts",
+      "expectedSha256": "fd4b6baf7ba12c81d5bb9b09b53ce1b8e758971627873970f2b642eef0d4f62e",
+      "actualSha256": "fd4b6baf7ba12c81d5bb9b09b53ce1b8e758971627873970f2b642eef0d4f62e",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-web/src/features/plan/WaypointSuggestionPanel.tsx",
+      "expectedSha256": "2a420e8490c7682722e9e5a3fee5721e56a382225d3272a849e7507ef37497f7",
+      "actualSha256": "2a420e8490c7682722e9e5a3fee5721e56a382225d3272a849e7507ef37497f7",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-web/src/state/AppContext.tsx",
+      "expectedSha256": "fa27dd047e44afe6a17c0e71dae157d10193173374ad40003b33beaba997c347",
+      "actualSha256": "fa27dd047e44afe6a17c0e71dae157d10193173374ad40003b33beaba997c347",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-web/src/utils/tripSave.ts",
+      "expectedSha256": "133e766a9898d1d8ecc8deb07cc867f451e2fc98734b1fde823f4aecd87bc90c",
+      "actualSha256": "133e766a9898d1d8ecc8deb07cc867f451e2fc98734b1fde823f4aecd87bc90c",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-web/tests/along-route-pois.cjs",
+      "expectedSha256": "ad45311fa6ee471912261add3c8be78453becca51559c1b26dd3d6eb6dc4ded2",
+      "actualSha256": "ad45311fa6ee471912261add3c8be78453becca51559c1b26dd3d6eb6dc4ded2",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-web/tests/state-regressions.cjs",
+      "expectedSha256": "d9c7e341bdd2790a39cf6b6b0221dadec35ab4eaec5a78eeb31e064ca080e617",
+      "actualSha256": "d9c7e341bdd2790a39cf6b6b0221dadec35ab4eaec5a78eeb31e064ca080e617",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-web/tests/waypoint-modes.cjs",
+      "expectedSha256": "1a5d842e8b1c024320117e2f0b6f9ffddc71b423d299dc5c75dce7e4e9b9d139",
+      "actualSha256": "1a5d842e8b1c024320117e2f0b6f9ffddc71b423d299dc5c75dce7e4e9b9d139",
+      "matches": true
+    },
+    {
+      "path": "dev/askway-web/tests/waypoint-suggestions.cjs",
+      "expectedSha256": "54ac56fa07807526131c9624275740f7bd41c638d7e2496bbb91d9db87932550",
+      "actualSha256": "54ac56fa07807526131c9624275740f7bd41c638d7e2496bbb91d9db87932550",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/acceptance.md",
+      "expectedSha256": "0f734301f2f769b92806cab9e716034c2d80a941ee56d6c900a9cea8d5973769",
+      "actualSha256": "0f734301f2f769b92806cab9e716034c2d80a941ee56d6c900a9cea8d5973769",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/browser/regression-g3-full-summary-001/process-cleanup.json",
+      "expectedSha256": "86c5a853eedd0aba0f89ee53e927efd0a4b840ac976c3511f8b10dd2d4b15523",
+      "actualSha256": "86c5a853eedd0aba0f89ee53e927efd0a4b840ac976c3511f8b10dd2d4b15523",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/browser/regression-g3-full-summary-001/REPORT.md",
+      "expectedSha256": "7c7d59d6ecefa004a144d1ede31790b5d78616f07a3c5633d9b690e4985195de",
+      "actualSha256": "7c7d59d6ecefa004a144d1ede31790b5d78616f07a3c5633d9b690e4985195de",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/browser/regression-g3-full-summary-001/summary.json",
+      "expectedSha256": "2e71312581609a8da0eede6210802c7062c8f43fa9d07e15fe821ee458950088",
+      "actualSha256": "2e71312581609a8da0eede6210802c7062c8f43fa9d07e15fe821ee458950088",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/browser/regression-g3-full-summary-002/process-cleanup.json",
+      "expectedSha256": "602c445cdf38a07a48944c2ff2367ab9f9338b1f1cbc7a4ba2a16d3ffbfef97b",
+      "actualSha256": "602c445cdf38a07a48944c2ff2367ab9f9338b1f1cbc7a4ba2a16d3ffbfef97b",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/browser/regression-g3-full-summary-002/REPORT.md",
+      "expectedSha256": "06c518cf5d3a1baed9058ad363c05e2f9eb266c21dc2f6bc489c27c681e6e846",
+      "actualSha256": "06c518cf5d3a1baed9058ad363c05e2f9eb266c21dc2f6bc489c27c681e6e846",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/browser/regression-g3-full-summary-002/summary.json",
+      "expectedSha256": "f841660b6015ba6b4fd1e5cd41bbe1740ba29665c8da039c24a093703f5850d1",
+      "actualSha256": "f841660b6015ba6b4fd1e5cd41bbe1740ba29665c8da039c24a093703f5850d1",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/contract.md",
+      "expectedSha256": "0a6fdce75f51c2cb625445f03057985baa4d73817d5bdce141b6475687607ae4",
+      "actualSha256": "0a6fdce75f51c2cb625445f03057985baa4d73817d5bdce141b6475687607ae4",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/delivery/rollback.md",
+      "expectedSha256": "9c84a05475433b9df7c95597ffd1cb7d7a80a3114350b9650d3f9d09c51d9426",
+      "actualSha256": "9c84a05475433b9df7c95597ffd1cb7d7a80a3114350b9650d3f9d09c51d9426",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/delivery/summary.json",
+      "expectedSha256": "1e1ea449d2f61a4213ec372f8c53780d855b7ce4affd067fac790fab70f60863",
+      "actualSha256": "1e1ea449d2f61a4213ec372f8c53780d855b7ce4affd067fac790fab70f60863",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/device/permission-plan.md",
+      "expectedSha256": "eb7f6a27f22417393e6ebd5713dce780053d321ac68f6517f182d77eeabacc03",
+      "actualSha256": "eb7f6a27f22417393e6ebd5713dce780053d321ac68f6517f182d77eeabacc03",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/progress.md",
+      "expectedSha256": "95b1640563e5793df954bb31c8b9704606e2f86dad765ef1ed0a778a83837764",
+      "actualSha256": "95b1640563e5793df954bb31c8b9704606e2f86dad765ef1ed0a778a83837764",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/REPORT.md",
+      "expectedSha256": "5d0769c97996f7e9c65b91f648a238e49769370cf222654bb5edebee008cddd7",
+      "actualSha256": "5d0769c97996f7e9c65b91f648a238e49769370cf222654bb5edebee008cddd7",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/a6-input-ledger-001.json",
+      "expectedSha256": "c43867ce52820292040bcfc51dc9b43cf2cfdc1e3cd32099ab3b91e1f5e2d127",
+      "actualSha256": "c43867ce52820292040bcfc51dc9b43cf2cfdc1e3cd32099ab3b91e1f5e2d127",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-mode-001/compile-green.log",
+      "expectedSha256": "3ab1a4d650fa04628eca9a369688ce001e8aeb7790163621d51f0628ce5c0e15",
+      "actualSha256": "3ab1a4d650fa04628eca9a369688ce001e8aeb7790163621d51f0628ce5c0e15",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-mode-001/green-001.log",
+      "expectedSha256": "81a1c1dc5507366cfeacee236582ce53cc1202510395a7a7c9853605559444a9",
+      "actualSha256": "81a1c1dc5507366cfeacee236582ce53cc1202510395a7a7c9853605559444a9",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-mode-001/green.log",
+      "expectedSha256": "afdc72753c6021f6f1c2036694634727107a8d4ce11f2a49c08cd2718622814f",
+      "actualSha256": "afdc72753c6021f6f1c2036694634727107a8d4ce11f2a49c08cd2718622814f",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-mode-001/red.log",
+      "expectedSha256": "531ea5d79ee2fb55107e07736adab810d7ef0a7a58dcd77dc3a5d835abcb4556",
+      "actualSha256": "531ea5d79ee2fb55107e07736adab810d7ef0a7a58dcd77dc3a5d835abcb4556",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-mode-001/REPORT.md",
+      "expectedSha256": "9b89b6c2ec696e069151a3e6c5b1d4977d60276068eac093fdf916842d185b96",
+      "actualSha256": "9b89b6c2ec696e069151a3e6c5b1d4977d60276068eac093fdf916842d185b96",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-mode-001/results.json",
+      "expectedSha256": "ed0e4298f074a8928854eac9af90771dba4d6bb1711486290461186ce8d0a2f8",
+      "actualSha256": "ed0e4298f074a8928854eac9af90771dba4d6bb1711486290461186ce8d0a2f8",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-reminders-logic-001/compile-green.log",
+      "expectedSha256": "3ab1a4d650fa04628eca9a369688ce001e8aeb7790163621d51f0628ce5c0e15",
+      "actualSha256": "3ab1a4d650fa04628eca9a369688ce001e8aeb7790163621d51f0628ce5c0e15",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-reminders-logic-001/green.log",
+      "expectedSha256": "2b8bdf9c3db448c976410950eb929e252a5793f238c4ac9669e978e209cb4166",
+      "actualSha256": "2b8bdf9c3db448c976410950eb929e252a5793f238c4ac9669e978e209cb4166",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-reminders-logic-001/red.log",
+      "expectedSha256": "71bca773e007057244b1f808eefa3fd7597f78e1002dce5f20382cc55055d8d5",
+      "actualSha256": "71bca773e007057244b1f808eefa3fd7597f78e1002dce5f20382cc55055d8d5",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-reminders-logic-001/REPORT.md",
+      "expectedSha256": "36aa117a0364654231b12003a1ff56f3bf1a7450fb2dcfbd6ab83508779ea41d",
+      "actualSha256": "36aa117a0364654231b12003a1ff56f3bf1a7450fb2dcfbd6ab83508779ea41d",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-reminders-logic-001/results.json",
+      "expectedSha256": "81bdb00a054cb2c63ccde9fd5e0db2dde44ec8a9d0291d301578c74bb728eb9f",
+      "actualSha256": "81bdb00a054cb2c63ccde9fd5e0db2dde44ec8a9d0291d301578c74bb728eb9f",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-reminders-logic-001/source-delta.json",
+      "expectedSha256": "705a74863e14ae0bff9e3a0df2c52b3590de03ade15565113e8e75ca826c09fc",
+      "actualSha256": "705a74863e14ae0bff9e3a0df2c52b3590de03ade15565113e8e75ca826c09fc",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/archive-timefix.json",
+      "expectedSha256": "99a13b85410ad3850147994c02d9e27552a9d42304203f4100cc02cba2d7f551",
+      "actualSha256": "99a13b85410ad3850147994c02d9e27552a9d42304203f4100cc02cba2d7f551",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/final-compile.log",
+      "expectedSha256": "3ab1a4d650fa04628eca9a369688ce001e8aeb7790163621d51f0628ce5c0e15",
+      "actualSha256": "3ab1a4d650fa04628eca9a369688ce001e8aeb7790163621d51f0628ce5c0e15",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/green-001.log",
+      "expectedSha256": "c8981f4124786381a696072250411ea9fa25e536e7816ab106da52e73bd8b478",
+      "actualSha256": "c8981f4124786381a696072250411ea9fa25e536e7816ab106da52e73bd8b478",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/green.log",
+      "expectedSha256": "155448f6ff0bb6ba73024a577e5e913553c25bfac9199138d727603a069d9d3d",
+      "actualSha256": "155448f6ff0bb6ba73024a577e5e913553c25bfac9199138d727603a069d9d3d",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/red.log",
+      "expectedSha256": "ebbf98ddda0b2231b6c720323d4ac6cfbdb75c5d7e53988c056109efbea6fead",
+      "actualSha256": "ebbf98ddda0b2231b6c720323d4ac6cfbdb75c5d7e53988c056109efbea6fead",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/REPORT.md",
+      "expectedSha256": "36f6bb89a7456607132e27babe9f4a49ad5c04a99486127eab880116203bee62",
+      "actualSha256": "36f6bb89a7456607132e27babe9f4a49ad5c04a99486127eab880116203bee62",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/results.json",
+      "expectedSha256": "e2065a230f07495ca127b0b64e1b762a22c6052c08920420e03bf92040869e30",
+      "actualSha256": "e2065a230f07495ca127b0b64e1b762a22c6052c08920420e03bf92040869e30",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/review-green.log",
+      "expectedSha256": "e1896a728d8586506b346038e58cfb2aaf7072771dc5bee05b8cbe293c9ea5b3",
+      "actualSha256": "e1896a728d8586506b346038e58cfb2aaf7072771dc5bee05b8cbe293c9ea5b3",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/review-red.log",
+      "expectedSha256": "d8f5bda693e66f5ef51757281c452229aef42703a8b78853a428ab1d88aa6cdb",
+      "actualSha256": "d8f5bda693e66f5ef51757281c452229aef42703a8b78853a428ab1d88aa6cdb",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/source-delta.json",
+      "expectedSha256": "1fb1bbebc1c9bc949f72e83615d05fcb9974a95496eabedd3c661b2ac600f90e",
+      "actualSha256": "1fb1bbebc1c9bc949f72e83615d05fcb9974a95496eabedd3c661b2ac600f90e",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/standard-build-001.log",
+      "expectedSha256": "eb850ea79263761ea5cc21b3eabb05078957025d8daeead002dbb036b30a3164",
+      "actualSha256": "eb850ea79263761ea5cc21b3eabb05078957025d8daeead002dbb036b30a3164",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/standard-build.log",
+      "expectedSha256": "81d02c8efaef040d1d71a6c899dd4921fcb4459f4344a5e53dc1d595a2f2d1ea",
+      "actualSha256": "81d02c8efaef040d1d71a6c899dd4921fcb4459f4344a5e53dc1d595a2f2d1ea",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/standard-run-001.json",
+      "expectedSha256": "a86e2a3d22bfedf1cb9f30383dbf5fd3a9dda9ae1fdd714501ba2a4cf57f63c8",
+      "actualSha256": "a86e2a3d22bfedf1cb9f30383dbf5fd3a9dda9ae1fdd714501ba2a4cf57f63c8",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/standard-run.json",
+      "expectedSha256": "ac19e17b319b38a6fc94e98361b2ccfc74eff6c25d93b642524e3e35c163ac3f",
+      "actualSha256": "ac19e17b319b38a6fc94e98361b2ccfc74eff6c25d93b642524e3e35c163ac3f",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/ui-compile-run.json",
+      "expectedSha256": "41a4d337d45b442661acb4fbce138a3ccf63380b850d27e0f923e435cec1f40d",
+      "actualSha256": "41a4d337d45b442661acb4fbce138a3ccf63380b850d27e0f923e435cec1f40d",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/ui-compile.log",
+      "expectedSha256": "af549a974090f75fd2d1b688b1da2836c7498275260e22619a41c4a1eaa902cd",
+      "actualSha256": "af549a974090f75fd2d1b688b1da2836c7498275260e22619a41c4a1eaa902cd",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/summary.json",
+      "expectedSha256": "caf7830acc9118b6b05dd57f0b59fec5b598161ba303cce99f9a7eb85d78f369",
+      "actualSha256": "caf7830acc9118b6b05dd57f0b59fec5b598161ba303cce99f9a7eb85d78f369",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.guide.ForegroundGuideIntegrationTest.xml",
+      "expectedSha256": "9c4089b01b0c481d77ee41876f42d7859cbcc66ccf57dd0e54aae938d34ca59c",
+      "actualSha256": "9c4089b01b0c481d77ee41876f42d7859cbcc66ccf57dd0e54aae938d34ca59c",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.guide.TriggerEngineTest.xml",
+      "expectedSha256": "6f942ab0ab6575c8ce2f283462dc0cbe284950e12995a6fb4eada047a668d8e9",
+      "actualSha256": "6f942ab0ab6575c8ce2f283462dc0cbe284950e12995a6fb4eada047a668d8e9",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.location.CoordinateTransformTest.xml",
+      "expectedSha256": "1dbe5627420dac8c88f0ffd2f514808207f0c526936117a980c5a849956e6579",
+      "actualSha256": "1dbe5627420dac8c88f0ffd2f514808207f0c526936117a980c5a849956e6579",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.location.ForegroundExpiryTest.xml",
+      "expectedSha256": "dadd54b001aa6572ed066c5fccb0f51051c1df3a71d5d471a67be71bfe618108",
+      "actualSha256": "dadd54b001aa6572ed066c5fccb0f51051c1df3a71d5d471a67be71bfe618108",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.location.ForegroundLocationControllerTest.xml",
+      "expectedSha256": "58fa25406c5f2cb40473591e71426750fc77f5108d33dd01835f5f5a5cb84879",
+      "actualSha256": "58fa25406c5f2cb40473591e71426750fc77f5108d33dd01835f5f5a5cb84879",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.location.GeoUtilsTest.xml",
+      "expectedSha256": "63440e52bad7f55a30b93e14afd07a23eb8dd9d233208808471912ce4f771b49",
+      "actualSha256": "63440e52bad7f55a30b93e14afd07a23eb8dd9d233208808471912ce4f771b49",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.location.LocationDisplayGateTest.xml",
+      "expectedSha256": "f370879c6e1e3194caf904aea6c59fd22e89b68dbd25a8d5664fc3f4eec3eb33",
+      "actualSha256": "f370879c6e1e3194caf904aea6c59fd22e89b68dbd25a8d5664fc3f4eec3eb33",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.location.LocationStatusRecoveryTest.xml",
+      "expectedSha256": "b2205d8165dbde549dae45f2ad6de0c3b842f27b34bf59cc22d6bc5b2ddf6514",
+      "actualSha256": "b2205d8165dbde549dae45f2ad6de0c3b842f27b34bf59cc22d6bc5b2ddf6514",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.map.AlongRoutePoiContractTest.xml",
+      "expectedSha256": "ca4d15818292564704a7c5ae10324641f1bebfc5e92b4f3be20ef99525de87fb",
+      "actualSha256": "ca4d15818292564704a7c5ae10324641f1bebfc5e92b4f3be20ef99525de87fb",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.map.AlongRoutePoiGeometryTest.xml",
+      "expectedSha256": "143b8a6c64f2097514f6fd3295bbcd5016acf217d3f666b55c8f59593985037e",
+      "actualSha256": "143b8a6c64f2097514f6fd3295bbcd5016acf217d3f666b55c8f59593985037e",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.map.AlongRoutePoiStateTest.xml",
+      "expectedSha256": "5cb9ece9b4126a768102ecc32cf941a1e6abdaf13b6dc08da5263f72db7f48e7",
+      "actualSha256": "5cb9ece9b4126a768102ecc32cf941a1e6abdaf13b6dc08da5263f72db7f48e7",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.map.MapFollowStateTest.xml",
+      "expectedSha256": "a5b2a080b2ccffb73bf8344acdb75bff8d474ebbb7933920efcc4a1c754164d1",
+      "actualSha256": "a5b2a080b2ccffb73bf8344acdb75bff8d474ebbb7933920efcc4a1c754164d1",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.map.MapLoadGateTest.xml",
+      "expectedSha256": "9aff2ffb2ae6568afa6e07d2649408ff42e9804bdaa61c5a1c63d7bc73200c5a",
+      "actualSha256": "9aff2ffb2ae6568afa6e07d2649408ff42e9804bdaa61c5a1c63d7bc73200c5a",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.map.MapRouteGeometryTest.xml",
+      "expectedSha256": "2bd916d61e7ef969b4895502e99b988f80ff7cef7e85464614e50bc3ead76b09",
+      "actualSha256": "2bd916d61e7ef969b4895502e99b988f80ff7cef7e85464614e50bc3ead76b09",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.map.MapSceneGeometryTest.xml",
+      "expectedSha256": "e85d3a9259d21957e82fcb494c556f268dd89c02a5d6de038182d02b3e2b7954",
+      "actualSha256": "e85d3a9259d21957e82fcb494c556f268dd89c02a5d6de038182d02b3e2b7954",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.map.MapTouchGesturesTest.xml",
+      "expectedSha256": "d1fd3246c66386615bc2b20fb42ad1c0a903f8f90b965eec33f8020b4f7ecb5b",
+      "actualSha256": "d1fd3246c66386615bc2b20fb42ad1c0a903f8f90b965eec33f8020b4f7ecb5b",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.map.RootFirstFrameGateTest.xml",
+      "expectedSha256": "37ab827cd75319582312bb922527db61587df44dd498ccb411b4d730842ca553",
+      "actualSha256": "37ab827cd75319582312bb922527db61587df44dd498ccb411b4d730842ca553",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.map.RouteGeometryRefresherTest.xml",
+      "expectedSha256": "da778d77f4dfc27c09fa1c55b65aff361152cc7849ac678e0fc8a8581e2c31d8",
+      "actualSha256": "da778d77f4dfc27c09fa1c55b65aff361152cc7849ac678e0fc8a8581e2c31d8",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.map.RouteQualityTest.xml",
+      "expectedSha256": "99ca894c62cecf6deb7f8ed1b169ddfd2c339b00b309d5f4cef49680b52c2583",
+      "actualSha256": "99ca894c62cecf6deb7f8ed1b169ddfd2c339b00b309d5f4cef49680b52c2583",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.map.SharedRouteContractTest.xml",
+      "expectedSha256": "cb78039442e9a54d4073d2a754a1d7d29a227610780bf0125e67d52915db5a9a",
+      "actualSha256": "cb78039442e9a54d4073d2a754a1d7d29a227610780bf0125e67d52915db5a9a",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.planning.AlongRouteColdHandoffTest.xml",
+      "expectedSha256": "405711a29df1e5ae08a85b88ab05dc2425cae03fbe2e79e3bc9fc62a7960ee8a",
+      "actualSha256": "405711a29df1e5ae08a85b88ab05dc2425cae03fbe2e79e3bc9fc62a7960ee8a",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.planning.AlongRoutePlanningContextTest.xml",
+      "expectedSha256": "6a73f000ba320f226626381d5b82b9fd1737ee3efa0c7735f13334a4ca67e300",
+      "actualSha256": "6a73f000ba320f226626381d5b82b9fd1737ee3efa0c7735f13334a4ca67e300",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.planning.AlongRouteSelectionTest.xml",
+      "expectedSha256": "f780e3d1e684b16c28d31dfd3acd0cdc83fac71164dc52bb0192139b1ac4d0ae",
+      "actualSha256": "f780e3d1e684b16c28d31dfd3acd0cdc83fac71164dc52bb0192139b1ac4d0ae",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.planning.PlaceSearchRepositoryTest.xml",
+      "expectedSha256": "af2cab049bfa5207f77ade657bacaaf965729507a72a8491b03a11b9a67ace68",
+      "actualSha256": "af2cab049bfa5207f77ade657bacaaf965729507a72a8491b03a11b9a67ace68",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.planning.PlanningRepositoryTest.xml",
+      "expectedSha256": "346b93f23e056a894ced16cb6fc59bef88dd3f211e37b1087345f8699b83689a",
+      "actualSha256": "346b93f23e056a894ced16cb6fc59bef88dd3f211e37b1087345f8699b83689a",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.planning.PointSelectionSharedContractTest.xml",
+      "expectedSha256": "0921b450086f0bb90e0ea1f8babb848f98c03dd894d9ec8a2d3dad1f41942a0c",
+      "actualSha256": "0921b450086f0bb90e0ea1f8babb848f98c03dd894d9ec8a2d3dad1f41942a0c",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.planning.RouteStopEditStateTest.xml",
+      "expectedSha256": "90765eb1fcada86e88a9302f87925e62b499ea731b160c4afa4b507c3f0ea2e7",
+      "actualSha256": "90765eb1fcada86e88a9302f87925e62b499ea731b160c4afa4b507c3f0ea2e7",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.planning.RouteStopInputControllerTest.xml",
+      "expectedSha256": "87b456b1d7a7501597f8a3d5827b082c7f52396d94a5d8b31383ac21a779a673",
+      "actualSha256": "87b456b1d7a7501597f8a3d5827b082c7f52396d94a5d8b31383ac21a779a673",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.planning.WaypointSuggestionApiContractTest.xml",
+      "expectedSha256": "1646dc2cbceb2317890d8053b1d00b063630bf90d6ae44be6a22ad1d2cc69ccd",
+      "actualSha256": "1646dc2cbceb2317890d8053b1d00b063630bf90d6ae44be6a22ad1d2cc69ccd",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.planning.WaypointSuggestionStateTest.xml",
+      "expectedSha256": "9993e3e4f1ab97a3a16338ef586fa14a1c0978bba06d800361a172bc706965a6",
+      "actualSha256": "9993e3e4f1ab97a3a16338ef586fa14a1c0978bba06d800361a172bc706965a6",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.trip.AlongRouteCrossEndTest.xml",
+      "expectedSha256": "45381dd59a98fc998b2e08b705fedc627f61035dd3be887cfab7478c80a62b46",
+      "actualSha256": "45381dd59a98fc998b2e08b705fedc627f61035dd3be887cfab7478c80a62b46",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.trip.ContentRefreshTest.xml",
+      "expectedSha256": "f692f9be03d29d00d7d89923079574f283f9ce2c2802c7fb549aff51dafc7a4c",
+      "actualSha256": "f692f9be03d29d00d7d89923079574f283f9ce2c2802c7fb549aff51dafc7a4c",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.trip.ExecutionRefreshTest.xml",
+      "expectedSha256": "b68f41a03798e94124e64b8ab98344dde09ae1116f2eb8b6aa25d4e9d0faff00",
+      "actualSha256": "b68f41a03798e94124e64b8ab98344dde09ae1116f2eb8b6aa25d4e9d0faff00",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.trip.JourneyGroupingTest.xml",
+      "expectedSha256": "5eabcefb8b2bccddf0ce677838e887f21a4c915eaea3ff733ba9882488114b78",
+      "actualSha256": "5eabcefb8b2bccddf0ce677838e887f21a4c915eaea3ff733ba9882488114b78",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.trip.ReliabilityTest.xml",
+      "expectedSha256": "c7887d86dc9ee65f144f15e7f5be2ce1041d2fef1ba2ad2b2635c41bca5edf16",
+      "actualSha256": "c7887d86dc9ee65f144f15e7f5be2ce1041d2fef1ba2ad2b2635c41bca5edf16",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.trip.RouteStopCacheRoundtripTest.xml",
+      "expectedSha256": "b5091b3e57b3bb002be0fea5b66117711bffee77c8e7685463a5deaf0e6bcc4f",
+      "actualSha256": "b5091b3e57b3bb002be0fea5b66117711bffee77c8e7685463a5deaf0e6bcc4f",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.trip.RouteStopContractTest.xml",
+      "expectedSha256": "af81a45a094459edb07ae25629ac3314fd00d6ead4f01642fa377d67fb348a4f",
+      "actualSha256": "af81a45a094459edb07ae25629ac3314fd00d6ead4f01642fa377d67fb348a4f",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.trip.TripRepositoryTest.xml",
+      "expectedSha256": "bb3f8a1da7447cc05950a005d2338e0bab9d269f7c0f3c112afbc78ff5f3527f",
+      "actualSha256": "bb3f8a1da7447cc05950a005d2338e0bab9d269f7c0f3c112afbc78ff5f3527f",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.trip.VersionOnlineRefreshOperationTest.xml",
+      "expectedSha256": "2c3094c16147990515e9269da87665d528aa09b7930f759ab66b3e3614dffeb0",
+      "actualSha256": "2c3094c16147990515e9269da87665d528aa09b7930f759ab66b3e3614dffeb0",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.trip.WaypointModeContractTest.xml",
+      "expectedSha256": "61b97ccdccd17aa267e2282b5ed220b71503f1623039a9b9a90e817e01f188b3",
+      "actualSha256": "61b97ccdccd17aa267e2282b5ed220b71503f1623039a9b9a90e817e01f188b3",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/green-final-002.log",
+      "expectedSha256": "ea8c5e52fc3d51c8a3a3bf928758579139050a2b56a67c48d7f669a5d215c2f4",
+      "actualSha256": "ea8c5e52fc3d51c8a3a3bf928758579139050a2b56a67c48d7f669a5d215c2f4",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/green.log",
+      "expectedSha256": "1d3a82db196c91c72361b7a9634527c4f73df6a5d8c88b7422c3f83cd9bcc4c6",
+      "actualSha256": "1d3a82db196c91c72361b7a9634527c4f73df6a5d8c88b7422c3f83cd9bcc4c6",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/path-validation-001.log",
+      "expectedSha256": "3dc7653f4d8e51a73e0a07cadd57d1bc08453c24814de143bf668b9b721b8e69",
+      "actualSha256": "3dc7653f4d8e51a73e0a07cadd57d1bc08453c24814de143bf668b9b721b8e69",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/red-abort-003.log",
+      "expectedSha256": "dc64145dab10c590ba9e786d39d7d21c2a662f28219009385dd1622b12053e38",
+      "actualSha256": "dc64145dab10c590ba9e786d39d7d21c2a662f28219009385dd1622b12053e38",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/red-legacy-mode-004.log",
+      "expectedSha256": "9b7633519a4e98a2f0f94c1ff5738ad1ed64d7ed01246e5ffaaaa6b1c64816d3",
+      "actualSha256": "9b7633519a4e98a2f0f94c1ff5738ad1ed64d7ed01246e5ffaaaa6b1c64816d3",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/red-null-mode-005.log",
+      "expectedSha256": "31bf06eeabb4ae5faa3133aa52965111554454363dd5af426c4d23e1ee286d09",
+      "actualSha256": "31bf06eeabb4ae5faa3133aa52965111554454363dd5af426c4d23e1ee286d09",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/red-ui-002.log",
+      "expectedSha256": "377dd7f3652ad5f4d3ef5e80c7773e1de26cbc749398287992620890c0013518",
+      "actualSha256": "377dd7f3652ad5f4d3ef5e80c7773e1de26cbc749398287992620890c0013518",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/red.log",
+      "expectedSha256": "0342aca68ffc9127ba86e189e64fdd2f5e8e6ac7af95ba1574c989382ab6e421",
+      "actualSha256": "0342aca68ffc9127ba86e189e64fdd2f5e8e6ac7af95ba1574c989382ab6e421",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/regressions-final-002.log",
+      "expectedSha256": "a9cb61d388846aeaa15f86d00530aa4ec66c4bba8e5848c3fa1f5b9962b64aa7",
+      "actualSha256": "a9cb61d388846aeaa15f86d00530aa4ec66c4bba8e5848c3fa1f5b9962b64aa7",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/regressions.log",
+      "expectedSha256": "a9cb61d388846aeaa15f86d00530aa4ec66c4bba8e5848c3fa1f5b9962b64aa7",
+      "actualSha256": "a9cb61d388846aeaa15f86d00530aa4ec66c4bba8e5848c3fa1f5b9962b64aa7",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/summary.json",
+      "expectedSha256": "7ce486c29dc73009ff00b4355ec85e051f8fbcc6d41425141180319fe1ef52bf",
+      "actualSha256": "7ce486c29dc73009ff00b4355ec85e051f8fbcc6d41425141180319fe1ef52bf",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/typecheck-final-002.log",
+      "expectedSha256": "44040e6c01c41b49ec258e0c72ceefb4d28b8df4b7464d83b4361e29572601b1",
+      "actualSha256": "44040e6c01c41b49ec258e0c72ceefb4d28b8df4b7464d83b4361e29572601b1",
+      "matches": true
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/typecheck.log",
+      "expectedSha256": "44040e6c01c41b49ec258e0c72ceefb4d28b8df4b7464d83b4361e29572601b1",
+      "actualSha256": "44040e6c01c41b49ec258e0c72ceefb4d28b8df4b7464d83b4361e29572601b1",
+      "matches": true
+    },
+    {
+      "path": "dev/fixtures/waypoint-modes.json",
+      "expectedSha256": "6664d631ce314d96bcbfbfa4dbdabd0b2ba9731d0ee4bc138ca06796dc95b752",
+      "actualSha256": "6664d631ce314d96bcbfbfa4dbdabd0b2ba9731d0ee4bc138ca06796dc95b752",
+      "matches": true
+    },
+    {
+      "path": "dev/README.md",
+      "expectedSha256": "30e691fe94d9b48ecd0d33c227ba59d40e5dc0d359b6b4f4ef342eb050caa40c",
+      "actualSha256": "30e691fe94d9b48ecd0d33c227ba59d40e5dc0d359b6b4f4ef342eb050caa40c",
+      "matches": true
+    },
+    {
+      "path": "dev/scripts/archive-g4-android-tests.mjs",
+      "expectedSha256": "ef71ab6cc3bd7467aded2f8ca9de50feeb0b66b39b17b0a3db24d8ca0adf3ab3",
+      "actualSha256": "ef71ab6cc3bd7467aded2f8ca9de50feeb0b66b39b17b0a3db24d8ca0adf3ab3",
+      "matches": true
+    },
+    {
+      "path": "dev/scripts/finalize-waypoint-reminders.mjs",
+      "expectedSha256": "2d22afcf960503aeeb4b245d4dbd924c6d4f63a3a0e9605d746062e98c1f2a20",
+      "actualSha256": "2d22afcf960503aeeb4b245d4dbd924c6d4f63a3a0e9605d746062e98c1f2a20",
+      "matches": true
+    },
+    {
+      "path": "dev/scripts/g4-rollback.test.mjs",
+      "expectedSha256": "90acda5a35a7d6310417acf5b36e2d4527161812197a50b2838ec016c5643837",
+      "actualSha256": "90acda5a35a7d6310417acf5b36e2d4527161812197a50b2838ec016c5643837",
+      "matches": true
+    },
+    {
+      "path": "dev/scripts/g4-snapshot.mjs",
+      "expectedSha256": "b764c599294e717881c4f332ab289b024a596054e9305b2fbb198dd15361f982",
+      "actualSha256": "b764c599294e717881c4f332ab289b024a596054e9305b2fbb198dd15361f982",
+      "matches": true
+    },
+    {
+      "path": "dev/scripts/prepare-g4-delivery.mjs",
+      "expectedSha256": "dc265a7e999ecf3e5d7dc74d8c1ba7cf47d2cef94157bf853e5a01711afcaffc",
+      "actualSha256": "dc265a7e999ecf3e5d7dc74d8c1ba7cf47d2cef94157bf853e5a01711afcaffc",
+      "matches": true
+    },
+    {
+      "path": "dev/scripts/record-g4-apk-build.mjs",
+      "expectedSha256": "eb704bf31a3b8da41d0d5ce9bd88f6b1256013ece12fd197b6a634a38fa0d165",
+      "actualSha256": "eb704bf31a3b8da41d0d5ce9bd88f6b1256013ece12fd197b6a634a38fa0d165",
+      "matches": true
+    },
+    {
+      "path": "dev/scripts/run-g4-preference-jvm.mjs",
+      "expectedSha256": "061bf1823de173c33bf4cb47030d960ec7c8358bdc45b1d19169836e56c63bc9",
+      "actualSha256": "061bf1823de173c33bf4cb47030d960ec7c8358bdc45b1d19169836e56c63bc9",
+      "matches": true
+    },
+    {
+      "path": "dev/scripts/verification-paths.test.mjs",
+      "expectedSha256": "5b4c1eccd5f43000601c727666ea1c844fc47652b1c5c5437bd99e0566992eb0",
+      "actualSha256": "5b4c1eccd5f43000601c727666ea1c844fc47652b1c5c5437bd99e0566992eb0",
+      "matches": true
+    },
+    {
+      "path": "dev/scripts/verify-g3-full-browser-regression.mjs",
+      "expectedSha256": "7f411b8aaeeef29ff81f02f28d00626613a16ac7e1165eb2aa08b643fef88ba2",
+      "actualSha256": "7f411b8aaeeef29ff81f02f28d00626613a16ac7e1165eb2aa08b643fef88ba2",
+      "matches": true
+    },
+    {
+      "path": "dev/scripts/verify-g4-rollback.mjs",
+      "expectedSha256": "603b7d2ecac429e5aa8f532c964daa7ef2e2150838f4615f4d2bf1b76600e68c",
+      "actualSha256": "603b7d2ecac429e5aa8f532c964daa7ef2e2150838f4615f4d2bf1b76600e68c",
+      "matches": true
+    },
+    {
+      "path": "dev/scripts/verify-waypoint-reminders-apk.mjs",
+      "expectedSha256": "cc94c0fd46cc6f7206baf541a3912f04d3b90062d1bdcf464be106d73d24f9b2",
+      "actualSha256": "cc94c0fd46cc6f7206baf541a3912f04d3b90062d1bdcf464be106d73d24f9b2",
+      "matches": true
+    },
+    {
+      "path": "dev/scripts/verify-waypoint-reminders-browser.mjs",
+      "expectedSha256": "d25b7b44cf56922a2f8001e27a53f099241ad83dec4715ae721e992f88a31311",
+      "actualSha256": "d25b7b44cf56922a2f8001e27a53f099241ad83dec4715ae721e992f88a31311",
+      "matches": true
+    },
+    {
+      "path": "dev/scripts/verify-workspace.mjs",
+      "expectedSha256": "0cf6a0a4b40f2087ab4e13e935bcf450d3bd1b86fe366a5beb63da76ec28a804",
+      "actualSha256": "0cf6a0a4b40f2087ab4e13e935bcf450d3bd1b86fe366a5beb63da76ec28a804",
+      "matches": true
+    }
+  ],
+  "buildInputChecks": [
+    {
+      "path": "askway-android/app/build.gradle",
+      "expectedSha256": "e13a60bdf1ba6119d3b2c77b29c3f80e72548968ddefd3a40d1b36c4029bb567",
+      "actualSha256": "e13a60bdf1ba6119d3b2c77b29c3f80e72548968ddefd3a40d1b36c4029bb567",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/debug/java/com/askway/app/testing/G4ForegroundSimulation.kt",
+      "expectedSha256": "69e315128cf5963481b560da3a12f3d43c34f63fe2db47aa013922f106f6da67",
+      "actualSha256": "69e315128cf5963481b560da3a12f3d43c34f63fe2db47aa013922f106f6da67",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/AndroidManifest.xml",
+      "expectedSha256": "1ff075768667c4d3a5405578b15e445d2aa53893f1f3188270ed7770d50db185",
+      "actualSha256": "1ff075768667c4d3a5405578b15e445d2aa53893f1f3188270ed7770d50db185",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/README.md",
+      "expectedSha256": "1d2578e49a14974ca42b9f57c15160c0bb3a097819da21d6edd922a9e2b107b1",
+      "actualSha256": "1d2578e49a14974ca42b9f57c15160c0bb3a097819da21d6edd922a9e2b107b1",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-001.mp3",
+      "expectedSha256": "cbb247bb56e89022301e5ca1b8b3fd5f4b4286d78c0a2a061dcc264141ef71de",
+      "actualSha256": "cbb247bb56e89022301e5ca1b8b3fd5f4b4286d78c0a2a061dcc264141ef71de",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-001.sha256",
+      "expectedSha256": "9bd898f2ce0589e612287e5d5b177be2e06d2c517310a431f7b4ccf03bf16379",
+      "actualSha256": "9bd898f2ce0589e612287e5d5b177be2e06d2c517310a431f7b4ccf03bf16379",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-002.mp3",
+      "expectedSha256": "0bd061f6af68c9354a08b31dc92a6fbfd4dbff5b8179be8dc5d4602a172b3d06",
+      "actualSha256": "0bd061f6af68c9354a08b31dc92a6fbfd4dbff5b8179be8dc5d4602a172b3d06",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-002.sha256",
+      "expectedSha256": "18e03f6570b241ca3e0dc862521c865de4db5ca8c08be5e7742e0be41ab9c9fb",
+      "actualSha256": "18e03f6570b241ca3e0dc862521c865de4db5ca8c08be5e7742e0be41ab9c9fb",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-003.mp3",
+      "expectedSha256": "ecb9565b2dbe1703dd2bf9b08aea82f7926ae944fb69581e0604c2f53fc37779",
+      "actualSha256": "ecb9565b2dbe1703dd2bf9b08aea82f7926ae944fb69581e0604c2f53fc37779",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-003.sha256",
+      "expectedSha256": "d7ba841ae02477f7b7ad67f2ce87fe91d1498e00456b715295e551e2005aa9b2",
+      "actualSha256": "d7ba841ae02477f7b7ad67f2ce87fe91d1498e00456b715295e551e2005aa9b2",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-004.mp3",
+      "expectedSha256": "8a469fe6b122ae107414c3b23d3206d2ede9cc46cdefdde71a68ce2aac0c73e8",
+      "actualSha256": "8a469fe6b122ae107414c3b23d3206d2ede9cc46cdefdde71a68ce2aac0c73e8",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-004.sha256",
+      "expectedSha256": "17b6f74f71c56d80b0b18f8e540b1fa58c603cf147666bf0ee4d836e47fed82f",
+      "actualSha256": "17b6f74f71c56d80b0b18f8e540b1fa58c603cf147666bf0ee4d836e47fed82f",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-005.mp3",
+      "expectedSha256": "228c45d1d3c3276aeb96136ad5d8d65e7c04f336fe9c1efa2f4207b0b963f507",
+      "actualSha256": "228c45d1d3c3276aeb96136ad5d8d65e7c04f336fe9c1efa2f4207b0b963f507",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-005.sha256",
+      "expectedSha256": "44a32956e5f52660650025b1cdd42190884e5cfa1681d21c67c365b790c170b3",
+      "actualSha256": "44a32956e5f52660650025b1cdd42190884e5cfa1681d21c67c365b790c170b3",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-006.mp3",
+      "expectedSha256": "7de3f1d75b4944f1ca81ae0d326261b71b80b4c683fd99950702734fb0798680",
+      "actualSha256": "7de3f1d75b4944f1ca81ae0d326261b71b80b4c683fd99950702734fb0798680",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-006.sha256",
+      "expectedSha256": "20a8a98561e99474fa2bdb7667dc62ced6ff33e43d1607d9df0ff9fb89475e02",
+      "actualSha256": "20a8a98561e99474fa2bdb7667dc62ced6ff33e43d1607d9df0ff9fb89475e02",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-007.mp3",
+      "expectedSha256": "ec07ee72d27ccbe295079d0a8cf3cf353b5b69ffd89e4b354ffafd7a89e1d8bc",
+      "actualSha256": "ec07ee72d27ccbe295079d0a8cf3cf353b5b69ffd89e4b354ffafd7a89e1d8bc",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-007.sha256",
+      "expectedSha256": "a2e6d043025863ec8683ce5f4a282c58209f5d3c06b44ba963085c78638bd201",
+      "actualSha256": "a2e6d043025863ec8683ce5f4a282c58209f5d3c06b44ba963085c78638bd201",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-008.mp3",
+      "expectedSha256": "a0cf16e64b16d85663c2b9b1a7ab60104c83b30c7c745183f688b3cc6b2fb85a",
+      "actualSha256": "a0cf16e64b16d85663c2b9b1a7ab60104c83b30c7c745183f688b3cc6b2fb85a",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-008.sha256",
+      "expectedSha256": "e95230128082fd79c76d591012be760211688de30351d385fcc11a1f7e4d771d",
+      "actualSha256": "e95230128082fd79c76d591012be760211688de30351d385fcc11a1f7e4d771d",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-009.mp3",
+      "expectedSha256": "c4433bc9d18218d08104d44c51b58a6ae931522cf3abf65f227463017eb35811",
+      "actualSha256": "c4433bc9d18218d08104d44c51b58a6ae931522cf3abf65f227463017eb35811",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-009.sha256",
+      "expectedSha256": "4df5a6c557aca81a9d14d78ede2eaa23165193d9f3ed4508858a1f373f2f3d36",
+      "actualSha256": "4df5a6c557aca81a9d14d78ede2eaa23165193d9f3ed4508858a1f373f2f3d36",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-010.mp3",
+      "expectedSha256": "f98ae25f8785e5ac6fd85937fddbe431b69cf8cd44e992bc17072d5f458d3406",
+      "actualSha256": "f98ae25f8785e5ac6fd85937fddbe431b69cf8cd44e992bc17072d5f458d3406",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-010.sha256",
+      "expectedSha256": "3477ebee572bf7de67da1de0f0af3af2700d05555f391e03943b39ebda6fc61e",
+      "actualSha256": "3477ebee572bf7de67da1de0f0af3af2700d05555f391e03943b39ebda6fc61e",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-011.mp3",
+      "expectedSha256": "f522fd8b7e7cca4ef3dc93f688139a58754f976afee8026b5f07eb9fa16d8b09",
+      "actualSha256": "f522fd8b7e7cca4ef3dc93f688139a58754f976afee8026b5f07eb9fa16d8b09",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-011.sha256",
+      "expectedSha256": "c803b2f3e607e42c7745e9512a96ccdca4fc12b1d5b65908ac801fa28ae2b51c",
+      "actualSha256": "c803b2f3e607e42c7745e9512a96ccdca4fc12b1d5b65908ac801fa28ae2b51c",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-012.mp3",
+      "expectedSha256": "8d159e36830770309b162f9371c5e804e7902fded388fcc71926285910ff3a26",
+      "actualSha256": "8d159e36830770309b162f9371c5e804e7902fded388fcc71926285910ff3a26",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-012.sha256",
+      "expectedSha256": "d1cae5bb3272ef2034082469b7ba356759d36a955c5e4a95bf0a7930322c25ed",
+      "actualSha256": "d1cae5bb3272ef2034082469b7ba356759d36a955c5e4a95bf0a7930322c25ed",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-013.mp3",
+      "expectedSha256": "879a8c35471704fe0f01559fe7a3839bd6e8765eadef38527d2ab99ccc1bdad3",
+      "actualSha256": "879a8c35471704fe0f01559fe7a3839bd6e8765eadef38527d2ab99ccc1bdad3",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-013.sha256",
+      "expectedSha256": "f5a8028a7e589692644b357e7588548b8f7eeff14caa45cdf9dc952794dafb61",
+      "actualSha256": "f5a8028a7e589692644b357e7588548b8f7eeff14caa45cdf9dc952794dafb61",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-014.mp3",
+      "expectedSha256": "f67135acc08bbfe562ab7373cab4141a53580b690200db601705b7cd61537ed6",
+      "actualSha256": "f67135acc08bbfe562ab7373cab4141a53580b690200db601705b7cd61537ed6",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-014.sha256",
+      "expectedSha256": "abf9f51031aa2b956176d7979e59ff051cd2018fa8e1cda835a1d6f5fc0faedf",
+      "actualSha256": "abf9f51031aa2b956176d7979e59ff051cd2018fa8e1cda835a1d6f5fc0faedf",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-015.mp3",
+      "expectedSha256": "14deaaf0a1a1b9af884daff5699d3f57146cf5d87d2db5b83ace95ab9e0919a4",
+      "actualSha256": "14deaaf0a1a1b9af884daff5699d3f57146cf5d87d2db5b83ace95ab9e0919a4",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-015.sha256",
+      "expectedSha256": "3ff8c70c3f42d94ccca5716ad58ad2436a399862714945c755482ece48736345",
+      "actualSha256": "3ff8c70c3f42d94ccca5716ad58ad2436a399862714945c755482ece48736345",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-016.mp3",
+      "expectedSha256": "175e0d908f0d92aeb0d91695b9467b9c7718a506fd2fd4efef822ec77f03adde",
+      "actualSha256": "175e0d908f0d92aeb0d91695b9467b9c7718a506fd2fd4efef822ec77f03adde",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-016.sha256",
+      "expectedSha256": "77c18556bcc2d14c10ee88eac373aaa1ae71f70904bea013ec0813495df9c5cd",
+      "actualSha256": "77c18556bcc2d14c10ee88eac373aaa1ae71f70904bea013ec0813495df9c5cd",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-017.mp3",
+      "expectedSha256": "75c058904737ce218eb960d93470e9ae123630246d53dc1d4cc3ac7dabb88f60",
+      "actualSha256": "75c058904737ce218eb960d93470e9ae123630246d53dc1d4cc3ac7dabb88f60",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-017.sha256",
+      "expectedSha256": "3ed658dcd68c5c49b30322f0e21b2ac78889849bbf14ecbd3e64d9ba3d0ac839",
+      "actualSha256": "3ed658dcd68c5c49b30322f0e21b2ac78889849bbf14ecbd3e64d9ba3d0ac839",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-018.mp3",
+      "expectedSha256": "728900fc72f0c9e834459a25f94b3f610d908f2427004867c4cd4a524c904173",
+      "actualSha256": "728900fc72f0c9e834459a25f94b3f610d908f2427004867c4cd4a524c904173",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-018.sha256",
+      "expectedSha256": "840f06ebc2e647f77a2ed962c10cdd5c3734d5317e2486213437813ce97d0994",
+      "actualSha256": "840f06ebc2e647f77a2ed962c10cdd5c3734d5317e2486213437813ce97d0994",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-019.mp3",
+      "expectedSha256": "e1a3b6b2d050627e8959396661e198a4d662e637e1f81fe0336a8b3e6db82c41",
+      "actualSha256": "e1a3b6b2d050627e8959396661e198a4d662e637e1f81fe0336a8b3e6db82c41",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-019.sha256",
+      "expectedSha256": "3c0dddee466d4b6603ee2ecaabe3beed3b11cfb07e0fae7ad9e6299a5bd56056",
+      "actualSha256": "3c0dddee466d4b6603ee2ecaabe3beed3b11cfb07e0fae7ad9e6299a5bd56056",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-020.mp3",
+      "expectedSha256": "51725cd208f205fd3bbc3e640a18a430098e9e27c4bf4aafb54f18cec6333978",
+      "actualSha256": "51725cd208f205fd3bbc3e640a18a430098e9e27c4bf4aafb54f18cec6333978",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/assets/audio/ZS-020.sha256",
+      "expectedSha256": "737daeed72897b57452a95beb5c89bb979c38828cd5a011018b9f5425ee1bfa6",
+      "actualSha256": "737daeed72897b57452a95beb5c89bb979c38828cd5a011018b9f5425ee1bfa6",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/account/AccountFragment.kt",
+      "expectedSha256": "f7d2ac0cd6005d1210340b1edf33fe43e5bfbc10f9f7e69ef9623ff0364943e4",
+      "actualSha256": "f7d2ac0cd6005d1210340b1edf33fe43e5bfbc10f9f7e69ef9623ff0364943e4",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/AskWayApp.kt",
+      "expectedSha256": "c6375b82ef0d28a1325edd439a8ab8c3c7bdc7b15836fda919f0fee134dd1522",
+      "actualSha256": "c6375b82ef0d28a1325edd439a8ab8c3c7bdc7b15836fda919f0fee134dd1522",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/AlongRouteReminderPreference.kt",
+      "expectedSha256": "d1d6302026ef60a02b374aa70d8712a33ed6ebe15e06757a62c793f000ca46ea",
+      "actualSha256": "d1d6302026ef60a02b374aa70d8712a33ed6ebe15e06757a62c793f000ca46ea",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/ApiClient.kt",
+      "expectedSha256": "ff6998d1085520d057b412bcc28f6b40a6b5a2f349c238392498c638bf95cf1a",
+      "actualSha256": "ff6998d1085520d057b412bcc28f6b40a6b5a2f349c238392498c638bf95cf1a",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/ApiResult.kt",
+      "expectedSha256": "d9512a5bc7616214d390d6dc7d93831d59bd66053441b885953de2da83151001",
+      "actualSha256": "d9512a5bc7616214d390d6dc7d93831d59bd66053441b885953de2da83151001",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/AppPrefs.kt",
+      "expectedSha256": "3dc221bdf044a000d77346a8ec2645ecd2d5a7c5110a99db7898560e8249f239",
+      "actualSha256": "3dc221bdf044a000d77346a8ec2645ecd2d5a7c5110a99db7898560e8249f239",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/AskWayApi.kt",
+      "expectedSha256": "50fd428d197ca387547cb3c427630d85c9c5c5fd706425a1aa7108a8fd95e93e",
+      "actualSha256": "50fd428d197ca387547cb3c427630d85c9c5c5fd706425a1aa7108a8fd95e93e",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/dto/AlongRoutePoiDto.kt",
+      "expectedSha256": "d7290fd0c3f9f1e69d32f9fd835895034fe307c1d4e64af25f1e45b3ebd21d1f",
+      "actualSha256": "d7290fd0c3f9f1e69d32f9fd835895034fe307c1d4e64af25f1e45b3ebd21d1f",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/dto/ApiResponse.kt",
+      "expectedSha256": "85f66027ea77da3db87fb4d151a81d6591c7f1adb2e8f9531dc878aeb07c8ccf",
+      "actualSha256": "85f66027ea77da3db87fb4d151a81d6591c7f1adb2e8f9531dc878aeb07c8ccf",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/dto/AuthDto.kt",
+      "expectedSha256": "2d1920c336f20f4319c53fceebae19cd3bc80cfdb6ea1eceb2996c567731d931",
+      "actualSha256": "2d1920c336f20f4319c53fceebae19cd3bc80cfdb6ea1eceb2996c567731d931",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/dto/ContentDto.kt",
+      "expectedSha256": "766faf583c5c4275db3825e78a8a300f7d17fcca7ec083fcaf925c758f095e9d",
+      "actualSha256": "766faf583c5c4275db3825e78a8a300f7d17fcca7ec083fcaf925c758f095e9d",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/dto/JourneyDto.kt",
+      "expectedSha256": "13ef930ed978d9ec894feadbccc7c4bd41d93a42ddf81969ca30014cf29a0e5a",
+      "actualSha256": "13ef930ed978d9ec894feadbccc7c4bd41d93a42ddf81969ca30014cf29a0e5a",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/dto/PlaceSearchDto.kt",
+      "expectedSha256": "de381dfdb672fe4a7bccf96386907a63f0ceee48687a84b679e99b672c78661a",
+      "actualSha256": "de381dfdb672fe4a7bccf96386907a63f0ceee48687a84b679e99b672c78661a",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/dto/PlanningDto.kt",
+      "expectedSha256": "1bdb063cde5cc7ae0b0b2e1a3fb09dd8e264af411e58f2b75e534b2813d11d90",
+      "actualSha256": "1bdb063cde5cc7ae0b0b2e1a3fb09dd8e264af411e58f2b75e534b2813d11d90",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/dto/RouteStopDto.kt",
+      "expectedSha256": "e6b8703444bb4951e93d589c8222e31fffe2a2c8d6abb5af2ec847715cd794d4",
+      "actualSha256": "e6b8703444bb4951e93d589c8222e31fffe2a2c8d6abb5af2ec847715cd794d4",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/dto/TravelModes.kt",
+      "expectedSha256": "42bc8c47e4bf008ddb1dc71808c1c3f0f00762afaa59f48a702c8f4f211979e6",
+      "actualSha256": "42bc8c47e4bf008ddb1dc71808c1c3f0f00762afaa59f48a702c8f4f211979e6",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/dto/TripDto.kt",
+      "expectedSha256": "36cc3c9799f1716b0dfe65c6f7f1c3601715aeab88db81840036fc56f6c2fe34",
+      "actualSha256": "36cc3c9799f1716b0dfe65c6f7f1c3601715aeab88db81840036fc56f6c2fe34",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/dto/VersionRefreshIntentDto.kt",
+      "expectedSha256": "dc104fb79bef35f97a6ba3c149561011bba29bce868c5fbdbbb1056e77e2a3bb",
+      "actualSha256": "dc104fb79bef35f97a6ba3c149561011bba29bce868c5fbdbbb1056e77e2a3bb",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/dto/WaypointSuggestionDto.kt",
+      "expectedSha256": "1dcd2ccceefe307ec959075cc50c4a5dd79060803c57affaf9dca2e61ad84af9",
+      "actualSha256": "1dcd2ccceefe307ec959075cc50c4a5dd79060803c57affaf9dca2e61ad84af9",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/JourneyApi.kt",
+      "expectedSha256": "e2bbc05c39c45d099f22a4dfa9e4a7be12624414e485496aa500145946e455fb",
+      "actualSha256": "e2bbc05c39c45d099f22a4dfa9e4a7be12624414e485496aa500145946e455fb",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/local/AppDatabase.kt",
+      "expectedSha256": "a5ea2326e992ae9600ff71e1b6dba8b7e955d2972baf786038a832a07fb14516",
+      "actualSha256": "a5ea2326e992ae9600ff71e1b6dba8b7e955d2972baf786038a832a07fb14516",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/local/LocalSchemaMigration.kt",
+      "expectedSha256": "216823c951dc6c9ffe72f9343f0ebe389be46995c9056addf0c7daffd299b6a0",
+      "actualSha256": "216823c951dc6c9ffe72f9343f0ebe389be46995c9056addf0c7daffd299b6a0",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/local/ProgressDao.kt",
+      "expectedSha256": "c194c6d97f42719824788aefd8ac1adda120069bcb31ed3058ccbeda9094eaa9",
+      "actualSha256": "c194c6d97f42719824788aefd8ac1adda120069bcb31ed3058ccbeda9094eaa9",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/local/ProgressEntity.kt",
+      "expectedSha256": "425696d91afbdbf3126214ab2d6e2622b2606977c20fd8fc2c00b12a2b6e1329",
+      "actualSha256": "425696d91afbdbf3126214ab2d6e2622b2606977c20fd8fc2c00b12a2b6e1329",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/local/ProgressRepository.kt",
+      "expectedSha256": "7420076298ca2ee7c93abb031c0c56cdfab37d9ec4f21cd6b6b111351b1c98fb",
+      "actualSha256": "7420076298ca2ee7c93abb031c0c56cdfab37d9ec4f21cd6b6b111351b1c98fb",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/local/RoomTripCacheStore.kt",
+      "expectedSha256": "31c987304827f3dd658675296ad12007ebe06000089b0a02c5de7de77e1736bd",
+      "actualSha256": "31c987304827f3dd658675296ad12007ebe06000089b0a02c5de7de77e1736bd",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/local/TripCacheRepository.kt",
+      "expectedSha256": "8bf92a88f3780d09e3de2f60a679d4fb4f9caf2b709c7db487653ce7ac980497",
+      "actualSha256": "8bf92a88f3780d09e3de2f60a679d4fb4f9caf2b709c7db487653ce7ac980497",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/MapApi.kt",
+      "expectedSha256": "6818c375a77cce6cd00e2bb397e105dcef0525c3b19fab432be4826aa2b190fa",
+      "actualSha256": "6818c375a77cce6cd00e2bb397e105dcef0525c3b19fab432be4826aa2b190fa",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/PlanningApi.kt",
+      "expectedSha256": "a4386a1265d42bebc6a681654b40afb6819fb39be719b4fc5ca22832d9edb3e9",
+      "actualSha256": "a4386a1265d42bebc6a681654b40afb6819fb39be719b4fc5ca22832d9edb3e9",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/SessionScope.kt",
+      "expectedSha256": "27e0fc39b7debb36d7a90f351670cd0070540a572bf183064f2b8d69877774eb",
+      "actualSha256": "27e0fc39b7debb36d7a90f351670cd0070540a572bf183064f2b8d69877774eb",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/VersionRefreshApi.kt",
+      "expectedSha256": "c6aac82ac5648d5b29c63c61530b8022a93274fb2f809362b05cb70bf1d3a892",
+      "actualSha256": "c6aac82ac5648d5b29c63c61530b8022a93274fb2f809362b05cb70bf1d3a892",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/data/WaypointSuggestionApi.kt",
+      "expectedSha256": "9e0f588923f5ca2ba96090dda6b130d64afdfa9ee43b3fae5137b013c5977e8d",
+      "actualSha256": "9e0f588923f5ca2ba96090dda6b130d64afdfa9ee43b3fae5137b013c5977e8d",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/guide/AlongRouteReminderAdapter.kt",
+      "expectedSha256": "5e2c5d27ef28c3350300bbb1be58f1650bbbfbdbaf11e5328521b87ed37b816f",
+      "actualSha256": "5e2c5d27ef28c3350300bbb1be58f1650bbbfbdbaf11e5328521b87ed37b816f",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/guide/AlongRouteReminderEngine.kt",
+      "expectedSha256": "76b4506c1ea2570e6ad028e492faa2b7c1090cda05431b00021695181203054f",
+      "actualSha256": "76b4506c1ea2570e6ad028e492faa2b7c1090cda05431b00021695181203054f",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/guide/AlongRouteReminderMotion.kt",
+      "expectedSha256": "b4540af91d1162ca6d1a13e3d7253f5a039ccba2598e1b7de6af566682f668c0",
+      "actualSha256": "b4540af91d1162ca6d1a13e3d7253f5a039ccba2598e1b7de6af566682f668c0",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/guide/AlongRouteReminderSession.kt",
+      "expectedSha256": "741195f671ae77a6c49e671c29704b4f14760e482c8abd2a67477d86e9cbb54f",
+      "actualSha256": "741195f671ae77a6c49e671c29704b4f14760e482c8abd2a67477d86e9cbb54f",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/guide/AudioPlayer.kt",
+      "expectedSha256": "1fccc2d12151208e7618d13da243ae78820d9fa764d1de025403e06618404a57",
+      "actualSha256": "1fccc2d12151208e7618d13da243ae78820d9fa764d1de025403e06618404a57",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/guide/GuideLocationConsumer.kt",
+      "expectedSha256": "3c55d70f479efeef322a408a253beba286a9930f0a882641e30497ccab0e51e8",
+      "actualSha256": "3c55d70f479efeef322a408a253beba286a9930f0a882641e30497ccab0e51e8",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/guide/PlaybackSequence.kt",
+      "expectedSha256": "e7f3faa5b133fd038db8a7910e1fa30db09ef1de96ece1b55894eff906406d2a",
+      "actualSha256": "e7f3faa5b133fd038db8a7910e1fa30db09ef1de96ece1b55894eff906406d2a",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/guide/TriggerEngine.kt",
+      "expectedSha256": "d9aa515a2594d87a9ae522c611b1a05b16de3837ddcf368c63c3658b51ae1d72",
+      "actualSha256": "d9aa515a2594d87a9ae522c611b1a05b16de3837ddcf368c63c3658b51ae1d72",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/location/CoordinateTransform.kt",
+      "expectedSha256": "8178f1ea23481ac04f081dd9579f09ab283f4c94f6ff8e9cc3cf5a5d56285f05",
+      "actualSha256": "8178f1ea23481ac04f081dd9579f09ab283f4c94f6ff8e9cc3cf5a5d56285f05",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/location/ForegroundLocationController.kt",
+      "expectedSha256": "4d438f11e968b7bf832cda467832aafa6afcda7b6aabd545432e1eab3fb82f31",
+      "actualSha256": "4d438f11e968b7bf832cda467832aafa6afcda7b6aabd545432e1eab3fb82f31",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/location/GeoUtils.kt",
+      "expectedSha256": "3fa072094c3620cbda3b2888abd5b47659560210ec0dc81a6bc4379514b178a6",
+      "actualSha256": "3fa072094c3620cbda3b2888abd5b47659560210ec0dc81a6bc4379514b178a6",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/location/LocationDisplayGate.kt",
+      "expectedSha256": "162b70a7c80f88cb2bda9c99179c0ebd99f9457dee0cf5eb1cab05d6726ebe0b",
+      "actualSha256": "162b70a7c80f88cb2bda9c99179c0ebd99f9457dee0cf5eb1cab05d6726ebe0b",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/location/LocationFixGate.kt",
+      "expectedSha256": "67d0d47e1180c92c09a264b4bb7a444be26495bbb5e94069a8d4dc9eca23f9e6",
+      "actualSha256": "67d0d47e1180c92c09a264b4bb7a444be26495bbb5e94069a8d4dc9eca23f9e6",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/location/LocationManager.kt",
+      "expectedSha256": "9e8e6fffeb36cc78fa2c38aeaf14a405e677f078d49f5bad24595bb8b20271d0",
+      "actualSha256": "9e8e6fffeb36cc78fa2c38aeaf14a405e677f078d49f5bad24595bb8b20271d0",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/location/LocationStatusOwner.kt",
+      "expectedSha256": "1cac971176d148c2c7c2967aa48979bb979530c1e7d3e8d515a906d824d2bde6",
+      "actualSha256": "1cac971176d148c2c7c2967aa48979bb979530c1e7d3e8d515a906d824d2bde6",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/location/PermissionHelper.kt",
+      "expectedSha256": "6e64eaeff8d95085f50555e1d2889be89b5eff4d8d546824d6a4039cab803229",
+      "actualSha256": "6e64eaeff8d95085f50555e1d2889be89b5eff4d8d546824d6a4039cab803229",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/MainActivity.kt",
+      "expectedSha256": "27f6bb808ff3b49233c8233e91940240f3a1856d63b182f014bc83c42ae8f079",
+      "actualSha256": "27f6bb808ff3b49233c8233e91940240f3a1856d63b182f014bc83c42ae8f079",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/map/AlongRoutePoiController.kt",
+      "expectedSha256": "a598228e31012332d355ddaf9d82940689e5326ff7b0df59ca7e39ab3e983770",
+      "actualSha256": "a598228e31012332d355ddaf9d82940689e5326ff7b0df59ca7e39ab3e983770",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/map/AlongRoutePoiDialog.kt",
+      "expectedSha256": "0bed6d7da3ccc3079866f6182da2f6f091011be03f3246435bd06ba8d0682e86",
+      "actualSha256": "0bed6d7da3ccc3079866f6182da2f6f091011be03f3246435bd06ba8d0682e86",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/map/AlongRoutePoiGeometry.kt",
+      "expectedSha256": "a11189e745da68241c34cfffbe26ffacbfe94c9d5f8fada00833ddd0332f8d26",
+      "actualSha256": "a11189e745da68241c34cfffbe26ffacbfe94c9d5f8fada00833ddd0332f8d26",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/map/AlongRoutePoiState.kt",
+      "expectedSha256": "b835b85a9d2c0e7e7dc92fda155f539c2f0e760d4e6092c62241516e00653d0a",
+      "actualSha256": "b835b85a9d2c0e7e7dc92fda155f539c2f0e760d4e6092c62241516e00653d0a",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/map/AmapViewWrapper.kt",
+      "expectedSha256": "7abc6829d21b90e023e13ba3255fff9750a36d4d49adee68dca7c5818f42d73e",
+      "actualSha256": "7abc6829d21b90e023e13ba3255fff9750a36d4d49adee68dca7c5818f42d73e",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/map/MapFollowState.kt",
+      "expectedSha256": "0f1b767c3dd3dbe22c9b30e54ff0b13a9da8c1f1451390aab4e3ab986d1bfd92",
+      "actualSha256": "0f1b767c3dd3dbe22c9b30e54ff0b13a9da8c1f1451390aab4e3ab986d1bfd92",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/map/MapLoadGate.kt",
+      "expectedSha256": "6c8cb9507928269fab49d490db42792030b1cf2b62ec83191d3398f89af83de1",
+      "actualSha256": "6c8cb9507928269fab49d490db42792030b1cf2b62ec83191d3398f89af83de1",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/map/MapRouteGeometry.kt",
+      "expectedSha256": "7f9102bceecd06011b60242f7d54f100a9f30a3718d2557eb34655b5bdf74266",
+      "actualSha256": "7f9102bceecd06011b60242f7d54f100a9f30a3718d2557eb34655b5bdf74266",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/map/MapScene.kt",
+      "expectedSha256": "f9b7a31095c42dc1a8dfaf15c23b1bcf2044e1db61f861bea4297e6fc484aa9f",
+      "actualSha256": "f9b7a31095c42dc1a8dfaf15c23b1bcf2044e1db61f861bea4297e6fc484aa9f",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/map/MapTouchGestures.kt",
+      "expectedSha256": "a470544c190eeaa58a5a6eb907a2170ba3071ab65811e5bb54d16952e928d0eb",
+      "actualSha256": "a470544c190eeaa58a5a6eb907a2170ba3071ab65811e5bb54d16952e928d0eb",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/map/RootFirstFrameGate.kt",
+      "expectedSha256": "957d94ef7adf26a371a3c86c8ea0fde971618400c9951cee6b9010c2aef1ddfe",
+      "actualSha256": "957d94ef7adf26a371a3c86c8ea0fde971618400c9951cee6b9010c2aef1ddfe",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/map/RootWindowFrameObserver.kt",
+      "expectedSha256": "75219387fdcab8f23208005f5362e704867513bb3b20165c068d6c9897e3c1ff",
+      "actualSha256": "75219387fdcab8f23208005f5362e704867513bb3b20165c068d6c9897e3c1ff",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/map/RouteGeometryRefresher.kt",
+      "expectedSha256": "765cac26316e5cf86b984bd99f56cc3f56ff42010dc2b45fb3f7f5b820fef228",
+      "actualSha256": "765cac26316e5cf86b984bd99f56cc3f56ff42010dc2b45fb3f7f5b820fef228",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/map/RouteMapHost.kt",
+      "expectedSha256": "ab8daccb46e567c0db82195bd7fd2bd9b81a69282ef6e073960ed35cebef708b",
+      "actualSha256": "ab8daccb46e567c0db82195bd7fd2bd9b81a69282ef6e073960ed35cebef708b",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/map/SimpleMapView.kt",
+      "expectedSha256": "80d0a2191751ddfc2236c98ff977b462fce68bead355f5e13bc646e35dfb6aec",
+      "actualSha256": "80d0a2191751ddfc2236c98ff977b462fce68bead355f5e13bc646e35dfb6aec",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/planning/AlongRouteSelectionIntent.kt",
+      "expectedSha256": "4b7f686086283616d21eb02891e265ab7e002ac0bfecaae49b2f380c2a21fe83",
+      "actualSha256": "4b7f686086283616d21eb02891e265ab7e002ac0bfecaae49b2f380c2a21fe83",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/planning/PlaceSearchRepository.kt",
+      "expectedSha256": "b419d3fd2acbf906bb96594f8a76e880c7a2f0a56f0d6668653fc1d05a511e15",
+      "actualSha256": "b419d3fd2acbf906bb96594f8a76e880c7a2f0a56f0d6668653fc1d05a511e15",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/planning/PlanningFragment.kt",
+      "expectedSha256": "454150aa909309ce859a5daa80c8a015bb660eb6def7d3f0205f2d97ad0d176e",
+      "actualSha256": "454150aa909309ce859a5daa80c8a015bb660eb6def7d3f0205f2d97ad0d176e",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/planning/PlanningMapSpots.kt",
+      "expectedSha256": "9a96331bfa0fde12b3d4269e9083f6bb7beec8863223d6f1bb3fd6814ffc944b",
+      "actualSha256": "9a96331bfa0fde12b3d4269e9083f6bb7beec8863223d6f1bb3fd6814ffc944b",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/planning/PlanningRepository.kt",
+      "expectedSha256": "0bf474076bcbd67de230b547051a52d73d1bf17657ec5b0b74d98724815609f4",
+      "actualSha256": "0bf474076bcbd67de230b547051a52d73d1bf17657ec5b0b74d98724815609f4",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/planning/PlanningSession.kt",
+      "expectedSha256": "36f45bd442397b43522bec3502f88edf627eb1d70182f9cd27a8c3f94ad98b0d",
+      "actualSha256": "36f45bd442397b43522bec3502f88edf627eb1d70182f9cd27a8c3f94ad98b0d",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/planning/PlanningState.kt",
+      "expectedSha256": "20a2bfaead7219fdd824cf04de6b759e255553754137d58a56299676ecb7fa00",
+      "actualSha256": "20a2bfaead7219fdd824cf04de6b759e255553754137d58a56299676ecb7fa00",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/planning/RouteStopAdapter.kt",
+      "expectedSha256": "34d68ab481a4aafd44cb035e6a7a202ba49dd20b8561d096a39488ed1cc1d620",
+      "actualSha256": "34d68ab481a4aafd44cb035e6a7a202ba49dd20b8561d096a39488ed1cc1d620",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/planning/RouteStopEditorDialog.kt",
+      "expectedSha256": "ea21c5f20995c355a6ee87952facd3a43b382acc9d84eed7656633508f85d53f",
+      "actualSha256": "ea21c5f20995c355a6ee87952facd3a43b382acc9d84eed7656633508f85d53f",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/planning/RouteStopEditState.kt",
+      "expectedSha256": "1ddcdd99966cbd5d42f809c4564f58a90eed01c15b4869f93880b1e2168d6899",
+      "actualSha256": "1ddcdd99966cbd5d42f809c4564f58a90eed01c15b4869f93880b1e2168d6899",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/planning/RouteStopInputController.kt",
+      "expectedSha256": "8de7affa3525ed6aee994e5806d3ad83b832e355d2f880cf5408c4ff8ad035d5",
+      "actualSha256": "8de7affa3525ed6aee994e5806d3ad83b832e355d2f880cf5408c4ff8ad035d5",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/planning/WaypointSuggestionDialog.kt",
+      "expectedSha256": "5bae467087498457d3bf58d80fbdf4684c6b4218ef65205ded5b3bb5d639414e",
+      "actualSha256": "5bae467087498457d3bf58d80fbdf4684c6b4218ef65205ded5b3bb5d639414e",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/planning/WaypointSuggestionState.kt",
+      "expectedSha256": "5c090aa8a727aa0e56c15a22deb90453dda87fac57099a1da62d8687c60ecbcc",
+      "actualSha256": "5c090aa8a727aa0e56c15a22deb90453dda87fac57099a1da62d8687c60ecbcc",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/time/CallbackScheduler.kt",
+      "expectedSha256": "dc1277981c518de98cd1e682c793d5d4c357f3f0d1a06d3287ef5b4ed0486077",
+      "actualSha256": "dc1277981c518de98cd1e682c793d5d4c357f3f0d1a06d3287ef5b4ed0486077",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/time/ViewCallbackScheduler.kt",
+      "expectedSha256": "02cb107108e8e464ed2c8377ab071772ff4e0035a609998035d8e65c5a409c73",
+      "actualSha256": "02cb107108e8e464ed2c8377ab071772ff4e0035a609998035d8e65c5a409c73",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/trip/ActivityAdapter.kt",
+      "expectedSha256": "67c2909bbed01608758753c2eaffab0972cb63fc9c361209293e8a1b9ad5c109",
+      "actualSha256": "67c2909bbed01608758753c2eaffab0972cb63fc9c361209293e8a1b9ad5c109",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/trip/ExecutionRefresh.kt",
+      "expectedSha256": "78e81dc899d11570b9d5f23f4c09017fe9417d2ece1a24d1f274a7ad099a189a",
+      "actualSha256": "78e81dc899d11570b9d5f23f4c09017fe9417d2ece1a24d1f274a7ad099a189a",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/trip/JourneyGrouping.kt",
+      "expectedSha256": "2943f441828a00d0d30bb9031fed7c561905d748f97b8ba4b104b7cff05c5185",
+      "actualSha256": "2943f441828a00d0d30bb9031fed7c561905d748f97b8ba4b104b7cff05c5185",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/trip/NavigationLinks.kt",
+      "expectedSha256": "faa084d938556f353598c06d1d584ecb24bfc357e5eff89308f5a49d789232c5",
+      "actualSha256": "faa084d938556f353598c06d1d584ecb24bfc357e5eff89308f5a49d789232c5",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/trip/OwnedSnapshotCodec.kt",
+      "expectedSha256": "ca92ae9de523c364a070420966d4b3e37d416561d0ef1457621f0f9d72d16ad8",
+      "actualSha256": "ca92ae9de523c364a070420966d4b3e37d416561d0ef1457621f0f9d72d16ad8",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/trip/RouteDetails.kt",
+      "expectedSha256": "80f39d981f4848e4082ff00625421e00ad63bb41e6726690d9d289b5ca45f6c5",
+      "actualSha256": "80f39d981f4848e4082ff00625421e00ad63bb41e6726690d9d289b5ca45f6c5",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/trip/RouteLegDetailsDialog.kt",
+      "expectedSha256": "d61b99e73dc22ea9919ff6899e77298d4d932915816dee4d3b9aae7ac96dc396",
+      "actualSha256": "d61b99e73dc22ea9919ff6899e77298d4d932915816dee4d3b9aae7ac96dc396",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/trip/TimeFormat.kt",
+      "expectedSha256": "26572d41c659e5693f5cef6be12a8cf873edc735b6c5e77e1111750bcfd46e39",
+      "actualSha256": "26572d41c659e5693f5cef6be12a8cf873edc735b6c5e77e1111750bcfd46e39",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/trip/TripCardAdapter.kt",
+      "expectedSha256": "7f603e4fadccaf5030e6e2720bd36c03ea2487f63cef178e619ca559b5bd2e96",
+      "actualSha256": "7f603e4fadccaf5030e6e2720bd36c03ea2487f63cef178e619ca559b5bd2e96",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/trip/TripDetailFragment.kt",
+      "expectedSha256": "1bf71a4abdad1c3d35f4a3c35d92ea3c634700c55c852b09c5f3a40d07615d10",
+      "actualSha256": "1bf71a4abdad1c3d35f4a3c35d92ea3c634700c55c852b09c5f3a40d07615d10",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/trip/TripListFragment.kt",
+      "expectedSha256": "03b67ccff7a00d35c15b7dbf677fe8790df0e5cfa956c5b2269a27b21e340770",
+      "actualSha256": "03b67ccff7a00d35c15b7dbf677fe8790df0e5cfa956c5b2269a27b21e340770",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/trip/TripModels.kt",
+      "expectedSha256": "0d7fdbaa1a13ad2d9c2bada79b52c34fa3fc1bd9dd8fdaaf390bb9a050cfa27b",
+      "actualSha256": "0d7fdbaa1a13ad2d9c2bada79b52c34fa3fc1bd9dd8fdaaf390bb9a050cfa27b",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/trip/TripRepository.kt",
+      "expectedSha256": "5158a64944f09ee4bf7cc49c9dd0744876d085028dfa7693148f46e7912d99db",
+      "actualSha256": "5158a64944f09ee4bf7cc49c9dd0744876d085028dfa7693148f46e7912d99db",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/trip/TripSession.kt",
+      "expectedSha256": "5c242f0e1f9386af73af58ded3ee3d26b186f51cc22c3e2a4adc8fbce791c593",
+      "actualSha256": "5c242f0e1f9386af73af58ded3ee3d26b186f51cc22c3e2a4adc8fbce791c593",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/trip/VersionOnlineRefreshOperation.kt",
+      "expectedSha256": "6e57cde8728f55a37d97392e7075aa31813c740c0b14de107f4a51079637f2c3",
+      "actualSha256": "6e57cde8728f55a37d97392e7075aa31813c740c0b14de107f4a51079637f2c3",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/java/com/askway/app/trip/WarningsDialog.kt",
+      "expectedSha256": "44fb024593475b31dc247435aef141f1c0732569597b8fe5cbc5db56b5cc52cf",
+      "actualSha256": "44fb024593475b31dc247435aef141f1c0732569597b8fe5cbc5db56b5cc52cf",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/color/nav_item_tint.xml",
+      "expectedSha256": "9441b0cd0ffadf297a18a6e643a7085c9f210e2e7dfb77892678029979d495cb",
+      "actualSha256": "9441b0cd0ffadf297a18a6e643a7085c9f210e2e7dfb77892678029979d495cb",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/drawable/bg_sea_badge.xml",
+      "expectedSha256": "c911ac63bb4be60a2e0bd69a4697b0461f2a85a196a3941a5ec3ac8a08ddbf02",
+      "actualSha256": "c911ac63bb4be60a2e0bd69a4697b0461f2a85a196a3941a5ec3ac8a08ddbf02",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/drawable/bg_seq_circle.xml",
+      "expectedSha256": "90e63eb8bdfeb59458da8d27cf585b03c96f59f13abc84128abab6449499b5fc",
+      "actualSha256": "90e63eb8bdfeb59458da8d27cf585b03c96f59f13abc84128abab6449499b5fc",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/drawable/bg_stage_idle.xml",
+      "expectedSha256": "5f66bca0ae643dc54a1ec81874607c7e49dfeebe7005baddcbde124cba3c2b16",
+      "actualSha256": "5f66bca0ae643dc54a1ec81874607c7e49dfeebe7005baddcbde124cba3c2b16",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/drawable/bg_timeline_number.xml",
+      "expectedSha256": "df40c14a687e29620c7baa5b56ded87ba5be6c008b8c1f5544189b0cc146e47a",
+      "actualSha256": "df40c14a687e29620c7baa5b56ded87ba5be6c008b8c1f5544189b0cc146e47a",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/drawable/ic_askway_account.xml",
+      "expectedSha256": "7ed132886390027748b8d82ea3fcd331660154824f29c828216b9804fa663372",
+      "actualSha256": "7ed132886390027748b8d82ea3fcd331660154824f29c828216b9804fa663372",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/drawable/ic_askway_back.xml",
+      "expectedSha256": "d583c7ef7fc6e7789db5145f344ce838d652908c42a64559e6edd7755921b337",
+      "actualSha256": "d583c7ef7fc6e7789db5145f344ce838d652908c42a64559e6edd7755921b337",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/drawable/ic_askway_chat.xml",
+      "expectedSha256": "46b165f63342795965871837221513cc7c297b0d4c11c30490cf4765f8fa2a78",
+      "actualSha256": "46b165f63342795965871837221513cc7c297b0d4c11c30490cf4765f8fa2a78",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/drawable/ic_askway_journey.xml",
+      "expectedSha256": "b4f1e5b8ee2d5f2addf5ba85dde001e8a78e7bb98a75c3d59b2207b8656dbdda",
+      "actualSha256": "b4f1e5b8ee2d5f2addf5ba85dde001e8a78e7bb98a75c3d59b2207b8656dbdda",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/drawable/ic_launcher_foreground.xml",
+      "expectedSha256": "1840221c44d0614bbf572a7adacb2b15e645327b1f7333b2b571cb76780f7de3",
+      "actualSha256": "1840221c44d0614bbf572a7adacb2b15e645327b1f7333b2b571cb76780f7de3",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/layout/activity_main.xml",
+      "expectedSha256": "8839ceade5eae4eb714662fc3dfa70a16e9997483a28adb54acccedc3fd90e03",
+      "actualSha256": "8839ceade5eae4eb714662fc3dfa70a16e9997483a28adb54acccedc3fd90e03",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/layout/dialog_edit_text.xml",
+      "expectedSha256": "67e7361cda25c326fe78ed11a18578a64da13f80f366836bf479699e19203daf",
+      "actualSha256": "67e7361cda25c326fe78ed11a18578a64da13f80f366836bf479699e19203daf",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/layout/fragment_account.xml",
+      "expectedSha256": "ce6f1e81c0136699594eac0b1dc1cd27e6b3b72e20efba6e72a4027d09fd9a34",
+      "actualSha256": "ce6f1e81c0136699594eac0b1dc1cd27e6b3b72e20efba6e72a4027d09fd9a34",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/layout/fragment_planning.xml",
+      "expectedSha256": "33178d7293db6e5bf4a72642914eac159dd751243d9f09aa9f715e0e8359ede9",
+      "actualSha256": "33178d7293db6e5bf4a72642914eac159dd751243d9f09aa9f715e0e8359ede9",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/layout/fragment_trip_detail.xml",
+      "expectedSha256": "af723a70d124a60f05384c0166747fb40680b265b1160556c32793b0f05bd3f2",
+      "actualSha256": "af723a70d124a60f05384c0166747fb40680b265b1160556c32793b0f05bd3f2",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/layout/fragment_trip_list.xml",
+      "expectedSha256": "fdd893920f36a7c5975093c98d4a46b6036f37c99733aba17a33270df2e976ff",
+      "actualSha256": "fdd893920f36a7c5975093c98d4a46b6036f37c99733aba17a33270df2e976ff",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/layout/item_activity.xml",
+      "expectedSha256": "e8e671caf38e54ea2f239a1fc6c749d54234df983f6bfcd2160575455730ec52",
+      "actualSha256": "e8e671caf38e54ea2f239a1fc6c749d54234df983f6bfcd2160575455730ec52",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/layout/item_planning_stop.xml",
+      "expectedSha256": "f2fbffec4239db62b2c64490a269a14097667f8155387142f6580f10917bc299",
+      "actualSha256": "f2fbffec4239db62b2c64490a269a14097667f8155387142f6580f10917bc299",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/layout/item_trip_card.xml",
+      "expectedSha256": "7f1375d60444e4b07f91dd5b2ed7c95cf2353dc3044bf79e2127726ae3f9ff5e",
+      "actualSha256": "7f1375d60444e4b07f91dd5b2ed7c95cf2353dc3044bf79e2127726ae3f9ff5e",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/menu/main_navigation.xml",
+      "expectedSha256": "64c55490d87e7b89a16066a206114b2dcbd8f8af9cb888f6d4f6eddb818a346a",
+      "actualSha256": "64c55490d87e7b89a16066a206114b2dcbd8f8af9cb888f6d4f6eddb818a346a",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+      "expectedSha256": "e06eabb9fbf829a89e3923aabc62821fbd66d29cd0dbfe143f71bce998479cf0",
+      "actualSha256": "e06eabb9fbf829a89e3923aabc62821fbd66d29cd0dbfe143f71bce998479cf0",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+      "expectedSha256": "e06eabb9fbf829a89e3923aabc62821fbd66d29cd0dbfe143f71bce998479cf0",
+      "actualSha256": "e06eabb9fbf829a89e3923aabc62821fbd66d29cd0dbfe143f71bce998479cf0",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/values-night/colors.xml",
+      "expectedSha256": "d7d242bfeda94b3db9ef1eed9e61e560da708feee78816aa90b5dfe32b4acaed",
+      "actualSha256": "d7d242bfeda94b3db9ef1eed9e61e560da708feee78816aa90b5dfe32b4acaed",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/values-night/waypoint_suggestions.xml",
+      "expectedSha256": "733dade29a4e12cc2cdf6235925ba3ee1e95e24a3e0ad39c8a03309984fdb309",
+      "actualSha256": "733dade29a4e12cc2cdf6235925ba3ee1e95e24a3e0ad39c8a03309984fdb309",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/values/along_route_reminders.xml",
+      "expectedSha256": "abe63aecbf292a064e9c606367881629374e04a0e06e9e1eaff3d236aa37881d",
+      "actualSha256": "abe63aecbf292a064e9c606367881629374e04a0e06e9e1eaff3d236aa37881d",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/values/colors.xml",
+      "expectedSha256": "d7d242bfeda94b3db9ef1eed9e61e560da708feee78816aa90b5dfe32b4acaed",
+      "actualSha256": "d7d242bfeda94b3db9ef1eed9e61e560da708feee78816aa90b5dfe32b4acaed",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/values/strings.xml",
+      "expectedSha256": "264c11e72ff8f240f4a75d0fd034e6ff4ac2010a21050f13bee13de6ab8722f9",
+      "actualSha256": "264c11e72ff8f240f4a75d0fd034e6ff4ac2010a21050f13bee13de6ab8722f9",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/values/themes.xml",
+      "expectedSha256": "55ab76525ece4a9a802cab407490bba65d33ba61a0eb8c6f71ccc2b9dc7d1f60",
+      "actualSha256": "55ab76525ece4a9a802cab407490bba65d33ba61a0eb8c6f71ccc2b9dc7d1f60",
+      "matches": true
+    },
+    {
+      "path": "askway-android/app/src/main/res/values/waypoint_suggestions.xml",
+      "expectedSha256": "7e4e846b001cc2740c566d3da2d6001e752bf4c3c9222b71ce8845ef35dafe11",
+      "actualSha256": "7e4e846b001cc2740c566d3da2d6001e752bf4c3c9222b71ce8845ef35dafe11",
+      "matches": true
+    },
+    {
+      "path": "askway-android/build.gradle",
+      "expectedSha256": "c38d7889657cd448c1f9f32eb58fd3f052bd3c3d10bd9e25c001a93ccca56979",
+      "actualSha256": "c38d7889657cd448c1f9f32eb58fd3f052bd3c3d10bd9e25c001a93ccca56979",
+      "matches": true
+    },
+    {
+      "path": "askway-android/gradle.properties",
+      "expectedSha256": "76d83cc0ac92d238b69331582fbdde55c2e19f6175706336c91f00e29d5985d4",
+      "actualSha256": "76d83cc0ac92d238b69331582fbdde55c2e19f6175706336c91f00e29d5985d4",
+      "matches": true
+    },
+    {
+      "path": "askway-android/local.properties",
+      "expectedSha256": "3bcab8459dda77a912bcafc2d714f541d8208ac562629d78b6efdc90a274c648",
+      "actualSha256": "3bcab8459dda77a912bcafc2d714f541d8208ac562629d78b6efdc90a274c648",
+      "matches": true
+    },
+    {
+      "path": "askway-android/settings.gradle",
+      "expectedSha256": "8cd5a74ac8f245a9143d270922033d227fd56f1f5560879dea25ca0c200806a6",
+      "actualSha256": "8cd5a74ac8f245a9143d270922033d227fd56f1f5560879dea25ca0c200806a6",
+      "matches": true
+    }
+  ],
+  "apk": {
+    "path": "dev/交付/AskWay-0.4.2-waypoint-reminders/AskWay-0.4.2-G4-waypoint-reminders-debug.apk",
+    "bytes": 47544633,
+    "sha256": "e34b0d46eeb926dfdf914653a0a83618ee74b06de0cf0f4c7b1e352604548429",
+    "matches": true
+  },
+  "archivedRegressions": {
+    "server": {
+      "tests": 431,
+      "passed": 431,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 3411.3752
+    },
+    "rules": {
+      "tests": 72,
+      "passed": 72,
+      "failed": 0,
+      "skipped": 0
+    },
+    "web": {
+      "tests": 335,
+      "passed": 335,
+      "failed": 0,
+      "skipped": 0
+    },
+    "androidStandard": {
+      "tests": 414,
+      "suites": 45,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "stale": 0
+    },
+    "androidJvm": {
+      "tests": 432,
+      "failures": 0,
+      "skipped": 0,
+      "overlapsStandard": true
+    }
+  },
+  "archivedBrowser": {
+    "original": [
+      13,
+      19,
+      23,
+      8,
+      17,
+      17
+    ],
+    "originalTotal": 97,
+    "g4": 37,
+    "sourceFilesMatched": 18,
+    "physicalGps": false,
+    "controlledRoadsAndPositions": true
+  },
+  "typographyInventory": {
+    "layoutFiles": [
+      "activity_main.xml",
+      "dialog_edit_text.xml",
+      "fragment_account.xml",
+      "fragment_planning.xml",
+      "fragment_trip_detail.xml",
+      "fragment_trip_list.xml",
+      "item_activity.xml",
+      "item_planning_stop.xml",
+      "item_trip_card.xml"
+    ],
+    "layoutCount": 9,
+    "hardcodedLayoutCount": 8,
+    "hardcodedLayoutFiles": [
+      "dev/askway-android/app/src/main/res/layout\\item_trip_card.xml",
+      "dev/askway-android/app/src/main/res/layout\\item_planning_stop.xml",
+      "dev/askway-android/app/src/main/res/layout\\item_activity.xml",
+      "dev/askway-android/app/src/main/res/layout\\fragment_account.xml",
+      "dev/askway-android/app/src/main/res/layout\\fragment_trip_list.xml",
+      "dev/askway-android/app/src/main/res/layout\\dialog_edit_text.xml",
+      "dev/askway-android/app/src/main/res/layout\\fragment_trip_detail.xml",
+      "dev/askway-android/app/src/main/res/layout\\fragment_planning.xml"
+    ],
+    "hardcodedKotlinCount": 10,
+    "hardcodedKotlinFiles": [
+      "dev/askway-android/app/src/main/java\\com\\askway\\app\\map\\AlongRoutePoiDialog.kt",
+      "dev/askway-android/app/src/main/java\\com\\askway\\app\\map\\AmapViewWrapper.kt",
+      "dev/askway-android/app/src/main/java\\com\\askway\\app\\trip\\RouteLegDetailsDialog.kt",
+      "dev/askway-android/app/src/main/java\\com\\askway\\app\\trip\\TripCardAdapter.kt",
+      "dev/askway-android/app/src/main/java\\com\\askway\\app\\trip\\TripDetailFragment.kt",
+      "dev/askway-android/app/src/main/java\\com\\askway\\app\\planning\\PlanningFragment.kt",
+      "dev/askway-android/app/src/main/java\\com\\askway\\app\\map\\SimpleMapView.kt",
+      "dev/askway-android/app/src/main/java\\com\\askway\\app\\trip\\WarningsDialog.kt",
+      "dev/askway-android/app/src/main/java\\com\\askway\\app\\planning\\RouteStopEditorDialog.kt",
+      "dev/askway-android/app/src/main/java\\com\\askway\\app\\planning\\WaypointSuggestionDialog.kt"
+    ],
+    "dimensExists": false,
+    "nightBaseColorsMatchDay": true,
+    "themeParent": "Theme.Material3.Light.NoActionBar",
+    "waypointNightColorsAlreadyDifferent": true
+  },
+  "sourceFindings": [
+    "Theme.Light and identical base night colors require semantic dark-theme treatment; G4 waypoint colors already have night variants.",
+    "RouteLegDetailsDialog text uses hardcoded #123B52.",
+    "SimpleMapView Paint text is raw px; AmapViewWrapper owns marker/count bitmap text and icon cache.",
+    "AppPrefs already uses an independent StateFlow-backed boolean preference for G4 reminders; typography should use independent local preference without changing sessionEpoch.",
+    "MainActivity preserves hidden root fragments and root-frame SDK lifecycle; app typography changes must not recreate activity/map or reset trip state.",
+    "G4 current screenshot has a long current-stop title and visible inline reminder; it is historical controlled data, not a G5 visual acceptance screenshot.",
+    "verify-workspace.mjs allows askway-g[34]/verification-* and needs a narrow G5 extension.",
+    "Web uses a light MUI theme and a 1.2-second busy pulse; G5 Web scope is readable new flows/zoom, not a new account-level font preference."
+  ],
+  "historicalScreenshotViewed": "dev/docs/waypoint-reminders-2026-11-09/device/mumu/a6-first-pair-screen-001/screen.png",
+  "evidenceLimits": [
+    "Counts are archived G4 results, not tests run in this planning turn.",
+    "MuMu actual installed Android App/Room/UI with controlled roads and positions; physical GPS and instrumentation not executed.",
+    "Existing G2 physical-phone pending records remain unchanged.",
+    "G5 A7 and final integrated acceptance need new-package evidence; no replacement of physical-phone requirements without explicit scope decision."
+  ],
+  "plannedOutputs": [
+    "2026-11-10-askway-g5-plan.md",
+    "2026-11-10-askway-goal-stage5.md",
+    "2026-11-10-askway-g5-readiness.json"
+  ]
+}

@@ -11,9 +11,13 @@ import com.askway.app.databinding.ActivityMainBinding
 import com.askway.app.planning.PlanningFragment
 import com.askway.app.trip.TripDetailFragment
 import com.askway.app.trip.TripListFragment
+import com.askway.app.map.RootFrameOwner
+import com.askway.app.map.RootWindowFrameObserver
+import com.askway.app.ui.typography.AppTypography
 
 /** Three destinations with a focused tour page that returns to its original destination. */
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), RootFrameOwner {
+    override var rootFrames:RootWindowFrameObserver?=null;private set
 
     private lateinit var binding: ActivityMainBinding
     private var selectedRoot = R.id.nav_planning
@@ -21,9 +25,11 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        rootFrames=RootWindowFrameObserver(window).also {it.start()}
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setSupportActionBar(binding.toolbar)
+        AppTypography.bind(binding.root, this)
 
         selectedRoot = savedInstanceState?.getInt(KEY_ROOT, R.id.nav_planning) ?: R.id.nav_planning
         binding.bottomNavigation.setOnItemSelectedListener { item ->
@@ -88,6 +94,7 @@ class MainActivity : AppCompatActivity() {
         }
         supportActionBar?.subtitle = null
         binding.toolbar.navigationIcon = if (tour) getDrawable(R.drawable.ic_askway_back) else null
+        binding.toolbar.navigationContentDescription = if (tour) "返回" else null
         binding.bottomNavigation.visibility = if (tour) View.GONE else View.VISIBLE
         updatingNavigation = true
         binding.bottomNavigation.selectedItemId = selectedRoot
@@ -98,6 +105,8 @@ class MainActivity : AppCompatActivity() {
         outState.putInt(KEY_ROOT, selectedRoot)
         super.onSaveInstanceState(outState)
     }
+
+    override fun onDestroy(){rootFrames?.close();rootFrames=null;super.onDestroy()}
 
     companion object {
         private const val TAG_DETAIL = "trip_detail"

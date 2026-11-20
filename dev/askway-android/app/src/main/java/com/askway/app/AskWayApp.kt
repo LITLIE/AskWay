@@ -12,7 +12,7 @@ import kotlinx.coroutines.SupervisorJob
  * 生命周期：进程启动时调用 onCreate()，早于任何 Activity/Fragment。
  */
 class AskWayApp : Application() {
-    /** Short local writes survive a Fragment closing; no background location or audio is started. */
+    /** Saved-trip downloads and short local writes survive a Fragment closing; no location or audio is started. */
     val localWriteScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate() {

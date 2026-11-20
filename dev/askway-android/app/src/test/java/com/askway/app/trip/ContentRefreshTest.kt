@@ -18,6 +18,7 @@ class ContentRefreshTest {
         override suspend fun register(body: RegisterRequest) = ApiResponse(code=0,data=SessionDto())
         override suspend fun login(body: LoginRequest) = ApiResponse(code=0,data=SessionDto())
         override suspend fun me() = ApiResponse(code=0,data=UserDto(userId=user))
+        override suspend fun searchPlaces(body: PlaceSearchRequest): ApiResponse<PlaceSearchDto> = error("unused")
         override suspend fun health() = ApiResponse(code=0,data=HealthDto())
         override suspend fun latestTrip() = ApiResponse(code=0,data=TripLatestDto(
             version=TripVersionDto(versionId=version,userId=user,versionNo=1),

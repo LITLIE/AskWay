@@ -32,7 +32,7 @@ function harness(entry, app = {}) {
       if (name.endsWith('api/client')) return { ApiError: Error };
       if (name.startsWith('.')) return load(path.resolve(path.dirname(file), name));
       throw new Error('Unexpected dependency ' + name);
-    }, Date, Math, Map, Set, Error, Promise, URL, URLSearchParams }, { filename: file });
+    }, Date, Math, Map, Set, Error, Promise, URL, URLSearchParams, AbortController, setTimeout, clearTimeout, performance }, { filename: file });
     return module.exports;
   }
   const exports = load(path.join(root, entry));
@@ -359,4 +359,5 @@ const cases = [
     const raw = JSON.stringify(tree); assert.match(raw, /估计费用/); assert.doesNotMatch(raw, /已知费用至少/);
   }],
 ];
-(async () => { let failed = 0; for (const [name, test] of cases) { try { await test(); process.stdout.write('PASS ' + name + '\n'); } catch (err) { failed++; process.stdout.write('FAIL ' + name + ': ' + err.stack + '\n'); } } process.stdout.write(`${cases.length - failed}/${cases.length} passed\n`); process.exitCode = failed ? 1 : 0; })();
+module.exports = { harness, all, texts, nodes };
+if (require.main === module) (async () => { let failed = 0; for (const [name, test] of cases) { try { await test(); process.stdout.write('PASS ' + name + '\n'); } catch (err) { failed++; process.stdout.write('FAIL ' + name + ': ' + err.stack + '\n'); } } process.stdout.write(`${cases.length - failed}/${cases.length} passed\n`); process.exitCode = failed ? 1 : 0; })();

@@ -40,9 +40,53 @@ export interface Coord {
 }
 
 export interface RoutePoint {
+  stopId?: string;
   name: string;
   coord: Coord;
   attractionId?: string;
+}
+
+export type WaypointMode = 'MANUAL' | 'AUTO' | 'MIXED';
+export interface RouteStop extends RoutePoint {
+  stopId: string;
+  role: 'ORIGIN' | 'WAYPOINT' | 'DESTINATION';
+  system: 'GCJ02';
+  source: 'LIBRARY' | 'POI_SEARCH' | 'MAP_PICK' | 'MY_LOCATION' | 'USER_TEXT';
+  verified: false;
+  stayMinutes?: number;
+  note?: string;
+}
+export interface WaypointSuggestion {
+  suggestionId: string;
+  stop: RouteStop;
+  afterStopId: string;
+  beforeStopId: string;
+  stageIndex: number;
+  reason: string;
+  /** Total plan duration difference from a complete trial; not a straight-line detour estimate. */
+  deltaMinutes: number;
+  estimated: boolean;
+  warnings: string[];
+}
+export type WaypointSuggestionReason = 'LIMIT_REACHED' | 'NO_CANDIDATE' | 'CONSTRAINT_CONFLICT' | 'TIMEOUT';
+export interface WaypointSuggestionSet {
+  suggestionSetId: string;
+  conditionKey: string;
+  basePlanKey: string;
+  expiresAt: string;
+  items: WaypointSuggestion[];
+  complete: boolean;
+  reasons: WaypointSuggestionReason[];
+  coarseCandidates: number;
+  attemptedTrials: number;
+}
+export interface WaypointSuggestionSelection { suggestionSetId: string; suggestionId: string }
+export interface StayEvent {
+  stopId: string;
+  stageIndex: number;
+  stayMinutes: number;
+  plannedArrive: string | null;
+  plannedLeave: string | null;
 }
 
 export type GeometryQuality = 'FULL' | 'PARTIAL' | 'NONE';
@@ -82,6 +126,9 @@ export interface RouteOption {
 export interface RouteAlternative extends RouteOption { routeId: string; label: string }
 export interface RouteSelection { legSeq: number; routeId: string }
 export interface TripLeg extends RouteOption {
+  stageIndex?: number;
+  fromStopId?: string;
+  toStopId?: string;
   /** Explicitly chosen by the traveler; unmatched recommendations cannot replace it automatically. */
   userSelected?: boolean;
   seq: number;
@@ -94,6 +141,9 @@ export interface TripLeg extends RouteOption {
 }
 
 export interface JourneyView {
+  routeStops?: RouteStop[] | null;
+  waypointMode?: WaypointMode;
+  stayEvents?: StayEvent[];
   origin?: RoutePoint;
   destination?: RoutePoint;
   legs?: TripLeg[];
@@ -110,6 +160,8 @@ export interface User {
 
 /** 条件集（偏好）。 */
 export interface Preference {
+  routeStops?: RouteStop[] | null;
+  waypointMode?: WaypointMode;
   prefId: string;
   userId: string;
   tripDate: string | null;
@@ -179,6 +231,7 @@ export interface GuideContent {
 
 /** 规划后的活动项。 */
 export interface PlannedActivity {
+  stageIndex?: number;
   seq: number;
   attractionId: string;
   attractionName: string;
@@ -245,6 +298,7 @@ export interface Explanation {
 
 /** 行程生成结果。 */
 export interface Itinerary extends JourneyView {
+  alongRouteContext?: AlongRouteContext;
   /** Short-lived server proof bound to this exact displayed plan and conditions. Memory only. */
   planReceipt?: string;
   status: SolveStatus;
@@ -271,6 +325,7 @@ export interface TripVersion {
 
 /** 行程活动（读取视图，含景点名与坐标）。 */
 export interface TripActivityView {
+  stageIndex?: number;
   activityId: string;
   seq: number;
   attractionId: string;
@@ -293,6 +348,7 @@ export interface TripActivityView {
 
 /** 行程详情。 */
 export interface TripDetail extends JourneyView {
+  alongRouteContext?: AlongRouteContext;
   version: TripVersion;
   activities: TripActivityView[];
   warnings?: string[];
@@ -322,6 +378,7 @@ export type SaveResponse = SaveResult | SaveReview;
 
 /** 重算结果。 */
 export interface RecomputeResult {
+  alongRouteContext?: AlongRouteContext;
   before: Itinerary;
   after: Itinerary;
   changes: string[];
@@ -333,6 +390,7 @@ export interface RecomputeResult {
 }
 
 export interface AdoptResult {
+  alongRouteContext?: AlongRouteContext;
   after: Itinerary;
   afterPreference: Preference;
   planReceipt: string;
@@ -372,4 +430,27 @@ export interface ChatMessage {
   at: string;
   /** 展示样式提示。 */
   tone?: 'normal' | 'error' | 'conflict' | 'success';
+}
+/** Keyword results are session memory; only a selected fact may be projected into RouteStop. */
+export interface MapPoi {
+  id: string; name: string; type: string; coord: Coord; address: string; tel: string; rating: string; openTime: string;
+  source: 'amap' | 'estimate'; attractionId?: string;
+}
+export interface MapPoiResponse {
+  total: number; items: MapPoi[]; searchStatus: 'ONLINE' | 'LOCAL' | 'DEGRADED'; reasonCode?: string;
+}
+
+/** Online-only query reference. Excluded from preferences, saved versions and offline snapshots. */
+export interface AlongRouteContext { contextId:string; geometryRevision:string; expiresAt:string }
+/** One explicit version-reference event. Opaque authorization is local memory only. */
+export interface AlongRouteRefreshIntent {intentToken:string;expiresAt:string}
+export type PoiCategory = 'SCENIC'|'PARK'|'SHOPPING'|'FOOD';
+export interface AlongRoutePoi {
+  id:string; name:string; category:PoiCategory; typecode:string; coord:Coord; distanceToRouteMeters:number;
+  positions:{legSeq:number;segmentIndex:number;offsetMeters:number}[];
+  source:'amap'|'owned'; attractionId?:string; rating?:number; summary?:string;
+}
+export interface AlongRoutePoiResult {
+  contextId:string;geometryRevision:string;status:'READY'|'PARTIAL'|'UNAVAILABLE';items:AlongRoutePoi[];
+  coverage:{complete:boolean;candidateSamples:number;selectedSamples:number;attemptedRequests:number;succeededRequests:number;failedRequests:number;cacheHitSamples:number;incompleteLegSeqs:number[];reasons:string[]};
 }

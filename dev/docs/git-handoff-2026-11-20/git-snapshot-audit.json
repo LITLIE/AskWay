@@ -1,0 +1,22 @@
+{
+  "at": "2026-11-20T12:23:07.554Z",
+  "files": 1109,
+  "added": 473,
+  "gitBlobBytes": 31753584,
+  "maxBlob": {
+    "path": "dev/docs/git-handoff-2026-11-20/local-evidence-index.json",
+    "bytes": 4084721
+  },
+  "textFilesScanned": 1022,
+  "securityFindings": [],
+  "forbiddenPaths": [],
+  "missingSources": [],
+  "scanPatterns": [
+    "JWT",
+    "GitHubToken",
+    "OpenAIKey",
+    "AWSAccessKey",
+    "PrivateKey"
+  ],
+  "note": "No matching credentials/private outputs found in staged blobs; source/test/fixture coverage checked. Metadata counts precede this self-excluded audit file."
+}

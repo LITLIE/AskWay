@@ -5,11 +5,13 @@ import DialogPanel from '../dialog/DialogPanel';
 import ConditionCard from '../condition/ConditionCard';
 import ItineraryPanel from '../itinerary/ItineraryPanel';
 import { useAppContext } from '../../state/AppContext';
+import WaypointSuggestionPanel from './WaypointSuggestionPanel';
 
 /** Planning inputs stay available while the route becomes the main workspace. */
 export default function PlanPage() {
   const { condition, itinerary, savedReceipt, planDirty, adoptionUncertain, undoUncertain, saveUncertain } = useAppContext();
   const [inputsOpen, setInputsOpen] = useState(true);
+  const [routeEditorOpen, setRouteEditorOpen] = useState(false);
   const hasPlan = Boolean(itinerary);
   useEffect(() => { setInputsOpen(!hasPlan); }, [hasPlan]);
   const confirmed = condition?.preference.status === 'CONFIRMED';
@@ -21,8 +23,9 @@ export default function PlanPage() {
     </Box>
     <Accordion expanded={inputsOpen} onChange={(_event, open) => setInputsOpen(open)} disableGutters variant="outlined" sx={{ '&:before': { display: 'none' }, borderRadius: '12px !important', overflow: 'hidden' }}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}><Box sx={{ minWidth: 0 }}><Typography variant="subtitle2">{hasPlan ? '调整出行条件与对话' : '① 说出想法，② 核对条件'}</Typography><Typography variant="caption" color="text.secondary">{pref?.origin ? `${pref.origin} → ${pref.destination ?? '待定终点'} · ${pref.tripDate ?? '日期待定'} ${pref.departTime ?? ''} · ${pref.partySize ?? '—'} 人` : '支持自然语言商讨，也可以直接编辑每一项条件'}</Typography></Box></AccordionSummary>
-      <AccordionDetails sx={{ p: { xs: 1, md: 2 }, pt: 0 }}><Grid container spacing={2}><Grid item xs={12} md={6} sx={{ height: { xs: '26.25rem', md: '32.5rem' } }}><DialogPanel /></Grid><Grid item xs={12} md={6} sx={{ height: { xs: 'auto', md: '32.5rem' }, maxHeight: { xs: '45rem', md: '32.5rem' } }}><ConditionCard /></Grid></Grid></AccordionDetails>
+      <AccordionDetails sx={{ p: { xs: 1, md: 2 }, pt: 0 }}><Grid container spacing={2}><Grid item xs={12} md={6} sx={{ height: { xs: '26.25rem', md: '32.5rem' } }}><DialogPanel /></Grid><Grid item xs={12} md={6} sx={{ height: { xs: 'auto', md: '32.5rem' }, maxHeight: { xs: '45rem', md: '32.5rem' } }}><ConditionCard onRouteEditorVisibility={setRouteEditorOpen} /></Grid></Grid></AccordionDetails>
     </Accordion>
-    <ItineraryPanel />
+    <ItineraryPanel locationSuspended={routeEditorOpen} />
+    <WaypointSuggestionPanel />
   </Box>;
 }

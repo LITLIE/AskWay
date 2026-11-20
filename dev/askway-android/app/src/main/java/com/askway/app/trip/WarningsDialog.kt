@@ -1,5 +1,8 @@
 package com.askway.app.trip
 
+import com.askway.app.ui.typography.AppTypography
+import com.askway.app.ui.typography.TextRole
+
 import android.content.Context
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -14,7 +17,7 @@ object WarningsDialog {
         val metrics = context.resources.displayMetrics
         val padding = (16 * metrics.density).toInt()
         val text = TextView(context).apply {
-            textSize = 16f
+            AppTypography.apply(this,TextRole.BODY)
             setPadding(padding,padding,padding,padding)
             setTextIsSelectable(true)
             this.text = warnings.mapIndexed { index, warning -> "${index + 1}. $warning" }.joinToString("\n\n")
@@ -30,6 +33,6 @@ object WarningsDialog {
             .setTitle("全部核实提示（${warnings.size} 项）")
             .setView(viewport)
             .setPositiveButton("关闭",null)
-            .show()
+            .show().also { AppTypography.bindDialog(it) }
     }
 }

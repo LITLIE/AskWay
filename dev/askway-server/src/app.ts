@@ -44,7 +44,8 @@ export function createApp(): Express {
 
   // 简易请求日志
   app.use((req: Request, _res: Response, next: NextFunction) => {
-    logger.debug(`${req.method} ${req.originalUrl}`);
+    // Query values can contain ephemeral refresh intents; log only the route path.
+    logger.debug(`${req.method} ${req.path}`);
     next();
   });
 
