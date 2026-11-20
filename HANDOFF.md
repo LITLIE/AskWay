@@ -56,11 +56,12 @@ Pop-Location
 安装依赖并填写本地配置后，先在Git根构建server/web。`dist/`不入Git，新clone在构建前没有后端启动文件。启动脚本的默认Node路径也是原作者本机路径，新机器需显式传入自己的Node22：
 
 ```powershell
-node dev/scripts/build-all.mjs server web
+$taskNode = (Get-Command node -CommandType Application | Select-Object -First 1).Source
+& $taskNode dev/scripts/build-all.mjs server web
 # 终端1
-./dev/scripts/start-local.ps1 server -NodePath (Get-Command node).Source
+./dev/scripts/start-local.ps1 server -NodePath $taskNode
 # 终端2
-./dev/scripts/start-local.ps1 web -NodePath (Get-Command node).Source
+./dev/scripts/start-local.ps1 web -NodePath $taskNode
 ```
 
 Web为`http://localhost:5173`，后端为`http://localhost:3000/api/health`。Android默认后端地址为`http://10.0.2.2:3000/`；MuMu/手机需按自己的网络环境在应用设置中填可访问的后端地址。
