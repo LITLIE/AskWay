@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-20T12:23:06.089Z",
+  "generatedAt": "2026-11-21T03:08:05.688Z",
   "baseline": "Current full G1-G4 working bytes, not HEAD or pre-G4",
   "files": [
     {
@@ -941,8 +941,8 @@
     },
     {
       "path": "dev/交付/AskWay-0.4.2-typography-polish/说明.md",
-      "sha256": "299aa702f8e891fc9c51f9f355ec539704119000dbbc0b0959dfd571a8fc36ff",
-      "bytes": 10882,
+      "sha256": "ed21cb7ec0e061ca3ae7fff9eda4511f4f08279ee2b4c10e5f76412b87bd32bf",
+      "bytes": 10931,
       "existedBefore": false,
       "beforeSha256": null,
       "original": null,

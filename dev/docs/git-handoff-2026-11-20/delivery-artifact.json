@@ -7,7 +7,10 @@
   "versionCode": 7,
   "bytes": 48072155,
   "sha256": "a57afd7cad6792074192d7b20a29fa35b9579625bc6554257a311710ab8735a3",
-  "apkCommitted": false,
-  "reason": "CONTRIBUTING.md and .gitignore exclude APK/signing keys; rebuild with your own configuration or obtain original signed artifact separately.",
-  "byteIdenticalRebuildGuaranteed": false
+  "apkCommitted": true,
+  "reason": "User explicitly requested all current delivery artifacts be pushed to feat/mobile-ui-0.4.1 on 2026-11-21.",
+  "byteIdenticalRebuildGuaranteed": false,
+  "repositoryPath": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-019-debug.apk",
+  "acceptedAlias": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-accepted-debug.apk",
+  "updatedAt": "2026-11-21T03:05:28.455Z"
 }

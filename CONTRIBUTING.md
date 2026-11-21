@@ -4,10 +4,11 @@
 
 ## 提交前
 
-- 不要提交 `.env`、`.env.local`、`local.properties`、keystore、业务数据库、APK、访问令牌，以及 `*.tsbuildinfo`。
+- 不要提交 `.env`、`.env.local`、`local.properties`、keystore、业务数据库、访问令牌，以及 `*.tsbuildinfo`。
 - 探针输出放在本机。`dev/_tools/` 里以点开头的令牌和校验 JSON 已忽略。
 - 三端改动在对应目录自测。命令见 [dev/README.md](dev/README.md)。
 - 新增配置项时，同步更新对应的 `.example` 模板。
+- APK默认不入库；2026-11-21用户明确要求当前所有结果产物推送到`feat/mobile-ui-0.4.1`，本次交付目录已有APK与签名核验日志按`.gitignore`精确路径例外入库，清单见[交付产物清单](dev/交付/产物清单-2026-11-21.json)。签名私钥、配置密钥、业务库和含登录令牌的原始证据仍禁止入库。
 
 代码入库前由另一名成员评审。关键改动由技术经理把关。详见团队章程。
 

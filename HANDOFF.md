@@ -1,6 +1,6 @@
 # AskWay G1–G5 Git接续说明
 
-本分支 `feat/mobile-ui-0.4.1` 保存截至2026-11-20的G1–G5源码、测试、共享fixture、计划、阶段报告、验收及交付摘要。以这次交接提交为后续改造起点。未合并main，团队人工PR评审仍由接手者安排。
+本分支 `feat/mobile-ui-0.4.1` 保存截至2026-11-21的G1–G5源码、测试、共享fixture、计划、阶段报告、验收、现有交付产物，以及G6设计与实施规划。G6目前仅完成规划，尚未实施。以这次交接提交为后续改造起点。未合并main，团队人工PR评审仍由接手者安排。
 
 ## 当前结果
 
@@ -16,7 +16,9 @@ G5已按用户“直接标记G5完成即可”的明确指示关闭。三批019�
 
 完整A7定量矩阵、额外SDK/hitRect独立测量和临时资源机器收尾不是本次用户批准关闭的前置条件，保留未执行事实。物理GPS/物理触屏、API34+非线性字体平台、instrumentation、真实IME均未执行；MuMu和受控高度替代范围已获批准。最大可用系统字体的人工结果不等于本次测到了2.0。
 
-最新验收APK为019：`com.askway.app`、0.4.2/code7、48,072,155字节，SHA256 `a57afd7cad6792074192d7b20a29fa35b9579625bc6554257a311710ab8735a3`。APK与签名密钥按仓库规则不入Git，见[交付元数据](dev/docs/git-handoff-2026-11-20/delivery-artifact.json)。接手者可以从源码重建；自己的Key/签名/换行环境会改变二进制SHA，原签名覆盖升级需另行取得原签名包或经授权使用原签名配置。
+最新验收APK为019：`com.askway.app`、0.4.2/code7、48,072,155字节，SHA256 `a57afd7cad6792074192d7b20a29fa35b9579625bc6554257a311710ab8735a3`。2026-11-21用户明确授权把当前所有交付产物直接推送到此分支。019及`accepted`别名已入Git，可在[交付目录](dev/交付/README.md)直接找到；全部原有交付产物及旧版归档见[清单](dev/交付/产物清单-2026-11-21.json)。签名私钥、配置密钥及业务数据仍不入库。接手者也可从源码重建；自己的Key/签名/换行环境会改变二进制SHA。
+
+G6接续规划：[设计](dev/docs/superpowers/specs/2026-11-20-askway-g6-design.md)、[实施计划](dev/docs/superpowers/plans/2026-11-20-askway-g6-plan.md)、[Goal文本](dev/docs/superpowers/plans/2026-11-20-askway-goal-stage6.md)、[核查资料](dev/docs/superpowers/plans/2026-11-20-askway-g6-readiness.json)。这些规划原快照的HEAD和分享约定只对应2026-11-20，当前分享范围以本次授权为准。
 
 ## 克隆与工作区
 
