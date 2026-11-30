@@ -1,3 +1,5 @@
+> **2026-11-30 新交付：0.5.0产品体验改造**，当前工作分支 `feat/product-experience-20261129`。最新[交付入口](dev/交付/AskWay-0.5.0-product-experience/README.md)、[Git LFS获取说明](dev/docs/product-experience-2026-11-29/GIT-DELIVERY.md)、[另一电脑从零测试](dev/交付/AskWay-0.5.0-product-experience/异机从零测试/另一电脑从零测试说明.md)。下文保留G1–G5原时点。
+
 # AskWay G1–G5 Git接续说明
 
 本分支 `feat/mobile-ui-0.4.1` 保存截至2026-11-21的G1–G5源码、测试、共享fixture、计划、阶段报告、验收、现有交付产物，以及G6设计与实施规划。G6目前仅完成规划，尚未实施。以这次交接提交为后续改造起点。未合并main，团队人工PR评审仍由接手者安排。

@@ -20,7 +20,7 @@ import type { ChatMessage } from '../../api/types';
 
 /** 演示用快捷输入。 */
 const QUICK_PROMPTS = [
-  '我想2026-10-11上午9点从海滨泳场出发去野狸岛，玩6个小时，必须去珠海渔女和珠海大剧院，步行不超过6000米，预算100元每人，2个人',
+  '我想周六上午9点从海滨泳场出发去野狸岛，玩6个小时，必须去珠海渔女和珠海大剧院，步行不超过6000米，预算100元每人，2个人',
   '步行上限改成 3000 米',
   '把圆明新园加进必去',
 ];
@@ -28,8 +28,8 @@ const QUICK_PROMPTS = [
 /** 单条气泡。 */
 function Bubble({ msg }: { msg: ChatMessage }) {
   const isUser = msg.role === 'user';
-  const bg = msg.tone === 'conflict' ? 'warning.light' : isUser ? 'primary.main' : 'grey.100';
-  const color = isUser ? '#fff' : 'text.primary';
+  const bg = msg.tone === 'conflict' ? 'action.selected' : isUser ? 'primary.main' : 'action.hover';
+  const color = isUser ? 'primary.contrastText' : 'text.primary';
 
   return (
     <Box sx={{ display: 'flex', justifyContent: isUser ? 'flex-end' : 'flex-start', gap: 1, mb: 1.25 }}>
@@ -67,8 +67,13 @@ function Bubble({ msg }: { msg: ChatMessage }) {
  * DialogPanel —— 左侧对话流：自然语言输入 → 抽取条件 → 回显与追问。
  */
 export default function DialogPanel() {
-  const { token, messages, sendMessage, cancelDialog, refreshCondition, busy, sending, openAuth } = useAppContext();
+  const { token, user, condition, messages, sendMessage, cancelDialog, refreshCondition, busy, sending, openAuth } = useAppContext();
   const [text, setText] = useState('');
+  const inputOwner=useRef<string|null>(null);
+  const [readyScope,setReadyScope]=useState('');
+  const inputScope=(token??'')+':'+(user?.userId??'')+':'+(condition?.preference.prefId??'');
+  const storageKey='askway.planning.input.'+(user?.userId??'guest');
+  const updateText=(value:string)=>{setText(value);if(user&&inputOwner.current===user.userId){try{sessionStorage.setItem(storageKey,value)}catch{}}};
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const composing = useRef(false);
   const submitted = useRef(false);
@@ -76,13 +81,17 @@ export default function DialogPanel() {
   currentToken.current = token;
 
   useEffect(() => {
-    setText('');
+    inputOwner.current=user?.userId??null;
+    let saved='';try{if(user)saved=sessionStorage.getItem(storageKey)??''}catch{}
+    setText(saved);
     composing.current = false;
     submitted.current = false;
-  }, [token]);
+    setReadyScope(inputScope);
+  }, [token,user?.userId,storageKey,inputScope]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const list=bottomRef.current?.parentElement;
+    if(list)list.scrollTo({top:list.scrollHeight,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   }, [messages.length, sending]);
 
   const disabled = useMemo(() => !token || busy, [token, busy]);
@@ -94,7 +103,7 @@ export default function DialogPanel() {
     submitted.current = true;
     try {
       const success = await sendMessage(value);
-      if (success && requestToken === currentToken.current) setText((draft) => draft.trim() === value ? '' : draft);
+      if(success&&requestToken===currentToken.current){try{if(sessionStorage.getItem(storageKey)?.trim()===value)sessionStorage.removeItem(storageKey)}catch{}setText(draft=>draft.trim()===value?'':draft);}
     } finally {
       if (requestToken === currentToken.current) submitted.current = false;
     }
@@ -168,16 +177,16 @@ export default function DialogPanel() {
               key={p}
               size="small"
               label={p.length > 16 ? `${p.slice(0, 16)}…` : p}
-              onClick={() => setText(p)}
-              disabled={disabled}
+              onClick={() => updateText(p)}
+              disabled={disabled || !user || !condition || readyScope!==inputScope}
             />
           ))}
         </Stack>
         <Box sx={{ display: 'flex', gap: 1 }}>
           <TextField
             value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="例如：2026-10-11 上午9点从海滨泳场出发去野狸岛，玩6小时，2个人"
+            onChange={(e) => updateText(e.target.value)}
+            placeholder="例如：周六上午9点从海滨泳场出发去野狸岛，玩6小时，2个人"
             size="small"
             fullWidth
             multiline
@@ -194,7 +203,7 @@ export default function DialogPanel() {
               }
             }}
           />
-          <IconButton color="primary" aria-label="发送出行想法" onClick={() => void submit()} disabled={disabled || text.trim() === ''}>
+          <IconButton color="primary" aria-label="发送出行想法" onClick={() => void submit()} disabled={disabled || !user || !condition || readyScope!==inputScope || text.trim() === ''}>
             <SendIcon />
           </IconButton>
         </Box>

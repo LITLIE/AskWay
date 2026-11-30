@@ -1,0 +1,18 @@
+{
+  "tests": 512,
+  "failures": 0,
+  "standardOverlap": true,
+  "scope": "511 independent JVM regression checks plus one real Retrofit/Gson HTTP contract against a newly seeded isolated backend database on a random loopback port. No device/emulator.",
+  "httpCoverage": [
+    "anonymous editorial DTO/attraction stops",
+    "registration/session capture",
+    "browse keeps draft identical",
+    "favorites",
+    "structured apply and idempotent retry",
+    "pending post visibility and owner-only listing",
+    "edit stays pending",
+    "delete",
+    "community role"
+  ],
+  "harnessRepair": "Initial opt-in HTTP runner array splatting expanded a scalar string; corrected to explicit array before final successful run."
+}

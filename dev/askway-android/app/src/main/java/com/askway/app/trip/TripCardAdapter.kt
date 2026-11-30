@@ -36,7 +36,7 @@ class TripCardAdapter(private val listener: Listener) : RecyclerView.Adapter<Tri
             AppTypography.apply(binding.tvJourneyDate,if (card.tripDate != null) TextRole.EMPHASIS else TextRole.BODY)
             binding.tvJourneyState.text = (if (card.executionVersionId != null) "正在游览" else "已保存") + " · 修订 ${revision.versionNo}"
             binding.tvJourneySummary.text = buildString {
-                append("$count 个景点")
+                append(RouteCountLabel.describe(RouteCountLabel.routePoints(snapshot?.routeStops) ?: revision.routePointCount,count))
                 if (summary.routeSnapshotKind == "SELECTION_ONLY" || snapshot?.routeEstimatesAvailable == false) {
                     append(" · 路线时间待查询")
                 } else {

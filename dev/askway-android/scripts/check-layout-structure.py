@@ -51,9 +51,10 @@ for name, (list_id, controls) in checks.items():
 
 journeys = ET.parse(root_dir / "res/layout/fragment_trip_list.xml").getroot()
 journey_ids = {node.get(android + "id", "").removeprefix("@+id/"): node for node in journeys.iter()}
-assert journeys.tag == "LinearLayout"
-assert journey_ids["rv_journeys"].get(android + "layout_height") == "0dp"
-assert journey_ids["rv_journeys"].get(android + "layout_weight") == "1", "travel cards need their own scrollable region"
+assert journeys.tag == "androidx.core.widget.NestedScrollView"
+assert len(journeys) == 1 and journeys[0].tag == "LinearLayout"
+assert journey_ids["rv_journeys"].get(android + "layout_height") == "wrap_content"
+assert journey_ids["rv_journeys"].get(android + "nestedScrollingEnabled") == "false", "travel cards share the page scroll without competing gestures"
 assert not ({"et_account", "et_password", "btn_login", "btn_set_base_url"} & journey_ids.keys()), "account and technical settings belong in My"
 for control in ("btn_plan", "btn_refresh", "btn_account", "tv_list_status", "tv_empty"):
     assert control in journey_ids
@@ -73,4 +74,7 @@ for control in ("btn_generate", "btn_save", "btn_adopt", "btn_undo", "btn_confir
     assert control in planning_ids
 print("fragment_planning.xml: draft scroll and fixed composer; generation/comparison/review/retry controls present")
 
+nav = ET.parse(root_dir / "res/menu/main_navigation.xml").getroot()
+assert [node.get(android + "title") for node in nav] == ["发现", "社区", "问途", "行程", "我的"]
+print("main_navigation.xml: five complete destinations")
 print(f"Parsed {len(all_xml)} XML files. Static component structure checks passed.")

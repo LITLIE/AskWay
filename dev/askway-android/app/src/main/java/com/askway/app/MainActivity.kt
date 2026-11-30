@@ -7,6 +7,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.Lifecycle
 import com.askway.app.account.AccountFragment
+import com.askway.app.content.DiscoverFragment
+import com.askway.app.content.CommunityFragment
+import com.askway.app.content.Article
 import com.askway.app.databinding.ActivityMainBinding
 import com.askway.app.planning.PlanningFragment
 import com.askway.app.trip.TripDetailFragment
@@ -15,12 +18,12 @@ import com.askway.app.map.RootFrameOwner
 import com.askway.app.map.RootWindowFrameObserver
 import com.askway.app.ui.typography.AppTypography
 
-/** Three destinations with a focused tour page that returns to its original destination. */
+/** Five destinations with a focused tour page returning to its original destination. */
 class MainActivity : AppCompatActivity(), RootFrameOwner {
     override var rootFrames:RootWindowFrameObserver?=null;private set
 
     private lateinit var binding: ActivityMainBinding
-    private var selectedRoot = R.id.nav_planning
+    private var selectedRoot = R.id.nav_discover
     private var updatingNavigation = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,7 +34,7 @@ class MainActivity : AppCompatActivity(), RootFrameOwner {
         setSupportActionBar(binding.toolbar)
         AppTypography.bind(binding.root, this)
 
-        selectedRoot = savedInstanceState?.getInt(KEY_ROOT, R.id.nav_planning) ?: R.id.nav_planning
+        selectedRoot = savedInstanceState?.getInt(KEY_ROOT, R.id.nav_discover) ?: R.id.nav_discover
         binding.bottomNavigation.setOnItemSelectedListener { item ->
             if (!updatingNavigation) showRoot(item.itemId)
             true
@@ -41,13 +44,19 @@ class MainActivity : AppCompatActivity(), RootFrameOwner {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (supportFragmentManager.backStackEntryCount > 0) supportFragmentManager.popBackStack()
-                else if (selectedRoot != R.id.nav_planning) showPlanning()
+                else if ((supportFragmentManager.findFragmentByTag(rootTag(selectedRoot)) as? com.askway.app.content.ContentFragment)?.handleBack()==true) return
+                else if (selectedRoot != R.id.nav_discover) showRoot(R.id.nav_discover)
                 else { isEnabled = false; onBackPressedDispatcher.onBackPressed(); isEnabled = true }
             }
         })
-        if (savedInstanceState == null) showPlanning() else updateChrome()
+        if (savedInstanceState == null) showRoot(R.id.nav_discover) else updateChrome()
     }
 
+    fun showDiscoveryFavorites() { showRoot(R.id.nav_discover); (supportFragmentManager.findFragmentByTag(rootTag(R.id.nav_discover)) as? DiscoverFragment)?.showFavorites() }
+    fun shareSelectedPlaces(places:List<Pair<String,String>>) { showRoot(R.id.nav_community); (supportFragmentManager.findFragmentByTag(rootTag(R.id.nav_community)) as? CommunityFragment)?.startSharedPost(places) }
+    fun showCommunityMine() { showRoot(R.id.nav_community); (supportFragmentManager.findFragmentByTag(rootTag(R.id.nav_community)) as? CommunityFragment)?.showMine() }
+    fun showCommunityFavorites() { showRoot(R.id.nav_community); (supportFragmentManager.findFragmentByTag(rootTag(R.id.nav_community)) as? CommunityFragment)?.showFavorites() }
+    fun previewDiscovery(article:Article) { showPlanning(); (supportFragmentManager.findFragmentByTag(rootTag(R.id.nav_planning)) as? PlanningFragment)?.requestDiscoveryPreview(article) }
     fun showPlanning() = showRoot(R.id.nav_planning)
     fun showTripList() = showRoot(R.id.nav_trips)
     fun showAccount() = showRoot(R.id.nav_account)
@@ -66,9 +75,11 @@ class MainActivity : AppCompatActivity(), RootFrameOwner {
     private fun showRoot(id: Int) {
         if (supportFragmentManager.isStateSaved) return
         supportFragmentManager.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
-        selectedRoot = if (id in listOf(R.id.nav_planning, R.id.nav_trips, R.id.nav_account)) id else R.id.nav_planning
+        selectedRoot = if (id in listOf(R.id.nav_discover, R.id.nav_community, R.id.nav_planning, R.id.nav_trips, R.id.nav_account)) id else R.id.nav_planning
         val tag = rootTag(selectedRoot)
         val fragment = supportFragmentManager.findFragmentByTag(tag) ?: when (selectedRoot) {
+            R.id.nav_discover -> DiscoverFragment()
+            R.id.nav_community -> CommunityFragment()
             R.id.nav_trips -> TripListFragment()
             R.id.nav_account -> AccountFragment()
             else -> PlanningFragment()
@@ -88,6 +99,8 @@ class MainActivity : AppCompatActivity(), RootFrameOwner {
     private fun updateChrome() {
         val tour = supportFragmentManager.backStackEntryCount > 0
         supportActionBar?.title = if (tour) "现场游览" else when (selectedRoot) {
+            R.id.nav_discover -> "发现"
+            R.id.nav_community -> "社区"
             R.id.nav_trips -> "我的行程"
             R.id.nav_account -> "我的"
             else -> "问途"

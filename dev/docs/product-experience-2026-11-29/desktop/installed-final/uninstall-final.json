@@ -1,0 +1,20 @@
+{
+  "checkedAt": "2026-11-30T02:30:11.5422085Z",
+  "installerSHA256": "92f91e02c98bda5da2321eb778f847a31950caf97d07e78f0b5be5c36b93d87a",
+  "exitCode": 0,
+  "remaining": [],
+  "userConfigPreserved": true,
+  "residuals": [
+    {
+      "path": "C:\\Users\\wzc\\AppData\\Local\\askway-desktop-updater\\installer.exe",
+      "bytes": 121753792,
+      "sha256": "92f91e02c98bda5da2321eb778f847a31950caf97d07e78f0b5be5c36b93d87a"
+    },
+    {
+      "path": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-install-validation\\AskWay\\Uninstall 问途 AskWay.exe",
+      "bytes": 139065
+    }
+  ],
+  "manualCleanupAttempted": false,
+  "cleanupNote": "Normal uninstall completed; extra residual cleanup was previously rejected and is not retried"
+}

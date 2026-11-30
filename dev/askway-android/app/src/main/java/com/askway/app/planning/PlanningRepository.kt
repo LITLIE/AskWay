@@ -23,7 +23,7 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
         state=state.copy(savedCacheStatus=status,notice=when(status) {
             com.askway.app.trip.SavedTripCacheStatus.READY -> "行程已保存到本机，可离线查看和游览"
             com.askway.app.trip.SavedTripCacheStatus.PARTIAL -> "行程已保存到本机，部分讲解资料尚未下载，请联网打开行程补齐"
-            com.askway.app.trip.SavedTripCacheStatus.UNAVAILABLE -> "行程已保存到云端，本机离线资料尚未就绪；请联网打开行程下载"
+            com.askway.app.trip.SavedTripCacheStatus.UNAVAILABLE -> "行程已保存到服务端，本机离线资料尚未就绪；请联网打开行程下载"
         })
         savedCacheSignal.value++
     }
@@ -142,6 +142,19 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
         val draft = request("正在同步旅行条件") {api.draft()}
         if (draft is PlanningOutcome.Data && owned(draft.data.condition) && draft.data.condition.preference.prefId == prefId) state=state.copy(draft=draft.data)
         else if (draft is PlanningOutcome.Stale) return draft
+        return result
+    }
+    suspend fun applyDiscovery(articleId:String, body:com.askway.app.content.DiscoveryApply,
+        call:suspend(String,com.askway.app.content.DiscoveryApply)->ApiResponse<ConditionViewDto>):PlanningOutcome<*> {
+        if (blocked()) return if (!isCurrent()) PlanningOutcome.Stale else failure("请先确认当前操作结果，再应用精选路线")
+        val pref=state.condition?.preference ?: return failure("请先恢复当前草稿")
+        if(pref.prefId!=body.expectedPrefId || pref.updatedAt!=body.expectedUpdatedAt || !com.askway.app.content.ContentRules.validStops(body.stops))
+            return failure("草稿或路线点已变化，请重新预览")
+        val result=request("正在应用精选路线点",PendingPlanningOperation.Condition,uncertain=true){call(articleId,body)}
+        if(result is PlanningOutcome.Data){
+            if(!owned(result.data) || result.data.preference.prefId!=pref.prefId) return failure("返回的草稿身份不一致，请重新读取",4001)
+            invalidate(result.data,"精选路线点已应用。日期、预算、人数等条件保留，请核对后再生成；尚未生成或保存。")
+        }
         return result
     }
     var state = PlanningState(); private set
@@ -462,13 +475,13 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
                     state = state.copy(saved = data, review = null, plan = operation.reviewed ?: state.plan,
                         latestVersionNo = data.versionNo, saveExpectedVersionNo = null, error = null,
                         savedCacheStatus = com.askway.app.trip.SavedTripCacheStatus.UNAVAILABLE,
-                        busy = "正在下载离线行程", notice = "云端已保存，正在准备本机离线资料")
+                        busy = "正在下载离线行程", notice = "服务端已保存，正在准备本机离线资料")
                     var downloaded = com.askway.app.trip.SavedTripCacheStatus.UNAVAILABLE
                     try {
                         downloaded = savedTripCache?.invoke(data) ?: com.askway.app.trip.SavedTripCacheStatus.UNAVAILABLE
                     } catch (cancelled: CancellationException) {
                         if (state.savedCacheStatus==com.askway.app.trip.SavedTripCacheStatus.UNAVAILABLE)
-                            state=state.copy(notice="云端已保存，可联网打开行程检查本机离线资料")
+                            state=state.copy(notice="服务端已保存，可联网打开行程检查本机离线资料")
                         throw cancelled
                     } catch (_: Exception) {
                         // A confirmed server save stays confirmed; retrying the POST would risk another revision.

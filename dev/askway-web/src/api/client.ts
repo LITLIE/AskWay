@@ -139,9 +139,9 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   } catch (err) {
     if (init?.signal?.aborted) throw err;
     if (err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
-      throw new ApiError(ErrorCode.INTERNAL_ERROR, '请求超时：后端仍在处理（模型推理较慢），请稍后重试');
+      throw new ApiError(ErrorCode.INTERNAL_ERROR, '请求超时，服务可能仍在处理，请稍后重试；若持续失败，可到“我的”检查连接');
     }
-    throw new ApiError(ErrorCode.INTERNAL_ERROR, '网络请求失败，请确认后端服务已启动（默认 http://localhost:3000）');
+    throw new ApiError(ErrorCode.INTERNAL_ERROR, '连接暂时中断。请确认服务电脑已启动、设备处于同一局域网，并到“我的”检查服务连接');
   }
 
   let body: ApiResponse<T>;

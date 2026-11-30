@@ -156,6 +156,23 @@ class TripDetailFragment : Fragment() {
         prefs = AppPrefs.get(requireContext())
         AppTypography.bind(view, viewLifecycleOwner)
 
+        val sharingParent=binding.btnWarnings.parent as android.widget.LinearLayout
+        val share=com.google.android.material.button.MaterialButton(requireContext(),null,com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text="分享主动选择的旅行片段";AppTypography.apply(this);com.askway.app.ui.ActionButtonColors.outlined(this)
+            setOnClickListener {
+                val owned=snapshot ?: return@setOnClickListener
+                val candidates=owned.spots.distinctBy {it.attractionId}
+                if(candidates.isEmpty()){toast("这份安排没有可分享的目录景点，可到社区独立撰写内容");return@setOnClickListener}
+                val checked=BooleanArray(candidates.size)
+                AlertDialog.Builder(requireContext()).setTitle("选择要公开的景点")
+                    .setMultiChoiceItems(candidates.map{it.name}.toTypedArray(),checked){_,i,v->checked[i]=v}
+                    .setNegativeButton("取消",null).setPositiveButton("预览独立内容"){_,_->
+                        val chosen=candidates.filterIndexed{i,_->checked[i]}.map{it.attractionId to it.name}
+                        if(chosen.isEmpty())toast("请选择至少一个要公开的景点")else if(chosen.size>7)toast("每篇最多关联7个景点")else (activity as? MainActivity)?.shareSelectedPlaces(chosen)
+                    }.show().also{AppTypography.bindDialog(it)}
+            }
+        }
+        sharingParent.addView(share,android.widget.LinearLayout.LayoutParams(-1,-2))
         val active = prefs.session()
         session = active
         binding.tvDetailHeader.text = "正在恢复执行安排…"
@@ -280,7 +297,7 @@ class TripDetailFragment : Fragment() {
         syncAlongRoutePois()
         binding.tvDetailHeader.text = snapshot.journeyTitle?.takeIf { it.isNotBlank() }
             ?: "${snapshot.origin?.name ?: "珠海"} · 一日游"
-        binding.tvDetailSummary.text = (if (!snapshot.routeEstimatesAvailable) {
+        binding.tvDetailSummary.text = RouteCountLabel.describe(RouteCountLabel.routePoints(snapshot.routeStops),snapshot.spots.size)+"\n"+(if (!snapshot.routeEstimatesAvailable) {
             "已保存活动选择 · 路线时间、距离和交通票价待在线查询"
         } else {
             "离线参考 · ${snapshot.summary.totalMinutes} 分钟 · ${if (snapshot.summary.feeComplete == false) "已知费用 ${snapshot.summary.totalFee} 元，另有待核实费用" else "约 ${snapshot.summary.totalFee} 元"} · ${RouteDetails.walkingSummary(snapshot.summary,snapshot.legs.map { it.mode } + snapshot.spots.map { it.legMode })}"
@@ -350,10 +367,11 @@ class TripDetailFragment : Fragment() {
                     val completed = map.filterValues { it.completed }.keys
                     pendingPlayed.removeAll(played)
                     adapter.submit(this@TripDetailFragment.snapshot?.displaySpots.orEmpty(), arrived, played, completed)
-                    binding.tvProgress.text = "已到达 ${arrived.size} / ${snapshot.spots.size} · 已完成 ${completed.size} / ${snapshot.spots.size}"
+                    binding.tvProgress.text = if(snapshot.spots.isEmpty())RouteCountLabel.noActivityProgress(RouteCountLabel.routePoints(snapshot.routeStops)) else "游览活动：已到达 ${arrived.size} / ${snapshot.spots.size} · 已完成 ${completed.size} / ${snapshot.spots.size}"
+                    binding.visitProgress.visibility=if(snapshot.spots.isEmpty())View.GONE else View.VISIBLE
                     binding.visitProgress.max = snapshot.spots.size.coerceAtLeast(1)
                     binding.visitProgress.progress = snapshot.spots.count { it.activityId in completed }
-                    binding.visitProgress.contentDescription = "已完成 ${binding.visitProgress.progress} / ${snapshot.spots.size} 站"
+                    binding.visitProgress.contentDescription = "已完成 ${binding.visitProgress.progress} / ${snapshot.spots.size} 项游览活动"
                     updatePrimary()
                 }
             }

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand">#087EAB</color>
+    <color name="brand">#0B6E99</color>
     <color name="on_brand">#FFFFFF</color>
-    <color name="brand_dark">#075A7B</color>
+    <color name="brand_dark">#082D3D</color>
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
-    <color name="askway_bg">#FAF8F3</color>
+    <color name="askway_bg">#FAF9F6</color>
     <color name="surface">#FFFFFF</color>
     <color name="surface_variant">#E5F2F6</color>
     <color name="on_surface">#18313F</color>

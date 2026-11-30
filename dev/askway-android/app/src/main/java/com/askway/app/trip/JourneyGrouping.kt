@@ -5,7 +5,7 @@ import com.askway.app.data.dto.SummaryDto
 
 data class JourneyRevision(
     val versionId: String, val versionNo: Int, val status: String,
-    val createdAt: String, val summary: SummaryDto, val snapshot: TripSnapshot? = null
+    val createdAt: String, val summary: SummaryDto, val snapshot: TripSnapshot? = null, val routePointCount:Int? = null
 )
 
 data class JourneyCard(
@@ -25,7 +25,7 @@ object JourneyGrouping {
             val key = journey.journeyId.takeIf { it.isNotBlank() } ?: LEGACY_KEY
             val group = groups.getOrPut(key) { Group(key, journey.title.ifBlank { "历史行程" }, journey.tripDate, linkedMapOf()) }
             for (version in owned) group.revisions[version.versionId] = JourneyRevision(
-                version.versionId, version.versionNo, version.status, version.createdAt, version.summary)
+                version.versionId, version.versionNo, version.status, version.createdAt, version.summary, routePointCount=RouteCountLabel.savedRoutePoints(version))
         }
         val snapshots = (cached + listOfNotNull(execution)).filter { it.userId == userId }
             .sortedBy { it.fetchedAtMillis }
@@ -38,7 +38,7 @@ object JourneyGrouping {
             if (group.title == "历史行程") snapshot.journeyTitle?.takeIf { it.isNotBlank() }?.let { group.title = it }
             val previous = group.revisions[snapshot.versionId]
             group.revisions[snapshot.versionId] = JourneyRevision(snapshot.versionId, snapshot.versionNo, snapshot.status,
-                snapshot.createdAt, if (snapshot.routeEstimatesAvailable) snapshot.summary else previous?.summary ?: snapshot.summary, snapshot)
+                snapshot.createdAt, if (snapshot.routeEstimatesAvailable) snapshot.summary else previous?.summary ?: snapshot.summary, snapshot, RouteCountLabel.routePoints(snapshot.routeStops) ?: previous?.routePointCount)
         }
         return groups.values.filter { it.revisions.isNotEmpty() }.map { group ->
             val revisions = group.revisions.values.sortedByDescending { it.versionNo }

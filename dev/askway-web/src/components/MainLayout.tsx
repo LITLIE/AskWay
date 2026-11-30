@@ -1,116 +1,20 @@
-import { useState } from 'react';
 import { Outlet, NavLink, useLocation } from 'react-router-dom';
-import {
-  AppBar,
-  Avatar,
-  Box,
-  Button,
-  Chip,
-  Container,
-  IconButton,
-  Menu,
-  MenuItem,
-  Tab,
-  Tabs,
-  Toolbar,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import ExploreIcon from '@mui/icons-material/Explore';
-import CloudDoneIcon from '@mui/icons-material/CloudDone';
-import CloudOffIcon from '@mui/icons-material/CloudOff';
-import SmartToyIcon from '@mui/icons-material/SmartToy';
-import RuleIcon from '@mui/icons-material/Rule';
+import { AppBar, Avatar, Box, Button, Chip, Container, LinearProgress, Tab, Tabs, Toolbar, Typography } from '@mui/material';
+import ExploreOutlined from '@mui/icons-material/ExploreOutlined';
+import ForumOutlined from '@mui/icons-material/ForumOutlined';
+import RouteOutlined from '@mui/icons-material/RouteOutlined';
+import LuggageOutlined from '@mui/icons-material/LuggageOutlined';
+import PersonOutline from '@mui/icons-material/PersonOutline';
 import { useAppContext } from '../state/AppContext';
 import GlobalFeedback from './GlobalFeedback';
 import AuthDialog from './AuthDialog';
 import VersionConflictDialog from './VersionConflictDialog';
-
-/**
- * MainLayout —— 全局布局壳（顶部导航 + 连接/会话状态 + 内容区）。
- */
+import BrandMark from './BrandMark';
+const entries = [['/discover', '发现', ExploreOutlined], ['/community', '社区', ForumOutlined], ['/plan', '问途', RouteOutlined], ['/trips', '行程', LuggageOutlined], ['/me', '我的', PersonOutline]] as const;
 export default function MainLayout() {
-  const location = useLocation();
-  const { backend, mapProvider, modelAvailable, user, openAuth, logout, busy } = useAppContext();
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-
-  const currentTab = location.pathname.startsWith('/trips') ? '/trips' : '/plan';
-
-  return (
-    <Box className="flex flex-col" sx={{ minHeight: '100vh' }}>
-      <AppBar position="static" color="primary" elevation={1}>
-        <Toolbar variant="dense" sx={{ gap: { xs: 1, sm: 1.5 }, flexWrap: 'wrap', px: { xs: 2 }, py: { xs: 0.75, sm: 0 } }}>
-          <ExploreIcon />
-          <Typography variant="h6" component="div" sx={{ flexGrow: 0, mr: { sm: 1 }, whiteSpace: 'nowrap', fontSize: { xs: '1rem', sm: '1.25rem' } }}>
-            问途 AskWay
-          </Typography>
-          <Tabs value={currentTab} textColor="inherit" indicatorColor="secondary" variant="fullWidth" aria-label="主导航" sx={{ minHeight: 40, order: { xs: 5, sm: 0 }, width: { xs: '100%', sm: 'auto' }, flexShrink: 0 }}>
-            <Tab label="规划" value="/plan" component={NavLink} to="/plan" sx={{ minHeight: 40, py: 1 }} />
-            <Tab label="我的行程" value="/trips" component={NavLink} to="/trips" sx={{ minHeight: 40, py: 1 }} />
-          </Tabs>
-
-          <Box sx={{ flexGrow: 1 }} />
-
-          <Tooltip title={backend === 'up' ? '后端已连接' : '后端未连接'}>
-            <Chip
-              size="small"
-              variant="outlined"
-              sx={{ color: '#fff', borderColor: 'rgba(255,255,255,.5)', display: { xs: 'none', md: 'inline-flex' } }}
-              icon={backend === 'up' ? <CloudDoneIcon /> : <CloudOffIcon />}
-              label={backend === 'up' ? `后端 · ${mapProvider}` : '后端断开'}
-            />
-          </Tooltip>
-          <Tooltip title={modelAvailable ? '已接入大模型抽取' : '未接入大模型，使用规则引擎抽取（功能不受影响）'}>
-            <Chip
-              size="small"
-              variant="outlined"
-              sx={{ color: '#fff', borderColor: 'rgba(255,255,255,.5)', display: { xs: 'none', md: 'inline-flex' } }}
-              icon={modelAvailable ? <SmartToyIcon /> : <RuleIcon />}
-              label={modelAvailable ? '智能抽取' : '规则抽取'}
-            />
-          </Tooltip>
-
-          {user ? (
-            <>
-              <IconButton aria-label="账号菜单" onClick={(e) => setAnchor(e.currentTarget)} size="small" sx={{ ml: 0.5 }}>
-                <Avatar sx={{ width: 28, height: 28, bgcolor: 'secondary.main', color: 'text.primary', fontSize: 14 }}>
-                  {user.nickname.slice(0, 1)}
-                </Avatar>
-              </IconButton>
-              <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)}>
-                <MenuItem disabled>你好，{user.nickname}</MenuItem>
-                <MenuItem
-                  onClick={() => {
-                    setAnchor(null);
-                    logout();
-                  }}
-                >
-                  退出登录
-                </MenuItem>
-              </Menu>
-            </>
-          ) : (
-            <Button color="secondary" variant="contained" size="small" onClick={openAuth} sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
-              登录 / 注册
-            </Button>
-          )}
-        </Toolbar>
-      </AppBar>
-
-      {busy && (
-        <Box role="status" aria-live="polite" sx={{ px: 2, py: 0.5, bgcolor: 'background.paper', borderBottom: '3px solid', borderColor: 'secondary.main' }}>
-          <Typography variant="body2">正在处理，请稍候…</Typography>
-        </Box>
-      )}
-
-      <GlobalFeedback />
-
-      <Container maxWidth="xl" sx={{ flexGrow: 1, py: 2 }}>
-        <Outlet />
-      </Container>
-
-      <AuthDialog />
-      <VersionConflictDialog />
-    </Box>
-  );
+    const { pathname } = useLocation();
+    const { backend, user, openAuth, busy } = useAppContext();
+    const current = entries.find(([p]) => pathname.startsWith(p))?.[0] ?? '/me';
+    return <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <a className="skip-link" href="#main-content">跳到主要内容</a><AppBar position="sticky" elevation={0} color="transparent" className="product-header"><Toolbar sx={{ gap: 2, px: { xs: 2, md: 4 }, minHeight: 76 }}><Box component={NavLink} to="/discover" className="brand-link"><BrandMark /><Box><Typography component="span" sx={{ fontWeight: 700, fontSize: 21, letterSpacing: 2 }}>问途</Typography><Typography component="span" sx={{ ml: 1, fontSize: 12, letterSpacing: 1.5 }}>ASKWAY</Typography></Box></Box><Tabs value={current} aria-label="主导航" sx={{ ml: 4, display: { xs: 'none', md: 'flex' }, flexGrow: 1 }}>{entries.map(([url, label, Icon]) => <Tab key={url} value={url} label={label} icon={<Icon fontSize="small"/>} iconPosition="start" component={NavLink} to={url}/>)}</Tabs><Box sx={{ flexGrow: { xs: 1, md: 0 } }}/><Chip size="small" component={NavLink} to="/me" clickable variant="outlined" label={backend === 'up' ? '服务已连接' : backend === 'down' ? '连接已断开' : '正在连接'} color={backend === 'up' ? 'success' : 'default'} sx={{ display: { xs: 'none', sm: 'flex' } }}/>{user ? <Button component={NavLink} to="/me" startIcon={<Avatar sx={{ width: 28, height: 28, bgcolor: 'primary.main', fontSize: 14 }}>{user.nickname.slice(0, 1)}</Avatar>}>{user.nickname}</Button> : <Button variant="contained" onClick={openAuth}>登录</Button>}</Toolbar>{busy && <LinearProgress aria-label="正在处理" color="secondary"/>}</AppBar><GlobalFeedback /><Container id="main-content" component="main" maxWidth="xl" tabIndex={-1} sx={{ py: { xs: 2, md: 4 }, pb: { xs: 12, md: 5 }, flexGrow: 1, minWidth: 0 }}><Outlet /></Container><Box component="nav" aria-label="手机主导航" className="mobile-navigation">{entries.map(([url, label, Icon]) => <NavLink key={url} to={url}><Icon /><span>{label}</span></NavLink>)}</Box><AuthDialog /><VersionConflictDialog /></Box>;
 }

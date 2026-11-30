@@ -113,12 +113,12 @@ class TripListFragment : Fragment() {
                 execution?.let { TripSession.select(session.scope.key, it) }
                 if (TripSession.latest(session.scope.key) == null) TripSession.offer(session.scope.key, saved.latest)
                 history = owned
-                status = if (history.isEmpty()) "正在查询已保存旅行…" else "本机行程已恢复，可离线继续游览。正在查询云端…"
+                status = if (history.isEmpty()) "正在查询已保存旅行…" else "本机行程已恢复，可离线继续游览。正在查询服务端…"
                 render()
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) {
                 if (!valid(session, request)) return@launch
-                status = "本机资料读取失败，正在查询云端；可稍后重试。"; render()
+                status = "本机资料读取失败，正在查询服务端；可稍后重试。"; render()
             }
             try {
                 val response = ApiClient.createJourneyService(session).journeys()
@@ -129,12 +129,12 @@ class TripListFragment : Fragment() {
                         else "旅行已更新；已选游览安排和各份进度保留。"
                 } else {
                     status = if (response.code == ErrorCodes.UNAUTHORIZED) "登录已过期，可在我的页更新登录；本机已保存行程仍可游览。"
-                        else response.message.ifBlank { "云端读取失败，可使用本机已保存行程。" }
+                        else response.message.ifBlank { "服务端读取失败，可使用本机已保存行程。" }
                 }
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (error: HttpException) {
                 if (valid(session, request)) status = if (error.code() == 401) "登录已过期，请到我的页更新登录；本机行程仍可使用。"
-                    else "云端暂时不可用，可继续本机已保存的行程。"
+                    else "服务端暂时不可用，可继续本机已保存的行程。"
             } catch (_: Exception) {
                 if (valid(session, request)) status = "网络读取失败，可继续本机已保存的行程；联网后点刷新重试。"
             } finally {
@@ -166,7 +166,7 @@ class TripListFragment : Fragment() {
                 append("保存安排 ${revision.versionNo}")
                 append(if (revision.versionId == execution?.versionId) " · 正在游览" else "")
                 append(if (revision.snapshot != null) " · 本机已保存" else " · 联网读取")
-                append("\n${TimeFormat.isoToLocalDateTime(revision.createdAt) ?: "创建时间待确认"} · ${revision.summary.spotCount.takeIf { it > 0 } ?: revision.snapshot?.spots?.size ?: 0} 个景点")
+                append("\n${TimeFormat.isoToLocalDateTime(revision.createdAt) ?: "创建时间待确认"} · ${RouteCountLabel.describe(RouteCountLabel.routePoints(revision.snapshot?.routeStops) ?: revision.routePointCount,revision.summary.spotCount.takeIf { it > 0 } ?: revision.snapshot?.spots?.size ?: 0)}")
             }
         }.toTypedArray()
         var chosen = card.versions.indexOfFirst { it.versionId == card.executionVersionId }.coerceAtLeast(0)

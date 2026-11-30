@@ -1,0 +1,43 @@
+{
+  "checkedAt": "2026-11-29T08:24:36.204Z",
+  "passed": true,
+  "source": "用户选定方向A",
+  "exactPNGResources": [
+    {
+      "file": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-install-validation\\AskWay\\问途 AskWay.exe",
+      "sizes": [
+        16,
+        24,
+        32,
+        48,
+        64,
+        128,
+        256
+      ]
+    },
+    {
+      "file": "D:\\AAA大三上\\软件工程\\问途立项\\dev\\askway-desktop\\dist\\AskWay-0.5.0-Windows-x64-Setup.exe",
+      "sizes": [
+        16,
+        24,
+        32,
+        48,
+        64,
+        128,
+        256
+      ]
+    },
+    {
+      "file": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-install-validation\\AskWay\\Uninstall 问途 AskWay.exe",
+      "sizes": [
+        16,
+        24,
+        32,
+        48,
+        64,
+        128,
+        256
+      ]
+    }
+  ]
+}

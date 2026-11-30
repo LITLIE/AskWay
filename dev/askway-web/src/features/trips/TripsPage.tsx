@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Alert,
+  Accordion, AccordionSummary, AccordionDetails,
   Dialog, DialogActions, DialogContent, DialogTitle,
   Box,
   Button,
@@ -20,23 +21,26 @@ import {
   Typography,
 } from '@mui/material';
 import HistoryIcon from '@mui/icons-material/History';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import CloudDownloadIcon from '@mui/icons-material/CloudDownload';
 import { useAppContext } from '../../state/AppContext';
 import Timeline from '../itinerary/Timeline';
+import TripShareDialog from './TripShareDialog';
 import ValidationNotice from '../itinerary/ValidationNotice';
 import SummaryBar from '../itinerary/SummaryBar';
+import { routeCountLabel } from '../itinerary/route-count';
 import MapView from '../map/MapView';
 import { buildPointsFromTrip } from '../map/types';
 import type { HoveredRouteStep } from '../map/types';
-import type { AlongRoutePoi, PoiCategory, TripDetail } from '../../api/types';
+import type { AlongRoutePoi, PoiCategory, TripDetail, TripVersion } from '../../api/types';
 import { useAlongRoutePois } from '../map/useAlongRoutePois';
 import AlongRoutePoiPanel from '../map/AlongRoutePoiPanel';
 import { candidateFromAlongPoi, ForegroundPoiTracker, POI_CATEGORIES, rememberPoiDraftIntent, type AlongPoiSelection } from '../map/along-route-state';
 import { VersionRouteRefreshOperation, type VersionRouteRefreshState } from './version-route-refresh';
 
 /** 把 TripVersion.summary 转成可读片段。 */
-function summaryLine(summary: Record<string, unknown>): string {
+function summaryLine(summary: Record<string, unknown>, routeStops?: unknown): string {
   const parts: string[] = [];
   if (typeof summary.totalMinutes === 'number') parts.push(`时长 ${summary.totalMinutes} 分`);
   if (typeof summary.totalFee === 'number') parts.push(`${summary.feeComplete === false ? '已计入的估计费用' : '记录费用'} ¥${summary.totalFee}`);
@@ -44,7 +48,8 @@ function summaryLine(summary: Record<string, unknown>): string {
     const incomplete = summary.walkComplete === false || (summary.walkComplete !== true && Array.isArray(summary.travelModes) && summary.travelModes.includes('BUS'));
     parts.push(incomplete ? `已知步行 ${summary.walkMeters} 米（接驳待查询）` : `步行 ${summary.walkMeters} 米`);
   }
-  if (typeof summary.spotCount === 'number') parts.push(`${summary.spotCount} 个景点`);
+  const routeCount = routeCountLabel(summary.spotCount, routeStops);
+  if (routeCount) parts.push(routeCount);
   return parts.join(' · ') || '（无汇总）';
 }
 
@@ -55,6 +60,7 @@ function summaryLine(summary: Record<string, unknown>): string {
  */
 export default function TripsPage() {
   const navigate=useNavigate();
+  const [shareOpen,setShareOpen]=useState(false);
   const { user,condition,attractions,busy,token, versions, versionsError, versionsLoading, latestLoading, latestTrip, loadVersions, loadLatest, loadTripById, prepareTripRouteRefresh, openAuth } =
     useAppContext();
 
@@ -72,6 +78,7 @@ export default function TripsPage() {
   const currentToken = useRef(token);
   currentToken.current = token;
   const shown: TripDetail | null = detail ?? latestTrip ?? null;
+  const journeys=useMemo(()=>{const groups=new Map<string,TripVersion[]>();for(const version of versions){const key=typeof version.summary.journeyId==='string'?version.summary.journeyId:'legacy';groups.set(key,[...(groups.get(key)??[]),version])}return [...groups.entries()].map(([id,revisions])=>({id,revisions:revisions.sort((a,b)=>b.versionNo-a.versionNo)}));},[versions]);
   const refreshDependencies=useRef({loadTripById,prepareTripRouteRefresh});refreshDependencies.current={loadTripById,prepareTripRouteRefresh};
   const refreshOperationRef=useRef<VersionRouteRefreshOperation|null>(null);
   if(!refreshOperationRef.current)refreshOperationRef.current=new VersionRouteRefreshOperation({
@@ -174,12 +181,13 @@ export default function TripsPage() {
 
   return (
     <Grid container spacing={2}>
+      <TripShareDialog open={shareOpen} trip={shown} onClose={()=>setShareOpen(false)}/>
       <Grid item xs={12} md={4}>
         <Paper variant="outlined" sx={{ p: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
             <HistoryIcon color="primary" />
             <Typography variant="subtitle1" sx={{ fontWeight: 600, flexGrow: 1 }}>
-              行程版本（{versions.length}）
+              我的旅行（{journeys.length}）
             </Typography>
             <Button size="small" disabled={versionsLoading} startIcon={<RefreshIcon />} onClick={() => void loadVersions()}>
               刷新
@@ -191,34 +199,23 @@ export default function TripsPage() {
           {versionsError && <Alert severity="error" action={<Button size="small" disabled={versionsLoading} onClick={() => void loadVersions()}>重试</Button>}>{versionsError}</Alert>}
           {versions.length === 0 && !versionsError && !versionsLoading ? (
             <Typography variant="body2" color="text.secondary">
-              尚无已保存版本。到「规划」页生成行程后点击「保存为新版本」。
+              尚无已保存旅行。到「问途」生成路线并保存，就能在手机继续。
             </Typography>
           ) : (
-            <List dense disablePadding>
-              {versions.map((v) => {
-                const isLatest = latestTrip?.version.versionId === v.versionId;
-                return (
-                  <ListItemButton key={v.versionId} selected={shown?.version.versionId === v.versionId} onClick={() => openVersion(v.versionId)} sx={{ borderRadius: 1 }}>
-                    <ListItemText
-                      primary={
-                        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                          <span>V{v.versionNo}</span>
-                          <Chip size="small" variant="outlined" label={v.status} sx={{ minHeight: 24 }} />
-                          {isLatest && <Chip size="small" color="secondary" label="最新" sx={{ height: 18, fontSize: 11 }} />}
-                        </Stack>
-                      }
-                      secondary={`${new Date(v.createdAt).toLocaleString('zh-CN')} · ${summaryLine(v.summary)}`}
-                      secondaryTypographyProps={{ variant: 'body2' }}
-                    />
-                  </ListItemButton>
-                );
-              })}
-            </List>
+            <Stack spacing={2}>
+              {journeys.map(group=>{const first=group.revisions[0]!;const isCurrent=group.revisions.some(v=>v.versionId===latestTrip?.version.versionId);const pref=first.confirmedPrefSnapshot??{};return <Box key={group.id} sx={{border:'1px solid',borderColor:isCurrent?'primary.main':'divider',borderRadius:2,p:1.5}}>
+                <Stack direction="row" sx={{gap:1,flexWrap:'wrap',mb:1}}><Typography variant="subtitle2">{group.id==='legacy'?'历史旅行':String(pref.tripDate??'未命名旅行')}</Typography>{isCurrent&&<Chip size="small" color="primary" label="最近旅行"/>}</Stack>
+                <Typography variant="body2" sx={{mb:1}}>{String(pref.origin??'起点')} → {String(pref.destination??'终点')}</Typography>
+                <ListItemButton selected={shown?.version.versionId===first.versionId} onClick={()=>openVersion(first.versionId)} sx={{borderRadius:1}}><ListItemText primary={'查看最新安排 · V'+first.versionNo} secondary={summaryLine(first.summary, first.confirmedPrefSnapshot?.routeStops)} secondaryTypographyProps={{variant:'body2'}}/></ListItemButton>
+                {group.revisions.length>1&&<Accordion elevation={0} disableGutters><AccordionSummary expandIcon={<ExpandMoreIcon/>}><Typography variant="body2">历史修订（{group.revisions.length-1}）</Typography></AccordionSummary><AccordionDetails sx={{p:0}}><List dense disablePadding>{group.revisions.slice(1).map(v=><ListItemButton key={v.versionId} selected={shown?.version.versionId===v.versionId} onClick={()=>openVersion(v.versionId)}><ListItemText primary={'修订 V'+v.versionNo} secondary={new Date(v.createdAt).toLocaleString('zh-CN')+' · '+summaryLine(v.summary, v.confirmedPrefSnapshot?.routeStops)}/></ListItemButton>)}</List></AccordionDetails></Accordion>}
+              </Box>})}
+            </Stack>
           )}
 
           <Divider sx={{ my: 1.5 }} />
           <Stack spacing={1}>
-            <Typography variant="body2" color="text.secondary">此页查看已保存版本。需要调整或保存新方案，请回到顶部「规划」。</Typography>
+            <Typography variant="body2" color="text.secondary">此页查看已保存版本。需要调整或保存新方案，请回到「问途」。</Typography>
+            <Button variant="outlined" disabled={!shown} onClick={()=>setShareOpen(true)}>选择地点并预览分享</Button>
             <Button startIcon={<CloudDownloadIcon />} disabled={latestLoading} onClick={() => {
               detailRequest.current += 1;
               refreshOperation.cancel();setRefreshState(refreshOperation.state);
@@ -271,8 +268,8 @@ export default function TripsPage() {
               {online ? <>
                 <Typography variant="body2" color="text.secondary">在线查询于 {new Date(online.queriedAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}（北京时间） · 仅供本次核对</Typography>
                 {!online.validation.passed && <Alert severity="warning" sx={{ my: 1 }}>当前在线交通不满足原定约束，请核对冲突并重新规划。</Alert>}
-                <SummaryBar summary={online.summary} estimated={Boolean(online.validation.uncertainties?.length) || Boolean(online.legs?.some(leg => leg.source === 'estimate'))} />
-              </> : <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{selectionOnly ? '已保存选择；交通耗时、费用和到达时刻待在线查询。' : summaryLine(shown.version.summary)}</Typography>}
+                <SummaryBar summary={online.summary} routeStops={online.routeStops ?? shown.routeStops} estimated={Boolean(online.validation.uncertainties?.length) || Boolean(online.legs?.some(leg => leg.source === 'estimate'))} />
+              </> : <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{selectionOnly ? '已保存选择；交通耗时、费用和到达时刻待在线查询。' : summaryLine(shown.version.summary, shown.routeStops ?? shown.version.confirmedPrefSnapshot?.routeStops)}</Typography>}
               {shown.onlineStatus === 'unavailable' && <Alert severity="info" sx={{ mb: 1 }} action={<Button size="small" disabled={refreshing||loadingDetail} onClick={() => refreshVersion(refreshState.canRetry)}>重新查询</Button>}>当前在线交通不可用，仍保留已保存的执行基准。</Alert>}
               {!route?.routeComplete && !selectionOnly && <Alert severity="info" sx={{ mb: 1 }}>该历史版本未记录完整起终点路线，保留原安排供查阅。</Alert>}
               <ValidationNotice validation={route?.validation} warnings={[

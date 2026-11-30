@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/nav_discover" android:icon="@drawable/ic_askway_discover" android:title="发现" />
+    <item android:id="@+id/nav_community" android:icon="@drawable/ic_askway_community" android:title="社区" />
     <item android:id="@+id/nav_planning" android:icon="@drawable/ic_askway_chat" android:title="问途" />
     <item android:id="@+id/nav_trips" android:icon="@drawable/ic_askway_journey" android:title="行程" />
     <item android:id="@+id/nav_account" android:icon="@drawable/ic_askway_account" android:title="我的" />

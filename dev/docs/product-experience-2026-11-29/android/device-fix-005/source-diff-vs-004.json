@@ -1,0 +1,14 @@
+{
+  "baseCandidate": "004",
+  "candidate": "005",
+  "baseSourceSha256": "ce77c9cc48b0ce286f0c38d6d70f2a196d03168da05a37505d1124ffbc1f539c",
+  "sourceSha256": "e9156185a4a192b1bbcf52d74012ec9ca339026268a4d743ea1afe9a91dfc883",
+  "changes": [
+    {
+      "path": "app/src/main/java/com/askway/app/content/DiscoverFragment.kt",
+      "beforeSha256": "9c62c4bde9ff836e8105b6a0eea2f4b0851e0630f43e3fb9ecd86ba75122d4f1",
+      "afterSha256": "32e43b002fa0d857f460154d4c7846522328a528c711694eabc9952a8495d17f"
+    }
+  ],
+  "scope": "Only one UI source: short stay hint, wrapping range label, remove duplicate zero-stay explanation. No business or validation logic changes."
+}

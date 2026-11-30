@@ -270,8 +270,47 @@ class PlanningFragment : Fragment() {
         operationCompletion.arm(job,
             {_binding===ownerView&&repository===current&&prefs.isCurrent(current.session)&&isResumed&&!uiBusy&&current.state.busy==null&&!current.state.uncertain},
             {callback->ownerView.root.post {callback()}},
-            {if(operation===job){operation=null;afterCompleted?.invoke(current,result);consumeAlongRouteSelection()}})
+            {if(operation===job){operation=null;afterCompleted?.invoke(current,result);consumeAlongRouteSelection();consumeDiscoveryPreview()}})
         job.start()
+    }
+    fun requestDiscoveryPreview(article:com.askway.app.content.Article) {
+        if (!::memory.isInitialized || _binding==null) return
+        memory.pendingDiscovery=article;memory.discoveryEpoch=prefs.epoch;memory.discoveryBody=null;memory.discoveryRequestId=java.util.UUID.randomUUID().toString()
+        consumeDiscoveryPreview()
+    }
+    private fun consumeDiscoveryPreview() {
+        val article=memory.pendingDiscovery ?: return
+        val current=repository ?: return
+        if(memory.discoveryEpoch!=prefs.epoch){memory.pendingDiscovery=null;return}
+        if(current.state.draft==null || operation?.isActive==true || uiBusy || !isResumed)return
+        if(current.state.error!=null&&!current.state.uncertain)return
+        if(current.state.uncertain){toast("上一项操作结果待确认，请先使用重试入口；精选预览继续保留");return}
+        val pref=current.state.condition?.preference ?: return
+        val previousBody=memory.discoveryBody
+        if(previousBody!=null && (previousBody.expectedPrefId!=pref.prefId || previousBody.expectedUpdatedAt!=pref.updatedAt)) {
+            val expected=article.stops.map{it.attractionId to it.stayMinutes}
+            val actual=pref.routeStops.orEmpty().map{it.attractionId to it.stayMinutes}
+            if(expected==actual && pref.waypointMode=="MANUAL") {
+                memory.pendingDiscovery=null;memory.discoveryBody=null
+                toast("服务端路线点已确认应用，请核对其他条件后生成")
+                return
+            }
+            memory.discoveryBody=null;memory.discoveryRequestId=java.util.UUID.randomUUID().toString()
+        }
+        memory.pendingDiscovery=null
+        val names=article.stops.joinToString(" → "){it.attraction.name}
+        val prior=pref.routeStops?.joinToString(" → "){it.name}.orEmpty().ifBlank{"现有起终点与必去地点"}
+        val warning=if(current.state.plan!=null&&current.state.saved==null)"\n当前未保存路线将失效；已保存旅行不会更改。" else ""
+        val input=if(current.state.input.isNotBlank())"\n尚未发送的输入会继续保留。" else ""
+        showDialog(AlertDialog.Builder(requireContext()).setTitle("应用到当前规划草稿")
+            .setMessage("来自：${article.title}\n\n将替换：$prior\n新的顺序：$names\n\n替换整组路线点、起终点并清空原必去要求，改为手动路线点模式。日期、预算、人数、交通与其他条件继续保留。$warning$input\n\n本次仅应用草稿，不自动生成或保存。停留0分钟表示仅经过，其他停留为可修改的未核验参考。")
+            .setNegativeButton("保留当前草稿",null).setPositiveButton("确认替换路线点"){_,_->
+                if(repository!==current||!prefs.isCurrent(current.session))return@setPositiveButton
+                val body=memory.discoveryBody ?: com.askway.app.content.DiscoveryApply(pref.prefId,pref.updatedAt,article.stops.map{com.askway.app.content.DiscoveryStop(it.attractionId,it.stayMinutes)},memory.discoveryRequestId)
+                memory.discoveryBody=body;memory.pendingDiscovery=article
+                val service=ApiClient.createContentService(current.session.scope.origin,current.session.token)
+                perform(afterCompleted={_,result->if(result !is PlanningOutcome.Data<*>){memory.pendingDiscovery=article;toast("精选内容已保留。请先核对操作结果，再重试应用。")}else{memory.discoveryBody=null;memory.pendingDiscovery=null}}){it.applyDiscovery(article.id,body,service::applyArticle)}
+            }.create())
     }
     private fun scrollResultIntoView(current: PlanningRepository, before: PlanningState) {
         val after = current.state
@@ -495,7 +534,7 @@ class PlanningFragment : Fragment() {
                 SavedTripCacheStatus.UNAVAILABLE -> if(state.busy=="正在下载离线行程") "正在准备本机离线资料，请保持联网。"
                     else "本机离线资料尚未就绪，请联网打开行程下载。"
             }
-            binding.tvSaved.text = "这次旅行已保存到云端（修订 ${it.versionNo}）。\n$local\n${it.warnings.joinToString("\n")}" }
+            binding.tvSaved.text = "这次旅行已保存到服务端（修订 ${it.versionNo}）。\n$local\n${it.warnings.joinToString("\n")}" }
         consumeAlongRouteSelection()
     }
     private fun renderMessages(state: PlanningState) {
@@ -846,7 +885,7 @@ class PlanningFragment : Fragment() {
             }.setNegativeButton("暂不启用",null).create())
     }
     private fun summary(plan: ItineraryDto): String = with(plan.summary) {
-        "${plan.activities.size} 站 · $totalMinutes 分钟\n" +
+        "${com.askway.app.trip.RouteCountLabel.describe(com.askway.app.trip.RouteCountLabel.routePoints(plan.routeStops),plan.activities.size)} · $totalMinutes 分钟\n" +
             (if (feeComplete) "预计 ${decimal(totalFee)} 元" else "已知费用 ${decimal(totalFee)} 元，部分费用待核实") + " · " +
             (if (walkComplete == true) "步行 $walkMeters 米" else "已知步行 $walkMeters 米，距离待核实")
     }

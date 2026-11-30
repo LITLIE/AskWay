@@ -1,6 +1,6 @@
 {
   "name": "askway-web",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "description": "问途 AskWay Web 规划端（Vite5 + React18 + MUI5 + Tailwind3）",

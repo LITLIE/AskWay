@@ -1,0 +1,6 @@
+{
+  "candidateSha256": "05d62b16964ba79e963be52388b9178672fe5b236cb6ceb38877044fcb00219f",
+  "rootDeliverySha256": "05d62b16964ba79e963be52388b9178672fe5b236cb6ceb38877044fcb00219f",
+  "byteIdentical": true,
+  "installedEvidenceSource": "Parent agent instruction: installed004 from b47, verification b58\u2013b68. Device not queried by this subagent."
+}

@@ -1,0 +1,1 @@
+export default function BrandMark() { return <svg width="34" height="38" viewBox="0 0 40 44" aria-hidden="true"><path d="M7 35 20 7l13 28M12 25h16" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/><circle cx="7" cy="35" r="4" fill="#e8a33d"/><circle cx="33" cy="35" r="4" fill="#e8a33d"/></svg>; }

@@ -639,4 +639,44 @@ class PlanningRepositoryTest {
         assertFalse(repository.state.canSave)
         assertFalse(repository.state.versionConflict)
     }
+
+    @Test fun discoveryPreviewDoesNotMutateUntilExplicitApplyAndPreservesInput() = runBlocking {
+        val api=FakeApi().apply { current=current.copy(preference=current.preference.copy(budgetAmount=230,partySize=2,tripDate="2026-12-01",avoidVisit=listOf("private-avoid"))) }
+        val repository=ready(api);repository.setInput("尚未发送的要求")
+        val original=repository.state
+        val stops=listOf(com.askway.app.content.DiscoveryStop("a",0),com.askway.app.content.DiscoveryStop("b",30))
+        assertNotNull(repository.state.plan)
+        val payload=com.askway.app.content.DiscoveryApply("p1","one",stops,"request-a")
+        val result=repository.applyDiscovery("article",payload){_,body->
+            assertEquals("request-a",body.clientRequestId)
+            ApiResponse(code=0,data=api.current.copy(preference=api.current.preference.copy(updatedAt="two",status="DRAFT",mustVisit=emptyList())))
+        }
+        assertTrue(result is PlanningOutcome.Data)
+        assertNull(repository.state.plan)
+        assertEquals("尚未发送的要求",repository.state.input)
+        assertEquals(original.condition?.preference?.budgetAmount,repository.state.condition?.preference?.budgetAmount)
+        assertEquals(listOf("private-avoid"),repository.state.condition?.preference?.avoidVisit)
+        assertEquals(1,api.generateCalls)
+        assertTrue(api.saves.isEmpty())
+        assertFalse(repository.state.canSave)
+    }
+    @Test fun discoveryRejectsStaleDraftBeforeAnyWrite() = runBlocking {
+        val repository=ready();var writes=0
+        val result=repository.applyDiscovery("article",com.askway.app.content.DiscoveryApply("p1","old",listOf(com.askway.app.content.DiscoveryStop("a",0),com.askway.app.content.DiscoveryStop("b",20)))){_,_->writes++;ApiResponse(code=0,data=condition("new"))}
+        assertTrue(result is PlanningOutcome.Failure);assertEquals(0,writes);assertNotNull(repository.state.plan)
+    }
+    @Test fun discoveryLostResponseRetainsCurrentPlanAndBlocksFurtherWritesUntilRecovered() = runBlocking {
+        val api=FakeApi();val repository=ready(api);val before=repository.state.plan;var writes=0
+        val body=com.askway.app.content.DiscoveryApply("p1","one",listOf(com.askway.app.content.DiscoveryStop("a",0),com.askway.app.content.DiscoveryStop("b",20)))
+        repository.applyDiscovery("article",body){_,_->writes++;throw IOException("response lost")}
+        assertTrue(repository.state.conditionUncertain);assertSame(before,repository.state.plan);assertFalse(repository.state.canSave)
+        repository.applyDiscovery("article",body){_,_->writes++;ApiResponse(code=0,data=condition("new"))}
+        assertEquals(1,writes)
+        repository.retry();assertFalse(repository.state.conditionUncertain)
+    }
+    @Test fun discoveryDoesNotPublishResponseAfterAccountSwitch() = runBlocking {
+        val api=FakeApi();var current=true;val repository=PlanningRepository(api,session){current};repository.loadDraft();val old=repository.state.condition
+        val result=repository.applyDiscovery("article",com.askway.app.content.DiscoveryApply("p1","one",listOf(com.askway.app.content.DiscoveryStop("a",0),com.askway.app.content.DiscoveryStop("b",20)))){_,_->current=false;ApiResponse(code=0,data=condition("other"))}
+        assertTrue(result is PlanningOutcome.Stale);assertEquals(old,repository.state.condition)
+    }
 }

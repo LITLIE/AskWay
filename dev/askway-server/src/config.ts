@@ -36,6 +36,15 @@ function strList(key: string, fallback: string[]): string[] {
 /** 地图 Provider 类型。 */
 export type MapProviderKind = 'local' | 'amap';
 
+/** Reject typos before opening a listener instead of silently selecting another provider. */
+function mapProviderKind(): MapProviderKind {
+  const value = str('MAP_PROVIDER', 'local');
+  if (value !== 'local' && value !== 'amap') {
+    throw new Error('MAP_PROVIDER 仅支持 local 或 amap，请检查服务配置');
+  }
+  return value;
+}
+
 /**
  * 全局应用配置（单例）。
  */
@@ -45,7 +54,7 @@ export const appConfig = {
   /** 运行环境。 */
   nodeEnv: str('NODE_ENV', 'development'),
   /** 地图 Provider 选择（G7：无 Key 走 local）。 */
-  mapProvider: str('MAP_PROVIDER', 'local') as MapProviderKind,
+  mapProvider: mapProviderKind(),
   /** 高德 Web 服务 API Key（仅服务端）。 */
   amapWebKey: str('AMAP_WEB_KEY', ''),
   /** 高德 Web 服务 API 基址。 */
@@ -76,6 +85,7 @@ export const appConfig = {
   jwtExpiresIn: int('JWT_EXPIRES_IN', 604800),
   /** SQLite 数据库文件路径（相对项目根）。 */
   dbPath: str('DB_PATH', 'data/askway.db'),
+  mediaPath: str('MEDIA_PATH', 'data/media'),
   /** 允许的跨域来源。 */
   corsOrigin: str('CORS_ORIGIN', 'http://localhost:5173'),
   authRateMax: Math.max(1, int('AUTH_RATE_MAX', 30)),

@@ -1,0 +1,58 @@
+{
+  "checkedAt": "2026-11-29T14:11:30.788Z",
+  "scope": "Exact MuMu_photo_acceptance post only; synthetic userA and self-owned test PNG",
+  "postId": "POST-8bc37b90-20b4-436d-9226-069504f76d65",
+  "title": "MuMu_photo_acceptance",
+  "body": "Isolated_LAN_device_photo_test.",
+  "topic": "Acceptance",
+  "attractionIds": [],
+  "media": [
+    {
+      "id": "MEDIA-4461a668-818d-42e4-87e8-ef809a2c30f7",
+      "mimeType": "image/png",
+      "bytes": 29917
+    }
+  ],
+  "before": {
+    "status": "PENDING",
+    "authorHTTP": 200,
+    "guestHTTP": 404,
+    "userBHTTP": 404,
+    "mediaGuestHTTP": 404,
+    "mediaAuthorHTTP": 200,
+    "mediaUserBHTTP": 404
+  },
+  "privacy": {
+    "publicPostColumns": [
+      "id",
+      "user_id",
+      "type",
+      "title",
+      "body",
+      "topic",
+      "attraction_ids",
+      "status",
+      "moderation_note",
+      "client_request_id",
+      "created_at",
+      "updated_at"
+    ],
+    "forbiddenPrivateTripColumnsAbsent": true,
+    "onlyExplicitPostFields": true,
+    "credentialsInEvidence": false
+  },
+  "moderation": {
+    "status": "PUBLISHED",
+    "expectedUpdatedAt": "2026-11-29T14:07:32.317Z",
+    "actualUpdatedAt": "2026-11-29T14:11:30.775Z"
+  },
+  "after": {
+    "guestHTTP": 200,
+    "userBHTTP": 200,
+    "mediaGuestHTTP": 200,
+    "status": "PUBLISHED",
+    "mediaCount": 1
+  },
+  "unrelatedTest1Unchanged": true,
+  "passed": true
+}

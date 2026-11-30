@@ -21,6 +21,8 @@ object ApiClient {
         return Retrofit.Builder().baseUrl(normalized).client(client)
             .addConverterFactory(GsonConverterFactory.create()).build().create(service)
     }
+    fun createContentService(origin: String, token: String? = null): com.askway.app.content.ContentApi =
+        create(origin, token, com.askway.app.content.ContentApi::class.java)
     fun createService(origin: String, token: String? = null): AskWayApi =
         create(origin, token, AskWayApi::class.java)
     fun createService(session: SessionContext): AskWayApi = createService(session.scope.origin, session.token)

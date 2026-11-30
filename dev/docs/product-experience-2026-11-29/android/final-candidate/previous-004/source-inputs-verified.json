@@ -1,0 +1,8 @@
+{
+  "candidate": "004",
+  "checkedDate": "2026-11-30",
+  "sourceSha256": "ce77c9cc48b0ce286f0c38d6d70f2a196d03168da05a37505d1124ffbc1f539c",
+  "inputCount": 314,
+  "changedSinceCandidateBuild": [],
+  "action": "Read-only hash comparison and copy; no rebuild or device operation"
+}

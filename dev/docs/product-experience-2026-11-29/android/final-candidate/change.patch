@@ -1,0 +1,20 @@
+--- 004/DiscoverFragment.kt
++++ 005/DiscoverFragment.kt
+@@ -49,14 +49,15 @@
+         if(previewDialog?.isShowing==true)return
+         val captured=prefs.epoch
+         val layout=column().apply{setPadding(dp(16),0,dp(16),dp(8))}
+-        val explanation=text("仅预览不会改变草稿。可调整地点、顺序和停留；0 分钟表示仅经过。继续后还需明确确认替换。")
++        val explanation=text("仅预览不会改变草稿。可调整地点、顺序和停留。继续后还需明确确认替换。")
+         val rows=column();add(layout,explanation,0);add(layout,rows)
+         fun render(){
+             rows.removeAllViews()
+             preview.stops.forEachIndexed{i,item->
+                 val row=column();add(row,text("${i+1}. ${item.name}",TextRole.TITLE))
+-                val stay=field("停留分钟（0–1440）",item.stayInput)
++                val stay=field("停留分钟",item.stayInput)
+                 stay.inputType=android.text.InputType.TYPE_CLASS_NUMBER;stay.filters=arrayOf(android.text.InputFilter.LengthFilter(8));add(row,stay)
++                add(row,text("0–1440分钟，0表示仅经过",TextRole.SECONDARY))
+                 if(item.stayInput.toIntOrNull()?.let{it in 0..1440}!=true)stay.error="请输入0–1440分钟"
+                 stay.doAfterTextChanged{value->item.stayInput=value.toString();memory.persist();if(item.stayInput.toIntOrNull()?.let{it in 0..1440}!=true)stay.error="请输入0–1440分钟"}
+                 if(i>0)add(row,button("向前移动"){val v=preview.stops.removeAt(i);preview.stops.add(i-1,v);memory.persist();render()})

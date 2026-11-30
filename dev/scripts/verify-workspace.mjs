@@ -64,11 +64,13 @@ try {
   writeFileSync(rulesScript,rulesSource,'utf8');
   run('rules-regressions', server, [rulesScript]);
   run('web-typecheck', web, ['node_modules/typescript/bin/tsc','-b']);
+  run('web-product-experience', web, ['tests/product-experience.cjs']);
   run('web-state-regressions', web, ['tests/state-regressions.cjs']);
   run('web-ui-regressions', web, ['tests/ui-regressions.cjs']);
   run('web-map-regressions', web, ['tests/map-lifecycle.cjs']);
   run('web-route-experience', web, ['tests/route-experience.cjs']);
   run('web-route-stops', web, ['tests/route-stops.cjs']);
+  run('web-route-count', web, ['tests/route-count.cjs']);
   run('web-point-selection', web, ['tests/point-selection.cjs']);
   run('web-place-search', web, ['tests/place-search.cjs']);
   run('web-location-state', web, ['tests/location-state.cjs']);

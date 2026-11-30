@@ -116,6 +116,8 @@ interface AppContextValue {
   sendMessage: (text: string) => Promise<boolean>;
   cancelDialog: () => void;
   saveField: (field: string, value: unknown) => Promise<boolean>;
+  startNewJourney:()=>Promise<boolean>;
+  applyEditorial: (id:string, expected:{prefId:string;updatedAt:string}, stops:{attractionId:string;stayMinutes:number}[],clientRequestId:string)=>Promise<boolean>;
   saveRouteStops: (stops: RouteStop[], mode: WaypointMode) => Promise<boolean>;
   queryWaypointSuggestions: () => Promise<boolean>;
   previewWaypointSuggestion: (suggestionId: string) => Promise<boolean>;
@@ -638,6 +640,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
     pushAssistant('已应用路线点与途经模式，请核对并确认条件。'); return true;
   }, [run, isCurrentSession, invalidatePlan, acceptCondition, pushAssistant, suggestionController, saveField]);
 
+  const editorialInFlight=useRef<{epoch:number}|null>(null);
+  const applyEditorial=useCallback(async(id:string,expected:{prefId:string;updatedAt:string},stops:{attractionId:string;stayMinutes:number}[],clientRequestId:string)=>{
+    if(editorialInFlight.current?.epoch===sessionEpoch.current||busy||sending||adoptionUncertain||undoUncertain||saveUncertain||adjustmentPreview||saveReview){setError('请先完成或取消当前操作，再应用路线灵感。');return false;}
+    const pref=currentCondition.current?.preference;
+    if(!getToken()||!pref||pref.prefId!==expected.prefId||pref.updatedAt!==expected.updatedAt){setError('当前草稿已变化，请重新核对后预览。');return false;}
+    const request={epoch:sessionEpoch.current};editorialInFlight.current=request;
+    const epoch=request.epoch,revision=++conditionRevision.current;
+    try{const view=await run(()=>apiEndpoints.applyEditorialRoute(id,{expectedPrefId:expected.prefId,expectedUpdatedAt:expected.updatedAt,stops,clientRequestId}));
+      if(!view||!isCurrentSession(epoch)||revision!==conditionRevision.current)return false;
+      suggestionController.invalidate();invalidatePlan();acceptCondition(view);pushAssistant('已应用路线灵感，日期、预算等条件已保留。请核对条件后生成路线。');return true;
+    }finally{if(editorialInFlight.current===request)editorialInFlight.current=null;}
+  },[busy,sending,adoptionUncertain,undoUncertain,saveUncertain,adjustmentPreview,saveReview,run,isCurrentSession,suggestionController,invalidatePlan,acceptCondition,pushAssistant]);
+
+  const newJourneyInFlight=useRef<{epoch:number}|null>(null);
+  const startNewJourney=useCallback(async()=>{
+    const pref=currentCondition.current?.preference;if(!getToken()||!pref)return false;
+    if(newJourneyInFlight.current?.epoch===sessionEpoch.current||busy||sending||adoptionUncertain||undoUncertain||saveUncertain||adjustmentPreview||saveReview){setError('请先完成或取消当前操作，再开始新的旅行。');return false;}
+    const request={epoch:sessionEpoch.current};newJourneyInFlight.current=request;
+    try{const response=await run(()=>apiEndpoints.newPlanningDraft(pref.prefId));if(!response||!isCurrentSession(request.epoch))return false;
+      invalidatePlan();acceptCondition(response.condition);setMessages([]);try{sessionStorage.removeItem('askway.planning.input.'+pref.userId)}catch{}setNotice('已开始新的旅行，之前保存的旅行仍在“行程”中。');setNoticeSeverity('success');return true;
+    }finally{if(newJourneyInFlight.current===request)newJourneyInFlight.current=null;}
+  },[busy,sending,adoptionUncertain,undoUncertain,saveUncertain,adjustmentPreview,saveReview,run,isCurrentSession,invalidatePlan,acceptCondition]);
+
   /** 确认条件。 */
   const confirmCondition = useCallback(async () => {
     suggestionController.invalidate();
@@ -1135,6 +1160,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       cancelDialog,
       saveField,
       saveRouteStops,
+      applyEditorial,
+      startNewJourney,
       queryWaypointSuggestions,
       previewWaypointSuggestion,
       ignoreWaypointSuggestions,
@@ -1209,6 +1236,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       cancelDialog,
       saveField,
       saveRouteStops,
+      applyEditorial,
+      startNewJourney,
       queryWaypointSuggestions,
       previewWaypointSuggestion,
       ignoreWaypointSuggestions,

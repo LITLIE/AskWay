@@ -283,7 +283,7 @@ export default function ItineraryPanel({ locationSuspended = false }: { location
           )}
 
           <Box sx={{ mt: 2 }}>
-            <SummaryBar summary={itinerary.summary} estimated={estimated} />
+            <SummaryBar summary={itinerary.summary} routeStops={itinerary.routeStops} estimated={estimated} />
           </Box>
 
           <Box sx={{ mt: 2, display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1.05fr) minmax(0, 1fr)' }, gap: 2.5, alignItems: 'start' }}>

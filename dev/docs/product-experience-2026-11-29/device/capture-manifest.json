@@ -1,0 +1,1417 @@
+{
+  "scope": "a01-a66 only",
+  "reviewedAtUtc": "2026-11-29T13:20:55.742217+00:00",
+  "method": "read-only PNG dimension/hash + XML parse + visual contact-sheet inspection; no device control",
+  "sourceRoot": ".agent_tmp/askway-product-experience/device-acceptance-20261129/captures",
+  "captures": [
+    {
+      "capture": "a01-installed-launch",
+      "candidate": "state-recovery-f491",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "8d3d59fe99f1f2b3620c4669ddd80e1728b7c647113cb84942554d926988feeb",
+        "bytes": 12510,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T09:13:17.494104+00:00"
+      },
+      "ui": {
+        "sha256": "be6d5e7adec6d5e0a648b77234f05f08ae0164fa2673027848587b9f3c8fad44",
+        "bytes": 70,
+        "validXml": false,
+        "error": "Capture contains command failure rather than XML"
+      }
+    },
+    {
+      "capture": "a02-home-after-crash",
+      "candidate": "state-recovery-f491",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "7099b94236f48362e54600527718a97f744400257814cf6ed4fdb5760ff924d8",
+        "bytes": 1599314,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T09:24:21.691219+00:00"
+      },
+      "ui": {
+        "sha256": "64b7a4dbc1850cc9f827e3a098092477670ab8a7b93f7d088e981c0396ad9af5",
+        "bytes": 10286,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 30,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a03-discovery-launch",
+      "candidate": "001",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "8272304097387ad8e63cb3afea873b37a17e44d950ee9e739f6aeb571c15eabe",
+        "bytes": 165043,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T09:35:04.322212+00:00"
+      },
+      "ui": {
+        "sha256": "e5052061f60a0ea9fe24fbf842913800dc7eba78a1c6d72a0533d9a2fd8f2186",
+        "bytes": 17975,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 50,
+        "rootBounds": "[0,0][1080,1920]"
+      },
+      "publishedScreenshot": "screenshots/001-discovery-launch.png"
+    },
+    {
+      "capture": "a04-account",
+      "candidate": "001",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "97cf5af778914ca86667485bc5deb1f8195d7d09618154d2ce4953207d7ff07f",
+        "bytes": 204050,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T09:36:49.680574+00:00"
+      },
+      "ui": {
+        "sha256": "f7193d0d259ce48f5b43e696fad87264b596b5ca2ae28996ed8aa44101d7d1e0",
+        "bytes": 19450,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 54,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a05-server-dialog",
+      "candidate": "001",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "8c68d21d17e546a74ef26ec2e829f0fcac70eca928e974689d5ff2bd6b5a77e6",
+        "bytes": 193692,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T09:39:26.095591+00:00"
+      },
+      "ui": {
+        "sha256": "d3b8d6dd5713c49f5a6ca8e7f55031b79b4f000f1210316e16da02a0e0d30a55",
+        "bytes": 6827,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 19,
+        "rootBounds": "[27,391][1053,1529]"
+      }
+    },
+    {
+      "capture": "a06-address-entered",
+      "candidate": "001",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "774c8b6b8bdfa2e779da6e97e117f950f00557b36a855da9c68c1356c7f540d8",
+        "bytes": 198109,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T09:43:36.333691+00:00"
+      },
+      "ui": {
+        "sha256": "edeb0f44470eb6a89260cd703ffd7b19e7736efdf84b2e6317fca0d0c81acffa",
+        "bytes": 6850,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 19,
+        "rootBounds": "[27,391][1053,1529]"
+      }
+    },
+    {
+      "capture": "a07-valid-address",
+      "candidate": "001",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "98519648db7653c2306ef86b5286298e5aa0ec3a700d173891212a80fdc887e6",
+        "bytes": 195620,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T09:46:00.931202+00:00"
+      },
+      "ui": {
+        "sha256": "def8b7b6f63c9255f8a630d826529fb3a2980cf1114c1f6816b8e7a00d275f74",
+        "bytes": 6830,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 19,
+        "rootBounds": "[27,391][1053,1529]"
+      }
+    },
+    {
+      "capture": "a08-server-saved",
+      "candidate": "001",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "daede2a99a193b68134449fe3ac5b8198286ead7b5390c13c8bf56fd327bdb80",
+        "bytes": 207974,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T09:48:33.911644+00:00"
+      },
+      "ui": {
+        "sha256": "494b7fbf1908bc56da57199e46f7192bad7c7af25575597f3e189195a11b1ef5",
+        "bytes": 19454,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 54,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a09-discovery-online-002",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "8d3d59fe99f1f2b3620c4669ddd80e1728b7c647113cb84942554d926988feeb",
+        "bytes": 12510,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T09:58:31.533682+00:00"
+      },
+      "ui": {
+        "sha256": "b47033314fdab019cfff6d66d63846f7c0b44f42569d159a4a097b193ef5c88a",
+        "bytes": 19274,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 54,
+        "rootBounds": "[0,0][1080,1920]"
+      },
+      "limitation": "PNG is entirely #10222C, while XML already lists editorial content; no screenshot visibility pass."
+    },
+    {
+      "capture": "a10-login-fields",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "821c16cb48eabaa8af53700f476cc3f05ecbed8a7c39c0e7fa89bfa7e74d4d6c",
+        "bytes": 149659,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T10:00:49.897718+00:00"
+      },
+      "ui": {
+        "sha256": "a9681d70b777c9198badea4ddc20ff1e44e7576688e0e8f3e90d6cd9498e0e0e",
+        "bytes": 22127,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 62,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a11-account-entered",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "2dee738d1b3b1a875f6a4e99155ce707e60d413e2eab31e37b52d3b67bdc6093",
+        "bytes": 157729,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T10:05:21.791686+00:00"
+      },
+      "ui": {
+        "sha256": "ae48cf01b2448f5b8d9366ddc832025b2d29d396bf839804f093f49f59b64189",
+        "bytes": 22141,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 62,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a12-login-success",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "40baef59cad613223616d6885beba2eb4d60d6ca43110209e9e15d420857dfc1",
+        "bytes": 172638,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T10:09:48.429341+00:00"
+      },
+      "ui": {
+        "sha256": "b6ae65e9cbd254f983247ffbaf9bc5be4c88867c4e6222068a6b0477223a0bc1",
+        "bytes": 22172,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 62,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a13-trips-v1",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "422e73819026a1cee82c4d2526d054a418d72656503711b06edb808633639786",
+        "bytes": 193421,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T10:11:29.687013+00:00"
+      },
+      "ui": {
+        "sha256": "f69df09c3615521633b7886f83cb61a2a142d6a421776b87f9df18ba3051eaa5",
+        "bytes": 19729,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 54,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a14-trip-detail",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "8a7b1a5636285dfb2edc21dd925aae9993b96a6aa332c14b569a552866b93bc3",
+        "bytes": 190689,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T10:12:32.608524+00:00"
+      },
+      "ui": {
+        "sha256": "16c4e1216fd036341df6cf3ac7ef6a8ce298aae27555a710ea0934e56f411890",
+        "bytes": 12760,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 36,
+        "rootBounds": "[0,0][1080,1920]"
+      },
+      "limitation": "PNG shows trip list opening state; XML has advanced to tour detail."
+    },
+    {
+      "capture": "a15-audio-playing",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "be8c26b96760df849c0747c0bf7eda27c997102e0195bc84d48b5993a9abd6c2",
+        "bytes": 169316,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T10:15:12.060968+00:00"
+      },
+      "ui": {
+        "sha256": "af2e169aec47fa37e311d4c6671267bea4e1ed715ab634cfe1da96f0e3a59954",
+        "bytes": 12083,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 34,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a16-detail-scroll",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "f112084736a1e28996ef17229a5323991468554385fd835be7a11f3c5d658f7c",
+        "bytes": 280501,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T10:17:57.378142+00:00"
+      },
+      "ui": {
+        "sha256": "8a2463faa01c549a9160d2ebb459a203135ddccd6345a3d530193618f0af2579",
+        "bytes": 13432,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 38,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a17-guide-controls",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "04e55151abbbe34fb5db67fd0445c522d17aaa73bfccc2a66326333fac6d59e2",
+        "bytes": 169058,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T10:23:56.624696+00:00"
+      },
+      "ui": {
+        "sha256": "d04b7c330da684eb88b697ab169a08dee87471511883471fd207d7ca2a2c2e4b",
+        "bytes": 12742,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 36,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a18-guide-list",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "4a728f674530d1b989043e61df3ad119486d6c61875550b60b693b1382e839f7",
+        "bytes": 203260,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T10:27:31.298666+00:00"
+      },
+      "ui": {
+        "sha256": "c80b5231c9f35f4aded7cf591b2d518a722269f8a354625a3c1ab170236d522b",
+        "bytes": 10775,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 30,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a19-station-expanded",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "fa46e0f642755052e4d1147b8ad3ad4c89c107e74ecfe353f93994b8b4b3f0b0",
+        "bytes": 189691,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T10:30:46.189488+00:00"
+      },
+      "ui": {
+        "sha256": "08e348de3b649cf482ced328495f1cef61a9e716077202a4875f04fa383088d3",
+        "bytes": 12480,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 35,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a20-station-actions",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "7c21f03a8de4171a0a8ba1b01605dfe72fb0946c35501f3c5a126df8e0e79700",
+        "bytes": 207327,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T10:33:16.830722+00:00"
+      },
+      "ui": {
+        "sha256": "98ce4f363f60a287e0de6539f462876d4d996165a3fd2b84169bce55b51ef2cd",
+        "bytes": 12737,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 35,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a21-play-guide",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "7eeb898d1ee87626ea16291de1a8170f38dec0529ebe341dd7f8834ec7e0ef12",
+        "bytes": 229964,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T10:35:54.182131+00:00"
+      },
+      "ui": {
+        "sha256": "2cdea3e8cb4a0bb73d4cdb5b4d94e938e1fd38826a6906116fe84aeeb97188c9",
+        "bytes": 11899,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 33,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a22-guide-actions",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "cbacf04a5e96769ffaf3208556558b22eab2fa36181e3aaaed014bb5f1e5e738",
+        "bytes": 185245,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T10:38:02.689800+00:00"
+      },
+      "ui": {
+        "sha256": "ef1cc9181564c3237811692b6fb3160408ea41b1b5a2d8f8dbbfca2e8ae748c9",
+        "bytes": 12240,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 34,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a23-audio-requested",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "078668d347685d668bb22677ba569678c9042c1bb5823bed60c7dc8366b59e3f",
+        "bytes": 194088,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T10:39:59.248849+00:00"
+      },
+      "ui": {
+        "sha256": "ef1cc9181564c3237811692b6fb3160408ea41b1b5a2d8f8dbbfca2e8ae748c9",
+        "bytes": 12240,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 34,
+        "rootBounds": "[0,0][1080,1920]"
+      },
+      "publishedScreenshot": "screenshots/002-asset-audio-playing.png",
+      "limitation": "PNG shows actual ASSET playback, progress and pause; XML is earlier idle UI. Never fuse as one simultaneous sample."
+    },
+    {
+      "capture": "a24-return-trip-list",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "4dcec7a1fc71680e077e2a64eb486b4815da5ed4432d9e4d115623db17740f68",
+        "bytes": 172940,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T10:47:09.198971+00:00"
+      },
+      "ui": {
+        "sha256": "4699aa9a5609b9456b61b1fb442d0ef2195b745bcc6d4b269bb5ef82b8add809",
+        "bytes": 19355,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 53,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a25-discovery-first-card",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "d8ecdb88e039ccbb08e173db4bd90e2ac45641429747be3d122fca6bd705eff5",
+        "bytes": 185761,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T10:49:19.894325+00:00"
+      },
+      "ui": {
+        "sha256": "907c225255755e172f2d6de1eda8523ad2af11048cafd473c4603f255221d34c",
+        "bytes": 18930,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 53,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a26-article-detail",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "df233e3e4f29c0cd7307834b34c832189318f0563a65b383d1d76fca759a9591",
+        "bytes": 314175,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T10:51:27.889570+00:00"
+      },
+      "ui": {
+        "sha256": "e8494148e74a7e168d12f5db85ec134e7cf59ea92f00bf285266243b82fa603f",
+        "bytes": 19796,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 52,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a27-preview-entry",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "51d8a476ebda9964b79b6dfda4af650a082c4f4e1e282204f27fd5cbd36d2d9c",
+        "bytes": 205493,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T10:53:03.993860+00:00"
+      },
+      "ui": {
+        "sha256": "773d76f54fbd11b677c69a72e6bff3e7a305c7d8bde8734448319ad29d5ef79e",
+        "bytes": 19111,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 53,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a28-article-bookmarked",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "ef731bd5e403daa32c6b848069ed47818fdba437a43c9a68c00ff4ea69f99a0d",
+        "bytes": 202908,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T10:55:11.234831+00:00"
+      },
+      "ui": {
+        "sha256": "ae0704610fcb6a7373af8d2743edd4249df290487f3177365a7042eb8cd29924",
+        "bytes": 19105,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 53,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a29-route-preview",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "c7870adc6ee1f4312e1f2cb6c915aef1f54db091644dea0941c11b1e9345e152",
+        "bytes": 173158,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T10:57:08.657886+00:00"
+      },
+      "ui": {
+        "sha256": "694db265cc10f0d4f9885500ac1c9801be3059b55f5ab310e98bdac19211863e",
+        "bytes": 11406,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 33,
+        "rootBounds": "[27,0][1053,1920]"
+      }
+    },
+    {
+      "capture": "a30-preview-reordered",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "c102a9f5e21438e33e96f6fbaa4049c95e20dead5f44e9923707f954513c03ac",
+        "bytes": 173272,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T10:58:24.832777+00:00"
+      },
+      "ui": {
+        "sha256": "b8bc92e9dbb47fd47585aa6b14192406e613d898dc6e5fe3dab459d78a954246",
+        "bytes": 11406,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 33,
+        "rootBounds": "[27,0][1053,1920]"
+      },
+      "publishedScreenshot": "screenshots/002-preview-reordered.png"
+    },
+    {
+      "capture": "a31-preview-rotation",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "3dff6457490d13e6df2bbe7b60dee82ee07b27d88a3dad5d436565f21c7c3b74",
+        "bytes": 185545,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T10:59:24.461198+00:00"
+      },
+      "ui": {
+        "sha256": "bb5f431de06946661e630aa8151637afaf5566ef44bb336f55857a9967c52e4d",
+        "bytes": 11429,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 33,
+        "rootBounds": "[27,0][1053,1920]"
+      },
+      "rotationVerdict": "attempt only; PNG remains 1080x1920"
+    },
+    {
+      "capture": "a32-preview-landscape-attempt",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "d697b8f4ffaa2cd4f2b0edd3cd19d6f00a159f30fadde8b3ff80f9cb104ab698",
+        "bytes": 185529,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T11:02:29.399597+00:00"
+      },
+      "ui": {
+        "sha256": "bb5f431de06946661e630aa8151637afaf5566ef44bb336f55857a9967c52e4d",
+        "bytes": 11429,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 33,
+        "rootBounds": "[27,0][1053,1920]"
+      },
+      "rotationVerdict": "attempt only; PNG remains 1080x1920"
+    },
+    {
+      "capture": "a33-preview-landscape",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "3dff6457490d13e6df2bbe7b60dee82ee07b27d88a3dad5d436565f21c7c3b74",
+        "bytes": 185545,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T11:06:09.635638+00:00"
+      },
+      "ui": {
+        "sha256": "bb5f431de06946661e630aa8151637afaf5566ef44bb336f55857a9967c52e4d",
+        "bytes": 11429,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 33,
+        "rootBounds": "[27,0][1053,1920]"
+      },
+      "rotationVerdict": "attempt only; PNG remains 1080x1920"
+    },
+    {
+      "capture": "a34-preview-display7-landscape",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "3dff6457490d13e6df2bbe7b60dee82ee07b27d88a3dad5d436565f21c7c3b74",
+        "bytes": 185545,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T11:09:07.784201+00:00"
+      },
+      "ui": {
+        "sha256": "bb5f431de06946661e630aa8151637afaf5566ef44bb336f55857a9967c52e4d",
+        "bytes": 11429,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 33,
+        "rootBounds": "[27,0][1053,1920]"
+      },
+      "rotationVerdict": "attempt only; PNG remains 1080x1920"
+    },
+    {
+      "capture": "a35-current-recheck",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "d697b8f4ffaa2cd4f2b0edd3cd19d6f00a159f30fadde8b3ff80f9cb104ab698",
+        "bytes": 185529,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T11:13:55.057279+00:00"
+      },
+      "ui": {
+        "sha256": "bb5f431de06946661e630aa8151637afaf5566ef44bb336f55857a9967c52e4d",
+        "bytes": 11429,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 33,
+        "rootBounds": "[27,0][1053,1920]"
+      },
+      "publishedScreenshot": "screenshots/002-dark-button-failure.png",
+      "rotationVerdict": "attempt only; PNG remains 1080x1920"
+    },
+    {
+      "capture": "a36-preview-landscape-resize",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "68e3c5bcaa83a24140dff44a875a7f088b7423da5c13c34f330501b7a4bc8b15",
+        "bytes": 181364,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T11:28:27.639512+00:00"
+      },
+      "ui": {
+        "sha256": "9f7d7dc7d83af83a0e632072409280ddd57628159bd15e62c796cd91e981760d",
+        "bytes": 11430,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 33,
+        "rootBounds": "[27,0][1053,1920]"
+      },
+      "rotationVerdict": "attempt only; PNG remains 1080x1920"
+    },
+    {
+      "capture": "a37-resize-main-display",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "68e3c5bcaa83a24140dff44a875a7f088b7423da5c13c34f330501b7a4bc8b15",
+        "bytes": 181364,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T11:29:44.670997+00:00"
+      },
+      "ui": {
+        "sha256": "98dfab2949cbca047f76a574499b5fc9b43f41dfa149512b6c018ede5b0ba4f1",
+        "bytes": 11430,
+        "validXml": true,
+        "rotationAttribute": "3",
+        "nodeCount": 33,
+        "rootBounds": "[27,0][1053,1920]"
+      },
+      "rotationVerdict": "attempt only; PNG remains 1080x1920"
+    },
+    {
+      "capture": "a38-preview-theme-recreate",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "155e704809f73a845245af558fe566ccd137facd8aed503f17d8d7516174ea98",
+        "bytes": 186051,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T11:31:49.817828+00:00"
+      },
+      "ui": {
+        "sha256": "9f7d7dc7d83af83a0e632072409280ddd57628159bd15e62c796cd91e981760d",
+        "bytes": 11430,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 33,
+        "rootBounds": "[27,0][1053,1920]"
+      },
+      "rotationVerdict": "attempt only; PNG remains 1080x1920"
+    },
+    {
+      "capture": "a39-invalid-preview-block",
+      "candidate": "002",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "3b0771fc27f4c7a177b2ccd6f58b37d3c225cb29b94a1abe6fc4c001bc6ba79e",
+        "bytes": 163018,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T11:35:45.886955+00:00"
+      },
+      "ui": {
+        "sha256": "c31e7a7ae9947af3cbaa1502834a875084eaa0555984acc7ee04ea5f1c831c76",
+        "bytes": 11671,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 34,
+        "rootBounds": "[27,0][1053,1920]"
+      },
+      "publishedScreenshot": "screenshots/002-invalid-stay-blocked.png",
+      "rotationVerdict": "attempt only; PNG remains 1080x1920"
+    },
+    {
+      "capture": "a40-actual-mumu-rotation",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "23d0e6115e73b3a6084182be6eaaf43db3f40639366bc4314c0dc10f35ad5e02",
+        "bytes": 109897,
+        "width": 1920,
+        "height": 1080,
+        "orientationFromDimensions": "landscape",
+        "mtimeUtc": "2026-11-29T11:41:27.741410+00:00"
+      },
+      "ui": {
+        "sha256": "6268ab3d3ecbf655c39f0048d303d1e1d8e272fb2a18b9cb17f7187f7d88bbad",
+        "bytes": 16781,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 47,
+        "rootBounds": "[0,0][1080,1080]"
+      },
+      "publishedScreenshot": "screenshots/003-landscape-discovery.png"
+    },
+    {
+      "capture": "a41-trip-refresh-v2",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "53cc265438f9df69b2c1fbac2297eed5d38e99fa1b46862f304771769dcd9851",
+        "bytes": 203563,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T11:44:30.945271+00:00"
+      },
+      "ui": {
+        "sha256": "f63dd13077f3de065ee9069f0426c7e41d833980e48ef9cc20a415ef54338572",
+        "bytes": 19758,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 54,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a42-revision-history",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "76ef79a48a1de1b9ceccdee7a5b366be5d549ef5b80fce47d80c465452621980",
+        "bytes": 174976,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T11:45:38.196288+00:00"
+      },
+      "ui": {
+        "sha256": "f1c341ebf27c5082996b7d1dab22f7943c61d0cf9187e383fdceac3584cbaade",
+        "bytes": 19378,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 53,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a43-revision-picker",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "f7d95e532e9cc0f695b065c2e220054146e8722a6cafe663dc10683c4b182975",
+        "bytes": 146835,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T11:47:33.719801+00:00"
+      },
+      "ui": {
+        "sha256": "9321d9987d663b0c5e42e6a73413b52a6b3ecb3b4ac6fe60be814d93f19add77",
+        "bytes": 6546,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 18,
+        "rootBounds": "[27,370][1053,1549]"
+      }
+    },
+    {
+      "capture": "a44-open-web-v2",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "73e583bd282cfc096538f554104a99cb486345fe8732cb8542116a2664f22e6b",
+        "bytes": 161118,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T11:49:31.994088+00:00"
+      },
+      "ui": {
+        "sha256": "16c4e1216fd036341df6cf3ac7ef6a8ce298aae27555a710ea0934e56f411890",
+        "bytes": 12760,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 36,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a45-selected-v2",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "76ef79a48a1de1b9ceccdee7a5b366be5d549ef5b80fce47d80c465452621980",
+        "bytes": 174976,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T11:50:55.008485+00:00"
+      },
+      "ui": {
+        "sha256": "f1c341ebf27c5082996b7d1dab22f7943c61d0cf9187e383fdceac3584cbaade",
+        "bytes": 19378,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 53,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a46-revision-picker-fresh",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "f7d95e532e9cc0f695b065c2e220054146e8722a6cafe663dc10683c4b182975",
+        "bytes": 146835,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T11:51:47.626351+00:00"
+      },
+      "ui": {
+        "sha256": "9321d9987d663b0c5e42e6a73413b52a6b3ecb3b4ac6fe60be814d93f19add77",
+        "bytes": 6546,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 18,
+        "rootBounds": "[27,370][1053,1549]"
+      }
+    },
+    {
+      "capture": "a47-v2-checked",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "c53efd0fd6cbbf0a6cca01a2127ca714d654075c5b4c37f729b675d0908fcccf",
+        "bytes": 146853,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T11:54:27.696270+00:00"
+      },
+      "ui": {
+        "sha256": "42a8601aff2ba888bdc0ca81a249f572b76741bc0c642f766a70d30ace49dad2",
+        "bytes": 6546,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 18,
+        "rootBounds": "[27,370][1053,1549]"
+      }
+    },
+    {
+      "capture": "a48-v2-detail-loaded",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "73672e027562327688eb7417d4672482f02c216444ea9c57dbee995994781948",
+        "bytes": 159134,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T11:56:26.577185+00:00"
+      },
+      "ui": {
+        "sha256": "093c6cddbccf43e54a035f8d7c5ac270f92c0b40861a15a4c7d1c4c0b4a63144",
+        "bytes": 6797,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 19,
+        "rootBounds": "[27,536][1053,1383]"
+      },
+      "publishedScreenshot": "screenshots/003-revision-switch-confirmation.png"
+    },
+    {
+      "capture": "a49-v2-confirmed",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "73e583bd282cfc096538f554104a99cb486345fe8732cb8542116a2664f22e6b",
+        "bytes": 161118,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T12:00:03.771501+00:00"
+      },
+      "ui": {
+        "sha256": "16c4e1216fd036341df6cf3ac7ef6a8ce298aae27555a710ea0934e56f411890",
+        "bytes": 12760,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 36,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a50-v2-active-list",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "f0292872c1cf1980f7bd30d6f87dd546a644ecb0752a9401132429af58172b0c",
+        "bytes": 176036,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T12:01:04.849884+00:00"
+      },
+      "ui": {
+        "sha256": "0e577e61c43b8f9fa0b21647dbdad608a1998d8f4a0a28f4bc9e85de7bca3306",
+        "bytes": 19378,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 53,
+        "rootBounds": "[0,0][1080,1920]"
+      },
+      "publishedScreenshot": "screenshots/003-v2-active.png"
+    },
+    {
+      "capture": "a51-community-empty",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "a169663f22c9587d12011e38f77fe577abd9f9b78cfd6f293c2cb58d4df4c696",
+        "bytes": 152625,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T12:02:22.199888+00:00"
+      },
+      "ui": {
+        "sha256": "e097303ca3f33e0ca0da1ed242934367a2fa0ff4451822722c47f73e5b288966",
+        "bytes": 17955,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 50,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a52-composer",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "5fb7603cc09747135c51164377ae29d68e353a191ac9b2317ff8f27300fa5c34",
+        "bytes": 162444,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T12:04:24.025561+00:00"
+      },
+      "ui": {
+        "sha256": "cf87e4441383a544581d85bb9ecb0be5957e5b8f92ac4dc90f9429947324f6bc",
+        "bytes": 20998,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 59,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a53-composer-fields",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "fa8303056ffbea569d869c9195106838adde2c921c6eacada1825574da90d40f",
+        "bytes": 152774,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T12:05:53.737341+00:00"
+      },
+      "ui": {
+        "sha256": "0191d359565f2dbd3357721d05a4a5782971661db85d51ee8e43a10b847654e6",
+        "bytes": 20676,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 58,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a54-title-filled",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "ca3c760f465fc68e33ab8b628865150fa933b411b191fc7d5a4bda88aa665448",
+        "bytes": 161456,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T12:06:52.947729+00:00"
+      },
+      "ui": {
+        "sha256": "f642c2e9ac72288cd87560f7f0f4224a6ee93205e8333962358082f7d45db04f",
+        "bytes": 20674,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 58,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a55-body-filled",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "83d203b0c797e1d8c62970d9f84264ffd1f4b2656057b785529e6ef8a9fb1d88",
+        "bytes": 171396,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T12:07:45.878006+00:00"
+      },
+      "ui": {
+        "sha256": "aaf61e37b8b79e13a75dd23472075f0fe6f0eefcd0580930bbdadb4e286636d6",
+        "bytes": 20694,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 58,
+        "rootBounds": "[0,0][1080,1920]"
+      },
+      "publishedScreenshot": "screenshots/003-composer-original-input.png"
+    },
+    {
+      "capture": "a56-composer-landscape",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "9c22020ab847477f7e829a9dbd751f373b3ccc846ef7fbd5ca5e0e09602a01d0",
+        "bytes": 176355,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T12:11:26.703884+00:00"
+      },
+      "ui": {
+        "sha256": "6086b9c7dfab92732d1e8a34392e6d43d71afeaceea98a8558d593310fd0c5d0",
+        "bytes": 20674,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 58,
+        "rootBounds": "[0,0][1080,1920]"
+      },
+      "publishedScreenshot": "screenshots/003-named-landscape-but-portrait.png",
+      "rotationVerdict": "filename is not evidence; PNG remains portrait 1080x1920"
+    },
+    {
+      "capture": "a57-composer-rotation-2",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "9c22020ab847477f7e829a9dbd751f373b3ccc846ef7fbd5ca5e0e09602a01d0",
+        "bytes": 176355,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T12:14:40.800363+00:00"
+      },
+      "ui": {
+        "sha256": "6086b9c7dfab92732d1e8a34392e6d43d71afeaceea98a8558d593310fd0c5d0",
+        "bytes": 20674,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 58,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a58-active-display-rotate",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "9c22020ab847477f7e829a9dbd751f373b3ccc846ef7fbd5ca5e0e09602a01d0",
+        "bytes": 176355,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T12:16:58.829367+00:00"
+      },
+      "ui": {
+        "sha256": "6086b9c7dfab92732d1e8a34392e6d43d71afeaceea98a8558d593310fd0c5d0",
+        "bytes": 20674,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 58,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a59-composer-font-recreate",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "b85577aae38ab9486cc103b990356da732975d0fa1acad47a6abc7fee2dae32b",
+        "bytes": 197590,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T12:18:17.344753+00:00"
+      },
+      "ui": {
+        "sha256": "732b49349c2c4fe4cf513198b5d3081d9dc35a491eae9e836bf1b7a838bca122",
+        "bytes": 19976,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 56,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a60-font-draft-retained",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "2e19c9599f0cb1c5275d23a3442f6734d7e3c631ee812b25aade8d1890f75af4",
+        "bytes": 124482,
+        "width": 1920,
+        "height": 1080,
+        "orientationFromDimensions": "landscape",
+        "mtimeUtc": "2026-11-29T12:18:58.500646+00:00"
+      },
+      "ui": {
+        "sha256": "3a913ab98cef754d69f549342602b96ea43d2b323779138777507ca4ed17caea",
+        "bytes": 16755,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 47,
+        "rootBounds": "[0,0][1080,1080]"
+      }
+    },
+    {
+      "capture": "a61-landscape-editor-scroll",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "b3b5693e243df75f726a9906ca74aa9055efdc3edce425be86f724f3ea8b2200",
+        "bytes": 122680,
+        "width": 1920,
+        "height": 1080,
+        "orientationFromDimensions": "landscape",
+        "mtimeUtc": "2026-11-29T12:21:03.513606+00:00"
+      },
+      "ui": {
+        "sha256": "b29a9bfd227450555be64a6971a05fa784a9390563e3b7d64c9f99ab6edd5831",
+        "bytes": 17086,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 48,
+        "rootBounds": "[0,0][1080,1080]"
+      }
+    },
+    {
+      "capture": "a62-landscape-input-retained",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "7592c699311c5702c01ff275972163febb576a8ecee0fbe971b2eddaeaa46c94",
+        "bytes": 97090,
+        "width": 1920,
+        "height": 1080,
+        "orientationFromDimensions": "landscape",
+        "mtimeUtc": "2026-11-29T12:23:02.394553+00:00"
+      },
+      "ui": {
+        "sha256": "968f623c5ea26d520bd71c68bd09bed99f9ef97322ec9836be95917d97cc1c97",
+        "bytes": 17750,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 50,
+        "rootBounds": "[0,0][1080,1080]"
+      },
+      "publishedScreenshot": "screenshots/003-landscape-input-retained.png"
+    },
+    {
+      "capture": "a63-composer-return",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "fbb3f99dc88b9e5a27530776206067290d562290912b86fd2d3d95c3d0560297",
+        "bytes": 107179,
+        "width": 1920,
+        "height": 1080,
+        "orientationFromDimensions": "landscape",
+        "mtimeUtc": "2026-11-29T12:26:05.822443+00:00"
+      },
+      "ui": {
+        "sha256": "ace5c3a96298721d0f982cbb01112a28e83f59fb8d6aa9e339552f5bcb0db662",
+        "bytes": 16761,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 47,
+        "rootBounds": "[0,0][1080,1080]"
+      }
+    },
+    {
+      "capture": "a64-current-orientation",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "392ffeffdb063f1be441e94f96b081986da2eb4be85a84ff6fb1b3b46dc11462",
+        "bytes": 177817,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T12:30:07.896800+00:00"
+      },
+      "ui": {
+        "sha256": "7c8d3705c95761df5d2ce5f006044adf279aa8352a2921f1d7cd6581006ba453",
+        "bytes": 21016,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 59,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a65-photo-entry",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "392ffeffdb063f1be441e94f96b081986da2eb4be85a84ff6fb1b3b46dc11462",
+        "bytes": 177817,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T12:33:43.870212+00:00"
+      },
+      "ui": {
+        "sha256": "7c8d3705c95761df5d2ce5f006044adf279aa8352a2921f1d7cd6581006ba453",
+        "bytes": 21016,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 59,
+        "rootBounds": "[0,0][1080,1920]"
+      }
+    },
+    {
+      "capture": "a66-resume-composer",
+      "candidate": "003",
+      "candidateBinding": "root operation chronology, not embedded per-capture APK identity",
+      "screen": {
+        "sha256": "001413102b3e87cc4a5f103ad00178f41714ab787aeaa6974d93f2e1f14e4089",
+        "bytes": 177839,
+        "width": 1080,
+        "height": 1920,
+        "orientationFromDimensions": "portrait",
+        "mtimeUtc": "2026-11-29T12:37:51.335290+00:00"
+      },
+      "ui": {
+        "sha256": "7c8d3705c95761df5d2ce5f006044adf279aa8352a2921f1d7cd6581006ba453",
+        "bytes": 21016,
+        "validXml": true,
+        "rotationAttribute": "0",
+        "nodeCount": 59,
+        "rootBounds": "[0,0][1080,1920]"
+      },
+      "publishedScreenshot": "screenshots/003-returned-composer.png"
+    }
+  ]
+}

@@ -205,3 +205,16 @@ Thumbs.db
 !/dev/交付/AskWay-0.4.2-waypoint-reminders/AskWay-0.4.2-G4-waypoint-reminders-debug.apk
 !/dev/交付/AskWay-0.4.2-waypoint-reminders/SHA256SUMS.txt
 !/dev/交付/AskWay-0.4.2-waypoint-reminders/说明.md
+
+# Only current 0.5.0 delivery; local historical APK copies remain archived locally.
+!/dev/交付/AskWay-0.5.0-product-experience/AskWay-0.5.0-debug.apk
+!/dev/交付/AskWay-0.5.0-product-experience/AskWay-0.5.0-release.apk
+/dev/交付/AskWay-0.5.0-product-experience/device-fix-001/
+/dev/交付/AskWay-0.5.0-product-experience/device-fix-002/
+/dev/交付/AskWay-0.5.0-product-experience/device-fix-003/
+/dev/交付/AskWay-0.5.0-product-experience/device-fix-004/
+/dev/交付/AskWay-0.5.0-product-experience/device-fix-005/
+/dev/交付/AskWay-0.5.0-product-experience/final-candidate/
+/dev/交付/AskWay-0.5.0-product-experience/icon-a/
+/dev/交付/AskWay-0.5.0-product-experience/pre-icon-host-candidate/
+/dev/交付/AskWay-0.5.0-product-experience/state-recovery/

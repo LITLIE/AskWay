@@ -1,0 +1,8 @@
+{
+  "checkedAt": "2026-11-29T06:40:47.966Z",
+  "passed": true,
+  "checks": [
+    "failed config write preserves original proxy, window, and local session",
+    "successful retry opens isolated new-service partition"
+  ]
+}

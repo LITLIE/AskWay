@@ -1,0 +1,220 @@
+{
+  "scope": "c01-c15",
+  "captures": [
+    {
+      "capture": "c01-resume-offline",
+      "candidate": "004 per root operation chronology",
+      "screen": {
+        "width": 1080,
+        "height": 1920,
+        "bytes": 1599636,
+        "sha256": "7e471342c7e215da740ffe6262946c9781f3e72cc58c79b7b1dbc578fefeaefe"
+      },
+      "ui": {
+        "sha256": "00c451b2d1f9aafcf4c35795d11e5bcc9ecf46df17f5a730c589c26f5cb857a2",
+        "nodeCount": 30
+      }
+    },
+    {
+      "capture": "c02-reopen-offline",
+      "candidate": "004 per root operation chronology",
+      "screen": {
+        "width": 1080,
+        "height": 1920,
+        "bytes": 168492,
+        "sha256": "e31068f03e289393abc592c7cc4da82f2cbcf3e5dc3e54adf01249a573fe5c9e"
+      },
+      "ui": {
+        "sha256": "e5052061f60a0ea9fe24fbf842913800dc7eba78a1c6d72a0533d9a2fd8f2186",
+        "nodeCount": 50
+      },
+      "publishedScreenshot": "screenshots/004-reopened-service-offline.png"
+    },
+    {
+      "capture": "c03-cold-cache",
+      "candidate": "004 per root operation chronology",
+      "screen": {
+        "width": 1080,
+        "height": 1920,
+        "bytes": 211040,
+        "sha256": "52f86f4e3b4535c858083531e58eff3921070b8e2bb521de6c5653b40ea0a434"
+      },
+      "ui": {
+        "sha256": "5a0693af877223f1ad16a88fdf265a198766b7c3a5f2b791f0707bd6a2880e8b",
+        "nodeCount": 54
+      },
+      "publishedScreenshot": "screenshots/004-reopened-cached-v2.png"
+    },
+    {
+      "capture": "c04-open-cached-v2",
+      "candidate": "004 per root operation chronology",
+      "screen": {
+        "width": 1080,
+        "height": 1920,
+        "bytes": 182668,
+        "sha256": "1849cda6a4d51d3a128e581cc41428d48a7b8284276c64de979e98f82ddd1888"
+      },
+      "ui": {
+        "sha256": "4b51f46f840ac929c08f96111a9d635a06bb9ad374978363df9516fd5eb28953",
+        "nodeCount": 53
+      }
+    },
+    {
+      "capture": "c05-offline-tour",
+      "candidate": "004 per root operation chronology",
+      "screen": {
+        "width": 1080,
+        "height": 1920,
+        "bytes": 210644,
+        "sha256": "97c2737f1ec299d00eec92af89628dad851a0ec5ea8e2bb9d9456bd3fc34b204"
+      },
+      "ui": {
+        "sha256": "efe4f33750cdc3a682cc31b853e098e53be0241caf4f00c6e24ed8778dc4f921",
+        "nodeCount": 38
+      }
+    },
+    {
+      "capture": "c06-offline-scroll2",
+      "candidate": "004 per root operation chronology",
+      "screen": {
+        "width": 1080,
+        "height": 1920,
+        "bytes": 271706,
+        "sha256": "e7e46de3389bdcbcca6c34e70a1acc3f3e3ae5a6fdb7ae79783341e475730341"
+      },
+      "ui": {
+        "sha256": "efe4f33750cdc3a682cc31b853e098e53be0241caf4f00c6e24ed8778dc4f921",
+        "nodeCount": 38
+      }
+    },
+    {
+      "capture": "c07-offline-scroll-margin",
+      "candidate": "004 per root operation chronology",
+      "screen": {
+        "width": 1080,
+        "height": 1920,
+        "bytes": 166701,
+        "sha256": "a9004da2ea4961bf88c907e4d3b7be1eb1ea60d8441cee7ce73a836234616c5e"
+      },
+      "ui": {
+        "sha256": "a7036ddabe634d7c69583665c0b96be0d52dcc74362ad9b9e669a4e8da529148",
+        "nodeCount": 34
+      }
+    },
+    {
+      "capture": "c08-offline-body",
+      "candidate": "004 per root operation chronology",
+      "screen": {
+        "width": 1080,
+        "height": 1920,
+        "bytes": 186078,
+        "sha256": "d2f2425aa5a89a1c16671fbb23b6962b4c5151c99a0a60f320ac27251906ab30"
+      },
+      "ui": {
+        "sha256": "b40997bf364438b0e55c95e6cfbb5a6d969457a9ecaff418661aeb372c531f5b",
+        "nodeCount": 33
+      }
+    },
+    {
+      "capture": "c09-offline-allsteps",
+      "candidate": "004 per root operation chronology",
+      "screen": {
+        "width": 1080,
+        "height": 1920,
+        "bytes": 194886,
+        "sha256": "19c3388458d1d31fc4c3aafc3ab250c64648ebc470ffdc143ac3e896359b9919"
+      },
+      "ui": {
+        "sha256": "af535b5c1ff6a476bbc82a829266367b14a771e98f6cf40cc0b276b0b36223a5",
+        "nodeCount": 30
+      }
+    },
+    {
+      "capture": "c10-offline-station",
+      "candidate": "004 per root operation chronology",
+      "screen": {
+        "width": 1080,
+        "height": 1920,
+        "bytes": 270824,
+        "sha256": "e985dd567ac54e244cb803560bcbb309ef453c24a0fa2fcf319a2b4e851c4864"
+      },
+      "ui": {
+        "sha256": "9f931d08bae7e60ea01b4ae25392c5ff66397b79dfb00591c67a1c7c4937050c",
+        "nodeCount": 31
+      }
+    },
+    {
+      "capture": "c11-offline-play-visible",
+      "candidate": "004 per root operation chronology",
+      "screen": {
+        "width": 1080,
+        "height": 1920,
+        "bytes": 192466,
+        "sha256": "feac61e2e2b18d3c9324c1b4e500e8dee3c9262392caba966e1aa1a6d29c169a"
+      },
+      "ui": {
+        "sha256": "212eccce2da16976556cbea05401d47ed8bb6d773eea39881b3f47caf09fdd6b",
+        "nodeCount": 34
+      },
+      "publishedScreenshot": "screenshots/004-arrival-restored.png"
+    },
+    {
+      "capture": "c12-offline-audio-playing",
+      "candidate": "004 per root operation chronology",
+      "screen": {
+        "width": 1080,
+        "height": 1920,
+        "bytes": 203469,
+        "sha256": "30621ac66332eb083874ad6bd6fab8c62207f1a493ba6993e3bde1ccf05675e8"
+      },
+      "ui": {
+        "available": false,
+        "reason": "This fast audio capture used screenshot and AudioFlinger instead of UI XML"
+      }
+    },
+    {
+      "capture": "c13-audio-after-completion",
+      "candidate": "004 per root operation chronology",
+      "screen": {
+        "width": 1080,
+        "height": 1920,
+        "bytes": 203469,
+        "sha256": "30621ac66332eb083874ad6bd6fab8c62207f1a493ba6993e3bde1ccf05675e8"
+      },
+      "ui": {
+        "sha256": "1cb13ad0169e18e431183bad5196fc9683321815e1170a6005ec7363d293ceec",
+        "nodeCount": 34
+      }
+    },
+    {
+      "capture": "c14-offline-active",
+      "candidate": "004 per root operation chronology",
+      "screen": {
+        "width": 1080,
+        "height": 1920,
+        "bytes": 201671,
+        "sha256": "f3923edb8420f5b5bc44791331f274c14843da2b097dcfd0414bce30de9079ec"
+      },
+      "ui": {
+        "available": false,
+        "reason": "This fast audio capture used screenshot and AudioFlinger instead of UI XML"
+      },
+      "publishedScreenshot": "screenshots/004-offline-asset-active.png"
+    },
+    {
+      "capture": "c15-offline-audio-stopped",
+      "candidate": "004 per root operation chronology",
+      "screen": {
+        "width": 1080,
+        "height": 1920,
+        "bytes": 206351,
+        "sha256": "08fcd5814c69a66a0255b6df91cf6777d29b3845c89269ebad8f70fc74cca804"
+      },
+      "ui": {
+        "sha256": "bef4446de4ce6d1dfcd94d59d4498d9ec7c55cab4d6430ef026960646b69e6e0",
+        "nodeCount": 34
+      },
+      "publishedScreenshot": "screenshots/004-audio-stopped.png"
+    }
+  ]
+}

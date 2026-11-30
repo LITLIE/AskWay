@@ -1,0 +1,167 @@
+{
+  "checkedAt": "2026-11-30T02:49:10.121Z",
+  "scope": "Web regression suites only; no backend or device operations",
+  "summary": {
+    "suites": 14,
+    "tests": 380,
+    "passed": 380,
+    "failed": 0,
+    "failedSuites": 0
+  },
+  "results": [
+    {
+      "name": "state-regressions",
+      "code": 0,
+      "ms": 1789,
+      "counts": {
+        "tests": 50,
+        "passed": 50,
+        "failed": 0
+      },
+      "tail": "S undo uses the server token and restores server-confirmed selection as unsaved\nPASS failed undo retains displayed result and remains retryable\nPASS cancelled dialog ignores its late response and releases only its own busy request\nPASS saved badge describes only the unchanged current plan\nPASS warning and no-feasible generation never use success notification\nPASS condition loading failure exposes retry state and successful retry clears it\nPASS recompute sends the signed displayed baseline preserving order and terminal mode identity\nPASS late undo cannot restore a prior account plan\nPASS dialog cancellation does not release an overlapping read\nPASS failed list load exposes retry state and retry clears it\nPASS failed field save reports failure and preserves condition and plan\nPASS successful field save reports success to close the editor\nPASS failed dialog send reports failure so the input can be retained\nPASS saving shows server warning about persisted estimated arrangements\nPASS saving authorizes displayed ingress and terminal choices with receipt and optimistic version\nPASS catalog-external endpoints keep the preview but cannot bypass the save guard\nPASS legacy plans without endpoint details require regeneration before saving\nPASS late generation cannot repopulate after logout\nPASS late old-session auth error cannot logout new account\nPASS auth failure clears every business snapshot\nPASS condition edits invalidate prior plan\nPASS dialog changes invalidate prior plan\nPASS history loading remains tracked independently after the blocking condition read finishes\nPASS recompute leaves conditions and saved plan unchanged until explicit adoption\nPASS draft and missing plan cannot generate or save\nPASS late dialog completion cannot clear new session sending state\n50/50 passed\n"
+    },
+    {
+      "name": "ui-regressions",
+      "code": 0,
+      "ms": 5825,
+      "counts": {
+        "tests": 35,
+        "passed": 35,
+        "failed": 0
+      },
+      "tail": " uncertainty warnings\nPASS online history passes exact constraint failures through to the visible notice\nPASS combined warnings retain every unique message within one disclosure\nPASS history online traffic is explicitly selectable and does not replace baseline\nPASS failed condition load offers a working retry action\nPASS route markers keep attraction identities for timeline selection\nPASS history never saves a hidden planning draft\nPASS selection-only timeline does not invent travel duration or departure times\nPASS IME Enter does not submit or clear draft\nPASS failed dialog submission keeps typed draft\nPASS new time zone timestamps render Shanghai time while legacy remains unchanged\nPASS map includes departure and terminal points even with one attraction\nPASS complete journey geometry works even when attraction dictionary is unavailable\nPASS navigation uses GCJ02 coordinates, selected mode and encoded names\nPASS invalid or estimated geometry cannot be drawn as a road\nPASS terminal arrival and zero-length terminal leg remain visible\nPASS failed field commit leaves the real editor open\nPASS transport selection cannot save an empty set and commits the selected modes\nPASS endpoint editors offer catalog place names and explain the cross-device save scope\nPASS catalog-external endpoints disable plan saving and history never saves the hidden draft\nPASS catalog-owned endpoints enable saving only in the current-plan workspace\nPASS the version-conflict save action enforces the same endpoint restriction\nPASS replacement is one atomic request and failed request leaves selection open\nPASS saved trip retains uncertainty details alongside its activities\nPASS unknown ticket fee is never presented as verified zero price\nPASS incomplete fee summary identifies known subtotal\n35/35 passed\n"
+    },
+    {
+      "name": "map-lifecycle",
+      "code": 0,
+      "ms": 600,
+      "counts": {
+        "tests": 15,
+        "passed": 15,
+        "failed": 0
+      },
+      "tail": "PASS same route with a new array reference keeps SDK, road layers and initial view\nPASS height changes resize without destroying SDK or fitting view again\nPASS position updates reuse blue marker and meter accuracy circle without redrawing road\nPASS candidate changes do not recreate SDK, redraw route or refit view\nPASS draft marker updates leave generated route layers untouched\nPASS empty plan supports explicit GCJ02 pick mode but normal clicks never choose\nPASS program camera does not report gesture while genuine SDK gesture does\nPASS NONE renders no solid polyline even if a legacy convenience path exists\nPASS PARTIAL passes two independent provider fragments and the exact dashed gap to SDK\nPASS step hover updates the matching road width without rebuilding or refitting map\nPASS selection highlights markers without rebuilding or fitting the map again\nPASS marker uses the latest selection callback without recreating the map\nPASS successful map load clears its loading deadline\nPASS map unmount removes the exact error listener and destroys the map\nPASS late loader rejection after unmount cannot set fallback state\n15/15 passed\n"
+    },
+    {
+      "name": "route-experience",
+      "code": 0,
+      "ms": 3831,
+      "counts": {
+        "tests": 27,
+        "passed": 27,
+        "failed": 0
+      },
+      "tail": "ce with a polyline cannot silently become a confirmed road\nPASS estimate cannot draw solid even when it carries spoofed FULL provider geometry\nPASS PARTIAL retains independent road fragments and a dashed labeled gap without connecting fragments\nPASS NONE fixture has no solid path and gives the matching invalid-key message\nPASS bad coordinate invalidates its whole fragment rather than filtering and bridging it\nPASS step hover identifies only a segment containing that step\nPASS five modes remain navigable and preserve the old preference default\nPASS detail exposes unmodified provider instructions, road, distance and correct unknown driving fare\nPASS alternative button sends only server route identity through the existing comparison callback\nPASS supplementation retains receipt-bound time, cost and source while replacing same-route geometry\nPASS supplementation fetches each incomplete leg once with at most three in flight and never retries failures\nPASS an aborted plan has no late geometry replacements or queued queries\nPASS a non-cooperative query is stopped by the independent three-second budget\nPASS full routes, zero movement and offline owned snapshots consume no supplement quota\nPASS rerendering an unchanged signed plan cannot spend a second supplement request\nPASS malformed supplement payload is labeled parse failure and retains the original geometry state\nPASS returning to the same displayed plan retains the single supplement attempt and its geometry\nPASS supplement requests use each leg Shanghai calendar including later bus departure across midnight\nPASS cached same-route geometry cannot overwrite the newly signed downstream departure or arrival\nPASS server adoption within the same repair session updates the quote and consumes no second geometry query\n27/27 passed\n"
+    },
+    {
+      "name": "route-stops",
+      "code": 0,
+      "ms": 3663,
+      "counts": {
+        "tests": 46,
+        "passed": 46,
+        "failed": 0
+      },
+      "tail": "ed geometry\nPASS pure anchor timeline renders every route segment, explicit stay and distinct same-name stops\nPASS multiple legs in one stage associate native activity by endpoint rather than seq\nPASS pure anchor save button is enabled under the existing confirmed receipt and validator gates\nPASS saved and comparison timelines receive the ordered route stop fields\nPASS editor retains unresolved coordinates as empty draft and never applies zero coercion\nPASS editor keeps stable identities across add, reorder, stay editing and removal\nPASS editor limits five waypoints and preserves failed apply drafts\nPASS library coordinate edits become USER_TEXT with no borrowed identity\nPASS pure anchor plan reaches save API and retries the same receipt after a lost response\nPASS editor switching account or preference immediately closes and discards the old draft\nPASS editor local changes and cancel never mutate the confirmed preference\nPASS editor applies once during a pending save and closes only after success\nPASS library selection sends the real identifier and preserves stop identity\nPASS explicit repeated intermediate stay is kept while unresolved and invalid coordinate drafts are blocked\nPASS route stop apply uses the existing field transaction and invalidates the prior plan\nPASS pending route stops participate in the existing explicit condition confirmation\nPASS refresh invalidates a signed plan when only ordered anchor coordinates changes\nPASS refresh invalidates a signed plan when only ordered anchor order changes\nPASS refresh invalidates a signed plan when only ordered anchor stay changes\nPASS refresh invalidates a signed plan when only ordered anchor note changes\nPASS refresh invalidates a signed plan when only ordered anchor source changes\n46/46 passed; 0 failed; 0 skipped\n"
+    },
+    {
+      "name": "route-count",
+      "code": 0,
+      "ms": 2195,
+      "counts": {
+        "tests": 8,
+        "passed": 8,
+        "failed": 0
+      },
+      "tail": "PASS structured route with no activities is labelled as three route points\nPASS mixed route lists points and added activities separately without summing them\nPASS legacy routes without structured points keep their activity count\nPASS each saved revision uses its own route point snapshot\nPASS saved detail uses actual route points even when the summary has zero activities\nPASS pure route-point comparison never labels a feasible three-point plan as no feasible activities\nPASS comparison counts each side independently for legacy and mixed route semantics\nPASS current-plan panel passes structured route points into its summary\n8/8 passed\n"
+    },
+    {
+      "name": "point-selection",
+      "code": 0,
+      "ms": 2455,
+      "counts": {
+        "tests": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "tail": "plicitly confirms the DESTINATION target without writing conditions\nPASS MY_LOCATION candidate explicitly confirms the DESTINATION target without writing conditions\nPASS failed authoritative refresh returns false and cannot claim a reconciliation\nPASS failed editor reconciliation keeps draft and displays failure instead of success\nPASS planning route location is suspended while a route editor is visible\nPASS remount can resume the local editor while requests from the closed lifecycle stay invalid\nPASS late apply cannot claim success after a close and lifecycle reactivation\nPASS replacing a selected waypoint preserves stable identity, stay and user note\nPASS waypoint move changes only order, keeps target identity and rejects old query ticket\nPASS fixed endpoints cannot be moved or deleted and sixth waypoint is refused\nPASS delete of current target makes late search candidate impossible to apply\nPASS switching target and close invalidate even same-keyword responses\nPASS another account or preference ticket cannot update an identical target id\nPASS supplier id never becomes stable stop or catalog id and all supplier fields are stripped\nPASS local fallback requires explicit owned identity, name and coordinate equality\nPASS editing name retains noncatalog origin but manual coordinates explicitly become USER_TEXT\nPASS unresolved coordinates stay empty while explicit numeric zero is a valid selected fact\nPASS cancelled local edit performs zero submits and original condition is independent\nPASS apply failure leaves whole draft for retry and concurrent double apply sends once\nPASS closed apply session ignores success and cannot claim a new scope saved\nPASS editing existing route endpoints opens stable route editor instead of scalar field dialog\n28/28 passed; 0 failed; 0 skipped\n"
+    },
+    {
+      "name": "place-search",
+      "code": 0,
+      "ms": 1291,
+      "counts": {
+        "tests": 10,
+        "passed": 10,
+        "failed": 0
+      },
+      "tail": "PASS remount resumes searching but disposed lifecycle callbacks cannot replace the new query\nPASS Chinese composition and empty keywords do not send a query\nPASS 300ms debounce cancels previous timer and submits only final text\nPASS newer response wins even if cancelled older response arrives last\nPASS same word in repeated queries is still bound to a fresh sequence\nPASS target switch, reorder and target deletion invalidate pending results\nPASS dispose aborts pending I/O, clears memory and suppresses late callbacks\nPASS explicit search is immediate but cannot submit unfinished composition\nPASS normal online empty, local fallback, unconfigured and quota remain distinguishable\nPASS network and metered errors clear current results and show retryable failure\n10/10 passed; 0 failed; 0 skipped\n"
+    },
+    {
+      "name": "location-state",
+      "code": 0,
+      "ms": 1059,
+      "counts": {
+        "tests": 20,
+        "passed": 20,
+        "failed": 0
+      },
+      "tail": "PASS shared location fresh-exact: coarse display and exact-selection gates differ\nPASS shared location coarse-display: coarse display and exact-selection gates differ\nPASS shared location age-30s-accuracy-50m: coarse display and exact-selection gates differ\nPASS shared location stale: coarse display and exact-selection gates differ\nPASS shared location future: coarse display and exact-selection gates differ\nPASS shared location invalid-time: coarse display and exact-selection gates differ\nPASS shared location invalid-accuracy: coarse display and exact-selection gates differ\nPASS shared location coarse-permission: coarse display and exact-selection gates differ\nPASS shared coordinate wgs-zhuhai is converted once\nPASS shared coordinate gcj-no-double-conversion is converted once\nPASS shared coordinate explicit-zero is converted once\nPASS native duplicate and backwards timestamps stay rejected despite wall/performance rounding drift\nPASS temporary native location errors keep one foreground watch and accept the next valid fix\nPASS duplicate, backward, future, invalid coordinates and nonpositive accuracy are rejected\nPASS camera follows only by explicit enablement; program updates do not cancel and hidden does not move\nPASS visible request starts exactly one watch and hidden late callback is ignored\nPASS fresh exact snapshot expires without another position event and can no longer set a point\nPASS late permission result after close never creates a watch or changes another scope\nPASS unsupported, insecure and denied states preserve manual actions without starting a watch\nPASS browser timeout/denial stops watching and preserves manual fallback\n20/20 passed; 0 failed; 0 skipped\n"
+    },
+    {
+      "name": "along-route-pois",
+      "code": 0,
+      "ms": 4385,
+      "counts": {
+        "tests": 57,
+        "passed": 57,
+        "failed": 0
+      },
+      "tail": " position never forces a self-crossing or gap branch into foreground ordering\nPASS planning wires one real tracker to the existing native location flow and same-fix category renders send no extra query\nPASS history binds a stable real tracker but keeps route ordering when it has no existing location flow\nPASS ordinary latest and version reads never request an along-route refresh intent\nPASS explicit API preparation sends empty JSON and places the opaque token only on its same-version refresh GET\nPASS only explicit begin prepares once and private intent data is absent from serialized operation state\nPASS same-operation retry reuses the issued intent while retry without a click grants nothing\nPASS old-server preparation failure preserves the main route without trusting a new unsolicited POI context\nPASS expired intents remain stable tombstones on retry while the main route stays readable\nPASS account or version change drops a late preparation without starting any GET\nPASS a late version GET cannot overwrite the current explicit operation or release its pending work\nPASS AppContext passive reads never prepare and explicit wrappers pass only their local intent to the version reader\nPASS AppContext cancellation fences old preparation and GET auth failures before they can affect another version or account\nPASS version rows and page effects stay passive while the visible refresh button performs prepare then same-version GET\nPASS failed explicit UI refresh leaves its main version visible and retries the identical operation token\nPASS opening another version during preparation cancels its nonce chain and never issues an intent GET for the old version\nPASS active explicit GET errors preserve normal auth handling without copying the opaque intent into global UI state\n57/57 passed\n"
+    },
+    {
+      "name": "waypoint-modes",
+      "code": 0,
+      "ms": 388,
+      "counts": {
+        "tests": 8,
+        "passed": 8,
+        "failed": 0
+      },
+      "tail": "PASS legacy-omitted\nPASS manual\nPASS auto\nPASS mixed\nPASS invalid UNKNOWN\nPASS invalid \nPASS invalid auto\nPASS invalid null\n8/8 passed; 0 failed; 0 skipped\n"
+    },
+    {
+      "name": "waypoint-suggestions",
+      "code": 0,
+      "ms": 3184,
+      "counts": {
+        "tests": 39,
+        "passed": 39,
+        "failed": 0
+      },
+      "tail": " fences a previous request even when conditions are the same\nPASS returning to the page does not automatically recover an ignored list\nPASS preview sends suggestion identities only and does not write the condition or active route\nPASS removing a previewed item clears its comparison while preserving other suggestions and the baseline\nPASS removing a different item retains the selected comparison\nPASS ignore fences a slow suggestion comparison without changing the main plan\nPASS ignore aborts the actual suggestion preview and releases only its busy request before a late reply\nPASS removing the pending comparison item aborts its HTTP signal and does not release a concurrent condition read\nPASS expired suggestions cannot produce a proposal\nPASS adoption merges duplicate clicks and rejects ignore while the mutation is pending\nPASS lost adoption response retains its proposal and can replay the same token after the server has committed\nPASS a rejected adoption keeps the baseline and may safely discard its uncommitted suggestion\nPASS a condition mutation during adoption prevents the old response overwriting new conditions\nPASS undo restores accepted facts and save sends only the formal receipt\nPASS mode and route stops commit together in one PATCH and retain failed drafts\nPASS the existing editor offers three modes without deleting or reordering locked anchors\nPASS unknown modes cannot be silently converted or applied by the editor\nPASS ConditionCard routes editor stops and mode through the atomic condition action\nPASS planning page exposes suggestions alongside the current itinerary\nPASS recommendation cards explain interval, trial time changes and uncertainty without drawing routes\nPASS zero and partial suggestion outcomes explain the actual bounded-query reason\n39/39 passed\n"
+    },
+    {
+      "name": "typography-layout",
+      "code": 0,
+      "ms": 1760,
+      "counts": {
+        "tests": 7,
+        "passed": 7,
+        "failed": 0
+      },
+      "tail": "PASS first recommendation load has static skeleton and accessible progress\nPASS recommendation refresh retains complete existing cards without replacing them with placeholders\nPASS ignored recommendation result does not return after a layout render\nPASS first POI load has static skeleton and keeps the loading explanation\nPASS POI refresh preserves names, coverage and details while loading\nPASS first saved-version load has static skeleton without showing a false empty result\nPASS saved-version refresh keeps prior choices and revision facts\n7/7 passed\n"
+    },
+    {
+      "name": "product-experience",
+      "code": 0,
+      "ms": 1645,
+      "counts": {
+        "tests": 30,
+        "passed": 30,
+        "failed": 0
+      },
+      "tail": "led new-journey requests preserve current conditions unsaved route and saved history\nPASS new-journey duplicate clicks coalesce and previous account completion cannot reset the next account\nPASS applying editorial sends only structured points and explicit draft identity, without generating or saving\nPASS stale preview rejects without an API call or changing the existing route\nPASS busy read and active dialog block editorial application\nPASS a pending comparison must be resolved before applying editorial points\nPASS uncertain adoption, save and undo each protect the existing route from editorial replacement\nPASS save-review confirmation cannot be bypassed by applying a discovery route\nPASS two rapid apply clicks issue one request even before a rerender\nPASS a rejected or lost apply response retains draft and route and allows the same request to retry\nPASS late application from a previous account cannot restore its draft or messages\nPASS a new account can apply while a previous account application is still awaiting its response\nPASS a previous account completion cannot release the new account pending application lock\nPASS a newer condition mutation wins over a delayed successful application response\nPASS dialog duplicate clicks invoke one send and clear the successful matching draft\nPASS failed sends preserve input and recover it after navigation remount\nPASS a completed send clears cache even after the dialog component was unmounted\nPASS late send success keeps different input entered after returning to the page\nPASS planning input restores only the current account draft\nPASS community draft persistence does not copy the old composer into a newly signed-in account\nPASS an account switch while FileReader is pending cancels the upload before sending any media\n30/30 passed\n"
+    }
+  ]
+}

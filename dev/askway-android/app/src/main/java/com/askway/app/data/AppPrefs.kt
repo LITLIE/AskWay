@@ -18,6 +18,9 @@ class AppPrefs private constructor(context: Context) {
     } catch (_: ClassCastException) { null })) { scale ->
         sp.edit().putString("text_scale", scale.name).apply()
     }
+    var themeMode: String
+        get() = sp.getString("theme_mode", "SYSTEM")?.takeIf { it in setOf("SYSTEM","LIGHT","DARK") } ?: "SYSTEM"
+        set(value) { require(value in setOf("SYSTEM","LIGHT","DARK")); sp.edit().putString("theme_mode",value).apply() }
     val textScaleChanges: StateFlow<TextScale> get() = textScalePreference.changes
     var textScale: TextScale
         get() = textScalePreference.current

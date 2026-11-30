@@ -6,6 +6,7 @@
 
 import type { NextFunction, Request, Response } from 'express';
 import { AppError, ErrorCode } from '../../shared/errors.js';
+import { requireActiveAccount } from '../experience/access.js';
 import { verifyToken } from './service.js';
 
 // 扩展 Express Request，携带已认证用户 ID。
@@ -40,7 +41,9 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction): v
     return;
   }
   try {
-    req.userId = verifyToken(token);
+    const userId = verifyToken(token);
+    requireActiveAccount(userId);
+    req.userId = userId;
     next();
   } catch (err) {
     next(err);
@@ -57,7 +60,9 @@ export function optionalAuth(req: Request, _res: Response, next: NextFunction): 
   const token = extractToken(req);
   if (token) {
     try {
-      req.userId = verifyToken(token);
+      const userId = verifyToken(token);
+    requireActiveAccount(userId);
+    req.userId = userId;
     } catch {
       // 可选认证失败不阻断
     }

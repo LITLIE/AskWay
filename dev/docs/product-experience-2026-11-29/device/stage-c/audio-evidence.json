@@ -1,0 +1,14 @@
+{
+  "source": "c14-offline-active/audio-flinger.txt",
+  "sha256": "673eecb5737f766b65b6bf65dfe7a5351ddb629bdaa6fbb93fca588451213ea1",
+  "relevantLines": [
+    "3540  10067  com.askway.app",
+    "33    2    3540  10067  com.askway.app",
+    "2 Tracks of which 1 are active",
+    "57    yes   3540      33      10 A  0x000 00000001 00000003  44100  3   1  0     0     0     0     0  00006A93  22560   12211 A         0        0   unavail"
+  ],
+  "visibleSource": "预置音频 ZS-002.mp3",
+  "snapshotShowsPlayingPauseControl": true,
+  "acousticRecording": false,
+  "c12EarlierSnapshotActiveTrackCount": 0
+}

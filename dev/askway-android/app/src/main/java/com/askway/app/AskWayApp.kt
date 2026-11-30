@@ -19,5 +19,6 @@ class AskWayApp : Application() {
         super.onCreate()
         // 1) 偏好存储（token / baseUrl / 已读版本号）
         AppPrefs.init(this)
+        androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(when(AppPrefs.get(this).themeMode){"LIGHT"->androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO;"DARK"->androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES;else->androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM})
     }
 }

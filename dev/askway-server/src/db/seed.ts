@@ -6,6 +6,7 @@
  * 幂等：以 attraction_id 为主键 UPSERT，重复执行安全。
  */
 
+import { seedArticles } from './experience-migration.js';
 import { initDatabase, closeDatabase } from './index.js';
 import { logger } from '../shared/logger.js';
 import type { InfoState, VerifyStatus } from '../shared/types.js';
@@ -112,6 +113,7 @@ export function runSeed(): void {
   });
 
   tx(SEED_SPOTS);
+  seedArticles(db);
   logger.info(`种子写入完成：${SEED_SPOTS.length} 个景点 + ${SEED_SPOTS.length} 条讲解`);
 }
 

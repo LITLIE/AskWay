@@ -35,8 +35,8 @@ export default function GlobalFeedback() {
               </Box>
             }
           >
-            <AlertTitle>后端服务未连接</AlertTitle>
-            无法连接后端（默认 http://localhost:3000）。请先启动 <code>askway-server</code>（<code>npm run dev</code>），
+            <AlertTitle>服务暂未连接</AlertTitle>
+            请确认服务电脑已启动，并与当前设备处于同一局域网。可到“我的”检查服务连接，
             然后点击「重试连接」。
           </Alert>
         </Box>

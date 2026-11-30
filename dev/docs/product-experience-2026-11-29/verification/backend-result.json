@@ -1,0 +1,65 @@
+{
+  "checkedAt": "2026-11-29T05:53:19.718032+00:00",
+  "node": "22.23.1",
+  "checks": [
+    {
+      "name": "server-build",
+      "exitCode": 0
+    },
+    {
+      "name": "server-assets",
+      "exitCode": 0
+    },
+    {
+      "name": "server-regressions",
+      "exitCode": 0
+    }
+  ],
+  "serverTests": 456,
+  "existingTests": 431,
+  "newContentTests": 20,
+  "imageDecode": [
+    {
+      "format": "png",
+      "size": [
+        2,
+        3
+      ],
+      "orientation": null,
+      "decoded": true
+    },
+    {
+      "format": "jpeg",
+      "size": [
+        2,
+        3
+      ],
+      "orientation": 6,
+      "decoded": true
+    },
+    {
+      "format": "webp",
+      "size": [
+        2,
+        3
+      ],
+      "orientation": 6,
+      "decoded": true
+    }
+  ],
+  "businessDatabaseTouched": false,
+  "physicalDeviceTested": false,
+  "independentSecurityReview": {
+    "agent": "desktop_audit",
+    "findings": 1,
+    "resolved": 1,
+    "resolution": "Optimistic moderation guard rejects post/comment edits newer than administrator view; real HTTP regression added."
+  },
+  "healthProviderTests": 5,
+  "healthFix": {
+    "actualProviderReported": true,
+    "invalidConfigurationRejected": true,
+    "externalRequests": 0,
+    "databaseInitializedDuringHealthTest": false
+  }
+}

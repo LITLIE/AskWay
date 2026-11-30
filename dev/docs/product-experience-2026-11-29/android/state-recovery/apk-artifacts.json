@@ -1,0 +1,26 @@
+[
+  {
+    "file": "AskWay-0.5.0-icon-A-state-recovery-debug.apk",
+    "variant": "debug",
+    "versionName": "0.5.0",
+    "versionCode": 8,
+    "package": "com.askway.app",
+    "bytes": 48944588,
+    "sha256": "f491dd7485c9a97e4cdfff26d2bc5d89f789c9ea847e8a7f0c6710d96008b710",
+    "iconDirection": "approved A",
+    "signatureVerified": true,
+    "signerSha1": "54ddad2497400709aa55f1ae7374c65638b5b86c"
+  },
+  {
+    "file": "AskWay-0.5.0-icon-A-state-recovery-release.apk",
+    "variant": "release",
+    "versionName": "0.5.0",
+    "versionCode": 8,
+    "package": "com.askway.app",
+    "bytes": 45992379,
+    "sha256": "702566beb09236257c2ebe0ddbe73dc166664faf2a80c4c14e90b9bce9186500",
+    "iconDirection": "approved A",
+    "signatureVerified": true,
+    "signerSha1": "325b14be30346ef10e79251bc7a12cf985e4fe66"
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-11-30T03:27:15.1089070Z",
+  "file": "AskWay-0.5.0-Web.zip",
+  "bytes": 257942,
+  "sha256": "ba50e2de76888f7a52713957f34a8dea8e64450a20d237ef29e60279421c1054",
+  "bundle": "index-ie-W6Bac.js",
+  "fullWebRegression": {
+    "suites": 14,
+    "tests": 380,
+    "passed": 380,
+    "scope": "All functional changes before final duplicate-ID removal"
+  },
+  "finalMinimalChange": "Remove duplicate AccordionDetails id; typecheck/build and actual installed unique-region + 5 feature smoke passed",
+  "source": "docs/product-experience-2026-11-29/desktop/installed-latest",
+  "repackagedAt": "2026-11-30T03:32:55.896Z",
+  "packagingNote": "Unified packaging script regenerated ZIP metadata/compression from unchanged final dist; contents verified against final dist."
+}

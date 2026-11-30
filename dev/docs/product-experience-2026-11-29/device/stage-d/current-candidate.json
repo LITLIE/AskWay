@@ -1,0 +1,6 @@
+{
+  "checkedAt": "2026-11-30T02:17:09.583Z",
+  "installedSha256": "3d81a8dde56c791f3d4010bb7a7bc6551b1c9392e3f76c05cfc945ee077fcb23",
+  "expectedCandidate": "005",
+  "evidence": "install -r Success, pm path and on-device sha256sum"
+}

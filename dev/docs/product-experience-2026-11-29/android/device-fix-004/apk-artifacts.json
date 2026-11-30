@@ -1,0 +1,26 @@
+[
+  {
+    "file": "D:\\AAA大三上\\软件工程\\问途立项\\dev\\交付\\AskWay-0.5.0-product-experience\\device-fix-004\\AskWay-0.5.0-device-fix-004-debug.apk",
+    "bytes": 48393970,
+    "sha256": "05d62b16964ba79e963be52388b9178672fe5b236cb6ceb38877044fcb00219f",
+    "versionName": "0.5.0",
+    "versionCode": 8,
+    "package": "com.askway.app",
+    "sourceSha256": "ce77c9cc48b0ce286f0c38d6d70f2a196d03168da05a37505d1124ffbc1f539c",
+    "inputCount": 314,
+    "signatureVerified": true,
+    "signerSha1": "54ddad2497400709aa55f1ae7374c65638b5b86c"
+  },
+  {
+    "file": "D:\\AAA大三上\\软件工程\\问途立项\\dev\\交付\\AskWay-0.5.0-product-experience\\device-fix-004\\AskWay-0.5.0-device-fix-004-release.apk",
+    "bytes": 45993375,
+    "sha256": "083ddda87837bc07e716f2d869746da80e744ef7ac33a8aab056a79441a14098",
+    "versionName": "0.5.0",
+    "versionCode": 8,
+    "package": "com.askway.app",
+    "sourceSha256": "ce77c9cc48b0ce286f0c38d6d70f2a196d03168da05a37505d1124ffbc1f539c",
+    "inputCount": 314,
+    "signatureVerified": true,
+    "signerSha1": "325b14be30346ef10e79251bc7a12cf985e4fe66"
+  }
+]

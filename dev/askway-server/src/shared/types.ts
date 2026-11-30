@@ -123,6 +123,7 @@ export interface Journey {
 
 /** 用户。 */
 export interface User {
+  role?: 'USER' | 'ADMIN';
   userId: string;
   account: string;
   nickname: string;

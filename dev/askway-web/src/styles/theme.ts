@@ -15,13 +15,13 @@ export const theme = createTheme({
       main: '#E8A33D',
     },
     background: {
-      default: '#f4f6f8',
+      default: '#faf9f6',
       paper: '#ffffff',
     },
     warning: { main: '#A65408' },
   },
   typography: {
-    fontFamily: ['Roboto', 'Helvetica', 'Arial', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'].join(','),
+    fontFamily: ['PingFang SC', 'Microsoft YaHei', 'system-ui', 'sans-serif'].join(','),
     h5: { fontWeight: 600 },
     h6: { fontWeight: 600 },
     body1: { lineHeight: 1.6 },

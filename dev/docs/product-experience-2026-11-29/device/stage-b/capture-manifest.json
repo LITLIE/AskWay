@@ -1,0 +1,1317 @@
+{
+  "scope": "b01-b68",
+  "reviewedAtUtc": "2026-11-30T00:15:20.209655+00:00",
+  "method": "read-only full XML/PNG metadata inspection and visual contact-sheet review",
+  "captures": [
+    {
+      "capture": "b01-resumed",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "c4096b898c18e5ca4593f452274791d76dcfafcccc7e873113cd16916a8528e1",
+        "bytes": 189934,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T13:41:37.896217+00:00"
+      },
+      "ui": {
+        "sha256": "b47033314fdab019cfff6d66d63846f7c0b44f42569d159a4a097b193ef5c88a",
+        "bytes": 19274,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 54
+      }
+    },
+    {
+      "capture": "b02-community",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "dcd27583658e47c26932ad8cef70daf0997286ffeed6a40d005c93d0973a4a03",
+        "bytes": 138403,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T13:43:09.381011+00:00"
+      },
+      "ui": {
+        "sha256": "67de17f451ace8300a623bd5239f3f01178ed491e1c8bab2e9cd1f59927a7f38",
+        "bytes": 17907,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 50
+      }
+    },
+    {
+      "capture": "b03-session-check",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "0f6fac291d5b58e8b2fd3211c0741c57c4e6ca222692cc17c2d53405ccc2eb6c",
+        "bytes": 143390,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T13:44:11.875482+00:00"
+      },
+      "ui": {
+        "sha256": "90f3bcc7d96f620732e23addd64366032ba1d1a06f1db353363de3eb9976f3aa",
+        "bytes": 20909,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 58
+      }
+    },
+    {
+      "capture": "b04-account-top",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "fa3ceab6f61dd578628185ac6bafbd08c9bb43effdab4c5905307ff713c1179e",
+        "bytes": 163393,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T13:47:22.880090+00:00"
+      },
+      "ui": {
+        "sha256": "167341ff4688cb05db4523cabb36338a1a071d58e10459dd899a1e0be4329691",
+        "bytes": 22137,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 62
+      }
+    },
+    {
+      "capture": "b05-account-ready",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "9df70a7d2669b585b47476db031bdd8c03e0f564864c4555924cf5b1920fb933",
+        "bytes": 169623,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T13:49:25.577845+00:00"
+      },
+      "ui": {
+        "sha256": "5d35163ef3a15721dd521ec6088bcf641bda36833709b064077714f225d0bfe3",
+        "bytes": 22152,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 62
+      }
+    },
+    {
+      "capture": "b06-logged-in",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "199f9a78794d12e8007b9d341698f5af390508bc13ed7fbe3dc4bae6f972a6c5",
+        "bytes": 168040,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T13:51:39.140997+00:00"
+      },
+      "ui": {
+        "sha256": "523b0a75c00461564940373356f9cb0df916020747df5b8105bdaf5012de9719",
+        "bytes": 22150,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 62
+      }
+    },
+    {
+      "capture": "b07-my-posts",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "700aca831ad54619a35622a835b9d5742cc7aaa36800bf2b5f3a6e6806030487",
+        "bytes": 165094,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T13:53:19.602208+00:00"
+      },
+      "ui": {
+        "sha256": "2272506e5e947997ecff80180623a1bb8cc4801f1d9a08bee57db5256ae1150c",
+        "bytes": 20260,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 57
+      }
+    },
+    {
+      "capture": "b08-new-composer",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "775866cc8ea308b5b78145e1c8a8f8c77c25d2ff4d48c57746640d7b5509217e",
+        "bytes": 153366,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T13:55:05.286767+00:00"
+      },
+      "ui": {
+        "sha256": "65045e76a672c4452db1e67d7e44e3eaf581bb99b145b0ec89b1a797e00660db",
+        "bytes": 20661,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 58
+      }
+    },
+    {
+      "capture": "b09-title",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "ba3b7efdd6aa69bccdc3972bbcc741ce9debe146db7d9c60cad178c10224576d",
+        "bytes": 157146,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T13:56:50.170579+00:00"
+      },
+      "ui": {
+        "sha256": "381b2b5fe99def3042cc303b6b905bad130df604a36fac64621c821fe66e3412",
+        "bytes": 20659,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 58
+      }
+    },
+    {
+      "capture": "b10-body",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "2b4645bfb26cfcb1ad0c08024ec111abd7db08b58a9ba2bcda7cd6e2bb648884",
+        "bytes": 167922,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T13:58:24.572543+00:00"
+      },
+      "ui": {
+        "sha256": "f9a9c22f862640dfa4a4fa16ebcc38931a48ddc55fa9fbfa2ad41a10277c266c",
+        "bytes": 20667,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 58
+      }
+    },
+    {
+      "capture": "b11-system-picker",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "62c6b798e173e7f00af588197aa42ae1068ba991677f025faf4fc3bdcb4e034d",
+        "bytes": 98739,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:00:18.594990+00:00"
+      },
+      "ui": {
+        "sha256": "9d30711e4d11c179ef09f2e2099c2fcdaa158363b685351d25e950e156eab23d",
+        "bytes": 17957,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 50
+      },
+      "publishedScreenshot": "screenshots/003-system-image-picker.png"
+    },
+    {
+      "capture": "b12-photo-selected",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "d5c3af9a274008e3af8cb6e6854c7a23ba5d889b162b89f981fe188bd649e625",
+        "bytes": 172957,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:01:31.020757+00:00"
+      },
+      "ui": {
+        "sha256": "2a9840401a571cc20500df2db9ed3b606efc19d8f58fc669dbf821b7c72a3aeb",
+        "bytes": 20319,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 57
+      }
+    },
+    {
+      "capture": "b13-photo-preview-entry",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "177609fd4a6aff51ea28140329e1abe3a094dc90618540ba61fe647dd35c4a79",
+        "bytes": 165264,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:03:13.553038+00:00"
+      },
+      "ui": {
+        "sha256": "8a8170575d2f0c380261bc15227c56cfe233fc0e697a812ddb55e4ba2fa01e35",
+        "bytes": 17903,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 50
+      }
+    },
+    {
+      "capture": "b14-publish-preview",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "87f07682aa05fe9664a7fbbab5d315a2e8bfe219d161f10997268c6ee0a475cb",
+        "bytes": 173658,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:04:58.985646+00:00"
+      },
+      "ui": {
+        "sha256": "d1af4a6404f898a655763ff304c482385d98d4678e794c8aa56261870618afee",
+        "bytes": 7855,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 22
+      },
+      "publishedScreenshot": "screenshots/003-publication-preview.png"
+    },
+    {
+      "capture": "b15-post-submitted",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "aa976e5c4dff0b930da338184753d2a63ff4cf8049bb21f37bb4e9faa9e5f898",
+        "bytes": 146155,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:07:34.465600+00:00"
+      },
+      "ui": {
+        "sha256": "9b0c35edc3f5b8eabff9890d790147b9eed07b8414224f3c390a7f8ae0eec644",
+        "bytes": 17481,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 49
+      }
+    },
+    {
+      "capture": "b16-detail-controls",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "0bb3556a7241583e66e75cbc679a6a4a9c81e8277151df3b086f89e3fa7a235d",
+        "bytes": 141217,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:11:13.898918+00:00"
+      },
+      "ui": {
+        "sha256": "06126e677ed4e6a91e184dc6c70ac0330d0e5097f46abfecd8e90a2e8d346d83",
+        "bytes": 18513,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 52
+      }
+    },
+    {
+      "capture": "b17-refreshed-post",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "aa976e5c4dff0b930da338184753d2a63ff4cf8049bb21f37bb4e9faa9e5f898",
+        "bytes": 146155,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:12:41.897896+00:00"
+      },
+      "ui": {
+        "sha256": "9b0c35edc3f5b8eabff9890d790147b9eed07b8414224f3c390a7f8ae0eec644",
+        "bytes": 17481,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 49
+      },
+      "publishedScreenshot": "screenshots/003-published-image.png"
+    },
+    {
+      "capture": "b18-approved-actions",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "0bb3556a7241583e66e75cbc679a6a4a9c81e8277151df3b086f89e3fa7a235d",
+        "bytes": 141217,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:14:06.336589+00:00"
+      },
+      "ui": {
+        "sha256": "06126e677ed4e6a91e184dc6c70ac0330d0e5097f46abfecd8e90a2e8d346d83",
+        "bytes": 18513,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 52
+      }
+    },
+    {
+      "capture": "b19-liked",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "68021fa23936266e15d6078021de5f9cc95446c3131e8434696bbeb908470b1b",
+        "bytes": 148800,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:15:28.979682+00:00"
+      },
+      "ui": {
+        "sha256": "290f97e0ab86e90a401ea6879180a29aacd6dc7acf531b4053741eaf83144ebc",
+        "bytes": 17487,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 49
+      }
+    },
+    {
+      "capture": "b20-comment-entry",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "a81315746dd243687222fa9e14ec213d861acf84345384dd3443d881cd323d72",
+        "bytes": 144902,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:16:35.676664+00:00"
+      },
+      "ui": {
+        "sha256": "7f8594a1c27aae19597683ce3a81c83f3e7225e8e374dfc893411de3559f058d",
+        "bytes": 18519,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 52
+      }
+    },
+    {
+      "capture": "b21-comment-dialog",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "9f0a9b5120ac014c5babfed03f3e279365ddbdbb93e45f9a6d38eedc4746485b",
+        "bytes": 114804,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:19:07.134717+00:00"
+      },
+      "ui": {
+        "sha256": "04973e61297e7aa50a5f99b1a56f82c2cb916df9cc0fc81f0cc4fd72f438f373",
+        "bytes": 7643,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 22
+      }
+    },
+    {
+      "capture": "b22-comment-recreated",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "9b4e895f61d6a0be53ee996db901217343ed1d716071461b74d9efb8ad4d8cdb",
+        "bytes": 147312,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:20:15.028127+00:00"
+      },
+      "ui": {
+        "sha256": "649f8135d8aca74d9cd9444fb0908aabbeea1f3015e2cf14ddfc529fdfe432cc",
+        "bytes": 7641,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 22
+      },
+      "publishedScreenshot": "screenshots/003-comment-restored.png"
+    },
+    {
+      "capture": "b23-comment-pending",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "1668951fe5555007f6f95406bdbd4df9788a34d3bf735e7cfa0e598b413adbc9",
+        "bytes": 200628,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:23:17.307553+00:00"
+      },
+      "ui": {
+        "sha256": "e629f4ad927080d3008c87f69cd6fd0e30f1f47cbecb908cc94419e468a6028b",
+        "bytes": 18312,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 51
+      }
+    },
+    {
+      "capture": "b24-planning",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "080c787eae8c96994abb4b3be0fe36514c1aa3430050ccd3b6b9a9b77671fd75",
+        "bytes": 175053,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:27:34.609904+00:00"
+      },
+      "ui": {
+        "sha256": "5e1b054e139a862c8c5f5e0fae8dc72b6cb4dc01f6ac9c5aeed9b74e64ab6d74",
+        "bytes": 20301,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 57
+      },
+      "limitation": "Folder label precedes actual action; use visible content and subsequent transition, not filename alone."
+    },
+    {
+      "capture": "b25-plan-condition",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "1ef165e6d39401658cdc9e4b0f98a30d77febe90b36ea723c86f7b89c68feae3",
+        "bytes": 210231,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:29:11.417530+00:00"
+      },
+      "ui": {
+        "sha256": "f0579017321b887e32895bc33d815bca8ee2d1bf8252ceefb38deaa162b4efeb",
+        "bytes": 21628,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 58
+      }
+    },
+    {
+      "capture": "b26-find-bay",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "1c37df27f2e603050cd3de9ccfd786d70951c8d79acacf38f5e77d2a804aef49",
+        "bytes": 211469,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:31:57.828673+00:00"
+      },
+      "ui": {
+        "sha256": "7fb86fab9a1924a270d7ef5c22ce0c3e830bb7b275f52db667d2b61008e81125",
+        "bytes": 18632,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 52
+      }
+    },
+    {
+      "capture": "b27-article-actions",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "ff70c0c16109cc468ab47544ce2f6352212b581f3d2ffa951a989f4990ceeace",
+        "bytes": 341882,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:35:08.767276+00:00"
+      },
+      "ui": {
+        "sha256": "505aa099356d8296cfb35b8199894bbad1b905781b1e02660d140987febfdf34",
+        "bytes": 19854,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 52
+      }
+    },
+    {
+      "capture": "b28-bay-preview-entry",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "6c7dca52e7e1ddd2f64445a7609587b688c156bdb591b354e27f20c17ae7f9c3",
+        "bytes": 265648,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:37:41.448947+00:00"
+      },
+      "ui": {
+        "sha256": "abed927a13ce0264aca37d7d0fedbd25f1c692658f7c1136866187a1a2187a29",
+        "bytes": 19452,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 54
+      }
+    },
+    {
+      "capture": "b29-bay-apply-entry",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "706424f97335d90484d9f47aa61f783fd4489b3732e2778178d87e0f50896594",
+        "bytes": 213601,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:39:11.212991+00:00"
+      },
+      "ui": {
+        "sha256": "bcffc19fffc1d50e229fd3987192608728f53be561b7ef51c0d651181b7e4d76",
+        "bytes": 18683,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 52
+      }
+    },
+    {
+      "capture": "b30-bay-stops",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "409d797f589bd7bac27b19175b7c1840e6f3a366c305de160e6e45376ec42636",
+        "bytes": 178149,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:40:39.112566+00:00"
+      },
+      "ui": {
+        "sha256": "24032d4bf0e495d27847de632570154e4614c18435075e9c938fed36559e847e",
+        "bytes": 11394,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 33
+      }
+    },
+    {
+      "capture": "b31-confirm-apply",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "f4f3dd39367ec483d4d98868ab2a4a1d5238e49eee6db3e61a97a5cff8ba7e50",
+        "bytes": 258658,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:42:39.298214+00:00"
+      },
+      "ui": {
+        "sha256": "c9112ee0d6216c3666e4e783d03c9f37410628d6c5bf3e585b45b4f9f8f1d281",
+        "bytes": 6839,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 18
+      },
+      "publishedScreenshot": "screenshots/003-explicit-apply.png"
+    },
+    {
+      "capture": "b32-applied-plan",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "7b9f6d27abcf7776c2c0bc96d314bd5b46a4314629066cbf4d4459b02d40c3d4",
+        "bytes": 290907,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:44:29.118588+00:00"
+      },
+      "ui": {
+        "sha256": "f004b890099f92b6f6a430d6b87913528d857d127ef40a090b73155f1e2ea90a",
+        "bytes": 20239,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 54
+      }
+    },
+    {
+      "capture": "b33-generate-entry",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "e83b2120da3ecb781fe8b1956fe0967d6be2395a3d517c4d06214d0257acfbe8",
+        "bytes": 275948,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:46:33.543505+00:00"
+      },
+      "ui": {
+        "sha256": "8e7efeaec7f68ef21aff10b29f451f85804efac4e641da72686655aa2b1c17e4",
+        "bytes": 20879,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 56
+      }
+    },
+    {
+      "capture": "b34-generated-route",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "78f1a5dafc05a5c42c30b85ced76485064f1fa854b667e8c9457b2a7ef3d3ebd",
+        "bytes": 293577,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:47:47.668046+00:00"
+      },
+      "ui": {
+        "sha256": "8f28825ca663fe07248c3aceb33df6b0c7c28a0859f4d2b2fffe21cb3d6ff2b7",
+        "bytes": 21057,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 57
+      },
+      "publishedScreenshot": "screenshots/003-generated-zero-count-failure.png"
+    },
+    {
+      "capture": "b35-route-save-scroll",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "4dcfdebbd8f7d1867fb1220cbfc4cc4d16efb069cdea9dc2e44bf74cf957b21f",
+        "bytes": 258000,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:49:45.054457+00:00"
+      },
+      "ui": {
+        "sha256": "f861471009d101689cf6068315e725b97218b3f9503a8da886a2b79a8dae24a0",
+        "bytes": 20219,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 55
+      }
+    },
+    {
+      "capture": "b36-app-saved-v3",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "dc894b3aeda36a4330314f129d3bf259e67522374fbd440ed48147f48c572fa9",
+        "bytes": 308508,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:51:42.379184+00:00"
+      },
+      "ui": {
+        "sha256": "b2d4afc08519734700c108c1ec588e6848a1f374a6f8c43c32424ffebd8b7d65",
+        "bytes": 19411,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 52
+      },
+      "publishedScreenshot": "screenshots/003-saved-v3.png"
+    },
+    {
+      "capture": "b37-account-switch",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "e5f2eebf07cba2db135c9d8a37149adffdc1c7244183a17f3d07f42818435802",
+        "bytes": 169040,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:55:32.866049+00:00"
+      },
+      "ui": {
+        "sha256": "aeabe1a6de8e5bb363e9d1afa692673b6e665a471d0c4b51305b9c65755b9b8f",
+        "bytes": 22169,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 62
+      }
+    },
+    {
+      "capture": "b38-userb-ready",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "d10576f2e4837ad5b5d8d0d7d570da0a230289ab430d7bdba6c9e894648115b2",
+        "bytes": 169482,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:57:37.779840+00:00"
+      },
+      "ui": {
+        "sha256": "05a472557c4c666a2eb7c44aed51be0f881451bf4e1f02364ac354f07fa2f999",
+        "bytes": 22168,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 62
+      }
+    },
+    {
+      "capture": "b39-userb-login",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "d7df0d289d9d1604084bc27e03e4675c7431d72c010286b15bd79b4aeaabdf84",
+        "bytes": 173722,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T14:59:34.292033+00:00"
+      },
+      "ui": {
+        "sha256": "784b9b39a7b0e9f9d071036a0fbb0a0fcaf3cfd142eb57b834652a6d041cae59",
+        "bytes": 22172,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 62
+      }
+    },
+    {
+      "capture": "b40-userb-public-post",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "547bd8c24084bae3ee5be868208c5a73bb3e2e16781505ecdf75de9f53e59c1d",
+        "bytes": 139301,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:02:15.419863+00:00"
+      },
+      "ui": {
+        "sha256": "2e557c1890881ae16bde23c1b33838b3fa098ff2660035bdb4f45737cd220703",
+        "bytes": 19862,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 56
+      }
+    },
+    {
+      "capture": "b41-userb-post-actions",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "3254d6fd8f0812e899fb9ab7b2072a87feac77f8341ae35394709232631cf83e",
+        "bytes": 163913,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:03:46.575305+00:00"
+      },
+      "ui": {
+        "sha256": "e345c3e5371855702026355beecf9d6c59499341d5c9bec1706d2ff141eff093",
+        "bytes": 17878,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 50
+      },
+      "publishedScreenshot": "screenshots/003-userb-public-image.png"
+    },
+    {
+      "capture": "b42-report-entry",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "74df9f59f53bdc4665ad6e2cb813a81170263a29e3b7731193219c47eb1bcf02",
+        "bytes": 145541,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:05:23.250000+00:00"
+      },
+      "ui": {
+        "sha256": "79152b3f70ea70ddb6ce3d6f8c16b8c812a64359dc6b68d550aca8909be80c8a",
+        "bytes": 18840,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 53
+      }
+    },
+    {
+      "capture": "b43-report-form",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "aaafa30923e255840614c50a629f4c5704e2b700dce34d351dd2977648ed2249",
+        "bytes": 133635,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:08:28.660087+00:00"
+      },
+      "ui": {
+        "sha256": "748343fab6b4c87bfd89094098fc6dcd23a2a61cfa352dcb0902bcadb75cd2e5",
+        "bytes": 19128,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 54
+      },
+      "limitation": "Folder label precedes actual action; use visible content and subsequent transition, not filename alone."
+    },
+    {
+      "capture": "b44-report-open",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "08a8fc0eba0c2133abe21744a6db132e5c3ed30d660750a1e955fece28390e37",
+        "bytes": 111701,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:11:04.699465+00:00"
+      },
+      "ui": {
+        "sha256": "7b64c27f4a275d4e2a9e0a6b277403ed4fa7d6044caa48c56958359df636f213",
+        "bytes": 7658,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 22
+      }
+    },
+    {
+      "capture": "b45-report-restored",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "2a1162e2e6674203096da94b1f896cff046b04a6f164d296ba44c0922acc28bd",
+        "bytes": 152845,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:12:08.643680+00:00"
+      },
+      "ui": {
+        "sha256": "0333a9c6ad0009d555136cdcd1b26c3e277f3f985cf8f92c8305a6fdaa28e45d",
+        "bytes": 7645,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 22
+      },
+      "publishedScreenshot": "screenshots/003-report-restored.png"
+    },
+    {
+      "capture": "b46-report-submitted",
+      "candidate": "003",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "28cd37886d0e3a7200bcd160356205b4c246bd615a3aafe33146456863ab584a",
+        "bytes": 172429,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:13:17.745549+00:00"
+      },
+      "ui": {
+        "sha256": "54a3475fcae620835c66c60cd5be949324c3d77e696c1687064ddf1b088ba4c0",
+        "bytes": 20288,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 57
+      }
+    },
+    {
+      "capture": "b47-installed004",
+      "candidate": "004",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "c4096b898c18e5ca4593f452274791d76dcfafcccc7e873113cd16916a8528e1",
+        "bytes": 189934,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:19:06.893061+00:00"
+      },
+      "ui": {
+        "sha256": "b47033314fdab019cfff6d66d63846f7c0b44f42569d159a4a097b193ef5c88a",
+        "bytes": 19274,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 54
+      }
+    },
+    {
+      "capture": "b48-restricted-feedback",
+      "candidate": "004",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "28cd37886d0e3a7200bcd160356205b4c246bd615a3aafe33146456863ab584a",
+        "bytes": 172429,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:19:09.193814+00:00"
+      },
+      "ui": {
+        "sha256": "54a3475fcae620835c66c60cd5be949324c3d77e696c1687064ddf1b088ba4c0",
+        "bytes": 20288,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 57
+      }
+    },
+    {
+      "capture": "b49-restricted-like-entry",
+      "candidate": "004",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "fcb2853472c2f0684caea96da4a978430c08306ff6d97ca50f8a472a1b650c15",
+        "bytes": 158782,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:20:11.864447+00:00"
+      },
+      "ui": {
+        "sha256": "e857e1f73f7cb5919aab198976482058a3cab07011ed94ffa336f9e489d4747f",
+        "bytes": 17878,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 50
+      }
+    },
+    {
+      "capture": "b50-restricted-result",
+      "candidate": "004",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "1bd34aa042b159b1fb8d3c6a5ea79a9903dee8d821e5e238211b73c3c294acfc",
+        "bytes": 182646,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:21:27.051627+00:00"
+      },
+      "ui": {
+        "sha256": "46cb2a84dbc6447a1fadb88d63c89c93a3e50a4dbafccfdb23c67e5ea39328bf",
+        "bytes": 20339,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 57
+      },
+      "publishedScreenshot": "screenshots/004-restricted-session-feedback.png"
+    },
+    {
+      "capture": "b51-restore-usera",
+      "candidate": "004",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "53e14a9788190c45d9e564307b96ab7e04365b718d431ff6140de4db6888f71a",
+        "bytes": 169958,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:25:15.105786+00:00"
+      },
+      "ui": {
+        "sha256": "26248b229da59adf57249a73b89d957b2be2061b3e511a94b0d6a6318f7d5aec",
+        "bytes": 22170,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 62
+      }
+    },
+    {
+      "capture": "b52-usera-input",
+      "candidate": "004",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "efee2d10329763a26e985daf9a4ca97570cd7eb1814c9da743868d5c274405fb",
+        "bytes": 169356,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:27:13.334541+00:00"
+      },
+      "ui": {
+        "sha256": "d47b6072f3f633284f7b20158c9f168204c5df50e614412fcf5cffe548227d55",
+        "bytes": 22169,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 62
+      }
+    },
+    {
+      "capture": "b53-usera-restored",
+      "candidate": "004",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "5f5accfa996e64d8c80f786aecdafee885776e8a1e5bb65481f91faf785920cc",
+        "bytes": 172721,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:29:07.699719+00:00"
+      },
+      "ui": {
+        "sha256": "b94e78f09c87a33aa13c6a9a73117e0b7dc6630974be48d5055f21fa6ced5f94",
+        "bytes": 22172,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 62
+      }
+    },
+    {
+      "capture": "b54-v3-count-fixed",
+      "candidate": "004",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "1849cda6a4d51d3a128e581cc41428d48a7b8284276c64de979e98f82ddd1888",
+        "bytes": 182668,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:32:09.128639+00:00"
+      },
+      "ui": {
+        "sha256": "4b51f46f840ac929c08f96111a9d635a06bb9ad374978363df9516fd5eb28953",
+        "bytes": 19384,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 53
+      }
+    },
+    {
+      "capture": "b55-three-revisions",
+      "candidate": "004",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "173b7544ce9e21646c91af84ef96ffddc9f7295774e6051332338f0497bb18a8",
+        "bytes": 162133,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:33:40.828887+00:00"
+      },
+      "ui": {
+        "sha256": "71ae399826912a5ac3f28f71e424c524cbea34871419030b1049b54eae6613fa",
+        "bytes": 6974,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 19
+      },
+      "publishedScreenshot": "screenshots/004-per-version-counts.png"
+    },
+    {
+      "capture": "b56-select-v3",
+      "candidate": "004",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "6c675633dbc7deef46bed3d95ea545f682b1dd702decca1ab83a09489f3ded5d",
+        "bytes": 162175,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:35:44.978472+00:00"
+      },
+      "ui": {
+        "sha256": "0d94173e6ec55e8a4dde1c91cb0e861e38ae4bb4f0e7ddd2aefae6072be4d340",
+        "bytes": 6974,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 19
+      }
+    },
+    {
+      "capture": "b57-v3-offline-detail",
+      "candidate": "004",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "50d57da50fea51fcaf42c6727856ccb0f156b184cd72be37064a532261d66723",
+        "bytes": 158633,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:37:41.867198+00:00"
+      },
+      "ui": {
+        "sha256": "92e30f1849c7396f872e50334484a72ac68dc43cbdeb04ca644a194b56d1ae2a",
+        "bytes": 6797,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 19
+      },
+      "limitation": "Folder label precedes actual action; use visible content and subsequent transition, not filename alone."
+    },
+    {
+      "capture": "b58-cached-route-only",
+      "candidate": "004",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "db7f66cced0a2ab7c0f49ced5c16c6d69e1b819ce1f35cbd09e27ed059d9ded1",
+        "bytes": 214071,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:38:50.150127+00:00"
+      },
+      "ui": {
+        "sha256": "fa8c6f7f49d42f51df9f0d8c5a62442374cbec9efb1a2af3f0f288837bbad6fd",
+        "bytes": 12182,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 34
+      },
+      "publishedScreenshot": "screenshots/004-route-points-detail.png"
+    },
+    {
+      "capture": "b59-offline-trip-list",
+      "candidate": "004",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "de73c5acad08f50afef537f9de00054bb7c35abd22f7ba784d766a88ee9667d4",
+        "bytes": 199509,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:40:48.528331+00:00"
+      },
+      "ui": {
+        "sha256": "49365f308b43ac26afab6078f12d08c9e559e1cf04a3c7601785c3e53f91697c",
+        "bytes": 19460,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 53
+      }
+    },
+    {
+      "capture": "b60-community-offline",
+      "candidate": "004",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "16cf1156c352b1bd87dd0586319f70bfb00eb9d8ee8e6db8c3c933f22f936048",
+        "bytes": 156148,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:42:56.560519+00:00"
+      },
+      "ui": {
+        "sha256": "9dbd7de3e6b2f62e0744c1c04437140596a66012d3c069b6e9ac92d2659d13d8",
+        "bytes": 17888,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 50
+      }
+    },
+    {
+      "capture": "b61-community-failure",
+      "candidate": "004",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "16cf1156c352b1bd87dd0586319f70bfb00eb9d8ee8e6db8c3c933f22f936048",
+        "bytes": 156148,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:43:49.653708+00:00"
+      },
+      "ui": {
+        "sha256": "5475accbeece8ec191014574add88488d4a667854ef43f787784f7116a37601e",
+        "bytes": 17949,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 50
+      },
+      "publishedScreenshot": "screenshots/004-community-offline-failure.png"
+    },
+    {
+      "capture": "b62-offline-versions",
+      "candidate": "004",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "d03b9d83e214370bb90489e49c3a1fd73030479f2d0c54da87705edf8a502323",
+        "bytes": 203509,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:45:44.256402+00:00"
+      },
+      "ui": {
+        "sha256": "c441e23c6479e340a2ff2d0233b4181512f46440f5426576aacba2fba8eccae8",
+        "bytes": 18782,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 51
+      }
+    },
+    {
+      "capture": "b63-offline-picker",
+      "candidate": "004",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "d1c4478e587556ca742f366f77926eb8671db30f004daf78bdfba0345ae9df5d",
+        "bytes": 168039,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:46:46.339096+00:00"
+      },
+      "ui": {
+        "sha256": "80c53b34e8ff5cf57896dec7a35e03024a9e30fafb696eec7adc5de1b4738c6d",
+        "bytes": 6974,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 19
+      }
+    },
+    {
+      "capture": "b64-offline-v2-select",
+      "candidate": "004",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "bc27083305b6642ecb28de25621f53990f5ecbcb7d0aa25bd74084d370ae9dda",
+        "bytes": 167981,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:47:48.467502+00:00"
+      },
+      "ui": {
+        "sha256": "d3ea46b4a7506c40318f416297cba5689e27c144ac39901e84002278339acb7e",
+        "bytes": 6974,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 19
+      }
+    },
+    {
+      "capture": "b65-offline-switch",
+      "candidate": "004",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "63c8b4c492b16f4c8e41f2f7e02e29d0e76da02359f1280a1a2321b8df8c63b3",
+        "bytes": 176871,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:49:40.455678+00:00"
+      },
+      "ui": {
+        "sha256": "27d65c32d1457240564014dbda7007b4172a190a3ab9ff710a8c71965f25994b",
+        "bytes": 6797,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 19
+      }
+    },
+    {
+      "capture": "b66-offline-v2-loaded",
+      "candidate": "004",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "2585c00998d003c6e046a6e2f3ed30c3a2b010c08ace3e3e4f1f96f833f33855",
+        "bytes": 168228,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:51:51.184666+00:00"
+      },
+      "ui": {
+        "sha256": "2ebac6a5efe71b081b404d736d83720d53f84cec4e8368d49ec012aca297cd78",
+        "bytes": 12787,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 36
+      }
+    },
+    {
+      "capture": "b67-offline-arrival",
+      "candidate": "004",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "0f6a7dd7c44581a31a41f76a8c9cf50b63d8eea91e432120c7ca2effcb33099d",
+        "bytes": 176682,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:53:44.339463+00:00"
+      },
+      "ui": {
+        "sha256": "0a4b2fb6e5b97107606de344a1d8bd19137e18f7a8fe39dab58b737bef7ff9b4",
+        "bytes": 14189,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 40
+      },
+      "publishedScreenshot": "screenshots/004-offline-arrival.png"
+    },
+    {
+      "capture": "b68-offline-scroll",
+      "candidate": "004",
+      "candidateBinding": "root explicit install chronology; no per-capture embedded identity",
+      "screen": {
+        "sha256": "71f50d04ae79193d21b3c54a8dc311ebd421e78fbc30b0cd0eabc74388edc228",
+        "bytes": 214091,
+        "width": 1080,
+        "height": 1920,
+        "mtimeUtc": "2026-11-29T15:55:59.061677+00:00"
+      },
+      "ui": {
+        "sha256": "83895c06e11a5c780c50d3718d0549038a9a91ff21410be289f63a9a9dd35ed7",
+        "bytes": 13169,
+        "validXml": true,
+        "rotation": "0",
+        "nodeCount": 38
+      },
+      "publishedScreenshot": "screenshots/004-offline-map-label.png"
+    }
+  ]
+}

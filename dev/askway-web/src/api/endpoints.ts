@@ -179,3 +179,7 @@ export function prepareAlongRouteRefreshIntent(versionId:string):Promise<AlongRo
 export function queryAlongRoutePois(context: Pick<AlongRouteContext,'contextId'|'geometryRevision'>):Promise<AlongRoutePoiResult> {
   return api.post('/api/map/along-route-poi',{contextId:context.contextId,geometryRevision:context.geometryRevision});
 }
+
+export function applyEditorialRoute(id:string,payload:{expectedPrefId:string;expectedUpdatedAt:string;clientRequestId:string;stops:{attractionId:string;stayMinutes:number}[]}):Promise<ConditionView>{return api.post('/api/discover/'+encodeURIComponent(id)+'/apply',payload);}
+
+export function newPlanningDraft(expectedPrefId:string):Promise<{condition:ConditionView;messages:{id:string;role:'user'|'assistant';text:string;createdAt:string}[]}>{return api.post('/api/planning/new',{expectedPrefId});}

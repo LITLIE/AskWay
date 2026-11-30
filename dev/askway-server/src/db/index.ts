@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { appConfig } from '../config.js';
 import { logger } from '../shared/logger.js';
 import { migratePublicCoordinates } from './public-coordinates.js';
+import { migrateExperience } from './experience-migration.js';
 import { migratePlanningJourneys } from './planning-migration.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -73,6 +74,7 @@ export function initDatabase(): Database.Database {
       connection.exec('CREATE INDEX IF NOT EXISTS idx_tripversion_journey ON TRIP_VERSION(user_id,journey_id,version_no)');
       migratePublicCoordinates(connection);
       migratePlanningJourneys(connection);
+      migrateExperience(connection);
       connection.pragma('user_version = 4');
     })();
 

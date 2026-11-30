@@ -17,8 +17,8 @@ body,
 }
 
 body {
-  background-color: #f4f6f8;
-  color: #1a2027;
+  background-color: var(--app-background, #faf9f6);
+  color: var(--app-foreground, #173441);
 }
 
 *:focus-visible {

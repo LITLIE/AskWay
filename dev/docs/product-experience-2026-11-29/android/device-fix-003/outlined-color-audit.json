@@ -1,0 +1,176 @@
+{
+  "scope": "Semantic selectors across light/night surfaces, screenshot-sampled dialog background, disabled and 12% ripple-composited pressed states. New APK still requires device pixel review.",
+  "observedDialogBackground": "#424242",
+  "checks": 21,
+  "failures": 0,
+  "rows": [
+    {
+      "theme": "light",
+      "state": "enabled",
+      "background": "#FFFFFF",
+      "ratio": 14.4522,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "theme": "light",
+      "state": "disabled",
+      "background": "#FFFFFF",
+      "ratio": 5.8478,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "theme": "light",
+      "state": "pressed",
+      "background": "#FFFFFF",
+      "ratio": 11.4734,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "theme": "light",
+      "state": "enabled",
+      "background": "#FAF9F6",
+      "ratio": 13.7267,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "theme": "light",
+      "state": "disabled",
+      "background": "#FAF9F6",
+      "ratio": 5.5543,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "theme": "light",
+      "state": "pressed",
+      "background": "#FAF9F6",
+      "ratio": 10.9187,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "theme": "light",
+      "state": "enabled",
+      "background": "#E5F2F6",
+      "ratio": 12.6376,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "theme": "light",
+      "state": "disabled",
+      "background": "#E5F2F6",
+      "ratio": 5.1136,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "theme": "light",
+      "state": "pressed",
+      "background": "#E5F2F6",
+      "ratio": 10.0924,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "theme": "dark",
+      "state": "enabled",
+      "background": "#152832",
+      "ratio": 9.0695,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "theme": "dark",
+      "state": "disabled",
+      "background": "#152832",
+      "ratio": 9.3069,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "theme": "dark",
+      "state": "pressed",
+      "background": "#152832",
+      "ratio": 6.879,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "theme": "dark",
+      "state": "enabled",
+      "background": "#10222C",
+      "ratio": 9.7336,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "theme": "dark",
+      "state": "disabled",
+      "background": "#10222C",
+      "ratio": 9.9883,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "theme": "dark",
+      "state": "pressed",
+      "background": "#10222C",
+      "ratio": 7.424,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "theme": "dark",
+      "state": "enabled",
+      "background": "#223E4A",
+      "ratio": 6.7508,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "theme": "dark",
+      "state": "disabled",
+      "background": "#223E4A",
+      "ratio": 6.9275,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "theme": "dark",
+      "state": "pressed",
+      "background": "#223E4A",
+      "ratio": 5.1787,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "theme": "dark",
+      "state": "enabled",
+      "background": "#424242",
+      "ratio": 5.9959,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "theme": "dark",
+      "state": "disabled",
+      "background": "#424242",
+      "ratio": 6.1529,
+      "minimum": 4.5,
+      "passed": true
+    },
+    {
+      "theme": "dark",
+      "state": "pressed",
+      "background": "#424242",
+      "ratio": 4.682,
+      "minimum": 4.5,
+      "passed": true
+    }
+  ]
+}
