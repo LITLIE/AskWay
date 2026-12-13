@@ -1,202 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fillViewport="true"
-    android:background="@color/askway_bg">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp">
-
-    <!-- 后端地址 -->
-    <com.google.android.material.card.MaterialCardView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:cardCornerRadius="10dp"
-        app:cardElevation="1dp"
-        app:cardUseCompatPadding="true">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="12dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/list_backend_title"
-                android:textStyle="bold"
-                android:textColor="@color/brand_dark" />
-
-            <TextView
-                android:id="@+id/tv_base_url"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textSize="13sp"
-                android:textColor="@color/ink_secondary"
-                tools:text="http://10.0.2.2:3000/" />
-
-            <Button
-                android:id="@+id/btn_set_base_url"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/list_set_backend" />
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
-
-    <!-- 登录 -->
-    <com.google.android.material.card.MaterialCardView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:cardCornerRadius="10dp"
-        app:cardElevation="1dp"
-        app:cardUseCompatPadding="true">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="12dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/list_account_title"
-                android:textStyle="bold"
-                android:textColor="@color/brand_dark" />
-
-            <EditText
-                android:id="@+id/et_account"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:hint="@string/list_account_hint"
-                android:inputType="text"
-                android:maxLines="1" />
-
-            <EditText
-                android:id="@+id/et_password"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:hint="@string/list_password_hint"
-                android:inputType="textPassword"
-                android:maxLines="1" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/btn_login"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/list_login" />
-
-                <Button
-                    android:id="@+id/btn_register"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:text="@string/list_register" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/tv_login_status"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textSize="13sp"
-                android:textColor="@color/ink_secondary" />
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
-
-    <!-- 行程读取 -->
-    <com.google.android.material.card.MaterialCardView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:cardCornerRadius="10dp"
-        app:cardElevation="1dp"
-        app:cardUseCompatPadding="true">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="12dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
-
-                <Button
-                    android:id="@+id/btn_refresh"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/list_refresh" />
-
-                <TextView
-                    android:id="@+id/tv_version_status"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="8dp"
-                    android:textSize="13sp"
-                    android:textColor="@color/brand_dark" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/tv_summary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textSize="13sp"
-                android:textColor="@color/ink_secondary" />
-
-            <Button
-                android:id="@+id/btn_warnings"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="查看全部核实提示"
-                android:visibility="gone" />
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="@string/list_steps_preview"
-        android:textStyle="bold"
-        android:textColor="@color/brand_dark" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rv_spots"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:nestedScrollingEnabled="false"
-        android:minHeight="120dp"
-        android:clipToPadding="false"
-        android:paddingBottom="8dp" />
-
-    <Button
-        android:id="@+id/btn_enter"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:enabled="false"
-        android:text="@string/list_enter_execution" />
-
-</LinearLayout>
+    xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:id="@+id/journeys_scroll" android:fillViewport="true" android:background="@color/askway_bg">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:paddingStart="@dimen/space_16" android:paddingEnd="@dimen/space_16">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_16"
+        android:text="每段旅行，都有自己的安排" android:textStyle="bold" android:textColor="@color/ink_primary"  android:textAppearance="@style/TextAppearance.AskWay.Title"><tag android:id="@id/askway_text_role" android:value="TITLE" /></TextView>
+    <TextView android:id="@+id/tv_list_status" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_8" android:lineSpacingExtra="4dp" android:textColor="@color/ink_secondary"
+        tools:text="本机行程已恢复，可离线继续游览。" android:accessibilityLiveRegion="polite"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></TextView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="@dimen/space_16">
+        <com.google.android.material.button.MaterialButton android:id="@+id/btn_plan" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="去问途规划新的旅行"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btn_refresh" style="@style/AskWay.TextButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_4" android:text="刷新已保存行程"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
+    </LinearLayout>
+    <ProgressBar android:id="@+id/pb_loading" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent"
+        android:layout_height="3dp" android:layout_marginTop="@dimen/space_12" android:indeterminate="true" android:visibility="gone" />
+    <com.askway.app.ui.StaticSkeleton android:id="@+id/list_loading_skeleton"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" />
+    <TextView android:id="@+id/tv_empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="40dp"
+        android:layout_marginBottom="@dimen/space_24" android:gravity="center" android:text="你的旅行，会在这里相遇"
+        android:textColor="@color/brand_dark" android:visibility="gone"  android:textAppearance="@style/TextAppearance.AskWay.Title"><tag android:id="@id/askway_text_role" android:value="TITLE" /></TextView>
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/rv_journeys" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:nestedScrollingEnabled="false" android:layout_marginTop="@dimen/space_16" android:clipToPadding="false" android:paddingBottom="@dimen/space_12"
+        tools:listitem="@layout/item_trip_card" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/btn_account" style="@style/AskWay.TextButton"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:text="账号与离线资料" android:layout_marginBottom="@dimen/space_4"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></com.google.android.material.button.MaterialButton>
+  </LinearLayout>
 </androidx.core.widget.NestedScrollView>

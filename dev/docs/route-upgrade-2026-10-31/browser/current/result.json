@@ -1,0 +1,86 @@
+{
+  "checkedAt": "2026-10-31T17:31:25.447Z",
+  "mode": "real headless Chromium, local rules/maps, disposable account",
+  "checks": [
+    {
+      "name": "isolated browser server ports",
+      "webPort": 55673,
+      "apiPort": 55672
+    },
+    {
+      "name": "register through real UI"
+    },
+    {
+      "name": "labelled must-visit intent reaches the confirmed planning flow"
+    },
+    {
+      "name": "dialog, confirm and generate through UI"
+    },
+    {
+      "name": "viewport horizontal fit",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "name": "narrow-screen history navigation is visible and reachable",
+      "width": 360
+    },
+    {
+      "name": "viewport horizontal fit",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "narrow-screen history navigation is visible and reachable",
+      "width": 390
+    },
+    {
+      "name": "viewport horizontal fit",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "viewport horizontal fit",
+      "width": 1366,
+      "overflow": false
+    },
+    {
+      "name": "timeline selection reflected by the map control"
+    },
+    {
+      "name": "adjustment preview and cancellation keep the displayed plan unchanged"
+    },
+    {
+      "name": "remove exactly one stop and preserve displayed order",
+      "before": 7,
+      "after": 6
+    },
+    {
+      "name": "undo restores the original displayed selection"
+    },
+    {
+      "name": "save version through real UI"
+    },
+    {
+      "name": "saved receipt gives a same-account phone handoff"
+    },
+    {
+      "name": "regeneration clears the saved status of the current draft"
+    },
+    {
+      "name": "history does not save a hidden planning draft"
+    },
+    {
+      "name": "saved version reopens with its baseline when online traffic is unavailable"
+    }
+  ],
+  "screenshots": [
+    "desktop-plan.png",
+    "narrow-plan.png",
+    "narrow-first-screen.png",
+    "history.png"
+  ],
+  "pageErrors": [],
+  "passed": true,
+  "temporaryProfileRemoved": true
+}

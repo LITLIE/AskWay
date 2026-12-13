@@ -1,0 +1,1576 @@
+{
+  "inputCount": 314,
+  "sourceSha256": "ce77c9cc48b0ce286f0c38d6d70f2a196d03168da05a37505d1124ffbc1f539c",
+  "inputs": [
+    {
+      "path": "app/build.gradle",
+      "bytes": 6132,
+      "sha256": "44235f1baac88ff22a6039c6c5eb78633154d0c84576e5ef617cbbe68adde74b"
+    },
+    {
+      "path": "app/src/androidTest/java/com/askway/app/trip/IsolatedRoomTestContext.kt",
+      "bytes": 2526,
+      "sha256": "7711e12ab8a66b9833c002422c17a2e1eedbc6908bec0cbb6d7ca23e3f91e84d"
+    },
+    {
+      "path": "app/src/androidTest/java/com/askway/app/trip/RouteStopRoomRecoveryTest.kt",
+      "bytes": 4934,
+      "sha256": "31b9763c155e04c7901491f74bf93ada1761783c11d0b081d442df3fe63deca7"
+    },
+    {
+      "path": "app/src/debug/java/com/askway/app/testing/G4ForegroundSimulation.kt",
+      "bytes": 3469,
+      "sha256": "69e315128cf5963481b560da3a12f3d43c34f63fe2db47aa013922f106f6da67"
+    },
+    {
+      "path": "app/src/debug/java/com/askway/app/testing/G5TypographyInspection.kt",
+      "bytes": 4421,
+      "sha256": "ab2021d93f4c484d3f08d44db5d3bcb5f721d28a21c5956cd8bdb916a3fbeb7e"
+    },
+    {
+      "path": "app/src/main/AndroidManifest.xml",
+      "bytes": 2561,
+      "sha256": "32275d46d68b47e011cf69d5a44f4e610935ee1f236f3277cf27c5e3e95b1e44"
+    },
+    {
+      "path": "app/src/main/assets/audio/README.md",
+      "bytes": 2009,
+      "sha256": "1d2578e49a14974ca42b9f57c15160c0bb3a097819da21d6edd922a9e2b107b1"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-001.mp3",
+      "bytes": 189723,
+      "sha256": "4bc8e7527fa2b21284a104551eb89c137e3c2a46239c750073e07742468ec1b5"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-001.sha256",
+      "bytes": 132,
+      "sha256": "9b05463e245fbd07bfdd10e2767bf910acb7400529a5a817c8d813d7bd871f55"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-002.mp3",
+      "bytes": 172195,
+      "sha256": "68c8d2c10f238f1c464369cc813c92f585808d82728598731203e12b296f6fc9"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-002.sha256",
+      "bytes": 132,
+      "sha256": "4b50c7f528291b32fd6adbdf5a79b7b80af6af4e7c8c52392ca0ab47e720fbf0"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-003.mp3",
+      "bytes": 176577,
+      "sha256": "09bb60a3e5ea594838af51749fd03030ad4c26eb43fa7062cae5006eefc2b891"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-003.sha256",
+      "bytes": 132,
+      "sha256": "3ffb8231a403e21634d95a38c63dd3340a3f66ef09d172395dc2b86d16876766"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-004.mp3",
+      "bytes": 225092,
+      "sha256": "890462b90fdc5cf0655193f9f4926d94b89c2109f938fd41b8aba824484875af"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-004.sha256",
+      "bytes": 132,
+      "sha256": "76fdb9aa8ebd4e8cdfc60c7b0a601fa65298a339d1a1a789f8159836b0cea029"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-005.mp3",
+      "bytes": 117107,
+      "sha256": "f9aecd0a0b0ead76b3862d5fd19f8fb6eb96b51ca3af03cdd2acd76d3c26604d"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-005.sha256",
+      "bytes": 132,
+      "sha256": "4ef57fdb1a8d20b8e7aeabb2494ec8df527303ee8f515f7367279df0e4483fbd"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-006.mp3",
+      "bytes": 98953,
+      "sha256": "392f04f3d5d45cc527855218b991d7e87645695d190945e3bac69e9887327703"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-006.sha256",
+      "bytes": 132,
+      "sha256": "1c914080bc56414a0afcae62eb368bc3988f7a088b79aaa702ba408e3e7fc156"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-007.mp3",
+      "bytes": 86746,
+      "sha256": "c531d7a71bb32c5976ffc4d8f9aa649b2c65b50820ed7d9f0d5cffad73b60507"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-007.sha256",
+      "bytes": 132,
+      "sha256": "b5fbe24cca66801ee96bf51a5fa239fc69d7dab8fb111ee73db14215cfe402db"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-008.mp3",
+      "bytes": 218832,
+      "sha256": "af558ca8707ea09714b7073baae22afa0f7b1d94fa4d5820113eebbd3cd3de91"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-008.sha256",
+      "bytes": 132,
+      "sha256": "42477c99cadeb9fa81746b8774161d9d58f7560da6aa5af05e38bcb49d735acd"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-009.mp3",
+      "bytes": 146216,
+      "sha256": "d018bf29e703eee950d871ba825dccdef552476892cef423c8212821b3488830"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-009.sha256",
+      "bytes": 132,
+      "sha256": "c91f961826efa6dda18d2b3e9f5e37a24c0e9986f4f0a3fe35156ee14846b83d"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-010.mp3",
+      "bytes": 106152,
+      "sha256": "a3efc1f7189bbfb8c27ece041a3fbcc9d78f0cc5a1172462b43a2d03a7bdea89"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-010.sha256",
+      "bytes": 132,
+      "sha256": "4c17567751a7629071e458a6dcb47c0366e27259b071b540d3b8cb211ef1b965"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-011.mp3",
+      "bytes": 98327,
+      "sha256": "5fb5b05eeca50cbef0a10747ec2fddddec53353c5f22f1eeb23c97dcb9e58f54"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-011.sha256",
+      "bytes": 132,
+      "sha256": "dacb8e0d3d5de31851a43038a70e914f36383c7efc88f0f72cfa57716ea198e3"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-012.mp3",
+      "bytes": 86746,
+      "sha256": "183bd0dd1ac6bfba800c29ea96ac2b2983b4f6b12d08f393fcfa7a2c70ef73f3"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-012.sha256",
+      "bytes": 132,
+      "sha256": "06bfdd6ea9cd7980b2931e082957988c8cb939082a452ddc808eb86a634b49fa"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-013.mp3",
+      "bytes": 100831,
+      "sha256": "d3e10bf7bc9d6ea0e073165a685dfe911a02fb076ab8a6760fe67ce0035770aa"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-013.sha256",
+      "bytes": 132,
+      "sha256": "1e43b01cd3bc1a1451b96576ec4d8bdaf02c231922c551ee72cdff7a2d57f399"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-014.mp3",
+      "bytes": 102709,
+      "sha256": "0f730ed4838dbf165016af196e2a4cc87ae26b0e419fb92ac2e4752b9ead896b"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-014.sha256",
+      "bytes": 132,
+      "sha256": "6bf5b0b239c452484cbd632403a94e0011a7adc5d2e91db9103e290cf9d6cb67"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-015.mp3",
+      "bytes": 79234,
+      "sha256": "40cd8ae42a84d0ab144f2e1894f9e48e35e4536904d6e8c6727b3f6dee0c140f"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-015.sha256",
+      "bytes": 132,
+      "sha256": "7c8a7b9d0a4316e2d444afd74192cc9ce7c32b5489ea39fc16ca40d100e941ec"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-016.mp3",
+      "bytes": 99579,
+      "sha256": "956bde0c88686fa5a39d410564724899d978da810e3284f72d2e296f581cb920"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-016.sha256",
+      "bytes": 132,
+      "sha256": "ff81a4d2d6700901e8ff671f31adca2e7103f5577cf0a808f940356054208ef8"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-017.mp3",
+      "bytes": 108030,
+      "sha256": "1b1333ff3515bdfd90d4c0c3e6504f3d1291b5b1270af49a84587a43ef115276"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-017.sha256",
+      "bytes": 132,
+      "sha256": "279ba470ad2cd170910c11b7634bd241d6d54dd2da8cac0de9ad35c2ced652ce"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-018.mp3",
+      "bytes": 114290,
+      "sha256": "8121db439bc4c8bdee1c1b8c65fbf6646b5b54a9c7bbc4ca1eb42ebd6ce86812"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-018.sha256",
+      "bytes": 132,
+      "sha256": "d79ede471982ca222c718ef65dd40e94f372541a223a3cd43749f1ef82248344"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-019.mp3",
+      "bytes": 87059,
+      "sha256": "5e9d1a24b93817aa006c009962be6d5cff18a988ca37cb6998f9eb081b9b300e"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-019.sha256",
+      "bytes": 132,
+      "sha256": "ef50ab2c2fcdfe4d8f7ca845b9f7fdb0e7347718ca847b870b1da875e6bcb3be"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-020.mp3",
+      "bytes": 125871,
+      "sha256": "cf222399152ef7732fb6261cae8e7b019eb8b66bc6c702997d06a92a0c340481"
+    },
+    {
+      "path": "app/src/main/assets/audio/ZS-020.sha256",
+      "bytes": 132,
+      "sha256": "b6f8ddc16c434931f207c78a61879c9dfb8be0b475501d605e861ddb429f107b"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/AskWayApp.kt",
+      "bytes": 1118,
+      "sha256": "b43683b544b29ce2b68b9ce317aad6c1ef9558b1c744817418a0373d065ef5bc"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/MainActivity.kt",
+      "bytes": 6929,
+      "sha256": "126f351c7b14d70b8e8c627d39d1121965ceaf11d2e92af53f5ac63a7a7fc685"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/account/AccountFragment.kt",
+      "bytes": 13366,
+      "sha256": "d3c8eaf797a626ad7a2bb30560058d7122da5c4acd4f57b137f72e73ebcfbb1d"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/content/CommunityFragment.kt",
+      "bytes": 21836,
+      "sha256": "a575356584e2587c835c0b0cb80f695dd37ec87745ad1c4d4ee51105ca4e763b"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/content/ContentApi.kt",
+      "bytes": 2922,
+      "sha256": "e6852357b8d8af34380d7364e84ee1bbc8e10160bacd75318081ac5e7c02ba03"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/content/ContentCoverView.kt",
+      "bytes": 1715,
+      "sha256": "50021a70cfe8b0190514a5eba958285edb66899fad0786b9aa07a65946a8a649"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/content/ContentDraftSession.kt",
+      "bytes": 982,
+      "sha256": "9078bbfd5cda6816311273930dcf634a6f6f1f7673f67acd11d9ee9a7f17a383"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/content/ContentDraftState.kt",
+      "bytes": 3370,
+      "sha256": "04e1c1e7ab1144aac96cbd0c505e8d3a4c0baf55abfe735700fec1bf295d622b"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/content/ContentFragment.kt",
+      "bytes": 8033,
+      "sha256": "98a1c68551b045848eb3dff88510e7226f73754c355f30be02b3b0c4435c8b85"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/content/ContentModels.kt",
+      "bytes": 3178,
+      "sha256": "3c9710d00f78f6492c77b5dd8953230da5fc66b778d2b5b0a6b97fe745583387"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/content/DiscoverFragment.kt",
+      "bytes": 9972,
+      "sha256": "9c62c4bde9ff836e8105b6a0eea2f4b0851e0630f43e3fb9ecd86ba75122d4f1"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/AlongRouteReminderPreference.kt",
+      "bytes": 623,
+      "sha256": "d1d6302026ef60a02b374aa70d8712a33ed6ebe15e06757a62c793f000ca46ea"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/ApiClient.kt",
+      "bytes": 2375,
+      "sha256": "2faed5c97eb451b1fdda3169d6a7824f2220cce680e2217a48e3de69a14ef94b"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/ApiResult.kt",
+      "bytes": 1451,
+      "sha256": "d9512a5bc7616214d390d6dc7d93831d59bd66053441b885953de2da83151001"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/AppPrefs.kt",
+      "bytes": 5415,
+      "sha256": "0624892baee0095d2850ef8cd4f87ff7de02b16a434097707d9ff86b2d763063"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/AskWayApi.kt",
+      "bytes": 1135,
+      "sha256": "50fd428d197ca387547cb3c427630d85c9c5c5fd706425a1aa7108a8fd95e93e"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/JourneyApi.kt",
+      "bytes": 259,
+      "sha256": "e2bbc05c39c45d099f22a4dfa9e4a7be12624414e485496aa500145946e455fb"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/MapApi.kt",
+      "bytes": 385,
+      "sha256": "6818c375a77cce6cd00e2bb397e105dcef0525c3b19fab432be4826aa2b190fa"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/PlanningApi.kt",
+      "bytes": 1583,
+      "sha256": "a4386a1265d42bebc6a681654b40afb6819fb39be719b4fc5ca22832d9edb3e9"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/SessionScope.kt",
+      "bytes": 2377,
+      "sha256": "27e0fc39b7debb36d7a90f351670cd0070540a572bf183064f2b8d69877774eb"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/VersionRefreshApi.kt",
+      "bytes": 833,
+      "sha256": "c6aac82ac5648d5b29c63c61530b8022a93274fb2f809362b05cb70bf1d3a892"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/WaypointSuggestionApi.kt",
+      "bytes": 573,
+      "sha256": "9e0f588923f5ca2ba96090dda6b130d64afdfa9ee43b3fae5137b013c5977e8d"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/dto/AlongRoutePoiDto.kt",
+      "bytes": 2624,
+      "sha256": "d7290fd0c3f9f1e69d32f9fd835895034fe307c1d4e64af25f1e45b3ebd21d1f"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/dto/ApiResponse.kt",
+      "bytes": 388,
+      "sha256": "85f66027ea77da3db87fb4d151a81d6591c7f1adb2e8f9531dc878aeb07c8ccf"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/dto/AuthDto.kt",
+      "bytes": 967,
+      "sha256": "2d1920c336f20f4319c53fceebae19cd3bc80cfdb6ea1eceb2996c567731d931"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/dto/ContentDto.kt",
+      "bytes": 1767,
+      "sha256": "766faf583c5c4275db3825e78a8a300f7d17fcca7ec083fcaf925c758f095e9d"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/dto/JourneyDto.kt",
+      "bytes": 511,
+      "sha256": "13ef930ed978d9ec894feadbccc7c4bd41d93a42ddf81969ca30014cf29a0e5a"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/dto/PlaceSearchDto.kt",
+      "bytes": 740,
+      "sha256": "de381dfdb672fe4a7bccf96386907a63f0ceee48687a84b679e99b672c78661a"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/dto/PlanningDto.kt",
+      "bytes": 7168,
+      "sha256": "1bdb063cde5cc7ae0b0b2e1a3fb09dd8e264af411e58f2b75e534b2813d11d90"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/dto/RouteStopDto.kt",
+      "bytes": 3960,
+      "sha256": "e6b8703444bb4951e93d589c8222e31fffe2a2c8d6abb5af2ec847715cd794d4"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/dto/TravelModes.kt",
+      "bytes": 960,
+      "sha256": "42bc8c47e4bf008ddb1dc71808c1c3f0f00762afaa59f48a702c8f4f211979e6"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/dto/TripDto.kt",
+      "bytes": 8632,
+      "sha256": "36cc3c9799f1716b0dfe65c6f7f1c3601715aeab88db81840036fc56f6c2fe34"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/dto/VersionRefreshIntentDto.kt",
+      "bytes": 2381,
+      "sha256": "dc104fb79bef35f97a6ba3c149561011bba29bce868c5fbdbbb1056e77e2a3bb"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/dto/WaypointSuggestionDto.kt",
+      "bytes": 1103,
+      "sha256": "1dcd2ccceefe307ec959075cc50c4a5dd79060803c57affaf9dca2e61ad84af9"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/local/AppDatabase.kt",
+      "bytes": 1442,
+      "sha256": "a5ea2326e992ae9600ff71e1b6dba8b7e955d2972baf786038a832a07fb14516"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/local/LocalSchemaMigration.kt",
+      "bytes": 1182,
+      "sha256": "216823c951dc6c9ffe72f9343f0ebe389be46995c9056addf0c7daffd299b6a0"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/local/ProgressDao.kt",
+      "bytes": 2224,
+      "sha256": "c194c6d97f42719824788aefd8ac1adda120069bcb31ed3058ccbeda9094eaa9"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/local/ProgressEntity.kt",
+      "bytes": 505,
+      "sha256": "425696d91afbdbf3126214ab2d6e2622b2606977c20fd8fc2c00b12a2b6e1329"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/local/ProgressRepository.kt",
+      "bytes": 1715,
+      "sha256": "7420076298ca2ee7c93abb031c0c56cdfab37d9ec4f21cd6b6b111351b1c98fb"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/local/RoomTripCacheStore.kt",
+      "bytes": 638,
+      "sha256": "31c987304827f3dd658675296ad12007ebe06000089b0a02c5de7de77e1736bd"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/data/local/TripCacheRepository.kt",
+      "bytes": 4286,
+      "sha256": "921592bd2dba8097c034f9bc8ca76d94742f378ead3f911cd9785cb5b0750967"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/guide/AlongRouteReminderAdapter.kt",
+      "bytes": 3172,
+      "sha256": "5e2c5d27ef28c3350300bbb1be58f1650bbbfbdbaf11e5328521b87ed37b816f"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/guide/AlongRouteReminderEngine.kt",
+      "bytes": 3939,
+      "sha256": "76b4506c1ea2570e6ad028e492faa2b7c1090cda05431b00021695181203054f"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/guide/AlongRouteReminderMotion.kt",
+      "bytes": 8255,
+      "sha256": "b4540af91d1162ca6d1a13e3d7253f5a039ccba2598e1b7de6af566682f668c0"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/guide/AlongRouteReminderSession.kt",
+      "bytes": 1327,
+      "sha256": "741195f671ae77a6c49e671c29704b4f14760e482c8abd2a67477d86e9cbb54f"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/guide/AudioPlayer.kt",
+      "bytes": 11393,
+      "sha256": "1fccc2d12151208e7618d13da243ae78820d9fa764d1de025403e06618404a57"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/guide/GuideLocationConsumer.kt",
+      "bytes": 1114,
+      "sha256": "3c55d70f479efeef322a408a253beba286a9930f0a882641e30497ccab0e51e8"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/guide/PlaybackSequence.kt",
+      "bytes": 1398,
+      "sha256": "e7f3faa5b133fd038db8a7910e1fa30db09ef1de96ece1b55894eff906406d2a"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/guide/TriggerEngine.kt",
+      "bytes": 6083,
+      "sha256": "d9aa515a2594d87a9ae522c611b1a05b16de3837ddcf368c63c3658b51ae1d72"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/location/CoordinateTransform.kt",
+      "bytes": 2279,
+      "sha256": "8178f1ea23481ac04f081dd9579f09ab283f4c94f6ff8e9cc3cf5a5d56285f05"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/location/ForegroundLocationController.kt",
+      "bytes": 3487,
+      "sha256": "4d438f11e968b7bf832cda467832aafa6afcda7b6aabd545432e1eab3fb82f31"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/location/GeoUtils.kt",
+      "bytes": 1480,
+      "sha256": "3fa072094c3620cbda3b2888abd5b47659560210ec0dc81a6bc4379514b178a6"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/location/LocationDisplayGate.kt",
+      "bytes": 1492,
+      "sha256": "162b70a7c80f88cb2bda9c99179c0ebd99f9457dee0cf5eb1cab05d6726ebe0b"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/location/LocationFixGate.kt",
+      "bytes": 1409,
+      "sha256": "67d0d47e1180c92c09a264b4bb7a444be26495bbb5e94069a8d4dc9eca23f9e6"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/location/LocationManager.kt",
+      "bytes": 6518,
+      "sha256": "9e8e6fffeb36cc78fa2c38aeaf14a405e677f078d49f5bad24595bb8b20271d0"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/location/LocationStatusOwner.kt",
+      "bytes": 469,
+      "sha256": "1cac971176d148c2c7c2967aa48979bb979530c1e7d3e8d515a906d824d2bde6"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/location/PermissionHelper.kt",
+      "bytes": 3668,
+      "sha256": "6e64eaeff8d95085f50555e1d2889be89b5eff4d8d546824d6a4039cab803229"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/map/AlongRoutePoiController.kt",
+      "bytes": 12127,
+      "sha256": "a598228e31012332d355ddaf9d82940689e5326ff7b0df59ca7e39ab3e983770"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/map/AlongRoutePoiDialog.kt",
+      "bytes": 6110,
+      "sha256": "7578290f016108c4a89ebfb193a415509d3ec1e844b60a5bca8708e4feafa76d"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/map/AlongRoutePoiGeometry.kt",
+      "bytes": 7037,
+      "sha256": "a11189e745da68241c34cfffbe26ffacbfe94c9d5f8fada00833ddd0332f8d26"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/map/AlongRoutePoiState.kt",
+      "bytes": 7738,
+      "sha256": "b835b85a9d2c0e7e7dc92fda155f539c2f0e760d4e6092c62241516e00653d0a"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/map/AmapViewWrapper.kt",
+      "bytes": 23476,
+      "sha256": "ade22a6002cb56b7ad207037bc75b7c14b556afd2bca58480798ba0b71542e81"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/map/MapFollowState.kt",
+      "bytes": 728,
+      "sha256": "0f1b767c3dd3dbe22c9b30e54ff0b13a9da8c1f1451390aab4e3ab986d1bfd92"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/map/MapLoadGate.kt",
+      "bytes": 1443,
+      "sha256": "6c8cb9507928269fab49d490db42792030b1cf2b62ec83191d3398f89af83de1"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/map/MapRouteGeometry.kt",
+      "bytes": 7924,
+      "sha256": "629c10b030af79bbc8dc7bda1da20aaffd52aaa1f433ba7cbaaeb2bc9f334847"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/map/MapScene.kt",
+      "bytes": 1973,
+      "sha256": "f9b7a31095c42dc1a8dfaf15c23b1bcf2044e1db61f861bea4297e6fc484aa9f"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/map/MapTouchGestures.kt",
+      "bytes": 2227,
+      "sha256": "a470544c190eeaa58a5a6eb907a2170ba3071ab65811e5bb54d16952e928d0eb"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/map/RootFirstFrameGate.kt",
+      "bytes": 4286,
+      "sha256": "957d94ef7adf26a371a3c86c8ea0fde971618400c9951cee6b9010c2aef1ddfe"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/map/RootWindowFrameObserver.kt",
+      "bytes": 2921,
+      "sha256": "75219387fdcab8f23208005f5362e704867513bb3b20165c068d6c9897e3c1ff"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/map/RouteGeometryRefresher.kt",
+      "bytes": 7072,
+      "sha256": "765cac26316e5cf86b984bd99f56cc3f56ff42010dc2b45fb3f7f5b820fef228"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/map/RouteMapHost.kt",
+      "bytes": 15432,
+      "sha256": "fa4cb282d139abfce74ff5dc78f5be53bdc91f58dd8c84ea489de0ff9bd942ec"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/map/SimpleMapView.kt",
+      "bytes": 10241,
+      "sha256": "36af5f0ccaa6799e00724c18ca17d91f4ea1a4326b8f1db59cc56523ca6ce891"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/planning/AlongRouteSelectionIntent.kt",
+      "bytes": 2444,
+      "sha256": "4b7f686086283616d21eb02891e265ab7e002ac0bfecaae49b2f380c2a21fe83"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/planning/PlaceSearchRepository.kt",
+      "bytes": 3749,
+      "sha256": "b419d3fd2acbf906bb96594f8a76e880c7a2f0a56f0d6668653fc1d05a511e15"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/planning/PlanningFragment.kt",
+      "bytes": 74459,
+      "sha256": "0730456d81cc7f9c11b07e43ac69ff6468d568678722c5c4b1d179d9c358de88"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/planning/PlanningMapSpots.kt",
+      "bytes": 1940,
+      "sha256": "9a96331bfa0fde12b3d4269e9083f6bb7beec8863223d6f1bb3fd6814ffc944b"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/planning/PlanningRepository.kt",
+      "bytes": 39756,
+      "sha256": "1bad65aa96d0b637fd65d28cb50d0449eb2bf90a370760a11de122ab032b692e"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/planning/PlanningSession.kt",
+      "bytes": 483,
+      "sha256": "73427c7cb2e91291eca5a7ddb2b8e11ca1547367e4657906ed072442fea2393d"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/planning/PlanningState.kt",
+      "bytes": 2640,
+      "sha256": "802b102cb09feeb00804982471f5f143d217096da013761a41c12da933119792"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/planning/RouteStopAdapter.kt",
+      "bytes": 2354,
+      "sha256": "3a075c72d43a35360f69a3bf4fbc8c6be39408bf24a2c6c95f8fe640eafa843c"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/planning/RouteStopEditState.kt",
+      "bytes": 7479,
+      "sha256": "1ddcdd99966cbd5d42f809c4564f58a90eed01c15b4869f93880b1e2168d6899"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/planning/RouteStopEditorDialog.kt",
+      "bytes": 18121,
+      "sha256": "a466efc478f7dca229ee56d879a7e1579f1fdad49607e9daacfad2a768db6d3b"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/planning/RouteStopInputController.kt",
+      "bytes": 1297,
+      "sha256": "8de7affa3525ed6aee994e5806d3ad83b832e355d2f880cf5408c4ff8ad035d5"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/planning/WaypointSuggestionDialog.kt",
+      "bytes": 6685,
+      "sha256": "d38f348d08e49fe406c5ad1071c22effd1503e955bface3858f260a1d6f1777e"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/planning/WaypointSuggestionState.kt",
+      "bytes": 4840,
+      "sha256": "5c090aa8a727aa0e56c15a22deb90453dda87fac57099a1da62d8687c60ecbcc"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/time/CallbackScheduler.kt",
+      "bytes": 288,
+      "sha256": "dc1277981c518de98cd1e682c793d5d4c357f3f0d1a06d3287ef5b4ed0486077"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/time/ViewCallbackScheduler.kt",
+      "bytes": 399,
+      "sha256": "02cb107108e8e464ed2c8377ab071772ff4e0035a609998035d8e65c5a409c73"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/trip/ActivityAdapter.kt",
+      "bytes": 5273,
+      "sha256": "13412825155a46e586f305ee3a54d9740cef1a7b9a3240cfd0ad25789e71d4b6"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/trip/ExecutionRefresh.kt",
+      "bytes": 873,
+      "sha256": "78e81dc899d11570b9d5f23f4c09017fe9417d2ece1a24d1f274a7ad099a189a"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/trip/JourneyGrouping.kt",
+      "bytes": 3641,
+      "sha256": "d5af83270adf52b1f9e4b25d26458c31784cd1626e476a9671e2f9a13a74587f"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/trip/NavigationLinks.kt",
+      "bytes": 1056,
+      "sha256": "faa084d938556f353598c06d1d584ecb24bfc357e5eff89308f5a49d789232c5"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/trip/OwnedSnapshotCodec.kt",
+      "bytes": 9347,
+      "sha256": "32968d35fd5ed4159e68d5fd37534f359a803a2cadd7988fb83a8f200207d775"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/trip/RouteCountLabel.kt",
+      "bytes": 1248,
+      "sha256": "bc52854d0f9ab8d8f6ec06cc16c5421687a3971ea438003e2f77362912c7d128"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/trip/RouteDetails.kt",
+      "bytes": 5652,
+      "sha256": "caddd2ae89c83567376e857ce3ebcc59ddcb059c23ba9d611e6c0e3957b0556f"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/trip/RouteLegDetailsDialog.kt",
+      "bytes": 4554,
+      "sha256": "13ffb2c260d64fcb245dea234804a4f32c3929b54decbba74afd386976a33f37"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/trip/SavedTripCache.kt",
+      "bytes": 2021,
+      "sha256": "c94fef22a7934b574634a2badbb3669a1910912c125fa6ab9bd020e2fe70ae62"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/trip/TimeFormat.kt",
+      "bytes": 2655,
+      "sha256": "26572d41c659e5693f5cef6be12a8cf873edc735b6c5e77e1111750bcfd46e39"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/trip/TripCardAdapter.kt",
+      "bytes": 4235,
+      "sha256": "5f36f7832b46a026f85edb146f5d781a7c86da89895a6b0280f08ee9b9bcc3c6"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/trip/TripDetailFragment.kt",
+      "bytes": 67359,
+      "sha256": "a95e0af9c6ab6f21b8259faa518ba8d244932c9fab96df5f680885049a0d4c37"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/trip/TripListFragment.kt",
+      "bytes": 14337,
+      "sha256": "8b25978322499d5b2176bd18e11699930ee1a6ba896e3fed0b617e1064bd0928"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/trip/TripModels.kt",
+      "bytes": 9940,
+      "sha256": "ed4f5082cefcb82a4c226c09e2693973dc0bad2506e0968fde8c00f071664c57"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/trip/TripRepository.kt",
+      "bytes": 12376,
+      "sha256": "49fe83b24cc4aa646c447432bbebb3823db623ebe1abdd3ae703a93d6e23b205"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/trip/TripSession.kt",
+      "bytes": 1901,
+      "sha256": "5c242f0e1f9386af73af58ded3ee3d26b186f51cc22c3e2a4adc8fbce791c593"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/trip/VersionOnlineRefreshOperation.kt",
+      "bytes": 3915,
+      "sha256": "6e57cde8728f55a37d97392e7075aa31813c740c0b14de107f4a51079637f2c3"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/trip/WarningsDialog.kt",
+      "bytes": 1664,
+      "sha256": "2192bc0612b99ad867e73b3eadbcb016c2cbe48e246a782e4fbffa43d3d2378a"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/ui/ActionButtonColors.kt",
+      "bytes": 626,
+      "sha256": "f0ecfca16d40e31c569d23db80f76435d02ff0a5250e6e6d161ada23f8e4f686"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/ui/StaticSkeleton.kt",
+      "bytes": 925,
+      "sha256": "81240c1222d7fedd284b3257e377eba136cb8cef7076151b74463a8ecdf57be7"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/ui/typography/AppTypography.kt",
+      "bytes": 19489,
+      "sha256": "ab39be2f076ba0b93953ff08e5647a4f12ae515fac5ed911a1a8b379cc9805ed"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/ui/typography/DateTimeInput.kt",
+      "bytes": 1080,
+      "sha256": "494dd8602e564648d72d4641319ee8ba46ade9b648fcf49630bb01a43ae1823d"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/ui/typography/GlyphFrame.kt",
+      "bytes": 1429,
+      "sha256": "365f002a977a0125c1ab70e5f0419245bfc38aa4ecae4be4a3e2ec881e81fdf0"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/ui/typography/MapLabelLayout.kt",
+      "bytes": 1544,
+      "sha256": "69db9bd690dc75e3cd5369c2465b49366571dbf1ccfda9d48f96cbfd02516897"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/ui/typography/TextScale.kt",
+      "bytes": 273,
+      "sha256": "6f3fb87a3eaa3283f356a9f8f58d3bba69f5f4fe4ae6e3ca516c220a31c31c22"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/ui/typography/TextScalePreference.kt",
+      "bytes": 584,
+      "sha256": "d36660d4aed6a06b3cb437e9d344b2f0a6aadbd9a46d29b162c15b7fc5f69934"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/ui/typography/TypographyBinding.kt",
+      "bytes": 469,
+      "sha256": "40bbf46800b19a00cceedffc35a996988913adcf6760d127ac9572435bc543c2"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/ui/typography/TypographyRefreshGate.kt",
+      "bytes": 494,
+      "sha256": "5265709323f28ed7e8932c966855f3ccef295c61243cce4e6579f9b44ee5272b"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/ui/typography/TypographyResources.kt",
+      "bytes": 1220,
+      "sha256": "69ad1ca6e3b80422fd64a89e23f18f8073fb235eab03b24871b97eb5eeb3239a"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/ui/typography/TypographyTree.kt",
+      "bytes": 681,
+      "sha256": "f97714233a4f723f24fd573bead97571f533fb3ecbe5d91837c6e1a8a6167bcd"
+    },
+    {
+      "path": "app/src/main/java/com/askway/app/ui/typography/TypographyViewInflater.kt",
+      "bytes": 1025,
+      "sha256": "ec210f2f2ee525ddcb5a170c368b4b49448514ec8a8223d0c69a7878c539f3e4"
+    },
+    {
+      "path": "app/src/main/res/color/nav_item_tint.xml",
+      "bytes": 247,
+      "sha256": "ba362ede91500880780b013cc43a52e65afb66e42d0c57e5711fe16271b31e37"
+    },
+    {
+      "path": "app/src/main/res/color/outlined_action_ripple.xml",
+      "bytes": 240,
+      "sha256": "0b18b69c8138d0829c11a55fe8b31f0f0a7b8ba47e2227e538e9e7a799189ebd"
+    },
+    {
+      "path": "app/src/main/res/color/outlined_action_stroke.xml",
+      "bytes": 237,
+      "sha256": "a55adea6acb5ace951ffbe5120d5327ab9b7e2c9b2e5f064f68348805e7b2e58"
+    },
+    {
+      "path": "app/src/main/res/color/selection_control_tint.xml",
+      "bytes": 347,
+      "sha256": "f170125dc06b8849e380f04460ef43fea7608685b3636247716a8216da65e551"
+    },
+    {
+      "path": "app/src/main/res/color/text_action.xml",
+      "bytes": 209,
+      "sha256": "9e3eccf1e8258b9ddbf27e19136ce4285543b0719750dcfb99651ec3e9578690"
+    },
+    {
+      "path": "app/src/main/res/drawable/bg_sea_badge.xml",
+      "bytes": 240,
+      "sha256": "c911ac63bb4be60a2e0bd69a4697b0461f2a85a196a3941a5ec3ac8a08ddbf02"
+    },
+    {
+      "path": "app/src/main/res/drawable/bg_seq_circle.xml",
+      "bytes": 183,
+      "sha256": "90e63eb8bdfeb59458da8d27cf585b03c96f59f13abc84128abab6449499b5fc"
+    },
+    {
+      "path": "app/src/main/res/drawable/bg_stage_idle.xml",
+      "bytes": 269,
+      "sha256": "fbaae48c58700837c0ef52f7ef86d50da0c4c63f120807931827b6193ba95dae"
+    },
+    {
+      "path": "app/src/main/res/drawable/bg_timeline_number.xml",
+      "bytes": 182,
+      "sha256": "df40c14a687e29620c7baa5b56ded87ba5be6c008b8c1f5544189b0cc146e47a"
+    },
+    {
+      "path": "app/src/main/res/drawable/ic_askway_account.xml",
+      "bytes": 379,
+      "sha256": "7ed132886390027748b8d82ea3fcd331660154824f29c828216b9804fa663372"
+    },
+    {
+      "path": "app/src/main/res/drawable/ic_askway_back.xml",
+      "bytes": 387,
+      "sha256": "d583c7ef7fc6e7789db5145f344ce838d652908c42a64559e6edd7755921b337"
+    },
+    {
+      "path": "app/src/main/res/drawable/ic_askway_chat.xml",
+      "bytes": 602,
+      "sha256": "46b165f63342795965871837221513cc7c297b0d4c11c30490cf4765f8fa2a78"
+    },
+    {
+      "path": "app/src/main/res/drawable/ic_askway_community.xml",
+      "bytes": 405,
+      "sha256": "e31048f149652ff31c369b3a8f569c0e1367d471edd2a48ea068c525cf3fba14"
+    },
+    {
+      "path": "app/src/main/res/drawable/ic_askway_discover.xml",
+      "bytes": 425,
+      "sha256": "39e770c7cf1ce4f8408f0a3946b437f19c3c3a80b11d4588ae9eb08c4ccd8d6d"
+    },
+    {
+      "path": "app/src/main/res/drawable/ic_askway_journey.xml",
+      "bytes": 396,
+      "sha256": "b4f1e5b8ee2d5f2addf5ba85dde001e8a78e7bb98a75c3d59b2207b8656dbdda"
+    },
+    {
+      "path": "app/src/main/res/drawable/ic_launcher_foreground.xml",
+      "bytes": 911,
+      "sha256": "7b4e48ab9dd504be084e5c86658176afc3b790a307e5195c213a74daf632aae4"
+    },
+    {
+      "path": "app/src/main/res/drawable/ic_launcher_monochrome.xml",
+      "bytes": 948,
+      "sha256": "05e03d5dd2e344178cbea0155401e978e66ce6e1a56d067652f5731f15e2122d"
+    },
+    {
+      "path": "app/src/main/res/layout/activity_main.xml",
+      "bytes": 1561,
+      "sha256": "f37e7c0f1d3348e344b0983892a30fedd353bb1080c2ddb7844a8bd7a97aa880"
+    },
+    {
+      "path": "app/src/main/res/layout/dialog_edit_text.xml",
+      "bytes": 983,
+      "sha256": "b53ddd1a593ada2d0b4e005c70df909244bf1d36ec46968719b177eabb241b13"
+    },
+    {
+      "path": "app/src/main/res/layout/fragment_account.xml",
+      "bytes": 15116,
+      "sha256": "427a557d7b4254257aa90c98dcdf411fbbd2991340d4003e1814faafcc2c2857"
+    },
+    {
+      "path": "app/src/main/res/layout/fragment_planning.xml",
+      "bytes": 32768,
+      "sha256": "b7e04a1fc9acd663ab7461de357b7e1f3aac56122c938ffa8ba280713d845404"
+    },
+    {
+      "path": "app/src/main/res/layout/fragment_trip_detail.xml",
+      "bytes": 26621,
+      "sha256": "37a81055b137e282a46834d262284937a4e3aa58acfbb9783a80f26b8899b216"
+    },
+    {
+      "path": "app/src/main/res/layout/fragment_trip_list.xml",
+      "bytes": 4350,
+      "sha256": "be7b3bcb2d99d3bad59cdcc7c931f5d8a85f36344863d9ba7fd8dad3f4f75bdb"
+    },
+    {
+      "path": "app/src/main/res/layout/item_activity.xml",
+      "bytes": 3630,
+      "sha256": "01458232d49f1ef982248bed1ebf6daddbf66c020dafa6555374c2e1c1e57b29"
+    },
+    {
+      "path": "app/src/main/res/layout/item_planning_stop.xml",
+      "bytes": 2956,
+      "sha256": "c5405b21dee1187acccf17e8b3381882f12819a436f71aef145b03e3f084ca1a"
+    },
+    {
+      "path": "app/src/main/res/layout/item_trip_card.xml",
+      "bytes": 3870,
+      "sha256": "e40e6027d67c7a92df98cfca040efc460c5e053ffb30bb10b382dd35afe10136"
+    },
+    {
+      "path": "app/src/main/res/menu/main_navigation.xml",
+      "bytes": 668,
+      "sha256": "3f0177fa52308bd27e0c7a62236ca3a70c9ee94c2d8badc2ed24939acfd45a4e"
+    },
+    {
+      "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+      "bytes": 272,
+      "sha256": "2f9bc0d127697159d1761ded81f927198fa853422496d63937f6fd37e337c019"
+    },
+    {
+      "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+      "bytes": 272,
+      "sha256": "2f9bc0d127697159d1761ded81f927198fa853422496d63937f6fd37e337c019"
+    },
+    {
+      "path": "app/src/main/res/mipmap-anydpi-v33/ic_launcher.xml",
+      "bytes": 344,
+      "sha256": "ad15b9261437a879d083ad828c1a38ef04c9335cfffeebbca8c8c511c4a30718"
+    },
+    {
+      "path": "app/src/main/res/mipmap-anydpi-v33/ic_launcher_round.xml",
+      "bytes": 344,
+      "sha256": "ad15b9261437a879d083ad828c1a38ef04c9335cfffeebbca8c8c511c4a30718"
+    },
+    {
+      "path": "app/src/main/res/mipmap-hdpi/ic_launcher.png",
+      "bytes": 3591,
+      "sha256": "7a0412955168b769696121dbe53ef67374e0bc7db23af1da0ea0c94900a222ca"
+    },
+    {
+      "path": "app/src/main/res/mipmap-hdpi/ic_launcher_round.png",
+      "bytes": 4505,
+      "sha256": "b45ba13fa653febbd4f784525be6bdce972efb03770bc91d2b3fc49a605128d7"
+    },
+    {
+      "path": "app/src/main/res/mipmap-mdpi/ic_launcher.png",
+      "bytes": 2292,
+      "sha256": "3517464f4f39ac8110beb53a442f9433f87d26f7cddf1a8bbce3a2fe5182691f"
+    },
+    {
+      "path": "app/src/main/res/mipmap-mdpi/ic_launcher_round.png",
+      "bytes": 2902,
+      "sha256": "e2389cad8a8796ee6fe410adbe75cacab8ab73fa5f0340c3a38feb227c091fcc"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+      "bytes": 5123,
+      "sha256": "f4d80c842fef7e86373b06363249e553fb0eb58d492e7de61b981243000ba19b"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xhdpi/ic_launcher_round.png",
+      "bytes": 6473,
+      "sha256": "6401e37b87ee49bfa12a4570684a2563a476d8940ad07580e11b98b07fc0ef80"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+      "bytes": 7733,
+      "sha256": "e884ec508c564ce6cc59536ac6904b3b3639988d5c6521f2c5d7040d4f9d52e6"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png",
+      "bytes": 10251,
+      "sha256": "942d714739acdd9c594427322f32f7507419928d9c830bc1b3d988eb9817ff21"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "bytes": 9967,
+      "sha256": "128b81ced223497c4c438fd9b9c82fd514df6df43ed819598c867c3fd43a6524"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png",
+      "bytes": 12978,
+      "sha256": "ef2b86d202e56a73e7f70928b745bdc8583b96948c7a80f22a31f059d6296afc"
+    },
+    {
+      "path": "app/src/main/res/values-night/colors.xml",
+      "bytes": 1101,
+      "sha256": "19f13b51459b3dc8d0f5648ca600b5314df1d256d5f50ec16f6105469939608c"
+    },
+    {
+      "path": "app/src/main/res/values-night/system_ui.xml",
+      "bytes": 67,
+      "sha256": "0e975f4fe835d5fb6e921c27c621d1a8fc6f994a88a251000b2cc4c9b099751a"
+    },
+    {
+      "path": "app/src/main/res/values-night/waypoint_suggestions.xml",
+      "bytes": 261,
+      "sha256": "518b61d4f28961b1d13831b27486996d570f8b4df794ae151469831c394a8b3e"
+    },
+    {
+      "path": "app/src/main/res/values/along_route_reminders.xml",
+      "bytes": 813,
+      "sha256": "abe63aecbf292a064e9c606367881629374e04a0e06e9e1eaff3d236aa37881d"
+    },
+    {
+      "path": "app/src/main/res/values/colors.xml",
+      "bytes": 1101,
+      "sha256": "c4d002ff87b27ffc15b45707453fe21157566ba7e643fd45e6187f09c8df2e53"
+    },
+    {
+      "path": "app/src/main/res/values/dimens.xml",
+      "bytes": 1059,
+      "sha256": "609b2009ad4eb8a3e9f3617386b56df0a81b4b5a960a34146b88b071cb55a8f8"
+    },
+    {
+      "path": "app/src/main/res/values/icon_colors.xml",
+      "bytes": 114,
+      "sha256": "32190e5928ebe71a334c89fa1192aa3728dfccf5cb70ceab20baacc66b6e4260"
+    },
+    {
+      "path": "app/src/main/res/values/ids.xml",
+      "bytes": 274,
+      "sha256": "13b8a8b61057ad1cd1edc55eb5ce2abd71cd7eec7bc98a4c7b3677bdf8a8a0cf"
+    },
+    {
+      "path": "app/src/main/res/values/strings.xml",
+      "bytes": 5145,
+      "sha256": "264c11e72ff8f240f4a75d0fd034e6ff4ac2010a21050f13bee13de6ab8722f9"
+    },
+    {
+      "path": "app/src/main/res/values/system_ui.xml",
+      "bytes": 66,
+      "sha256": "b829cc8d232b8568a8206dfc7f6d8121d567e4b1121881ef7af6356e5bbd292c"
+    },
+    {
+      "path": "app/src/main/res/values/themes.xml",
+      "bytes": 4532,
+      "sha256": "b7c27fb25701fda16c95bff5e3400fe2e30a0cefaa053c6c29fd0a6c32dd63b9"
+    },
+    {
+      "path": "app/src/main/res/values/typography.xml",
+      "bytes": 2401,
+      "sha256": "86ca151a063f1970938429009da297edf5b87b75bec21a7849826432ac4dab62"
+    },
+    {
+      "path": "app/src/main/res/values/waypoint_suggestions.xml",
+      "bytes": 261,
+      "sha256": "518b61d4f28961b1d13831b27486996d570f8b4df794ae151469831c394a8b3e"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/content/ContentDraftRecoveryTest.kt",
+      "bytes": 5690,
+      "sha256": "59fb035e794b3254103a53f01a5c028bcf372e24b7c048b773b5f7e91a7e8888"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/content/ContentPrivacyContractTest.kt",
+      "bytes": 1765,
+      "sha256": "08dc9997fc33da7756d782d65e198364ad356eedac81fdd3f7bc6dc226ecc7d6"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/content/ContentSavedStateHandleTest.kt",
+      "bytes": 883,
+      "sha256": "b5b716f47fd929e708eca162751ee3f2057cc2160d58d89c1f6e97c767f862db"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/data/AlongRouteReminderPreferenceTest.kt",
+      "bytes": 1354,
+      "sha256": "d4c8ce487f3db22d2f467f02b1baf40221b8003472212365fa556673468baaf3"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/guide/AlongRouteReminderEngineTest.kt",
+      "bytes": 7895,
+      "sha256": "2e12a62bf5d3738cd9846866cf09c0e45f18313b6628fc4bbc7edc68e3bb4cec"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/guide/AlongRouteReminderLifecycleTest.kt",
+      "bytes": 5607,
+      "sha256": "22e7fb3d597eecbb5dc55df93ee4dd2d2b9a1446a0528e47ca196258c5b9c421"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/guide/AlongRouteReminderMotionTest.kt",
+      "bytes": 12772,
+      "sha256": "38bd1c2e2e12f9e4cd14a5a7c82ef06616b096c827043ce21f19224e2db2257d"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/guide/AlongRouteReminderSessionTest.kt",
+      "bytes": 4429,
+      "sha256": "d2ddea8067bb223fe97527d0968c2142f0b68dba850cc094becd9f0d660ae919"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/guide/ForegroundGuideIntegrationTest.kt",
+      "bytes": 4645,
+      "sha256": "4491fd9f2bb0a785201c40ac6ee7c2e3fc6d535e2206fd5de18a5ac2a43f395b"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/guide/TriggerEngineTest.kt",
+      "bytes": 6467,
+      "sha256": "6bd1834010d417b6506c7cd5a996db00bc65ae86c8ca8cc1dd1b4249d11be5de"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/location/CoordinateTransformTest.kt",
+      "bytes": 1507,
+      "sha256": "4560e5898e9487b59e984625fbb3a39dcb07f21c1b2fb4191e2e64e42c0bb947"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/location/ForegroundExpiryTest.kt",
+      "bytes": 2641,
+      "sha256": "fdbe610e9bb21306cbaf2d0af3c7dd7dc29430fa9ddd726937af7e866c363a4a"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/location/ForegroundLocationControllerTest.kt",
+      "bytes": 2328,
+      "sha256": "b9c40e534aee043c49e95975054ca615a950cd72b3ce16a8059bca5522a40dda"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/location/GeoUtilsTest.kt",
+      "bytes": 1226,
+      "sha256": "429c01276cc2710556f0cafc47d9e059a0fc68fbba6e2b7227d2c21755e64d85"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/location/LocationDisplayGateTest.kt",
+      "bytes": 457,
+      "sha256": "44fae0a9b37195853647a36072341362ac23bf81b65f68e0fe23308376f54c2e"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/location/LocationStatusRecoveryTest.kt",
+      "bytes": 3119,
+      "sha256": "9413bd72e89e3c274062cf7d226649149c018e043552c238c33ff3ab3e650647"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/map/AlongRoutePoiContractTest.kt",
+      "bytes": 1324,
+      "sha256": "eca70bf3780bcb66edced6e5b25a969dc5826be0f5b265859ef05367fbb8cb0c"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/map/AlongRoutePoiGeometryTest.kt",
+      "bytes": 5868,
+      "sha256": "919c5d8f2ff72272f3252b2a46d4bfde5bd94541d02945b54fdc5cfbc5615f3a"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/map/AlongRoutePoiStateTest.kt",
+      "bytes": 19496,
+      "sha256": "9be8a612fdf6816eb9cb0d1d7a7d04d750c3584d78e5f78a0a126782b7c1c0c3"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/map/MapDirectionMarkerTest.kt",
+      "bytes": 3460,
+      "sha256": "e07543dff13066fb11829e499dfef7261f25520a5ef364fcb13a71775b0dfe5b"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/map/MapFollowStateTest.kt",
+      "bytes": 1335,
+      "sha256": "8813f8d95e8c26735ae197cef5f6e455c5273631b96faaa42af8bce60ede0080"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/map/MapLoadGateTest.kt",
+      "bytes": 1622,
+      "sha256": "876914ea5a8316f0b622e3b1375ff5a92b1df0c48c633bd69727fb3259b71c14"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/map/MapRouteGeometryTest.kt",
+      "bytes": 3668,
+      "sha256": "568ec36aa205fb8771db5020f2e15d58978076ddb9761b01b467c8535de5b961"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/map/MapSceneGeometryTest.kt",
+      "bytes": 3820,
+      "sha256": "23a4635f98dddd329979ab94aaab6fe9ff1c5eafb00d74de6f8ecc74c4e46a80"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/map/MapTouchGesturesTest.kt",
+      "bytes": 2644,
+      "sha256": "a333a2fb4c19e838a1b11be56a577a54e1900037a066777cf2d5423dc0436810"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/map/RootFirstFrameGateTest.kt",
+      "bytes": 8525,
+      "sha256": "5313b18e7f057200f72de36fdc4f16900b409b8749931fb3c715ab3a0ae6dee4"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/map/RouteGeometryRefresherTest.kt",
+      "bytes": 9983,
+      "sha256": "ae4235c77256885bc7068b7920628f533096277c0f10fb0fbf4d9f7baeb9f70c"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/map/RouteQualityTest.kt",
+      "bytes": 5123,
+      "sha256": "3cd39c7d4a215a1383b2f1fad59aa0ed6a590ec6a248eee9fc0149282b0a924f"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/map/SharedRouteContractTest.kt",
+      "bytes": 3968,
+      "sha256": "ed2d84e1a76f7cb4a347ebf0fdcf37b247f1f4b135dc3cc78dc01a9e7f1c3b85"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/planning/AlongRouteColdHandoffTest.kt",
+      "bytes": 7120,
+      "sha256": "e75bc5ee61ccc01e2f9ca34a37fe0a20aa5ffd845c1aff7d86fe8125d061bc18"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/planning/AlongRoutePlanningContextTest.kt",
+      "bytes": 5994,
+      "sha256": "f5bc058cdfabb51c9487a8c0ace0894665dd16b8e5b8d0b103e925fcb8515baf"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/planning/AlongRouteSelectionTest.kt",
+      "bytes": 6238,
+      "sha256": "1be35dc83f183d6a4a44620fa7772ac7350fc26bf9f6067675bb5dcc0a61588b"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/planning/PlaceSearchRepositoryTest.kt",
+      "bytes": 8063,
+      "sha256": "5e38ab08aa51a94ea178cfc60320cb391cb513db1eb72e9c3d7bb6e39408a38c"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/planning/PlanningRepositoryTest.kt",
+      "bytes": 49774,
+      "sha256": "557e32026723d37a8070a19448199cf1cc2f47cd3364c21e46d53bf90a3a360a"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/planning/PointSelectionSharedContractTest.kt",
+      "bytes": 3880,
+      "sha256": "2d93725b93f7d6ac862d93726d6c00aa12d6035b11b3145e984939b810ef3e88"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/planning/RouteStopEditStateTest.kt",
+      "bytes": 4417,
+      "sha256": "473dd9a43b9150d3b6665d6f539a5d55927f26de9c38a916853f1ffa0a1ce0e0"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/planning/RouteStopInputControllerTest.kt",
+      "bytes": 3830,
+      "sha256": "639755ab1fded4096d473c3bbc6b04a95368f5d92767e0c631931c7b2d998df2"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/planning/WaypointSuggestionApiContractTest.kt",
+      "bytes": 5177,
+      "sha256": "3dd0ebf6d2081ed1e7cbc90cb5264ae7e780b37134083a61620b130eec303057"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/planning/WaypointSuggestionStateTest.kt",
+      "bytes": 30591,
+      "sha256": "8bea363a04f66de4badfc3585fc50c8898ed3a0ea7901d19cf383577fe78e434"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/testing/ManualCallbackScheduler.kt",
+      "bytes": 965,
+      "sha256": "2d8f4fc7f07060b4e7e841d629163215de6a9f5e00eec69bda7492e661020def"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/trip/AlongRouteCrossEndTest.kt",
+      "bytes": 6055,
+      "sha256": "93b4754ec2c9cee686e0937b7cd1af10a869d0206aba272d335e6cfa3dc9e2f5"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/trip/ContentRefreshTest.kt",
+      "bytes": 6548,
+      "sha256": "191f7ce91d89a35acd2f8573f47fb4ba20f991f875a4744656b184a9b9c0ae76"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/trip/ExecutionRefreshTest.kt",
+      "bytes": 3942,
+      "sha256": "5c21d272cdfa41a2fd220699156609e62b994ff1f9549979670854d82ec83a16"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/trip/JourneyGroupingTest.kt",
+      "bytes": 4690,
+      "sha256": "c0ba4ee3f0f2859974727704e0c4926287d676cd8d004939c006e35647472f51"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/trip/ReliabilityTest.kt",
+      "bytes": 20230,
+      "sha256": "621e117723431564319c5bb0e5993cc5fb0179433f7625624c1b5b5991f1361e"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/trip/RouteCountLabelTest.kt",
+      "bytes": 2404,
+      "sha256": "39b76392d0698eb7f86d77dce3e2eff05f05d2b39e981acc03ca20d45ac0c324"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/trip/RouteStepInstructionTest.kt",
+      "bytes": 1148,
+      "sha256": "3007b549bc2e6e1447fc56d1ff6dae635f8981537ee66ae801172449d432ddcb"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/trip/RouteStopCacheRoundtripTest.kt",
+      "bytes": 12354,
+      "sha256": "8057a7970af6ea6d9486f1d992c92ac20f9df3801a4b324033e47a3b65fe0f40"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/trip/RouteStopContractTest.kt",
+      "bytes": 12357,
+      "sha256": "65d17accc04d902c06941053cd85ccbdbd57e2e6c933b58dd9974d05aa22b19c"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/trip/SavedTripCacheTest.kt",
+      "bytes": 7694,
+      "sha256": "226ca6b10b89e48cc7839c82dad9e9c28c8f7c75bb1a25c7ecafa068bde6b62e"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/trip/TripRepositoryTest.kt",
+      "bytes": 5001,
+      "sha256": "bdc1c85e3decd686decfeb73000b044f866904245139c857cf71caccf44f9a90"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/trip/VersionOnlineRefreshOperationTest.kt",
+      "bytes": 18975,
+      "sha256": "04ab4d2fa0cbdae0668c2eeec98c9fa3473aeed7693c5c348ad7ac560e4f4e67"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/trip/WaypointModeContractTest.kt",
+      "bytes": 15386,
+      "sha256": "ddf7c33006059c9f4da42e0b9e5451ea57f178721c08075e62fecf0cdcb3c083"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/ui/typography/DateTimeInputTest.kt",
+      "bytes": 957,
+      "sha256": "cc2648f4a915b516955262833b88697acda7adcc0d6274d95d249756b83191d5"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/ui/typography/GlyphFrameTest.kt",
+      "bytes": 2794,
+      "sha256": "929b03cb131cd937400b71d04f6a16eaadeb8834df4b1f5d2bce91026cdcdc64"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/ui/typography/MapLabelLayoutTest.kt",
+      "bytes": 3588,
+      "sha256": "3abdb3c1b86bb84907dc152ce1724c251aefc2816d46024bcb24cc63edc2432d"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/ui/typography/TextScalePreferenceTest.kt",
+      "bytes": 2848,
+      "sha256": "98eaf53f1381135f95884b1749be1c5ed8225988b265d76b166ee466ed2d95c2"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/ui/typography/TypographyBindingTest.kt",
+      "bytes": 2423,
+      "sha256": "7128f54717fa95bb7a6bbde9679e94b3412e283f39a0d580878b235de107fadd"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/ui/typography/TypographyRefreshGateTest.kt",
+      "bytes": 1620,
+      "sha256": "910b8c0661551c147ab6e9cd8f1592e4587190c0e5855f6899e0b32808f67b22"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/ui/typography/TypographyResourcesTest.kt",
+      "bytes": 1636,
+      "sha256": "b938d2693bdbc1ab44b197a96238992fb24633d79243950000ec4f0e11cdd2b4"
+    },
+    {
+      "path": "app/src/test/java/com/askway/app/ui/typography/TypographyTreeTest.kt",
+      "bytes": 3992,
+      "sha256": "e2a00889a24d75478387b3a1d6074586da9eacef6bd95af1774c36fe6693a7ba"
+    },
+    {
+      "path": "build.gradle",
+      "bytes": 286,
+      "sha256": "c38d7889657cd448c1f9f32eb58fd3f052bd3c3d10bd9e25c001a93ccca56979"
+    },
+    {
+      "path": "gradle.properties",
+      "bytes": 460,
+      "sha256": "76d83cc0ac92d238b69331582fbdde55c2e19f6175706336c91f00e29d5985d4"
+    },
+    {
+      "path": "scripts/check-layout-structure.py",
+      "bytes": 5891,
+      "sha256": "f3cf0e5115569445159bbd838eb679891759894595066e1d8774ef6da654b183"
+    },
+    {
+      "path": "scripts/generate-icon-a.py",
+      "bytes": 3605,
+      "sha256": "15942517b345d9da9b302f1f2f42c2fdbefe472b9766a1915a49877e38eed1b6"
+    },
+    {
+      "path": "scripts/jvm-tests/AudioPlayerLifecycleTest.kt",
+      "bytes": 9278,
+      "sha256": "80a1c4648b128bae7f1d7a1e526714442f0641460e601a21e80b57b174b422ff"
+    },
+    {
+      "path": "scripts/jvm-tests/ContentHttpContractTest.kt",
+      "bytes": 3081,
+      "sha256": "c4b39c7d1689cd423efb65b4f8748fa7dd1647f27565cced5b8af3f31b634644"
+    },
+    {
+      "path": "scripts/jvm-tests/README.md",
+      "bytes": 3582,
+      "sha256": "f85f7e41f2a609c53118cf9e8d2fc05d85e4a77cb6dcb42a9d645d506d678672"
+    },
+    {
+      "path": "scripts/jvm-tests/RoomTestContextRoutingTest.kt",
+      "bytes": 3556,
+      "sha256": "91d06e9864f5310d56293a1e7814721bb17542e60669924ae4ecea0a6af9488b"
+    },
+    {
+      "path": "scripts/jvm-tests/RoomTripCacheStore.kt",
+      "bytes": 666,
+      "sha256": "c3e52e03c2ff3441cc74b907f50adf762b990a2aa64270c06b7a7f6a9671ed18"
+    },
+    {
+      "path": "scripts/jvm-tests/SessionContinuityTest.kt",
+      "bytes": 4733,
+      "sha256": "d5b0acabcb86026eaaa49a6652cdcc4481e5fdce9dcd109f798f638e9d74666e"
+    },
+    {
+      "path": "scripts/jvm-tests/TextScaleSessionTest.kt",
+      "bytes": 4223,
+      "sha256": "62564c9a4f8921dbd1f690924702f80693ec03d4ccadb891c2ff0c77d094c139"
+    },
+    {
+      "path": "scripts/jvm-tests/stubs/android/content/Context.java",
+      "bytes": 1603,
+      "sha256": "0de09707b1d6865f9289ec0caed132b8cac04f38b048cf72ba7248e3a8336a9f"
+    },
+    {
+      "path": "scripts/jvm-tests/stubs/android/content/ContextWrapper.java",
+      "bytes": 1232,
+      "sha256": "a708b2eca3ec9a7d62d0d3e7df93e335eb9af545b040ba425e226a9e34ec75d6"
+    },
+    {
+      "path": "scripts/jvm-tests/stubs/android/content/SharedPreferences.java",
+      "bytes": 1133,
+      "sha256": "678065cf1840a3aa8c83c8c521fbece152fe9b90be196b4c9414a4dda4730554"
+    },
+    {
+      "path": "scripts/jvm-tests/stubs/android/content/res/AssetFileDescriptor.java",
+      "bytes": 391,
+      "sha256": "a3da53463b7c104085a598542122cabc5bfdaf4f978b25b9e7d34b6b2199a5d6"
+    },
+    {
+      "path": "scripts/jvm-tests/stubs/android/content/res/AssetManager.java",
+      "bytes": 916,
+      "sha256": "82f858d5b07d4e05549cad4e1ae0033829c745ae17e259479bd8e9df66744460"
+    },
+    {
+      "path": "scripts/jvm-tests/stubs/android/database/DatabaseErrorHandler.java",
+      "bytes": 159,
+      "sha256": "dcc4fb18a56173cb213445dca091c5b5db326d29c1681ccde15ae1ba79484fc8"
+    },
+    {
+      "path": "scripts/jvm-tests/stubs/android/database/sqlite/SQLiteDatabase.java",
+      "bytes": 914,
+      "sha256": "7033c51d5b51c369bec64a72f8819dcc64f96e0a9905ba1e8625c9313fcf99e2"
+    },
+    {
+      "path": "scripts/jvm-tests/stubs/android/media/MediaPlayer.java",
+      "bytes": 1194,
+      "sha256": "c9502b92fc645df00866435858f9c0b18903c10542aeea575d0b1701c9ede2fa"
+    },
+    {
+      "path": "scripts/jvm-tests/stubs/android/os/Bundle.java",
+      "bytes": 45,
+      "sha256": "63c7d6b7e93d043082deae7d4cabb94590a6af89cc2180a66721fa18d407bfb2"
+    },
+    {
+      "path": "scripts/jvm-tests/stubs/android/os/Handler.java",
+      "bytes": 444,
+      "sha256": "022fa1826eee6b8492a13e5e12160e660f33b2ce5298e3197872a61b7cdf929d"
+    },
+    {
+      "path": "scripts/jvm-tests/stubs/android/os/Looper.java",
+      "bytes": 1537,
+      "sha256": "0b251628c7d5011b92c56fc76b8d83bbb5d0ce3c7ef99bf0acae90d05899729a"
+    },
+    {
+      "path": "scripts/jvm-tests/stubs/android/speech/tts/TextToSpeech.java",
+      "bytes": 2819,
+      "sha256": "064063ba55c5ca6b347821342a1f16f319e3943dac5c56b756c4bc117fa17b0b"
+    },
+    {
+      "path": "scripts/jvm-tests/stubs/android/speech/tts/UtteranceProgressListener.java",
+      "bytes": 242,
+      "sha256": "d40f49093cd0bf5b67f4b4339750734fa92aea09d32366a19f88ef7eb59f9918"
+    },
+    {
+      "path": "scripts/jvm-tests/stubs/androidx/room/Dao.java",
+      "bytes": 48,
+      "sha256": "bb4e83e608243ec50492ce5fc20a46879c0bf5aa61ef9e4e064bef3ba4e7dc2d"
+    },
+    {
+      "path": "scripts/jvm-tests/stubs/androidx/room/Entity.java",
+      "bytes": 96,
+      "sha256": "f240dec9fd7162aa2d594434f1e8583c1976b8c0c2cfbcbd2cd566ea29f2945a"
+    },
+    {
+      "path": "scripts/jvm-tests/stubs/androidx/room/Query.java",
+      "bytes": 67,
+      "sha256": "38dab2f49d204b727fa5a9783b399dac412f806919c22133fa4b3b1e9f2af02e"
+    },
+    {
+      "path": "scripts/jvm-tests/stubs/androidx/room/Upsert.java",
+      "bytes": 51,
+      "sha256": "7b2e9dcd4c82e40a2009f8f8aee0454ba071cf857e0d2ad34e6095e057b53ba5"
+    },
+    {
+      "path": "scripts/jvm-tests/stubs/com/askway/app/BuildConfig.java",
+      "bytes": 134,
+      "sha256": "c5e092f95bcd38f7b2cc4309e44f00075f6fe42b6e7668b82d381d52dd25ac39"
+    },
+    {
+      "path": "scripts/jvm-tests/stubs/com/askway/app/R.java",
+      "bytes": 606,
+      "sha256": "41caf95ad8a10c24ff9c6efc9c174b00649848a1c6e908c6abb6045194b9f919"
+    },
+    {
+      "path": "scripts/run-pure-jvm-tests.ps1",
+      "bytes": 19747,
+      "sha256": "db5ca2f6fbcda3f5686d3063b9491c2b04fbc54a6345e227e237005c71780847"
+    },
+    {
+      "path": "scripts/start-content-contract-server.mjs",
+      "bytes": 1862,
+      "sha256": "7c9158e91db37471814126883ade4b157c1f500b88e4ac928a53d8a77244b09d"
+    },
+    {
+      "path": "scripts/test-local-migration.py",
+      "bytes": 5346,
+      "sha256": "61b1fd70099bbb0c5aff3f1e0ee482a6856990d4ec21b5fa976fe5bc457fc6e3"
+    },
+    {
+      "path": "settings.gradle",
+      "bytes": 911,
+      "sha256": "8cd5a74ac8f245a9143d270922033d227fd56f1f5560879dea25ca0c200806a6"
+    }
+  ]
+}

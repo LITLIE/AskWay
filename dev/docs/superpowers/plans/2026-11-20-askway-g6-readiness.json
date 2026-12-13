@@ -1,0 +1,263 @@
+{
+  "schemaVersion": 1,
+  "stage": "G5-to-G6-planning",
+  "checkedAt": "2026-11-20T12:55:30.9160611+00:00",
+  "localDate": "2026-11-20",
+  "timezone": "Asia/Hong_Kong",
+  "repository": "D:\\AAA大三上\\软件工程\\问途立项",
+  "workspace": "D:\\AAA大三上\\软件工程",
+  "requestScope": "Write next-stage plan and goal prompt only; do not start implementation or create an application Goal",
+  "git": {
+    "branch": "feat/mobile-ui-0.4.1",
+    "head": "cfb0f8e6d996693a888734904e5199e9eeaff5d3",
+    "statusBefore": [],
+    "handoffCheckpoint": "ae32599",
+    "humanPrReviewPerformed": false,
+    "mergedToMain": false
+  },
+  "completion": {
+    "record": "dev/docs/typography-polish-2026-11-10/delivery/goal-completion.json",
+    "recordSha256": "8ac6ef6c6cb0421e05f24aaf8dfe7afd90771fd22a39dce31e035c4090321811",
+    "status": "complete",
+    "goalStatus": "complete",
+    "goalComplete": true,
+    "fullUpgrade": true,
+    "remaining": [],
+    "recordedAt": "2026-11-20T12:04:27.328Z",
+    "basis": "user_approved_manual_acceptance_and_direct_closure",
+    "userInstruction": "直接标记G5完成即可",
+    "limitations": [
+      "物理GPS未执行",
+      "物理触屏未执行",
+      "API34+非线性字体平台未执行",
+      "instrumentation未执行",
+      "真实IME未执行；保留已批准受控高度替代范围",
+      "019设备APK哈希未由本次代理读回；安装与运行按用户人工确认记录"
+    ],
+    "deferredTechnicalItems": [
+      "尚未闭合的完整A7定量矩阵、像素/hitRect与独立SDK测量",
+      "临时服务/桥接与设备设置的机器读回收尾（用户已在人工步骤中恢复常用设置）"
+    ]
+  },
+  "integrity": {
+    "sourceManifest": "dev/docs/typography-polish-2026-11-10/delivery/source-delta.json",
+    "sourceManifestSha256": "d483f78a1ccbfd19bb94e11fc66ddce460bb4fdab2684f3363f503488e0bfc20",
+    "sourceFiles": 195,
+    "sourceMismatches": [],
+    "buildBinding": "dev/docs/typography-polish-2026-11-10/verification/verification-map-clipping019-20261119-001/build-binding.json",
+    "buildBindingSha256": "9084bf865e3c39c60b9e2e119b8607d5ea38c5ce33c377ca99b865130a814c06",
+    "apkBuildInputs": 193,
+    "apkInputMismatches": [],
+    "planningPathsInSourceManifest": [],
+    "apk": [
+      {
+        "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-019-debug.apk",
+        "bytes": 48072155,
+        "sha256": "a57afd7cad6792074192d7b20a29fa35b9579625bc6554257a311710ab8735a3",
+        "matchesClosure": true
+      },
+      {
+        "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-accepted-debug.apk",
+        "bytes": 48072155,
+        "sha256": "a57afd7cad6792074192d7b20a29fa35b9579625bc6554257a311710ab8735a3",
+        "matchesClosure": true
+      }
+    ]
+  },
+  "regressionArchive": {
+    "record": "dev/docs/git-handoff-2026-11-20/verification/summary.json",
+    "sha256": "2d20c90d6e17eacc5105c2b57ee50e7e27c9d64386bd9811c51a54e28bccd59c",
+    "at": "2026-11-20T12:23:06.733Z",
+    "server": 431,
+    "rules": 72,
+    "web": 342,
+    "android": {
+      "tests": 483,
+      "suites": 56,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "jvm": {
+      "tests": 504,
+      "exitCode": 0
+    },
+    "hostChecks": 23,
+    "hostAllPassed": true,
+    "newDeviceTests": false,
+    "testsReRunInThisPlanningTurn": false
+  },
+  "recommendedNext": {
+    "stage": "G6",
+    "title": "可复现交付与受控演示",
+    "newPostUpgradeStage": true,
+    "originalUpgradeClosed": true,
+    "reuseHandoff": true,
+    "requiredFreshScope": "Workspace-confined source snapshot, local HTTP/build verification, current entry points and demonstration/review documents",
+    "humanReviewAndPublishing": "Prepare a local review package; PR submission, merge, deployment and external distribution require separate explicit instructions",
+    "g5WaivedItems": "Preserve accepted scope; do not reopen G5 or turn deferred device measurements into G6 prerequisites"
+  },
+  "independentAudits": [
+    "g5_closure_audit",
+    "next_scope_audit",
+    "delivery_flow_audit"
+  ],
+  "noBusinessCodeChanges": true,
+  "noInstallBuildServiceDeviceOrExternalMutation": true,
+  "observedGaps": [
+    {
+      "path": "README.md",
+      "lines": [
+        9,
+        27
+      ],
+      "finding": "Default newcomer and current APK links remain tied to older guides/route-upgrade delivery."
+    },
+    {
+      "path": "dev/组员共创指南.md",
+      "lines": [
+        25,
+        34,
+        112,
+        124,
+        164
+      ],
+      "finding": "Startup omits initial build and explicit Node selection; build/baseline/trial links are from an older delivery."
+    },
+    {
+      "path": "dev/scripts/verify-workspace.mjs",
+      "lines": [
+        8,
+        11
+      ],
+      "finding": "Workspace is implicit; custom verification path accepts only G3/G4/G5."
+    },
+    {
+      "path": "dev/scripts/start-local.ps1",
+      "lines": [
+        3,
+        7,
+        9
+      ],
+      "finding": "Default Node path and temporary directory are author-machine-specific; explicit NodePath is already available."
+    },
+    {
+      "path": "dev/scripts/verify-local-workflow.mjs",
+      "lines": [
+        10,
+        14
+      ],
+      "finding": "Scratch and default PowerShell path are author-machine-specific; reusable isolated local-HTTP workflow already exists."
+    },
+    {
+      "path": "dev/scripts/build-all.mjs",
+      "lines": [
+        8,
+        12
+      ],
+      "finding": "Build output workspace remains implicit; installed compiler/Vite entry points can be reused without npm."
+    },
+    {
+      "path": "dev/docs/git-handoff-2026-11-20",
+      "finding": "Existing staged/source audit and original-workspace regressions do not establish a relocated source snapshot startup."
+    }
+  ],
+  "planningVerification": {
+    "verifiedAt": "2026-11-20T13:12:32.4580939+00:00",
+    "localDate": "2026-11-20",
+    "timezone": "Asia/Hong_Kong",
+    "sourceFilesRechecked": 195,
+    "sourceMismatches": [],
+    "apkInputsRechecked": 193,
+    "apkInputMismatches": [],
+    "apkChecks": [
+      {
+        "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-019-debug.apk",
+        "shaMatches": true,
+        "bytesMatch": true
+      },
+      {
+        "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-accepted-debug.apk",
+        "shaMatches": true,
+        "bytesMatch": true
+      }
+    ],
+    "brokenLinks": [],
+    "tasks": 8,
+    "steps": 45,
+    "planAcceptanceRows": 14,
+    "specAcceptanceRows": 14,
+    "placeholderHits": 0,
+    "powerShellBlocks": 4,
+    "powerShellParseErrors": [],
+    "gitDiffCheckExit": 0,
+    "status": [
+      " M dev/docs/superpowers/plans/2026-11-05-askway-next-upgrade.md",
+      "?? dev/docs/superpowers/plans/2026-11-20-askway-g6-plan.md",
+      "?? dev/docs/superpowers/plans/2026-11-20-askway-g6-readiness.json",
+      "?? dev/docs/superpowers/plans/2026-11-20-askway-goal-stage6.md",
+      "?? dev/docs/superpowers/specs/2026-11-20-askway-g6-design.md"
+    ],
+    "unexpectedPaths": [],
+    "artifacts": [
+      {
+        "path": "dev/docs/superpowers/plans/2026-11-20-askway-g6-plan.md",
+        "bytes": 40910,
+        "sha256": "3cc35987c1962faf59cd4cf4d948a0774905e92bc0fedb5b3aa5873bbe098369"
+      },
+      {
+        "path": "dev/docs/superpowers/plans/2026-11-20-askway-goal-stage6.md",
+        "bytes": 10511,
+        "sha256": "dd00510c20a140937f7760ed658741e9256839292d1b24b84db506291f0aed19"
+      },
+      {
+        "path": "dev/docs/superpowers/specs/2026-11-20-askway-g6-design.md",
+        "bytes": 10251,
+        "sha256": "3f9231d59b4d4b9cdf78708aab551b3464ffbfd72e1036ae0c859354d115541a"
+      },
+      {
+        "path": "dev/docs/superpowers/plans/2026-11-05-askway-next-upgrade.md",
+        "bytes": 41161,
+        "sha256": "e69ce1075c0b3b07f9ab3614d5a4678f64e0dceaac5ab8ea519f89eaf860fd73"
+      }
+    ],
+    "businessCodeChanged": false,
+    "productTestsRun": false,
+    "applicationGoalCreated": false,
+    "independentReview": "Three read-only context audits plus delivery-flow plan review; isolation, final-copy SHA and dangling-link issues corrected",
+    "javascriptModuleSyntax": {
+      "parser": "Node module syntax only, stdin, no execution",
+      "nodeVersion": "v22.22.2",
+      "checks": [
+        {
+          "block": 2,
+          "exitCode": 0,
+          "output": "",
+          "executed": false
+        },
+        {
+          "block": 3,
+          "exitCode": 0,
+          "output": "",
+          "executed": false
+        },
+        {
+          "block": 4,
+          "exitCode": 0,
+          "output": "",
+          "executed": false
+        }
+      ],
+      "interfaceBlockIsNotation": true,
+      "productTestsRun": false
+    }
+  },
+  "sharingUpdate": {
+    "date": "2026-11-21",
+    "userInstruction": "直接将当前所有最新的结果产物，push至feat/mobile-ui-0.4.1，不要遗漏了",
+    "branch": "feat/mobile-ui-0.4.1",
+    "apkAvailability": "git_branch_artifact",
+    "g6ImplementationStarted": false,
+    "historicalReadinessSnapshotPreserved": true
+  }
+}

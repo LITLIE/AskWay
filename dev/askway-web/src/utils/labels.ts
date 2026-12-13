@@ -11,6 +11,8 @@ export const FIELD_LABELS: Record<string, string> = {
   durationLimit: '可用时长',
   origin: '起点',
   destination: '终点',
+  routeStops: '路线点',
+  waypointMode: '路线点模式',
   budgetScope: '预算口径',
   budgetAmount: '预算金额',
   partySize: '同行人数',
@@ -53,7 +55,9 @@ export const FIELD_STATE_META: Record<FieldState, { label: string; color: 'defau
 export const TRAVEL_MODE_LABELS: Record<TravelMode, string> = {
   WALK: '步行',
   BIKE: '骑行',
-  BUS: '观光巴士',
+  BUS: '公共交通',
+  DRIVE: '驾车',
+  TAXI: '打车',
 };
 
 /** 数据来源 → 中文。 */

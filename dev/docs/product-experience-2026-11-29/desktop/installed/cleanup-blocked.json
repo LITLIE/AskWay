@@ -1,0 +1,19 @@
+{
+  "checkedAt": "2026-11-29T08:39:02.2354234Z",
+  "status": "BLOCKED_BY_AUTOMATIC_APPROVAL",
+  "reason": "blocked by policy",
+  "commandExecuted": false,
+  "fallbackAttempted": false,
+  "remaining": [
+    {
+      "path": "C:\\Users\\wzc\\AppData\\Local\\askway-desktop-updater\\installer.exe",
+      "bytes": 121753316
+    },
+    {
+      "path": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-install-validation\\AskWay\\Uninstall 问途 AskWay.exe",
+      "bytes": 139065
+    }
+  ],
+  "normalUninstallExitCode": 0,
+  "shortcutsAndRegistryRemoved": true
+}

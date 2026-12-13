@@ -1,0 +1,30 @@
+{
+  "checkedAt": "2026-11-30T01:34:43.6799983Z",
+  "scope": "User-facing connection copy only",
+  "changedFiles": [
+    "askway-web/src/components/GlobalFeedback.tsx",
+    "askway-web/src/api/client.ts"
+  ],
+  "checks": [
+    {
+      "name": "state-regressions",
+      "passed": 50,
+      "tests": 50
+    },
+    {
+      "name": "ui-regressions",
+      "passed": 35,
+      "tests": 35
+    },
+    {
+      "name": "typecheck",
+      "passed": true
+    },
+    {
+      "name": "vite-build",
+      "passed": true
+    }
+  ],
+  "bundle": "index-CNr1okV0.js",
+  "currentInstallerExecuted": false
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_title">沿途轻提醒</string>
+    <string name="reminder_help">仅现场页使用你已开启的前台定位，每次游览最多6条。无语音，可随时关闭。</string>
+    <string name="reminder_idle">接近可靠前方的沿途地点时提供轻提醒，可查看沿途列表。</string>
+    <string name="reminder_disabled">沿途轻提醒已关闭，可在“我的”中重新开启。</string>
+    <string name="reminder_limit">本次游览的6条轻提醒已用完，仍可查看沿途列表。</string>
+    <string name="reminder_close">关闭提示</string>
+    <string name="reminder_detail">查看详情</string>
+    <string name="reminder_notice">前方约%1$d米有%2$s，可查看详情。</string>
+</resources>

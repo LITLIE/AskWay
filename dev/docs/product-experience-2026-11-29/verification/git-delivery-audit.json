@@ -1,0 +1,63 @@
+{
+  "stagedFiles": 411,
+  "forbiddenPaths": [],
+  "sensitivePatterns": [],
+  "largestGitBlobs": [
+    [
+      882921,
+      "dev/docs/product-experience-2026-11-29/desktop/electron-planning.png"
+    ],
+    [
+      308508,
+      "dev/docs/product-experience-2026-11-29/device/stage-b/screenshots/003-saved-v3.png"
+    ],
+    [
+      301651,
+      "dev/docs/product-experience-2026-11-29/desktop/installed-final/final-installed-v3.png"
+    ],
+    [
+      293577,
+      "dev/docs/product-experience-2026-11-29/device/stage-b/screenshots/003-generated-zero-count-failure.png"
+    ],
+    [
+      291187,
+      "dev/docs/product-experience-2026-11-29/cross-end/web-v2-saved.png"
+    ]
+  ],
+  "zipChecks": [
+    {
+      "file": "AskWay-0.5.0-source-changes.zip",
+      "entries": 149,
+      "sha256": "8892281672c475bdc42efe5e9ca93cfc98e68ee45d15f7fbb8706d9733713ce1"
+    },
+    {
+      "file": "AskWay-0.5.0-Web.zip",
+      "entries": 8,
+      "sha256": "ba50e2de76888f7a52713957f34a8dea8e64450a20d237ef29e60279421c1054"
+    },
+    {
+      "file": "AskWay-Server-0.5.0-Windows-x64.zip",
+      "entries": 2662,
+      "sha256": "e6b54354ca54fa595e2c66d1030f7d2d6fa2ba477bf147e1b5383988464c0063"
+    }
+  ],
+  "reviewedDependencyExamples": [
+    {
+      "file": "AskWay-Server-0.5.0-Windows-x64.zip:AskWay-Server-0.5.0-Windows-x64/server/node_modules/dotenv/README-es.md",
+      "rule": "private-key",
+      "classification": "Dotenv README truncated private-key syntax example using ellipses, not key material"
+    },
+    {
+      "file": "AskWay-Server-0.5.0-Windows-x64.zip:AskWay-Server-0.5.0-Windows-x64/server/node_modules/dotenv/README.md",
+      "rule": "private-key",
+      "classification": "Dotenv README truncated private-key syntax example using ellipses, not key material"
+    },
+    {
+      "file": "AskWay-Server-0.5.0-Windows-x64.zip:AskWay-Server-0.5.0-Windows-x64/server/node_modules/zod/src/v4/mini/tests/string.test.ts",
+      "rule": "jwt",
+      "classification": "Public Zod JWT validation fixture (John Doe example), not an AskWay credential"
+    }
+  ],
+  "passed": true,
+  "whitespace": "Historical extra EOF blank lines retained to preserve artifact/source manifests; git -c core.whitespace=-blank-at-eof diff --cached --check passed."
+}

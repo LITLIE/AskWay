@@ -1,0 +1,4 @@
+Signer #1 certificate DN: CN=AskWay, OU=Dev, O=AskWay, L=Zhuhai, ST=Guangdong, C=CN
+Signer #1 certificate SHA-256 digest: 5b03d36b76e83db2b8e4b504d2d1ad0d4cac8d7b222d31f963b07634e8afda91
+Signer #1 certificate SHA-1 digest: 325b14be30346ef10e79251bc7a12cf985e4fe66
+Signer #1 certificate MD5 digest: 590af8c6242a898adc7a7c97b55906b4

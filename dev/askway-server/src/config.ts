@@ -87,6 +87,7 @@ export const appConfig = {
   jwtExpiresIn: int('JWT_EXPIRES_IN', 604800),
   /** SQLite 数据库文件路径（相对项目根）。 */
   dbPath: str('DB_PATH', 'data/askway.db'),
+  mediaPath: str('MEDIA_PATH', 'data/media'),
   /** 允许的跨域来源。 */
   corsOrigin: str('CORS_ORIGIN', 'http://localhost:5173'),
   authRateMax: Math.max(1, int('AUTH_RATE_MAX', 30)),

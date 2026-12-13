@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="waypoint_background">@color/surface_variant</color>
+    <color name="waypoint_ink">@color/on_surface</color>
+    <color name="waypoint_secondary">@color/on_surface_variant</color>
+</resources>

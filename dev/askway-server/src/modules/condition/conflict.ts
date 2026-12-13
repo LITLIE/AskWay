@@ -19,6 +19,7 @@ export interface Conflict {
 
 /** 冲突类型码。 */
 export type ConflictCode =
+  | 'UNRESOLVED_PLACE'
   | 'MUST_AVOID_OVERLAP'
   | 'TIME_NOT_POSITIVE'
   | 'DURATION_NOT_POSITIVE'
@@ -34,6 +35,11 @@ export type ConflictCode =
  */
 export function detectConflicts(pref: Preference): Conflict[] {
   const conflicts: Conflict[] = [];
+  for (const field of ['mustVisit', 'avoidVisit'] as const) {
+    const unresolved = pref.unresolvedPlaces?.[field] ?? [];
+    if (unresolved.length) conflicts.push({ code: 'UNRESOLVED_PLACE', fields: [field],
+      message: `还有未识别的${field === 'mustVisit' ? '必去' : '不去'}地点：${unresolved.join('、')}。请在条件卡重新选择，或明确取消该要求` });
+  }
 
   // 1) 必去 ∩ 不去 非空
   const overlap = pref.mustVisit.filter((id) => pref.avoidVisit.includes(id));

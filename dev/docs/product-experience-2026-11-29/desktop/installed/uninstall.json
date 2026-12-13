@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-11-29T08:34:19.4840886Z",
+  "exitCode": 0,
+  "removedPaths": [
+    "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-install-validation\\AskWay\\问途 AskWay.exe",
+    "C:\\Users\\wzc\\Desktop\\问途 AskWay.lnk",
+    "C:\\Users\\wzc\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\问途 AskWay.lnk"
+  ],
+  "removedRegistryKeys": [
+    "HKCU:\\Software\\a8ab7ab2-a19b-5579-a5ad-f9e6d8b173b7",
+    "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\a8ab7ab2-a19b-5579-a5ad-f9e6d8b173b7"
+  ],
+  "remaining": [],
+  "configPreserved": true,
+  "installDirectoryExists": true,
+  "installerCacheRemains": true
+}

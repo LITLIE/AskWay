@@ -49,7 +49,7 @@
     <string name="detail_now_playing">正在讲解：%1$s</string>
     <string name="detail_audio_loading">正在准备讲解…</string>
     <string name="detail_source_asset">音源：预置音频 %1$s.mp3</string>
-    <string name="detail_source_tts">音源：系统朗读（%1$s 无预置音频，已自动降级）</string>
+    <string name="detail_source_tts">音源：系统朗读当前讲解（%1$s）</string>
     <string name="detail_play">播放</string>
     <string name="detail_pause">暂停</string>
     <string name="detail_resume">继续</string>

@@ -1,0 +1,719 @@
+{
+  "generatedAt": "2026-11-07T05:32:40.8200794Z",
+  "baseline": "Actual current uncommitted G1/G2, complete registered originals; never HEAD",
+  "head": "fa29d3f6969dee739b122a0e6f45a87a3f1dc061",
+  "branch": "feat/mobile-ui-0.4.1",
+  "stagedEntriesSha256": "5e1878192fa6835436ee3c312b2a45869b18614d62afc6a75e1d3f863a71a497",
+  "files": [
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/版本意图修复包说明.md",
+      "sha256": "1787a9ef1cf6a4e16c23fe02a470244856c90d2b03202aabfb56c5a001f86d0a",
+      "bytes": 2808,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/首次帧候选包说明.md",
+      "sha256": "7ccb8a55ac305163025a3c0ea257c7ed2c53c65020d1a2fb22db0a031d12daff",
+      "bytes": 2949,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/说明-superseded-1.md",
+      "sha256": "fc1d05b53adc52d1153d473934c62d0907bb4a0614fc327b2c820060dd0b9e2d",
+      "bytes": 2165,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/说明-superseded-2.md",
+      "sha256": "8b339e781e757e9c102d2329bda279f8bab50612a147189d33202027fe28d9cf",
+      "bytes": 1680,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/说明.md",
+      "sha256": "8138167cea63ce69f566a075c63c3f96751fbd0ab52355c08dee126129e71ccf",
+      "bytes": 1689,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/AskWay-0.4.2-along-route-poi-debug.apk",
+      "sha256": "1c4b66bd44d63a5734a362f2b88272fd49a6b1b4c6bfa2403290ccd3c49785aa",
+      "bytes": 47332570,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/AskWay-0.4.2-debug.apk",
+      "sha256": "2bfd355cc9c4fd4969c7172ebca2c7321358c8272dfd7d4a948e16629f9c30c0",
+      "bytes": 47332570,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/AskWay-0.4.2-G3-debug.apk",
+      "sha256": "f05fe3a8a18f216e7d8c35cc06808eee654af2b99db60edc0c8af6ef08624ec6",
+      "bytes": 47332570,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/AskWay-0.4.2-G3-first-frame-debug.apk",
+      "sha256": "fd955dbe08acc5e214f26837641508591025b9add3bcf4accd94daabbbc25a69",
+      "bytes": 47365338,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/AskWay-0.4.2-G3-version-intent-debug.apk",
+      "sha256": "09a83e9f96672ad6bf35e48b07148c22731e1e6fdf29d44a15aaaf565830e001",
+      "bytes": 47348954,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/SHA256SUMS.txt",
+      "sha256": "3ab2161e50bba67b42f0304e30f28ccd875bc9f099cdf41fc39a80b6c630f6f6",
+      "bytes": 312,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/ApiClient.kt",
+      "sha256": "4500204b1bffd5b93f03d09eaedbb8e38ce41a9e52a449fd4910142557166aed",
+      "bytes": 1977,
+      "existedBefore": true,
+      "beforeSha256": "efe2a6d40074c9067d7cfdd7871d6865ae28c0a0e78af3fc1e19d63a7447a18e",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\android\\dev\\askway-android\\app\\src\\main\\java\\com\\askway\\app\\data\\ApiClient.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/dto/AlongRoutePoiDto.kt",
+      "sha256": "d7290fd0c3f9f1e69d32f9fd835895034fe307c1d4e64af25f1e45b3ebd21d1f",
+      "bytes": 2624,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/dto/PlanningDto.kt",
+      "sha256": "ad7fd0f4062076106d671c7316caeb8d26371c66b9511cc4747750de23fd328a",
+      "bytes": 7032,
+      "existedBefore": true,
+      "beforeSha256": "0c2e1416f5067ecd8a05a42044fec7cadd8b57afee69a8f54b3e89a94af4a357",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\android\\dev\\askway-android\\app\\src\\main\\java\\com\\askway\\app\\data\\dto\\PlanningDto.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/dto/TripDto.kt",
+      "sha256": "36cc3c9799f1716b0dfe65c6f7f1c3601715aeab88db81840036fc56f6c2fe34",
+      "bytes": 8632,
+      "existedBefore": true,
+      "beforeSha256": "485ce69bf433c0433c3032935659a1c5cd3d3109bdecb2550282c8e6f0bc1137",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\android\\dev\\askway-android\\app\\src\\main\\java\\com\\askway\\app\\data\\dto\\TripDto.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/dto/VersionRefreshIntentDto.kt",
+      "sha256": "dc104fb79bef35f97a6ba3c149561011bba29bce868c5fbdbbb1056e77e2a3bb",
+      "bytes": 2381,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/MapApi.kt",
+      "sha256": "6818c375a77cce6cd00e2bb397e105dcef0525c3b19fab432be4826aa2b190fa",
+      "bytes": 385,
+      "existedBefore": true,
+      "beforeSha256": "cdb238f1028d1e2a4be4877bc49cd88b29c81a109b156a79ec43665cf3b243b8",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\android\\dev\\askway-android\\app\\src\\main\\java\\com\\askway\\app\\data\\MapApi.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/VersionRefreshApi.kt",
+      "sha256": "c6aac82ac5648d5b29c63c61530b8022a93274fb2f809362b05cb70bf1d3a892",
+      "bytes": 833,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/MainActivity.kt",
+      "sha256": "27f6bb808ff3b49233c8233e91940240f3a1856d63b182f014bc83c42ae8f079",
+      "bytes": 5149,
+      "existedBefore": true,
+      "beforeSha256": "ea5dc0634bd3ac1c048cb6a50ac5f80799ac9ade8d24c78d3a24811e27307cf0",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\android\\dev\\askway-android\\app\\src\\main\\java\\com\\askway\\app\\MainActivity.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/map/AlongRoutePoiController.kt",
+      "sha256": "a598228e31012332d355ddaf9d82940689e5326ff7b0df59ca7e39ab3e983770",
+      "bytes": 12127,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/map/AlongRoutePoiDialog.kt",
+      "sha256": "0bed6d7da3ccc3079866f6182da2f6f091011be03f3246435bd06ba8d0682e86",
+      "bytes": 5779,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/map/AlongRoutePoiGeometry.kt",
+      "sha256": "a11189e745da68241c34cfffbe26ffacbfe94c9d5f8fada00833ddd0332f8d26",
+      "bytes": 7037,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/map/AlongRoutePoiState.kt",
+      "sha256": "b835b85a9d2c0e7e7dc92fda155f539c2f0e760d4e6092c62241516e00653d0a",
+      "bytes": 7738,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/map/AmapViewWrapper.kt",
+      "sha256": "7abc6829d21b90e023e13ba3255fff9750a36d4d49adee68dca7c5818f42d73e",
+      "bytes": 18762,
+      "existedBefore": true,
+      "beforeSha256": "c5d63beec3c16c4900aaf8c5136a5892cbe827cd445498cd1ace37f149280205",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\android\\dev\\askway-android\\app\\src\\main\\java\\com\\askway\\app\\map\\AmapViewWrapper.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/map/RootFirstFrameGate.kt",
+      "sha256": "957d94ef7adf26a371a3c86c8ea0fde971618400c9951cee6b9010c2aef1ddfe",
+      "bytes": 4286,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/map/RootWindowFrameObserver.kt",
+      "sha256": "75219387fdcab8f23208005f5362e704867513bb3b20165c068d6c9897e3c1ff",
+      "bytes": 2921,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/map/RouteGeometryRefresher.kt",
+      "sha256": "765cac26316e5cf86b984bd99f56cc3f56ff42010dc2b45fb3f7f5b820fef228",
+      "bytes": 7072,
+      "existedBefore": true,
+      "beforeSha256": "094581c58648b7a63ce8c37d48e961b1034c735edc4e5abc99a726647847d367",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\android\\dev\\askway-android\\app\\src\\main\\java\\com\\askway\\app\\map\\RouteGeometryRefresher.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/map/RouteMapHost.kt",
+      "sha256": "ab8daccb46e567c0db82195bd7fd2bd9b81a69282ef6e073960ed35cebef708b",
+      "bytes": 15252,
+      "existedBefore": true,
+      "beforeSha256": "a479d79ac748bca5c27fda309a2309d782317d228c9803728336abb9dd6bc75b",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\android\\dev\\askway-android\\app\\src\\main\\java\\com\\askway\\app\\map\\RouteMapHost.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/AlongRouteSelectionIntent.kt",
+      "sha256": "4b7f686086283616d21eb02891e265ab7e002ac0bfecaae49b2f380c2a21fe83",
+      "bytes": 2444,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/PlanningFragment.kt",
+      "sha256": "d14281f16b399f3059cb19bbed2a926847c6191f75274c0e16d807574e510ec6",
+      "bytes": 62663,
+      "existedBefore": true,
+      "beforeSha256": "1627c3bc6d8face5267d339693782165e705db62e0f7680b57595398bfef3db5",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\android\\dev\\askway-android\\app\\src\\main\\java\\com\\askway\\app\\planning\\PlanningFragment.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/PlanningRepository.kt",
+      "sha256": "ac51b4007f69fb336af288f189cfbf5a50f742937a211988b71b79e2b438fb5c",
+      "bytes": 25208,
+      "existedBefore": true,
+      "beforeSha256": "a58fc08824e9da3f983c1b361705d23e28be9be94091d36180ac64b7519236f8",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\android\\dev\\askway-android\\app\\src\\main\\java\\com\\askway\\app\\planning\\PlanningRepository.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/RouteStopEditorDialog.kt",
+      "sha256": "637f82858045244ffac5812b6f8446c604498f421bab873a8cebcadfaa5f63f5",
+      "bytes": 15496,
+      "existedBefore": true,
+      "beforeSha256": "3883c5afdd52ee3c0c042dd036577dfc57c1043495e001ffd461199651dc9039",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\android\\dev\\askway-android\\app\\src\\main\\java\\com\\askway\\app\\planning\\RouteStopEditorDialog.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/RouteStopEditState.kt",
+      "sha256": "7d0c2fc5a07338300e9f8fa888c76947d9f059f4c7eb9f0f397ff8672b974861",
+      "bytes": 6789,
+      "existedBefore": true,
+      "beforeSha256": "2a101887ce97d2863ae5a53deec3857843b040920528d31b8355b216eb0caf5e",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\android\\dev\\askway-android\\app\\src\\main\\java\\com\\askway\\app\\planning\\RouteStopEditState.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/trip/TripDetailFragment.kt",
+      "sha256": "ece5e6a558a0304ba92cc1bb6ce86b9d24bb8535574d4db5a7cf6b1bc05ca542",
+      "bytes": 58581,
+      "existedBefore": true,
+      "beforeSha256": "cc031e056049de920cc1dbb198be4d48cd967b5f77eeed3e42f53dd941231316",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\android\\dev\\askway-android\\app\\src\\main\\java\\com\\askway\\app\\trip\\TripDetailFragment.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/trip/TripModels.kt",
+      "sha256": "0d7fdbaa1a13ad2d9c2bada79b52c34fa3fc1bd9dd8fdaaf390bb9a050cfa27b",
+      "bytes": 9827,
+      "existedBefore": true,
+      "beforeSha256": "fcaf4fe1424225a9668f065784633e6e8d67b21f645f0eaaa0c5373fd8bd556d",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\android\\dev\\askway-android\\app\\src\\main\\java\\com\\askway\\app\\trip\\TripModels.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/trip/TripRepository.kt",
+      "sha256": "5158a64944f09ee4bf7cc49c9dd0744876d085028dfa7693148f46e7912d99db",
+      "bytes": 12256,
+      "existedBefore": true,
+      "beforeSha256": "5c0271ccb3471bd8e80352246a2a5e9e8c116a483408524686979108b5f38003",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\android\\dev\\askway-android\\app\\src\\main\\java\\com\\askway\\app\\trip\\TripRepository.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/trip/VersionOnlineRefreshOperation.kt",
+      "sha256": "6e57cde8728f55a37d97392e7075aa31813c740c0b14de107f4a51079637f2c3",
+      "bytes": 3915,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/layout/fragment_planning.xml",
+      "sha256": "bb3704dccf954d7b1104aa7a1e2090c019eb3d254cac4954ece5268fdf06fb48",
+      "bytes": 21653,
+      "existedBefore": true,
+      "beforeSha256": "4bae9400b8cabb7ab8a6a9981bc7c854ca53f01f7ea9e34f2f2327e343583532",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\android\\dev\\askway-android\\app\\src\\main\\res\\layout\\fragment_planning.xml"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/layout/fragment_trip_detail.xml",
+      "sha256": "a2980621b472f8c4d99466c509f35146cfb3870fad168f0b172cf7e9168b947f",
+      "bytes": 17611,
+      "existedBefore": true,
+      "beforeSha256": "3271d0c629121ee525fe16f31201464537195dbd9e78e2942befe0eb18159f6d",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\android\\dev\\askway-android\\app\\src\\main\\res\\layout\\fragment_trip_detail.xml"
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/map/AlongRoutePoiContractTest.kt",
+      "sha256": "eca70bf3780bcb66edced6e5b25a969dc5826be0f5b265859ef05367fbb8cb0c",
+      "bytes": 1324,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/map/AlongRoutePoiGeometryTest.kt",
+      "sha256": "919c5d8f2ff72272f3252b2a46d4bfde5bd94541d02945b54fdc5cfbc5615f3a",
+      "bytes": 5868,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/map/AlongRoutePoiStateTest.kt",
+      "sha256": "9be8a612fdf6816eb9cb0d1d7a7d04d750c3584d78e5f78a0a126782b7c1c0c3",
+      "bytes": 19496,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/map/RootFirstFrameGateTest.kt",
+      "sha256": "5313b18e7f057200f72de36fdc4f16900b409b8749931fb3c715ab3a0ae6dee4",
+      "bytes": 8525,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/planning/AlongRouteColdHandoffTest.kt",
+      "sha256": "e75bc5ee61ccc01e2f9ca34a37fe0a20aa5ffd845c1aff7d86fe8125d061bc18",
+      "bytes": 7120,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/planning/AlongRoutePlanningContextTest.kt",
+      "sha256": "f5bc058cdfabb51c9487a8c0ace0894665dd16b8e5b8d0b103e925fcb8515baf",
+      "bytes": 5994,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/planning/AlongRouteSelectionTest.kt",
+      "sha256": "1be35dc83f183d6a4a44620fa7772ac7350fc26bf9f6067675bb5dcc0a61588b",
+      "bytes": 6238,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/trip/AlongRouteCrossEndTest.kt",
+      "sha256": "93b4754ec2c9cee686e0937b7cd1af10a869d0206aba272d335e6cfa3dc9e2f5",
+      "bytes": 6055,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/trip/VersionOnlineRefreshOperationTest.kt",
+      "sha256": "04ab4d2fa0cbdae0668c2eeec98c9fa3473aeed7693c5c348ad7ac560e4f4e67",
+      "bytes": 18975,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/scripts/run-pure-jvm-tests.ps1",
+      "sha256": "880d412f4bbfa5f2a457029a0570737124ee0ad519fd4c46d61214c23a05768b",
+      "bytes": 14332,
+      "existedBefore": true,
+      "beforeSha256": "053fdffea16be344de38ca5058dba7eb96ce95f33ea50f3c178fa20d906dfcc7",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\android\\dev\\askway-android\\scripts\\run-pure-jvm-tests.ps1"
+    },
+    {
+      "path": "dev/askway-server/src/app.ts",
+      "sha256": "374a4b7bac74b17543f2445633f21150db79a38aff29de7da282069155eba592",
+      "bytes": 5422,
+      "existedBefore": true,
+      "beforeSha256": "006e596013f507824651ee4147a7a5d6062870ed2da19ade575eec9027c5d7c4",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\server\\dev\\askway-server\\src\\app.ts"
+    },
+    {
+      "path": "dev/askway-server/src/modules/map/along-route-service.ts",
+      "sha256": "4e71bd4687983b8ded2c896663778448bd61237d391e8997b5672239a7b01a4c",
+      "bytes": 20746,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-server/src/modules/map/along-route-types.ts",
+      "sha256": "a9e90ee1125c2677a5928766dd1838872ccd9c48acdd5dca0248828c019d001d",
+      "bytes": 1606,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-server/src/modules/map/amap.ts",
+      "sha256": "7d15577ce026f042bd647e11f37149dbe73420a903887ef2d0f9679076afffaf",
+      "bytes": 19070,
+      "existedBefore": true,
+      "beforeSha256": "152b16706087dc6c8691fd85301d4c11d785a71e47b7454a002afa3c8b4e3519",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\server\\dev\\askway-server\\src\\modules\\map\\amap.ts"
+    },
+    {
+      "path": "dev/askway-server/src/modules/map/local.ts",
+      "sha256": "656799e20d25496f58bc1c98993b5189c5c9be530dbd3b687b2206732f486c6b",
+      "bytes": 4433,
+      "existedBefore": true,
+      "beforeSha256": "dda64aa792d6d116ef73a3e03a38b65144ef1c8d9c2373fbf04bd6ff117b3375",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\server\\dev\\askway-server\\src\\modules\\map\\local.ts"
+    },
+    {
+      "path": "dev/askway-server/src/modules/map/poi-geometry.ts",
+      "sha256": "28a23e9570cb536e50771e7c688d5b7e93bdf2a3ad37135a6f84950c7c0d9d00",
+      "bytes": 9754,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-server/src/modules/map/provider.ts",
+      "sha256": "600cfa02525f86d7a74944b7b6290187fcd6c9d2bf76453725708b943ed15005",
+      "bytes": 5161,
+      "existedBefore": true,
+      "beforeSha256": "58795b5572d876793b6610cd35a6be063702fadbcecbf3bb82a4f2b73cdc828c",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\server\\dev\\askway-server\\src\\modules\\map\\provider.ts"
+    },
+    {
+      "path": "dev/askway-server/src/modules/map/routes.ts",
+      "sha256": "a26b34a017f6d10fb6010ac4fef9d31f9284a86e6a9f657f0962f6c041be1514",
+      "bytes": 3988,
+      "existedBefore": true,
+      "beforeSha256": "9a4004f52556fffadd5571a68cd4b0e8b70e5192243fa8ee7134ab93295399f9",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\server\\dev\\askway-server\\src\\modules\\map\\routes.ts"
+    },
+    {
+      "path": "dev/askway-server/src/modules/planner/routes.ts",
+      "sha256": "bf3ecc717e5a5e3ed2ffaafe3eb2ad408698d4701c3e1cbfb2ca201f975ff5e0",
+      "bytes": 4708,
+      "existedBefore": true,
+      "beforeSha256": "9ad76e984462793f1c0dcb5cbfa0359db7748f379dcd8a3f5f59eb7b31d4a108",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\server\\dev\\askway-server\\src\\modules\\planner\\routes.ts"
+    },
+    {
+      "path": "dev/askway-server/src/modules/tripplan/routes.ts",
+      "sha256": "98103484d1988f221fa68534d1aa3d118bb7cc6bcbe6e875ff87e5ebdd3a4056",
+      "bytes": 5091,
+      "existedBefore": true,
+      "beforeSha256": "03252ddd2ddaa2f0ea46cd4ff74f111ea0774e870485bc97b252160a02fa4ebc",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\server\\dev\\askway-server\\src\\modules\\tripplan\\routes.ts"
+    },
+    {
+      "path": "dev/askway-server/src/shared/validation.ts",
+      "sha256": "624c749e27e204a1e9fa6e019e12e7293c0292ce5d1893df45ab256a48d065ef",
+      "bytes": 8542,
+      "existedBefore": true,
+      "beforeSha256": "b91d8a48bf0dd8cb39fa4a62dd178a3ca5b0ab1900c2e17172fbb9b43988ce60",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\server\\dev\\askway-server\\src\\shared\\validation.ts"
+    },
+    {
+      "path": "dev/askway-server/tests/along-route-pois.test.mjs",
+      "sha256": "c03c73e33b7bad3efb65b7de9e9474aaca093d6ef8443efd95fcd0174c67c0f2",
+      "bytes": 42475,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-web/src/api/endpoints.ts",
+      "sha256": "3c075fd71475dcba15061b309b8b19fd670489ab121a520618277bb9a50eefd9",
+      "bytes": 6162,
+      "existedBefore": true,
+      "beforeSha256": "251cc312d78e5c346518b7fe08f8e08bd29338b0dcab7625e21647c12a4bf30a",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\web\\dev\\askway-web\\src\\api\\endpoints.ts"
+    },
+    {
+      "path": "dev/askway-web/src/api/types.ts",
+      "sha256": "1675abf93160620358b9707230ff7a270e7b35ec5adf5a803a5ffdf37ad1848c",
+      "bytes": 13415,
+      "existedBefore": true,
+      "beforeSha256": "bdf024fef789eabeb652d4bfa0cd4d2bb61a4258eeab6fbe72fcd62e3f2a85bd",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\web\\dev\\askway-web\\src\\api\\types.ts"
+    },
+    {
+      "path": "dev/askway-web/src/features/condition/place-search-state.ts",
+      "sha256": "1b5d1fa68ffd6c2e220f36c1ce0b77854197c0f7c14c4672c6a655c94bcc299f",
+      "bytes": 5497,
+      "existedBefore": true,
+      "beforeSha256": "308ef8ad1a0b25f2890754ca673aad8fa467d7b072e621dba47aa2c749dbf438",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\web\\dev\\askway-web\\src\\features\\condition\\place-search-state.ts"
+    },
+    {
+      "path": "dev/askway-web/src/features/condition/RouteStopEditor.tsx",
+      "sha256": "7f7807a2c9dfb5cda55a30190cc8e681729d9d3277935c9bf0ef8102424d5f1a",
+      "bytes": 14237,
+      "existedBefore": true,
+      "beforeSha256": "a40aee598798c381858acb63e56fdd7caaec39a63626ca7a78a6496d21eed8e5",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\web\\dev\\askway-web\\src\\features\\condition\\RouteStopEditor.tsx"
+    },
+    {
+      "path": "dev/askway-web/src/features/itinerary/ItineraryPanel.tsx",
+      "sha256": "e116027deb3ff9996ea047ba565a10abc146490ede691e47ec07cea042aa1baa",
+      "bytes": 28668,
+      "existedBefore": true,
+      "beforeSha256": "03eb76652f6d045c4a5d50006e8c584221df8468357e0cda24fe398ee3845105",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\web\\dev\\askway-web\\src\\features\\itinerary\\ItineraryPanel.tsx"
+    },
+    {
+      "path": "dev/askway-web/src/features/map/along-route-state.ts",
+      "sha256": "74f25cbb97bc40c7a9ffe90c211a64e141458d9bba2f707567657934aba15bb1",
+      "bytes": 17322,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-web/src/features/map/AlongRoutePoiPanel.tsx",
+      "sha256": "dd30f314e4b46eb9e2c4fdbba158cda561c05b83ddf3531cc1d057b79e3574ce",
+      "bytes": 7435,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-web/src/features/map/AmapMap.tsx",
+      "sha256": "06030f5c5f569bce5eb0a0d73b95b3654d95f29683abbee4f9d6338304464c34",
+      "bytes": 21253,
+      "existedBefore": true,
+      "beforeSha256": "f5a22ef567e031efacaa8e775fd0d8fb19705ad95f53f6e82ac5917580c18490",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\web\\dev\\askway-web\\src\\features\\map\\AmapMap.tsx"
+    },
+    {
+      "path": "dev/askway-web/src/features/map/MapView.tsx",
+      "sha256": "58f7c8529c24ebc1c2d0839502166727c43df5dca50cee248e5c7686e8d578c7",
+      "bytes": 8066,
+      "existedBefore": true,
+      "beforeSha256": "7e3d6a6feef27ec93134e80a42ff8647eed5d81e2f6b9ba06317ac785c9e7a84",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\web\\dev\\askway-web\\src\\features\\map\\MapView.tsx"
+    },
+    {
+      "path": "dev/askway-web/src/features/map/useAlongRoutePois.ts",
+      "sha256": "59a724c8597681ef7866be05ba9ab60337a7e40a643c973b99b54ed1b74c3dcb",
+      "bytes": 1828,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-web/src/features/map/useRouteGeometry.ts",
+      "sha256": "ed077b92ef5f26057a916127101fe006199a3ee3f74c4f23f7b09514c5da824c",
+      "bytes": 4423,
+      "existedBefore": true,
+      "beforeSha256": "16af9aaaa2afa89aca9d89fe5d5b5824894c4192d9538432a318bc4379df24e4",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\web\\dev\\askway-web\\src\\features\\map\\useRouteGeometry.ts"
+    },
+    {
+      "path": "dev/askway-web/src/features/trips/TripsPage.tsx",
+      "sha256": "bb416e7d327861b517c542b07de5d4a5dda1dd5233ad1e3e0ddab85f9e872333",
+      "bytes": 20360,
+      "existedBefore": true,
+      "beforeSha256": "4f17bfcd8558b2439a07fff559ed8c93ea9949d57e0a0297d73bdf85b06ef443",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\web\\dev\\askway-web\\src\\features\\trips\\TripsPage.tsx"
+    },
+    {
+      "path": "dev/askway-web/src/features/trips/version-route-refresh.ts",
+      "sha256": "13445f29fe3dd0932b93166131731292e36164f3f1dd82d62c91b17571ab73bb",
+      "bytes": 4152,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-web/src/state/AppContext.tsx",
+      "sha256": "6b31a32dd08c0c2df8a170a51ff85d6e1629b3c1a2914c7daf5b106edf373483",
+      "bytes": 48245,
+      "existedBefore": true,
+      "beforeSha256": "18eb07fc2ee7384b542215049ef2a8dc77de57a054a92e195aec1819ca76c830",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\web\\dev\\askway-web\\src\\state\\AppContext.tsx"
+    },
+    {
+      "path": "dev/askway-web/tests/along-route-pois.cjs",
+      "sha256": "949b9e590f3f99c346cd737bed0589bdb94012ef2518882843a0bb252417517f",
+      "bytes": 56139,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-web/tests/route-experience.cjs",
+      "sha256": "0db80076b7909ab32cd70d2d05b8ef1e41c26f28d23d440ae4ddad3bda099b7d",
+      "bytes": 21444,
+      "existedBefore": true,
+      "beforeSha256": "cd35fecb99289b2a40c69128ad6c7eb14339237a619764a742893619cbf83c62",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\web\\dev\\askway-web\\tests\\route-experience.cjs"
+    },
+    {
+      "path": "dev/docs/along-route-poi-2026-11-06/acceptance.md",
+      "sha256": "9daa69654ddf7626142aaaca00de39854c0c29483dce26c54897f13c923f0001",
+      "bytes": 22507,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/along-route-poi-2026-11-06/contract.md",
+      "sha256": "a7dbc3550065237f735a97eb9e03d6a070d9a221d9f4019b1a5e1dfffa2c67a2",
+      "bytes": 11106,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/along-route-poi-2026-11-06/progress.md",
+      "sha256": "4fe47eb435433e0905c36d78e5830ac7a4db020e1b7fb26b9d1cac4b5a326a6d",
+      "bytes": 29532,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/along-route-poi-2026-11-06/REPORT.md",
+      "sha256": "a9743116eb33c59e6c8e23ca76084c0c1a3afae97ae11563cf4c36f86827ff59",
+      "bytes": 30508,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/fixtures/along-route-pois.json",
+      "sha256": "673d1e1c5b105e6512b93fe67c6e8c2c1a767d25d1db5486aca2706ee9f148eb",
+      "bytes": 82568,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/README.md",
+      "sha256": "cc728cc041576a25266261276fdc7b0dbf504631c21e3c8446e8a72dcfdfc04f",
+      "bytes": 21772,
+      "existedBefore": true,
+      "beforeSha256": "0ddca6236e07187c8e20ef30e9f8dfc8a088e634c84e0c5fb13bb9af1173c890",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\root\\dev\\README.md"
+    },
+    {
+      "path": "dev/scripts/verify-along-route-poi-apk.mjs",
+      "sha256": "0b58fa49990c44871b9f3115ae430f43f0f6ba724466cf0e2a454c0e684ca2bd",
+      "bytes": 4634,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/scripts/verify-along-route-poi-browser.mjs",
+      "sha256": "4bc104999a26e251b44b4f63f79c3f80ed1cf99b50e33b967d1c00677c5d5f1f",
+      "bytes": 28772,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/scripts/verify-along-route-poi-live.mjs",
+      "sha256": "c1563c825976a17e3a506948a61b608c97a2677d3c0a2af521b1c4f75121690e",
+      "bytes": 9989,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/scripts/verify-free-points-browser.mjs",
+      "sha256": "5b962d606a700d864b8cf7fdb7037a8a310bea078c09fc3e609f3b048e961c0a",
+      "bytes": 62902,
+      "existedBefore": true,
+      "beforeSha256": "6f277a062434d152f02c9f19ea2965ffd397b53c94336c94ca86ff0127ad1496",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\root\\dev\\scripts\\verify-free-points-browser.mjs"
+    },
+    {
+      "path": "dev/scripts/verify-workspace.mjs",
+      "sha256": "6216392f47a6ef144bbfc6c91da69ee6dda3fea8a9743e6a585e858539e1f0c6",
+      "bytes": 5649,
+      "existedBefore": true,
+      "beforeSha256": "dcf8005fcee55f3235e471e8f40c652e1b8d0ca75c51ef07ae99527ba335e0a7",
+      "original": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\before\\root\\dev\\scripts\\verify-workspace.mjs"
+    }
+  ],
+  "originals": {
+    "files": 41,
+    "bytes": 595874,
+    "shaMismatches": 0
+  },
+  "generatedEvidenceRetainedOnRollback": true
+}

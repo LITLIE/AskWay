@@ -1,0 +1,143 @@
+{
+  "checkedAt": "2026-11-29T06:56:06.298Z",
+  "mode": "real headless Chromium, local rules/maps, disposable account",
+  "checks": [
+    {
+      "name": "isolated browser server ports",
+      "webPort": 55114,
+      "apiPort": 55113
+    },
+    {
+      "name": "guest reads three real editorial articles"
+    },
+    {
+      "name": "real UI registration"
+    },
+    {
+      "name": "article bookmark updates via server"
+    },
+    {
+      "name": "browsing and cancelling preview leave all draft fields unchanged"
+    },
+    {
+      "name": "explicit apply preserves personal constraints and requires confirmation"
+    },
+    {
+      "name": "editorial route generates through existing planning workflow"
+    },
+    {
+      "name": "generated route saves to shared server"
+    },
+    {
+      "name": "sharing starts with no selected private itinerary points"
+    },
+    {
+      "name": "upload and privacy preview create one pending post invisible to visitors"
+    },
+    {
+      "name": "published post supports likes favorites and pending comments"
+    },
+    {
+      "name": "theme and large text persist without clearing session"
+    },
+    {
+      "name": "responsive large-text dark surface",
+      "route": "discover",
+      "width": 375
+    },
+    {
+      "name": "responsive large-text dark surface",
+      "route": "community",
+      "width": 375
+    },
+    {
+      "name": "responsive large-text dark surface",
+      "route": "me",
+      "width": 375
+    },
+    {
+      "name": "responsive large-text dark surface",
+      "route": "trips",
+      "width": 375
+    },
+    {
+      "name": "responsive large-text dark surface",
+      "route": "plan",
+      "width": 375
+    },
+    {
+      "name": "responsive large-text dark surface",
+      "route": "discover",
+      "width": 768
+    },
+    {
+      "name": "responsive large-text dark surface",
+      "route": "community",
+      "width": 768
+    },
+    {
+      "name": "responsive large-text dark surface",
+      "route": "me",
+      "width": 768
+    },
+    {
+      "name": "responsive large-text dark surface",
+      "route": "trips",
+      "width": 768
+    },
+    {
+      "name": "responsive large-text dark surface",
+      "route": "plan",
+      "width": 768
+    },
+    {
+      "name": "responsive large-text dark surface",
+      "route": "discover",
+      "width": 1440
+    },
+    {
+      "name": "responsive large-text dark surface",
+      "route": "community",
+      "width": 1440
+    },
+    {
+      "name": "responsive large-text dark surface",
+      "route": "me",
+      "width": 1440
+    },
+    {
+      "name": "responsive large-text dark surface",
+      "route": "trips",
+      "width": 1440
+    },
+    {
+      "name": "responsive large-text dark surface",
+      "route": "plan",
+      "width": 1440
+    },
+    {
+      "name": "ordinary account cannot enter admin"
+    },
+    {
+      "name": "administrator publishes comment through protected UI"
+    },
+    {
+      "name": "saved trip sharing starts empty and previews only actively selected public fields"
+    },
+    {
+      "name": "unsubmitted planning input survives navigation"
+    },
+    {
+      "name": "new journey explicit confirmation preserves saved trips and clears only the current draft"
+    }
+  ],
+  "screenshots": [
+    "desktop-discover.png",
+    "desktop-plan.png",
+    "community-detail.png",
+    "mobile-dark-large.png",
+    "admin-editorial.png"
+  ],
+  "pageErrors": [],
+  "passed": true
+}

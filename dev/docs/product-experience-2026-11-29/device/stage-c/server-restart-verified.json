@@ -1,0 +1,137 @@
+{
+  "checkedAt": "2026-11-30T00:56:02.535Z",
+  "previousPid": 10512,
+  "currentPid": 28696,
+  "port": 50818,
+  "loopbackHTTP": 200,
+  "lanHTTP": 200,
+  "mapProvider": "local",
+  "sameLogicalRowsAndMedia": {
+    "versions": true,
+    "posts": true,
+    "comments": true,
+    "reports": true,
+    "media": true
+  },
+  "versions": [
+    {
+      "owner": "userA",
+      "versionId": "V-50587dc9-a041-4c49-8490-4dd6112a9522",
+      "versionNo": 1,
+      "journeyId": "J-8656912d-739c-47c0-ac99-5191af7a6225",
+      "routeStopCount": 0,
+      "departTime": "09:00"
+    },
+    {
+      "owner": "userA",
+      "versionId": "V-898b3af7-2359-456c-8f6a-a99eaa53e48d",
+      "versionNo": 2,
+      "journeyId": "J-8656912d-739c-47c0-ac99-5191af7a6225",
+      "routeStopCount": 0,
+      "departTime": "09:15"
+    },
+    {
+      "owner": "userA",
+      "versionId": "V-592b61e4-b11c-4ecc-ad02-e9693939c581",
+      "versionNo": 3,
+      "journeyId": "J-8656912d-739c-47c0-ac99-5191af7a6225",
+      "routeStopCount": 3,
+      "departTime": "09:15"
+    }
+  ],
+  "posts": [
+    {
+      "id": "POST-37e19841-c879-462c-82c8-e84d8c7b8fd8",
+      "owner": "userA",
+      "title": "测试1",
+      "status": "PENDING",
+      "updatedAt": "2026-11-29T13:33:08.596Z"
+    },
+    {
+      "id": "POST-8bc37b90-20b4-436d-9226-069504f76d65",
+      "owner": "userA",
+      "title": "MuMu_photo_acceptance",
+      "status": "PUBLISHED",
+      "updatedAt": "2026-11-29T14:11:30.775Z"
+    }
+  ],
+  "comments": [
+    {
+      "id": "COMMENT-dd5d30ba-1178-4f67-970e-c68e1733b181",
+      "postId": "POST-8bc37b90-20b4-436d-9226-069504f76d65",
+      "owner": "userA",
+      "body": "Comment_survives_recreation",
+      "status": "PUBLISHED",
+      "updatedAt": "2026-11-29T14:26:32.013Z"
+    }
+  ],
+  "reports": [
+    {
+      "id": "REPORT-2781b3b2-5dcd-41c4-a227-55e5f794336e",
+      "target_type": "POST",
+      "target_id": "POST-8bc37b90-20b4-436d-9226-069504f76d65",
+      "status": "RESOLVED",
+      "resolution": "隔离验收举报已核对，不对合成内容作处罚"
+    }
+  ],
+  "media": [
+    {
+      "id": "MEDIA-63a876a5-27f8-4c6f-854e-c51a77a090d1",
+      "mimeType": "image/png",
+      "bytes": 29917,
+      "sha256": "f93be14f4d249142c883931bc206dc58cd652c5bbb66580d61895b7079a2f8a2"
+    },
+    {
+      "id": "MEDIA-4461a668-818d-42e4-87e8-ef809a2c30f7",
+      "mimeType": "image/png",
+      "bytes": 29917,
+      "sha256": "f93be14f4d249142c883931bc206dc58cd652c5bbb66580d61895b7079a2f8a2"
+    }
+  ],
+  "visibility": {
+    "guest": {
+      "publishedHTTP": 200,
+      "pendingHTTP": 404,
+      "tripCount": null
+    },
+    "userA": {
+      "publishedHTTP": 200,
+      "pendingHTTP": 200,
+      "tripCount": 3
+    },
+    "userB": {
+      "publishedHTTP": 200,
+      "pendingHTTP": 404,
+      "tripCount": 0
+    }
+  },
+  "mediaReadback": [
+    {
+      "id": "MEDIA-63a876a5-27f8-4c6f-854e-c51a77a090d1",
+      "publicHTTP": 404,
+      "expectedPublic": false,
+      "shaMatches": null
+    },
+    {
+      "id": "MEDIA-4461a668-818d-42e4-87e8-ef809a2c30f7",
+      "publicHTTP": 200,
+      "expectedPublic": true,
+      "shaMatches": true
+    }
+  ],
+  "access": [
+    {
+      "owner": "admin",
+      "role": "ADMIN",
+      "restricted": false
+    },
+    {
+      "owner": "userB",
+      "role": "USER",
+      "restricted": false
+    }
+  ],
+  "previousLogsPreserved": true,
+  "contentMutated": false,
+  "passed": true
+}

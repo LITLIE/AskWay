@@ -1,0 +1,33 @@
+{
+  "checkedAt": "2026-11-30T02:13:43.174Z",
+  "installerSHA256": "92f91e02c98bda5da2321eb778f847a31950caf97d07e78f0b5be5c36b93d87a",
+  "checks": [
+    "final installed executable starts and validates configured service",
+    "actual installed UI logs in and reads V3 with three route points",
+    "same synthetic backend stops through its graceful stop request"
+  ],
+  "passed": false,
+  "errors": [],
+  "initialServicePid": 28696,
+  "before": {
+    "versionId": "V-592b61e4-b11c-4ecc-ad02-e9693939c581",
+    "versionNo": 3,
+    "routeStops": [
+      {
+        "id": "ZS-001",
+        "stay": 20
+      },
+      {
+        "id": "ZS-002",
+        "stay": 40
+      },
+      {
+        "id": "ZS-003",
+        "stay": 30
+      }
+    ],
+    "activityCount": 0
+  },
+  "failure": "page.screenshot: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n\n    at D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-install-validation\\final-20261130\\verify-final-installed.mjs:17:346",
+  "finalHealth": false
+}

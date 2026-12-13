@@ -1,0 +1,5 @@
+node_modules/
+dist/
+web/
+.agent_tmp/
+.agent_cache/

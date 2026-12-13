@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-10-10T02:12:14.136Z",
+  "deviceTested": false,
+  "note": "Signatures and embedded metadata verified on the computer. Redmi device installation and runtime behavior remain to be checked.",
+  "artifacts": [
+    {
+      "variant": "debug",
+      "file": "AskWay-0.3.0-debug.apk",
+      "applicationId": "com.askway.app",
+      "versionName": "0.3.0",
+      "versionCode": 3,
+      "minSdk": 24,
+      "targetSdk": 34,
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a"
+      ],
+      "audioFileCount": 20,
+      "bytes": 47034776,
+      "sha256": "2b657d91bd2f3b85a2ca0a9c91d569bad07aa6a54c0ff1355c978e873759f922",
+      "certificateSha256": "57cbc3ce1650a8a3f99f7e3c3f70c7d97e05bdb744d62bf6fbf19874305cbcd1",
+      "certificateSha1": "54ddad2497400709aa55f1ae7374c65638b5b86c",
+      "signatureVerified": true
+    },
+    {
+      "variant": "release",
+      "file": "AskWay-0.3.0-release.apk",
+      "applicationId": "com.askway.app",
+      "versionName": "0.3.0",
+      "versionCode": 3,
+      "minSdk": 24,
+      "targetSdk": 34,
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a"
+      ],
+      "audioFileCount": 20,
+      "bytes": 45410815,
+      "sha256": "d0c98072abef5452a8585ad2e6ff4e100238021b8f6f99a9576633e2847c77ee",
+      "certificateSha256": "5b03d36b76e83db2b8e4b504d2d1ad0d4cac8d7b222d31f963b07634e8afda91",
+      "certificateSha1": "325b14be30346ef10e79251bc7a12cf985e4fe66",
+      "signatureVerified": true
+    }
+  ]
+}

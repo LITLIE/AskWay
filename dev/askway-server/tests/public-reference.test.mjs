@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import {after,test} from 'node:test';
+import {mkdirSync,mkdtempSync,rmSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const scratch=resolve(fileURLToPath(new URL('../../',import.meta.url)),'.agent_tmp/public-reference');mkdirSync(scratch,{recursive:true});const run=mkdtempSync(resolve(scratch,'run-'));
+Object.assign(process.env,{DB_PATH:resolve(run,'test.db'),TEMP:run,TMP:run,NODE_ENV:'test',NODE_DISABLE_COMPILE_CACHE:'1',MAP_PROVIDER:'local',AMAP_WEB_KEY:'',LLM_API_KEY:'',LLM_BASE_URL:'',LLM_MODEL:'',LOG_LEVEL:'silent',JWT_SECRET:'public-reference-disposable-only'});
+const dbModule=await import('../dist/db/index.js');const {runSeed}=await import('../dist/db/seed.js');
+const {register}=await import('../dist/modules/auth/service.js');const cond=await import('../dist/modules/condition/service.js');
+const trips=await import('../dist/modules/tripplan/service.js');const {saveSelection,displayedSelection}=await import('./helpers/receipt-flow.mjs');
+const {listAttractions}=await import('../dist/modules/content/service.js');
+let db=dbModule.getDb();runSeed();
+const originalRefs=JSON.stringify(['公开资料整理','待实地核验']);
+const records=[['ZS-001',22.2654,113.5747,22.2620087,113.5880707],['ZS-002',22.2680,113.5712,22.2653312,113.5824559],['ZS-003',22.2695,113.5698,22.2622556,113.5808638],['ZS-004',22.2748,113.5720,22.2828652,113.5892821],['ZS-005',22.2755,113.5733,22.2803445,113.5921341],['ZS-006',22.2608,113.5788,22.2541518,113.5910632]];
+after(()=>{dbModule.closeDatabase();rmSync(run,{recursive:true,force:true})});
+test('new installations use attributed public reference points, without claiming verified entrances or changing guides',()=>{
+ const before=db.prepare('SELECT content_id,text,audio_url FROM GUIDE_CONTENT ORDER BY content_id').all();
+ for(const [id,,,lat,lng]of records){const a=listAttractions().find(a=>a.attractionId===id);assert.equal(a.lat,lat);assert.equal(a.lng,lng);assert.equal(a.verifyStatus,'UNVERIFIED');assert.equal(a.coordinateReference.status,'PUBLIC_REFERENCE_ONLY');assert.equal(a.coordinateReference.entranceVerified,false);assert.ok(a.sourceRefs.includes('© OpenStreetMap contributors'));}
+ runSeed();assert.deepEqual(db.prepare('SELECT content_id,text,audio_url FROM GUIDE_CONTENT ORDER BY content_id').all(),before);
+});
+test('one-time migration protects manual facts and old versions; corrected choices save a new version and block mixed old/new route refresh',async()=>{
+ for(const[id,lat,lng]of records)db.prepare('UPDATE ATTRACTION SET lat=?,lng=?,source_refs=?,verify_status=? WHERE attraction_id=?').run(lat,lng,originalRefs,'UNVERIFIED',id);
+ db.exec('CREATE TABLE IF NOT EXISTS DATA_MIGRATION(migration_id TEXT PRIMARY KEY,applied_at TEXT NOT NULL)');db.prepare('DELETE FROM DATA_MIGRATION WHERE migration_id=?').run('public-reference-coordinates-2026-10');
+ const guides=db.prepare('SELECT content_id,text,audio_url FROM GUIDE_CONTENT ORDER BY content_id').all();
+ const auth=await register('public-reference-user','test-password','测试'),userId=auth.user.userId;
+ cond.updatePreference(userId,{tripDate:'2026-10-11',departTime:'09:00',durationLimit:240,origin:'ZS-001',destination:'ZS-002',partySize:1,mustVisit:['ZS-001'],avoidVisit:listAttractions().filter(a=>a.attractionId!=='ZS-001').map(a=>a.attractionId),allowedModes:['WALK'],budgetScope:'PER_GROUP',budgetAmount:100,walkLimit:20000});cond.confirmPreference(userId);
+ const old=await saveSelection(userId,{activities:[{seq:1,attractionId:'ZS-001',legMode:'WALK'}],destinationLegMode:'WALK'});assert.equal(old.status,'SAVED');
+ const oldRow=JSON.stringify(db.prepare('SELECT * FROM TRIP_VERSION WHERE version_id=?').get(old.versionId));const oldDetail=trips.getTripById(userId,old.versionId);
+ db.prepare('UPDATE ATTRACTION SET verify_status=? WHERE attraction_id=?').run('VERIFIED','ZS-002');
+ db.prepare('UPDATE ATTRACTION SET lat=? WHERE attraction_id=?').run(22.3,'ZS-003');
+ db.prepare('UPDATE ATTRACTION SET source_refs=? WHERE attraction_id=?').run(JSON.stringify(['人工来源']),'ZS-004');
+ db.prepare('UPDATE ATTRACTION SET name=? WHERE attraction_id=?').run('人工改名','ZS-005');
+ db.prepare('UPDATE ATTRACTION SET open_info=? WHERE attraction_id=?').run(JSON.stringify({state:'KNOWN',text:'人工核对开放资料'}),'ZS-006');
+ dbModule.closeDatabase();db=dbModule.initDatabase();
+ assert.equal(db.prepare('SELECT lat FROM ATTRACTION WHERE attraction_id=?').get('ZS-001').lat,22.2620087);
+ for(const[id,want]of[['ZS-002',22.268],['ZS-003',22.3],['ZS-004',22.2748],['ZS-005',22.2755]])assert.equal(db.prepare('SELECT lat FROM ATTRACTION WHERE attraction_id=?').get(id).lat,want);
+ assert.equal(JSON.parse(db.prepare('SELECT open_info FROM ATTRACTION WHERE attraction_id=?').get('ZS-006').open_info).text,'人工核对开放资料');
+ assert.deepEqual(db.prepare('SELECT content_id,text,audio_url FROM GUIDE_CONTENT ORDER BY content_id').all(),guides);
+ assert.equal(JSON.stringify(db.prepare('SELECT * FROM TRIP_VERSION WHERE version_id=?').get(old.versionId)),oldRow);
+ assert.equal(trips.getTripById(userId,old.versionId).activities[0].lat,oldDetail.activities[0].lat);
+ let queried=false;const refreshed=await trips.refreshTripRoutes(userId,old.versionId,{provider:{routeTime:async()=>{queried=true;throw Error('must not mix coordinates')}}});assert.equal(queried,false);assert.equal(refreshed.onlineStatus,'unavailable');assert.ok(refreshed.warnings.some(w=>w.includes('地点资料')&&w.includes('重新生成')));
+ const shown=await displayedSelection(userId,{activities:[{seq:1,attractionId:'ZS-001',legMode:'WALK'}],destinationLegMode:'WALK'});
+ const newer=await trips.saveTrip(userId,{planReceipt:shown.planReceipt,expectedVersionNo:old.versionNo});assert.equal(newer.status,'SAVED');assert.equal(newer.created,true);assert.equal(newer.versionNo,2);assert.ok(newer.warnings.some(w=>w.includes('OpenStreetMap')&&w.includes('入口')));
+ const repeated=await trips.saveTrip(userId,{planReceipt:shown.planReceipt,expectedVersionNo:2});assert.equal(repeated.created,false);
+ const migrated=db.prepare('SELECT * FROM ATTRACTION ORDER BY attraction_id').all();dbModule.closeDatabase();db=dbModule.initDatabase();assert.deepEqual(db.prepare('SELECT * FROM ATTRACTION ORDER BY attraction_id').all(),migrated);
+ assert.equal(JSON.stringify(db.prepare('SELECT * FROM TRIP_VERSION WHERE version_id=?').get(old.versionId)),oldRow);
+});

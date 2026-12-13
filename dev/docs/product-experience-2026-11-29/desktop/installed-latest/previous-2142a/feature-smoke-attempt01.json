@@ -1,0 +1,9 @@
+{
+  "checkedAt": "2026-11-30T02:59:52.707Z",
+  "installerSHA256": "2142a0404a7c0bab90c3774c416dc9511462b452589fdad543a36951c340cf94",
+  "checks": [],
+  "captureWarnings": [],
+  "pageErrors": [],
+  "passed": false,
+  "failure": "locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('跨端验收甲', { exact: true }) to be visible\u001b[22m\n\n    at D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-install-validation\\latest\\verify-feature-smoke.mjs:5:446"
+}

@@ -1,0 +1,1755 @@
+diff --git a/askway-web/tests/route-experience.cjs b/askway-web/tests/route-experience.cjs
+new file mode 100644
+--- /dev/null
++++ b/askway-web/tests/route-experience.cjs
+@@ -0,0 +1,223 @@
++/** Production route behavior, in-memory TS compilation; no SDK, API, cache or geometry persistence. */
++const assert = require('node:assert/strict');
++const fs = require('node:fs');
++const path = require('node:path');
++const vm = require('node:vm');
++const ts = require('../node_modules/typescript');
++const root = path.resolve(__dirname, '..');
++const modules = new Map();
++function load(relative) {
++  let file = path.resolve(root, relative);
++  if (!path.extname(file)) file += fs.existsSync(file + '.tsx') ? '.tsx' : '.ts';
++  if (modules.has(file)) return modules.get(file);
++  const module = { exports: {} }; modules.set(file, module.exports);
++  const compiled = ts.transpileModule(fs.readFileSync(file, 'utf8'), { fileName:file, compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
++  const jsx = (type, props) => ({ type, props });
++  vm.runInNewContext(compiled, { exports: module.exports, module, require(name) {
++    if (name === 'react') return { useState: value => [value, () => {}], useRef: value => ({ current: value }), useEffect() {}, useMemo: fn => fn() };
++    if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx };
++    if (name === '@mui/material') return new Proxy({}, { get: (_o, key) => key });
++    if (name.startsWith('@mui/icons-material/')) return { default: name.split('/').pop() };
++    if (name === '../../api/endpoints') return {};
++    if (name.startsWith('.')) return load(path.relative(root, path.resolve(path.dirname(file), name)));
++    throw new Error(name);
++  }, Date, Math, Number, Map, Set, Promise, URL, URLSearchParams, AbortController, AbortSignal, setTimeout, clearTimeout, Error }, { filename: file });
++  return module.exports;
++}
++const map = load('src/features/map/types.ts');
++const a = { lat: 22.2, lng: 113.5 }, b = { lat: 22.21, lng: 113.51 }, c = { lat: 22.22, lng: 113.52 }, d = { lat: 22.23, lng: 113.53 };
++const base = { seq: 1, from: { name: '起', coord: a }, to: { name: '终', coord: d }, mode: 'WALK', seconds: 600, meters: 800, source: 'amap', routeId: 'known-route', plannedDepart: '2026-10-31T01:00:00Z', plannedArrive: '2026-10-31T01:10:00Z' };
++const full = { ...base, geometryQuality: 'FULL', geometrySegments: [{ points: [a,b,c,d], stepIndexes: [0,1] }], gaps: [], steps: [{ instruction: '沿原指令直行', road: '迎宾路', roadName: '迎宾路', maneuver: 'STRAIGHT', distanceMeters: 800, durationSeconds: 600 }] };
++function points(leg) { return map.buildPointsFromPlan([], [], { legs: [leg], origin: leg.from, destination: leg.to, routeComplete: true }); }
++function texts(tree) { if (tree == null || typeof tree === 'boolean') return ''; if (Array.isArray(tree)) return tree.map(texts).join(' '); if (typeof tree !== 'object') return String(tree); return texts(tree.props?.children) + (tree.props?.label ? ' '+tree.props.label : ''); }
++function nodes(tree) { if (!tree || typeof tree !== 'object') return []; if (Array.isArray(tree)) return tree.flatMap(nodes); return [tree, ...nodes(tree.props?.children)]; }
++function hookHarness(query) {
++  const file=path.join(root,'src/features/map/useRouteGeometry.ts'),module={exports:{}},slots=[],effects=[];
++  let cursor=0,effectCursor=0,scheduled=[];
++  const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{fileName:file,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
++  vm.runInNewContext(code,{exports:module.exports,module,require(name){
++    if(name==='react')return{
++      useState(initial){const i=cursor++;if(!(i in slots))slots[i]=initial;return[slots[i],value=>slots[i]=typeof value==='function'?value(slots[i]):value];},
++      useRef(initial){const i=cursor++;if(!(i in slots))slots[i]={current:initial};return slots[i];},useMemo:fn=>fn(),
++      useEffect(effect,deps){const i=effectCursor++,old=effects[i];if(!old||deps.some((value,n)=>!Object.is(value,old.deps[n])))scheduled.push(()=>{old?.cleanup?.();effects[i]={deps,cleanup:effect()};});},
++    };
++    if(name==='../../api/endpoints')return{queryRouteGeometry:query};
++    if(name==='./route-repair')return load('src/features/map/route-repair.ts');
++    throw new Error(name);
++  },Promise,Map,Set,Object,AbortController,Error});
++  return{render(legs,key='session:plan'){cursor=0;effectCursor=0;scheduled=[];const result=module.exports.useRouteGeometry(legs,key,{enabled:true});scheduled.forEach(fn=>fn());return result;},cleanup(){effects.forEach(effect=>effect.cleanup?.());},remount(){effects.forEach(effect=>effect.cleanup?.());effects.length=0;slots.length=0;}};
++}
++const cases = [
++  ['a user-selected alternative cannot be automatically replaced by an unmatched recommendation',()=>{
++    const {mergeRouteGeometry}=load('src/features/map/route-repair.ts');
++    const selected={...base,userSelected:true,routeId:'scheme-2',geometryQuality:'PARTIAL'};
++    const result=mergeRouteGeometry(selected,{...full,routeId:'recommendation'});
++    assert.equal(result.kind,'changed');assert.equal(result.leg.routeId,'scheme-2');assert.equal(result.leg.userSelected,true);assert.equal(result.autoEligible,false);assert.equal(result.quote.routeId,'recommendation');
++    const exact=mergeRouteGeometry(selected,{...full,routeId:'scheme-2'});assert.equal(exact.autoEligible,true);assert.equal(exact.leg.routeId,'scheme-2');assert.equal(exact.leg.userSelected,true);assert.equal(exact.leg.geometryQuality,'FULL');
++  }],
++  ['a protected unmatched quote is excluded without blocking other successful automatic repairs',async()=>{
++    let calls=0;const h=hookHarness(async()=>{calls++;return{...full,routeId:calls===1?'recommendation':calls===2?'new-default':'exact-selected'};});
++    const pending=[{...base,userSelected:true,routeId:'scheme-2',geometryQuality:'PARTIAL'},{...base,seq:2,source:'estimate',routeId:undefined,geometryQuality:'NONE'},{...base,seq:3,userSelected:true,routeId:'exact-selected',geometryQuality:'PARTIAL'}];
++    h.render(pending);for(let n=0;n<20;n++)await Promise.resolve();const result=h.render(pending);
++    assert.equal(JSON.stringify(result.routeSelections),'[{"legSeq":2,"routeId":"new-default"},{"legSeq":3,"routeId":"exact-selected"}]');
++    assert.equal(result.legs[0].routeId,'scheme-2');assert.equal(JSON.stringify(result.protectedLegSeqs),'[1]');assert.ok(result.manualRouteSelections.some(row=>row.legSeq===1&&row.routeId==='recommendation'));h.cleanup();
++  }],
++  ['owned offline journey shows its saved stops and no route lines even with legacy provider fields',()=>{
++    const activity={seq:1,attractionId:'owned',attractionName:'已保存站点',lat:d.lat,lng:d.lng,legMode:'WALK',legSource:'amap'};
++    for(const leg of [{...base,polyline:'113.5,22.2;113.53,22.23'},full]){
++      const p=map.buildPointsFromTrip([activity],{origin:base.from,destination:base.to,legs:[leg],routeComplete:true});
++      assert.equal(map.routeLines(p[0],p[1]).length,0);assert.equal(p.length,2);assert.equal(p[1].geometryQuality,'NONE');assert.equal(p[1].degradationReason,'OFFLINE_GEOMETRY');assert.match(map.routeQualityLabel(p[1]),/离线无路线几何/);
++    }
++  }],
++  ['an online NONE result remains a query gap rather than being relabeled as offline',()=>{
++    const p=map.buildPointsFromTrip([],{origin:base.from,destination:base.to,legs:[{...base,geometryQuality:'NONE'}],routeComplete:true},false);
++    assert.equal(p[1].geometryQuality,'NONE');assert.equal(p[1].degradationReason,'NO_RESULT');assert.equal(map.routeLines(p[0],p[1]).length,1);assert.equal(map.routeLines(p[0],p[1])[0].dashed,true);
++  }],
++  ['shared synthetic boundary fixtures produce identical quality and line counts on Web',()=>{
++    const fixture=JSON.parse(fs.readFileSync(path.resolve(root,'../fixtures/route-experience.json'),'utf8'));assert.equal(fixture.edgeCases.length,6);
++    for(const edge of fixture.edgeCases){
++      const p=points(edge.leg),lines=map.routeLines(p[0],p[1]);
++      assert.equal(map.routeGeometryQuality(edge.leg),edge.expected.geometryQuality,edge.id+' quality');
++      assert.equal(p[1].geometryQuality,edge.expected.geometryQuality,edge.id+' mapped quality');
++      assert.equal(lines.filter(line=>!line.dashed).length,edge.expected.solidSegments,edge.id+' solid');assert.equal(lines.filter(line=>line.dashed).length,edge.expected.dashedSegments,edge.id+' dashed');
++    }
++  }],
++  ['renderer guard rejects contradictory FULL segments even when a caller skips the DTO point builder',()=>{
++    const fixture=JSON.parse(fs.readFileSync(path.resolve(root,'../fixtures/route-experience.json'),'utf8'));
++    for(const edge of fixture.edgeCases){
++      const leg=edge.leg,from={...leg.from.coord},to={...leg.to.coord,legSeq:leg.seq,legSource:leg.source,legMode:leg.mode,geometryQuality:leg.geometryQuality,geometrySegments:leg.geometrySegments,gaps:leg.gaps,noMovement:leg.noMovement,degradationReason:leg.degradationReason};
++      const lines=map.routeLines(from,to);assert.equal(lines.filter(line=>!line.dashed).length,edge.expected.solidSegments,edge.id+' direct solids');assert.equal(lines.filter(line=>line.dashed).length,edge.expected.dashedSegments,edge.id+' direct gaps');
++    }
++  }],
++  ['shared synthetic fixture has exactly the same leg count, modes, seconds, quality and sources on Web',()=>{
++    const fixture=JSON.parse(fs.readFileSync(path.resolve(root,'../fixtures/route-experience.json'),'utf8'));
++    assert.equal(fixture.synthetic,true);
++    assert.equal(fixture.legs.length,fixture.expected.legCount);
++    for(const [field,expected] of [['mode','modes'],['seconds','seconds'],['geometryQuality','geometryQualities'],['source','sources']]) assert.deepEqual(fixture.legs.map(leg=>leg[field]),fixture.expected[expected]);
++    const p=map.buildPointsFromPlan([],[],{legs:fixture.legs,origin:fixture.legs[0].from,destination:fixture.legs.at(-1).to,routeComplete:true});
++    assert.equal(p.length,6);assert.equal(JSON.stringify(p.slice(1).map(point=>point.geometryQuality)),JSON.stringify(fixture.expected.geometryQualities));
++    const lines=p.slice(1).flatMap((point,index)=>map.routeLines(p[index],point));
++    assert.equal(lines.filter(line=>!line.dashed).length,4);assert.equal(lines.filter(line=>line.dashed).length,3);
++    for(const index of [3,5]) assert.equal(map.routeLines(p[index-1],p[index]).some(line=>!line.dashed),false);
++    assert.match(map.routeQualityLabel(p[2]),/缺口.*路线待查询/);
++  }],
++  ['legacy high-de source with a polyline cannot silently become a confirmed road', () => {
++    const p = points({ ...base, polyline: '113.5,22.2;113.53,22.23' });
++    assert.equal(p[1].geometryQuality, 'NONE'); assert.equal(map.routeLines(p[0],p[1]).some(line => !line.dashed), false);
++  }],
++  ['estimate cannot draw solid even when it carries spoofed FULL provider geometry', () => {
++    const p = points({ ...full, source: 'estimate' });
++    assert.equal(map.routeLines(p[0],p[1]).some(line => !line.dashed), false);
++  }],
++  ['PARTIAL retains independent road fragments and a dashed labeled gap without connecting fragments', () => {
++    const p = points({ ...base, geometryQuality: 'PARTIAL', geometrySegments: [{points:[a,b],stepIndexes:[0]}, {points:[c,d],stepIndexes:[2]}], gaps:[{from:b,to:c,reason:'MISSING_POLYLINE',stepIndex:1}] });
++    const lines = map.routeLines(p[0],p[1]);
++    assert.equal(JSON.stringify(lines.filter(line=>!line.dashed).map(line=>line.points)), JSON.stringify([[a,b],[c,d]]));
++    assert.equal(JSON.stringify(lines.filter(line=>line.dashed).map(line=>line.points)), JSON.stringify([[b,c]]));
++    assert.match(map.routeQualityLabel(p[1]), /缺口.*路线待查询/);
++  }],
++  ['NONE fixture has no solid path and gives the matching invalid-key message', () => {
++    const p = points({ ...base, geometryQuality:'NONE', degradationReason:'INVALID_KEY', geometrySegments:[],gaps:[{from:a,to:d,reason:'MISSING_POLYLINE'}] });
++    assert.equal(map.routeLines(p[0],p[1]).every(line=>line.dashed), true);
++    assert.match(map.routeQualityLabel(p[1]), /路线待查询.*认证失败/);
++  }],
++  ['bad coordinate invalidates its whole fragment rather than filtering and bridging it', () => {
++    const p = points({ ...full, geometrySegments:[{points:[a,{lat:NaN,lng:113.51},d],stepIndexes:[0]}] });
++    assert.equal(p[1].geometryQuality, 'NONE'); assert.equal(map.routeLines(p[0],p[1]).some(line=>!line.dashed),false);
++  }],
++  ['step hover identifies only a segment containing that step', () => {
++    const p = points(full), line = map.routeLines(p[0],p[1])[0];
++    assert.equal(map.isHighlightedRouteLine(line,{legSeq:1,stepIndex:1}),true);
++    assert.equal(map.isHighlightedRouteLine(line,{legSeq:2,stepIndex:1}),false);
++    assert.equal(map.isHighlightedRouteLine(line,{legSeq:1,stepIndex:3}),false);
++  }],
++  ['five modes remain navigable and preserve the old preference default', () => {
++    const modes=load('src/api/types.ts');
++    assert.equal(JSON.stringify(modes.DEFAULT_TRAVEL_MODES),'["WALK","BIKE","BUS"]');
++    for(const mode of ['WALK','BIKE','BUS','DRIVE','TAXI']) assert.ok(map.navigationUrl({...base,mode}));
++  }],
++  ['detail exposes unmodified provider instructions, road, distance and correct unknown driving fare', () => {
++    const {LegRow}=load('src/features/itinerary/Timeline.tsx');
++    const tree=LegRow({leg:{...full,mode:'DRIVE',fare:{state:'UNKNOWN',scope:'PER_GROUP',source:'amap'}},historical:false});
++    assert.match(texts(tree),/沿原指令直行/); assert.match(texts(tree),/迎宾路/); assert.match(texts(tree),/800/);
++    assert.match(texts(tree),/油费.*停车费.*待核实/); assert.doesNotMatch(texts(tree),/¥0|免费/);
++    const step=nodes(tree).find(node=>node.props?.['data-step-index']===0); assert.ok(step);
++    assert.equal(step.props['data-maneuver'],'STRAIGHT');
++  }],
++  ['alternative button sends only server route identity through the existing comparison callback', () => {
++    let selected;
++    const {LegRow}=load('src/features/itinerary/Timeline.tsx');
++    const tree=LegRow({leg:{...full, alternatives:[{...full,routeId:'known-route',label:'推荐'},{...full,routeId:'choice-2',label:'方案2',seconds:650}]},historical:false,onRouteSelection:selection=>selected=selection});
++    const button=nodes(tree).find(node=>node.type==='Button'&&node.props?.['data-route-id']==='choice-2');
++    assert.ok(button);button.props.onClick();assert.equal(JSON.stringify(selected),'{"legSeq":1,"routeId":"choice-2"}');
++  }],
++  ['supplementation retains receipt-bound time, cost and source while replacing same-route geometry', () => {
++    const {mergeRouteGeometry}=load('src/features/map/route-repair.ts');
++    const original={...base,geometryQuality:'NONE',queryDepart:'2026-10-31T01:00:00Z',fare:{amount:20,scope:'PER_PERSON',source:'amap'}};
++    const merged=mergeRouteGeometry(original,{...full,seconds:601});
++    assert.equal(merged.kind,'changed'); assert.equal(merged.leg.seconds,600);
++    const same=mergeRouteGeometry(original,{...full,queryDepart:'2026-10-31T02:00:00Z',fare:original.fare});
++    assert.equal(same.kind,'repaired'); assert.equal(same.leg.seconds,600); assert.equal(same.leg.fare.amount,20); assert.equal(same.leg.geometryQuality,'FULL');assert.equal(same.leg.queryDepart,'2026-10-31T01:00:00Z');assert.equal(same.leg.plannedDepart,original.plannedDepart);assert.equal(same.leg.plannedArrive,original.plannedArrive);
++  }],
++  ['supplementation fetches each incomplete leg once with at most three in flight and never retries failures', async () => {
++    const {repairRouteGeometry}=load('src/features/map/route-repair.ts');
++    let active=0,max=0;const calls=[],results=[];
++    await repairRouteGeometry(Array.from({length:7},(_,i)=>({...base,seq:i+1,geometryQuality:'NONE'})), async leg=>{
++      calls.push(leg.seq);active++;max=Math.max(max,active);await new Promise(resolve=>setTimeout(resolve,2));active--;if(leg.seq===2)throw new Error('网络请求失败');return full;
++    },(seq,result)=>results.push({seq,...result}),new AbortController().signal);
++    assert.equal(max,3);assert.equal(calls.length,7);assert.equal(new Set(calls).size,7);
++    assert.equal(results.find(result=>result.seq===2).leg.degradationReason,'NETWORK_ERROR');
++    assert.equal(results.find(result=>result.seq===1).leg.geometryQuality,'FULL');
++  }],
++  ['an aborted plan has no late geometry replacements or queued queries', async () => {
++    const {repairRouteGeometry}=load('src/features/map/route-repair.ts');const controller=new AbortController(),calls=[],results=[];
++    await repairRouteGeometry(Array.from({length:6},(_,i)=>({...base,seq:i+1,geometryQuality:'NONE'})), async leg=>{calls.push(leg.seq);controller.abort();return full;},(seq,result)=>results.push({seq,result}),controller.signal);
++    assert.equal(results.length,0);assert.ok(calls.length<=3);
++  }],
++  ['a non-cooperative query is stopped by the independent three-second budget', async () => {
++    const {repairRouteGeometry}=load('src/features/map/route-repair.ts');let result,calls=0;const start=Date.now();
++    await repairRouteGeometry([{...base,geometryQuality:'NONE'}],async()=>{calls++;return new Promise(()=>{});},(_seq,value)=>result=value,new AbortController().signal);
++    assert.equal(calls,1);assert.equal(result.leg.degradationReason,'TIMEOUT');assert.ok(Date.now()-start<3600);
++  }],
++  ['full routes, zero movement and offline owned snapshots consume no supplement quota', async () => {
++    const {repairRouteGeometry}=load('src/features/map/route-repair.ts');let calls=0;
++    await repairRouteGeometry([full,{...base,geometryQuality:'NONE',noMovement:true},{...base,geometryQuality:'NONE',degradationReason:'OFFLINE_GEOMETRY'}],async()=>{calls++;return full;},()=>{},new AbortController().signal);
++    assert.equal(calls,0);
++  }],
++  ['rerendering an unchanged signed plan cannot spend a second supplement request', async () => {
++    let calls=0;const h=hookHarness(async()=>{calls++;return full;});
++    h.render([{...base,geometryQuality:'NONE'}]);for(let n=0;n<20;n++)await Promise.resolve();
++    h.render([{...base,geometryQuality:'NONE'}]);for(let n=0;n<20;n++)await Promise.resolve();
++    assert.equal(calls,1);assert.equal(h.render([{...base,geometryQuality:'NONE'}]).legs[0].geometryQuality,'FULL');h.cleanup();
++  }],
++  ['malformed supplement payload is labeled parse failure and retains the original geometry state', async () => {
++    const {repairRouteGeometry}=load('src/features/map/route-repair.ts');let result;
++    await repairRouteGeometry([{...base,geometryQuality:'NONE'}],async()=>null,(_seq,value)=>result=value,new AbortController().signal);
++    assert.equal(result.leg.degradationReason,'PARSE_FAILED');assert.equal(result.leg.geometryQuality,'NONE');
++  }],
++  ['returning to the same displayed plan retains the single supplement attempt and its geometry', async () => {
++    let calls=0;const h=hookHarness(async()=>{calls++;return full;});
++    h.render([{...base,geometryQuality:'NONE'}]);for(let n=0;n<20;n++)await Promise.resolve();h.remount();
++    h.render([{...base,geometryQuality:'NONE'}]);for(let n=0;n<20;n++)await Promise.resolve();
++    assert.equal(calls,1);assert.equal(h.render([{...base,geometryQuality:'NONE'}]).legs[0].geometryQuality,'FULL');h.cleanup();
++  }],
++  ['supplement requests use each leg Shanghai calendar including later bus departure across midnight',async()=>{
++    const bodies=[],h=hookHarness(async body=>{bodies.push(body);return {...full,mode:body.mode};});
++    h.render([{...base,plannedDepart:'2026-10-31T15:55:00Z',geometryQuality:'NONE'}, {...base,seq:2,mode:'BUS',plannedDepart:'2026-10-31T16:05:00Z',geometryQuality:'NONE'}]);
++    for(let n=0;n<20;n++)await Promise.resolve();
++    assert.equal(bodies[0].tripDate,'2026-10-31');assert.equal(bodies[0].departTime,'23:55');
++    assert.equal(bodies[1].tripDate,'2026-11-01');assert.equal(bodies[1].departTime,'00:05');h.cleanup();
++  }],
++  ['cached same-route geometry cannot overwrite the newly signed downstream departure or arrival',async()=>{
++    const h=hookHarness(async()=>full),initial=[{...base,geometryQuality:'NONE'}];h.render(initial);for(let n=0;n<20;n++)await Promise.resolve();
++    const next=[{...base,plannedDepart:'2026-10-31T02:00:00Z',plannedArrive:'2026-10-31T02:10:00Z',geometryQuality:'NONE'}];
++    const result=h.render(next);assert.equal(result.legs[0].plannedDepart,'2026-10-31T02:00:00Z');assert.equal(result.legs[0].plannedArrive,'2026-10-31T02:10:00Z');h.cleanup();
++  }],
++  ['server adoption within the same repair session updates the quote and consumes no second geometry query',async()=>{
++    let calls=0;const h=hookHarness(async()=>{calls++;return full;});h.render([{...base,source:'estimate',routeId:undefined,geometryQuality:'NONE'}]);for(let n=0;n<20;n++)await Promise.resolve();
++    const adopted=[{...full,plannedDepart:'2026-10-31T02:00:00Z',plannedArrive:'2026-10-31T02:10:00Z'}];
++    h.render(adopted);for(let n=0;n<20;n++)await Promise.resolve();const result=h.render(adopted);
++    assert.equal(calls,1);assert.equal(result.legs[0].source,'amap');assert.equal(result.legs[0].geometryQuality,'FULL');assert.equal(result.legs[0].plannedDepart,'2026-10-31T02:00:00Z');assert.equal(result.changedLegSeqs.length,0);h.cleanup();
++  }],
++];
++(async()=>{let failed=0;for(const[name,test]of cases){try{await test();process.stdout.write('PASS '+name+'\n');}catch(err){failed++;process.stdout.write('FAIL '+name+': '+err.message+'\n');}}process.stdout.write(`${cases.length-failed}/${cases.length} passed\n`);process.exitCode=failed?1:0;})();
+diff --git a/askway-web/src/api/types.ts b/askway-web/src/api/types.ts
+index fa6f1f2..d8f439f 100644
+--- a/askway-web/src/api/types.ts
++++ b/askway-web/src/api/types.ts
+@@ -9,7 +9,16 @@
+ export type FieldState = 'MISSING' | 'PENDING' | 'CONFIRMED' | 'CONFLICT';
+ export type PrefStatus = 'DRAFT' | 'CONFIRMED';
+ export type TripStatus = 'DRAFT' | 'CONFIRMED' | 'READ';
+-export type TravelMode = 'WALK' | 'BIKE' | 'BUS';
++export const TRAVEL_MODES = ['WALK', 'BIKE', 'BUS', 'DRIVE', 'TAXI'] as const;
++export type TravelMode = (typeof TRAVEL_MODES)[number];
++export const DEFAULT_TRAVEL_MODES: TravelMode[] = ['WALK', 'BIKE', 'BUS'];
++export const TRAVEL_MODE_DETAILS: Record<TravelMode, { label: string; scenario: string }> = {
++  WALK: { label: '步行', scenario: '适合短距离游览，请留意步行上限' },
++  BIKE: { label: '骑行', scenario: '适合中短距离，需核实车辆和骑行条件' },
++  BUS: { label: '巴士', scenario: '适合公共交通出行，需留意班次与接驳步行' },
++  DRIVE: { label: '驾车', scenario: '适合自驾，需考虑停车；油费与停车费待核实' },
++  TAXI: { label: '打车', scenario: '适合按车出行，费用按车计；需考虑人数与行李' },
++};
+ export type BudgetScope = 'PER_PERSON' | 'PER_GROUP';
+ export type CoordSystem = 'GCJ02';
+ export type VerifyStatus = 'UNVERIFIED' | 'VERIFIED';
+@@ -36,23 +45,52 @@ export interface RoutePoint {
+   attractionId?: string;
+ }
+ 
+-export interface TripLeg {
+-  seq: number;
+-  from: RoutePoint;
+-  to: RoutePoint;
++export type GeometryQuality = 'FULL' | 'PARTIAL' | 'NONE';
++export type GeometryGapReason = 'MISSING_POLYLINE' | 'INVALID_COORDINATE' | 'DISCONNECTED_STEPS' | 'INSUFFICIENT_POINTS' | 'UNSUPPORTED_COMPONENT';
++export type RouteDegradationReason = 'UNCONFIGURED' | 'TIMEOUT' | 'NO_RESULT' | 'GEOMETRY_GAP' | 'PARSE_FAILED' | 'NETWORK_ERROR' | 'INVALID_KEY' | 'OFFLINE_GEOMETRY';
++export type Maneuver = 'STRAIGHT' | 'LEFT' | 'RIGHT' | 'KEEP_LEFT' | 'KEEP_RIGHT' | 'UTURN' | 'MERGE' | 'ENTER_MAIN_ROAD' | 'ENTER_SIDE_ROAD' | 'ROUNDABOUT' | 'ARRIVE' | 'UNKNOWN';
++export interface RouteGeometrySegment { points: Coord[]; stepIndexes: number[] }
++export interface RouteGeometryGap { from: Coord; to: Coord; reason: GeometryGapReason; stepIndex?: number }
++export interface RouteInstruction {
++  instruction: string; road: string; roadName?: string; maneuver?: Maneuver;
++  distanceMeters: number; durationSeconds: number;
++}
++export interface TransitLine { name: string; departureStop: string; arrivalStop: string; viaStops: number }
++export interface RouteFare { amount?: number; state?: InfoState; scope: BudgetScope; source: ResultSource }
++export interface RouteOption {
++  routeId?: string;
++  label?: string;
++  roadSummary?: string;
+   mode: TravelMode;
+   seconds: number;
+   meters: number;
+   source: ResultSource;
+-  plannedDepart: string;
+-  plannedArrive: string;
++  geometryQuality?: GeometryQuality;
++  geometrySegments?: RouteGeometrySegment[];
++  gaps?: RouteGeometryGap[];
++  degradationReason?: RouteDegradationReason;
+   polyline?: string;
+-  warnings?: string[];
+   walkingMeters?: number;
+-  fare?: { amount: number; scope: BudgetScope; source: ResultSource };
+-  steps?: { instruction: string; road: string; distanceMeters: number; durationSeconds: number }[];
+-  transitLines?: { name: string; departureStop: string; arrivalStop: string; viaStops: number }[];
++  fare?: RouteFare;
++  steps?: RouteInstruction[];
++  transitLines?: TransitLine[];
+   queriedAt?: string;
++  /** UTC request departure for BUS queries; server metadata, separate from provider fields. */
++  queryDepart?: string;
++  noMovement?: boolean;
++}
++export interface RouteAlternative extends RouteOption { routeId: string; label: string }
++export interface RouteSelection { legSeq: number; routeId: string }
++export interface TripLeg extends RouteOption {
++  /** Explicitly chosen by the traveler; unmatched recommendations cannot replace it automatically. */
++  userSelected?: boolean;
++  seq: number;
++  from: RoutePoint;
++  to: RoutePoint;
++  plannedDepart: string;
++  plannedArrive: string;
++  warnings?: string[];
++  alternatives?: RouteAlternative[];
+ }
+ 
+ export interface JourneyView {
+diff --git a/askway-web/src/utils/labels.ts b/askway-web/src/utils/labels.ts
+index dcd670c..d258540 100644
+--- a/askway-web/src/utils/labels.ts
++++ b/askway-web/src/utils/labels.ts
+@@ -54,6 +54,8 @@ export const TRAVEL_MODE_LABELS: Record<TravelMode, string> = {
+   WALK: '步行',
+   BIKE: '骑行',
+   BUS: '公共交通',
++  DRIVE: '驾车',
++  TAXI: '打车',
+ };
+ 
+ /** 数据来源 → 中文。 */
+diff --git a/askway-web/src/features/condition/ConditionCard.tsx b/askway-web/src/features/condition/ConditionCard.tsx
+index 0f7d349..7aa465d 100644
+--- a/askway-web/src/features/condition/ConditionCard.tsx
++++ b/askway-web/src/features/condition/ConditionCard.tsx
+@@ -28,8 +28,7 @@ import { fieldLabel, REQUIRED_FIELDS, TRACKED_FIELDS, TRAVEL_MODE_LABELS } from
+ import { ApiError } from '../../api/client';
+ import StatusBadge from '../../components/StatusBadge';
+ import type { Attraction, FieldState, Preference, TravelMode } from '../../api/types';
+-
+-const ALL_MODES: TravelMode[] = ['WALK', 'BIKE', 'BUS'];
++import { DEFAULT_TRAVEL_MODES, TRAVEL_MODES, TRAVEL_MODE_DETAILS } from '../../api/types';
+ 
+ /** 值 → 可读文本。 */
+ function displayValue(pref: Preference, field: string, nameOf: (id: string) => string): string {
+@@ -53,7 +52,7 @@ function displayValue(pref: Preference, field: string, nameOf: (id: string) => s
+     case 'petNeed':
+       return raw ? '是' : '否';
+     case 'allowedModes':
+-      return ((raw as TravelMode[] | undefined) ?? ALL_MODES).map((mode) => TRAVEL_MODE_LABELS[mode]).join('、') || '至少选择一种';
++      return ((raw as TravelMode[] | undefined) ?? DEFAULT_TRAVEL_MODES).map((mode) => TRAVEL_MODE_LABELS[mode]).join('、') || '至少选择一种';
+     default:
+       return raw == null || raw === '' ? '—' : String(raw);
+   }
+@@ -76,7 +75,7 @@ function FieldEditor({
+   busy: boolean;
+ }) {
+   const raw = (pref as unknown as Record<string, unknown>)[field];
+-  const [draft, setDraft] = useState<unknown>(raw ?? (field === 'allowedModes' ? ALL_MODES : field === 'petNeed' ? false : ['mustVisit', 'avoidVisit'].includes(field) ? [] : ''));
++  const [draft, setDraft] = useState<unknown>(raw ?? (field === 'allowedModes' ? DEFAULT_TRAVEL_MODES : field === 'petNeed' ? false : ['mustVisit', 'avoidVisit'].includes(field) ? [] : ''));
+ 
+   const commit = () => {
+     let value: unknown = draft;
+@@ -169,12 +168,15 @@ function FieldEditor({
+       )}
+       {field === 'allowedModes' && (
+         <Box sx={{ flexGrow: 1 }}>
+-          {ALL_MODES.map((mode) => (
+-            <FormControlLabel key={mode} label={TRAVEL_MODE_LABELS[mode]} control={
++          {TRAVEL_MODES.map((mode) => (
++            <Box key={mode}>
++            <FormControlLabel label={TRAVEL_MODE_LABELS[mode]} control={
+               <Checkbox size="small" checked={(draft as TravelMode[]).includes(mode)} onChange={(_e, checked) => {
+                 setDraft((current: unknown) => checked ? [...(current as TravelMode[]), mode] : (current as TravelMode[]).filter((m) => m !== mode));
+               }} />
+             } />
++            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', ml: 4 }}>{TRAVEL_MODE_DETAILS[mode].scenario}</Typography>
++            </Box>
+           ))}
+           {(draft as TravelMode[]).length === 0 && <Typography variant="caption" color="error">至少选择一种交通方式</Typography>}
+         </Box>
+diff --git a/askway-web/src/features/map/types.ts b/askway-web/src/features/map/types.ts
+index ede303c..ba766ce 100644
+--- a/askway-web/src/features/map/types.ts
++++ b/askway-web/src/features/map/types.ts
+@@ -1,4 +1,4 @@
+-import type { Attraction, Coord, JourneyView, PlannedActivity, ResultSource, TravelMode, TripActivityView, TripLeg } from '../../api/types';
++import type { Attraction, Coord, GeometryQuality, JourneyView, PlannedActivity, ResultSource, RouteDegradationReason, RouteGeometryGap, RouteGeometrySegment, RouteOption, TravelMode, TripActivityView, TripLeg } from '../../api/types';
+ 
+ /** A point plus the incoming segment; missing geometry never implies a road. */
+ export interface MapPoint {
+@@ -11,11 +11,89 @@ export interface MapPoint {
+   legMode: TravelMode | null;
+   legSource: ResultSource | null;
+   estimated: boolean;
++  legSeq?: number;
++  geometryQuality?: GeometryQuality;
++  geometrySegments?: RouteGeometrySegment[];
++  gaps?: RouteGeometryGap[];
++  degradationReason?: RouteDegradationReason;
++  noMovement?: boolean;
++  /** Legacy convenience for callers: populated only for one explicitly FULL segment. */
+   path?: Coord[];
+ }
+ 
++export interface HoveredRouteStep { legSeq: number; stepIndex: number }
++export interface MapRouteLine {
++  points: Coord[];
++  dashed: boolean;
++  stepIndexes: number[];
++  legSeq?: number;
++  mode: TravelMode | null;
++  gapReason?: RouteGeometryGap['reason'];
++}
++
++export const ROUTE_MODE_COLORS: Record<TravelMode, string> = {
++  WALK: '#0b6e99', BIKE: '#287a4a', BUS: '#7b4b9e', DRIVE: '#b04c27', TAXI: '#9b6c00',
++};
++export const ROUTE_REASON_LABELS: Record<RouteDegradationReason, string> = {
++  UNCONFIGURED: '路线服务未配置', TIMEOUT: '路线查询超时', NO_RESULT: '路线服务未返回方案',
++  GEOMETRY_GAP: '道路几何存在缺口', PARSE_FAILED: '路线数据解析失败', NETWORK_ERROR: '网络连接失败',
++  INVALID_KEY: '路线服务认证失败', OFFLINE_GEOMETRY: '离线无路线几何',
++};
++
+ function validCoord(point: Coord): boolean {
+-  return Number.isFinite(point.lat) && Number.isFinite(point.lng) && Math.abs(point.lat) <= 90 && Math.abs(point.lng) <= 180;
++  return Boolean(point) && Number.isFinite(point.lat) && Number.isFinite(point.lng) && Math.abs(point.lat) <= 90 && Math.abs(point.lng) <= 180;
++}
++
++function validSegment(segment: RouteGeometrySegment): boolean {
++  return Array.isArray(segment?.points) && segment.points.length > 1 && segment.points.every(validCoord) &&
++    segment.points.some(point=>point.lat !== segment.points[0]!.lat || point.lng !== segment.points[0]!.lng);
++}
++
++/** Missing quality, legacy polylines and estimated durations never imply a confirmed road. */
++export function routeGeometryQuality(route: Pick<RouteOption,'source'|'geometryQuality'|'geometrySegments'|'gaps'|'noMovement'|'degradationReason'>): GeometryQuality {
++  if (route.noMovement || route.degradationReason === 'OFFLINE_GEOMETRY' || route.source !== 'amap' || (route.geometryQuality !== 'FULL' && route.geometryQuality !== 'PARTIAL')) return 'NONE';
++  const segments = route.geometrySegments ?? [];
++  if (!segments.length || !segments.some(validSegment)) return 'NONE';
++  if (route.geometryQuality === 'FULL' && (segments.some(segment => !validSegment(segment)) || Boolean(route.gaps?.length))) return 'NONE';
++  return route.geometryQuality;
++}
++
++function incomingLeg(leg: TripLeg, offline = false): Partial<MapPoint> {
++  const isOffline = offline || leg.degradationReason === 'OFFLINE_GEOMETRY';
++  const geometryQuality = isOffline ? 'NONE' : routeGeometryQuality(leg);
++  const geometrySegments = geometryQuality === 'NONE' ? [] : (leg.geometrySegments ?? []).filter(validSegment);
++  const gaps = isOffline ? [] : (leg.gaps ?? []).filter(gap => validCoord(gap.from) && validCoord(gap.to));
++  return {
++    legSeq: leg.seq, legMode: leg.mode, legSource: leg.source, estimated: leg.source === 'estimate',
++    geometryQuality, geometrySegments, gaps, noMovement: leg.noMovement,
++    degradationReason: isOffline ? 'OFFLINE_GEOMETRY' : leg.degradationReason ?? (geometryQuality === 'FULL' ? undefined : geometryQuality === 'PARTIAL' ? 'GEOMETRY_GAP' : leg.geometryQuality === 'FULL' ? 'PARSE_FAILED' : 'NO_RESULT'),
++    path: geometryQuality === 'FULL' && geometrySegments.length === 1 ? geometrySegments[0]!.points : [],
++  };
++}
++
++export function routeQualityLabel(point: Pick<MapPoint, 'noMovement' | 'geometryQuality' | 'legSource' | 'degradationReason'>): string {
++  if (point.noMovement) return '同一地点，无需交通';
++  if (point.geometryQuality === 'FULL' && point.legSource === 'amap') return '完整道路路线';
++  const reason = (point.degradationReason ? ROUTE_REASON_LABELS[point.degradationReason] : undefined) ?? '道路几何未取得';
++  return `${point.geometryQuality === 'PARTIAL' ? '路线存在缺口 · ' : ''}路线待查询 · ${reason}`;
++}
++
++/** Render separate supplied fragments. Never connect fragment tails, remove a bad point or invent a point. */
++export function routeLines(from: MapPoint, to: MapPoint): MapRouteLine[] {
++  if (to.noMovement || to.degradationReason === 'OFFLINE_GEOMETRY' || !validCoord(from) || !validCoord(to)) return [];
++  const geometryQuality=routeGeometryQuality({source:to.legSource ?? 'estimate',geometryQuality:to.geometryQuality,geometrySegments:to.geometrySegments,gaps:to.gaps,noMovement:to.noMovement,degradationReason:to.degradationReason});
++  const canDrawRoad = geometryQuality === 'FULL' || geometryQuality === 'PARTIAL';
++  const segments = canDrawRoad ? (to.geometrySegments ?? []).filter(validSegment) : [];
++  const lines: MapRouteLine[] = segments.map(segment => ({ points: segment.points, dashed: false, stepIndexes: segment.stepIndexes ?? [], legSeq: to.legSeq, mode: to.legMode }));
++  if (geometryQuality === 'FULL' && segments.length > 0) return lines;
++  const gaps = (to.gaps ?? []).filter(gap => validCoord(gap.from) && validCoord(gap.to));
++  if (gaps.length) lines.push(...gaps.map(gap => ({ points: [gap.from,gap.to], dashed: true, stepIndexes: [], legSeq: to.legSeq, mode: to.legMode, gapReason: gap.reason })));
++  else lines.push({ points: [{lat:from.lat,lng:from.lng},{lat:to.lat,lng:to.lng}], dashed: true, stepIndexes: [], legSeq: to.legSeq, mode: to.legMode });
++  return lines;
++}
++
++export function isHighlightedRouteLine(line: MapRouteLine, hovered?: HoveredRouteStep | null): boolean {
++  return !line.dashed && Boolean(hovered && line.legSeq === hovered.legSeq && line.stepIndexes.includes(hovered.stepIndex));
+ }
+ 
+ export function parsePolyline(polyline?: string): Coord[] {
+@@ -27,7 +105,7 @@ export function parsePolyline(polyline?: string): Coord[] {
+   return points.length > 1 && points.every(validCoord) ? points : [];
+ }
+ 
+-function withJourney(points: MapPoint[], journey?: JourneyView): MapPoint[] {
++function withJourney(points: MapPoint[], journey?: JourneyView, offline = false): MapPoint[] {
+   if (journey?.legs?.length && (journey.routeComplete || journey.legs.length === points.length + 1)) {
+     const first = journey.origin ?? journey.legs[0]!.from;
+     return [
+@@ -35,8 +113,7 @@ function withJourney(points: MapPoint[], journey?: JourneyView): MapPoint[] {
+       ...journey.legs.map((leg, index) => ({
+         seq: index + 1, id: leg.to.attractionId ?? `journey-destination`, name: leg.to.name, ...leg.to.coord,
+         role: index === journey.legs!.length - 1 && journey.destination ? 'destination' as const : 'attraction' as const,
+-        legMode: leg.mode, legSource: leg.source, estimated: leg.source === 'estimate',
+-        path: leg.source === 'amap' ? parsePolyline(leg.polyline) : [],
++        legMode: leg.mode, legSource: leg.source, estimated: leg.source === 'estimate', ...incomingLeg(leg, offline),
+       })),
+     ].filter(validCoord);
+   }
+@@ -44,7 +121,7 @@ function withJourney(points: MapPoint[], journey?: JourneyView): MapPoint[] {
+   if (journey?.origin) result.unshift({ seq: 0, id: 'journey-origin', name: journey.origin.name, ...journey.origin.coord, role: 'origin', legMode: null, legSource: null, estimated: false });
+   if (journey?.destination) {
+     const last = journey.legs?.find((leg) => leg.to.name === journey.destination!.name);
+-    result.push({ seq: points.length + 1, id: 'journey-destination', name: journey.destination.name, ...journey.destination.coord, role: 'destination', legMode: last?.mode ?? null, legSource: last?.source ?? null, estimated: last?.source === 'estimate', path: last?.source === 'amap' ? parsePolyline(last.polyline) : [] });
++    result.push({ seq: points.length + 1, id: 'journey-destination', name: journey.destination.name, ...journey.destination.coord, role: 'destination', legMode: last?.mode ?? null, legSource: last?.source ?? null, estimated: last?.source === 'estimate', ...(last ? incomingLeg(last, offline) : {geometryQuality: 'NONE' as const, degradationReason: offline ? 'OFFLINE_GEOMETRY' as const : 'NO_RESULT' as const}) });
+   }
+   return result.filter(validCoord);
+ }
+@@ -58,8 +135,8 @@ export function buildPointsFromPlan(activities: PlannedActivity[], attractions:
+   return withJourney(points, journey);
+ }
+ 
+-export function buildPointsFromTrip(activities: TripActivityView[], journey?: JourneyView): MapPoint[] {
+-  return withJourney(activities.map((a) => ({ seq: a.seq, id: a.attractionId, name: a.attractionName, lat: a.lat, lng: a.lng, role: 'attraction', legMode: a.legMode, legSource: a.legSource ?? null, estimated: a.legSource === 'estimate' })), journey);
++export function buildPointsFromTrip(activities: TripActivityView[], journey?: JourneyView, offline = true): MapPoint[] {
++  return withJourney(activities.map((a) => ({ seq: a.seq, id: a.attractionId, name: a.attractionName, lat: a.lat, lng: a.lng, role: 'attraction', legMode: a.legMode, legSource: a.legSource ?? null, estimated: a.legSource === 'estimate', geometryQuality: 'NONE', degradationReason: offline ? 'OFFLINE_GEOMETRY' : 'NO_RESULT' })), journey, offline);
+ }
+ 
+ export function pointLabel(point: MapPoint): string {
+@@ -69,7 +146,7 @@ export function pointLabel(point: MapPoint): string {
+ /** Query navigation only after the traveler deliberately opens this link. */
+ export function navigationUrl(leg: TripLeg): string | null {
+   if (!validCoord(leg.from.coord) || !validCoord(leg.to.coord)) return null;
+-  const modes = { WALK: 'walk', BIKE: 'ride', BUS: 'bus' };
++  const modes: Record<TravelMode, string> = { WALK: 'walk', BIKE: 'ride', BUS: 'bus', DRIVE: 'car', TAXI: 'car' };
+   if (!modes[leg.mode]) return null;
+   const params = new URLSearchParams({
+     from: `${leg.from.coord.lng},${leg.from.coord.lat},${leg.from.name}`,
+diff --git a/askway-web/src/features/map/RouteLegend.tsx b/askway-web/src/features/map/RouteLegend.tsx
+new file mode 100644
+--- /dev/null
++++ b/askway-web/src/features/map/RouteLegend.tsx
+@@ -0,0 +1,18 @@
++import { Chip, Stack, Typography } from '@mui/material';
++import type { MapPoint } from './types';
++import { ROUTE_MODE_COLORS, routeQualityLabel } from './types';
++import { TRAVEL_MODE_LABELS } from '../../utils/labels';
++
++export default function RouteLegend({ points }: { points: MapPoint[] }) {
++  const modes = [...new Set(points.flatMap(point => point.legMode ? [point.legMode] : []))];
++  const incomplete = points.filter((point, index) => index > 0 && !point.noMovement && point.geometryQuality !== 'FULL');
++  return <Stack spacing={0.75} sx={{ mt: 1 }}>
++    <Stack direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
++      {modes.map(mode => <Chip key={mode} size="small" label={TRAVEL_MODE_LABELS[mode]} sx={{ bgcolor: ROUTE_MODE_COLORS[mode], color: '#fff' }} />)}
++      {points.some(point => point.legSource === 'amap' && point.geometrySegments?.length && point.geometryQuality !== 'NONE') && <Chip size="small" label="真实道路片段（实线）" />}
++      <Chip size="small" variant="outlined" label="路线待查询（虚线）" />
++    </Stack>
++    {incomplete.map((point, index) => <Typography key={`${point.legSeq ?? index}-${point.id}`} variant="caption" color="warning.dark">第 {point.legSeq ?? point.seq} 段 · {routeQualityLabel(point)}</Typography>)}
++    <Typography variant="caption" color="text.secondary">起 / 终为出发与到达位置；虚线仅标记查询缺口，不能作为走法。</Typography>
++  </Stack>;
++}
+diff --git a/askway-web/src/features/map/AmapMap.tsx b/askway-web/src/features/map/AmapMap.tsx
+index 34f4492..babd756 100644
+--- a/askway-web/src/features/map/AmapMap.tsx
++++ b/askway-web/src/features/map/AmapMap.tsx
+@@ -1,13 +1,16 @@
+ import { useEffect, useRef } from 'react';
+-import { Box, Chip, Stack, Typography } from '@mui/material';
+-import type { MapPoint } from './types';
+-import { pointLabel } from './types';
++import { Box } from '@mui/material';
++import type { HoveredRouteStep, MapPoint, MapRouteLine } from './types';
++import { isHighlightedRouteLine, pointLabel, ROUTE_MODE_COLORS, routeLines } from './types';
++import RouteLegend from './RouteLegend';
+ 
+ interface AmapMapProps {
+   points: MapPoint[];
+   height?: number;
+   selectedId?: string | null;
+   onSelect?: (id: string) => void;
++  hoveredStep?: HoveredRouteStep | null;
++  onStepHover?: (step: HoveredRouteStep | null) => void;
+   /** 加载/渲染失败时回调（用于自动降级）。 */
+   onFail: (reason: string) => void;
+ }
+@@ -30,14 +33,19 @@ const LOAD_TIMEOUT_MS = 9000;
+  *   - 加载失败（含 INVALID_USER_SCODE 等）→ onFail → 上层自动降级 CanvasMap
+  *   - 仅有道路几何的段用实线，其余为顺序示意虚线
+  */
+-export default function AmapMap({ points, height = 380, onFail, selectedId, onSelect }: AmapMapProps) {
++export default function AmapMap({ points, height = 380, onFail, selectedId, onSelect, hoveredStep, onStepHover }: AmapMapProps) {
+   const containerRef = useRef<HTMLDivElement | null>(null);
+   const mapRef = useRef<unknown | null>(null);
+   const markerContents = useRef<{ id: string; content: HTMLDivElement }[]>([]);
+   const selection = useRef(selectedId);
+   const selectHandler = useRef(onSelect);
++  const routeOverlays = useRef<{ line: MapRouteLine; overlay: { setOptions?: (options: {strokeWeight: number}) => void } }[]>([]);
++  const hovered = useRef(hoveredStep);
++  const stepHoverHandler = useRef(onStepHover);
+   selection.current = selectedId;
+   selectHandler.current = onSelect;
++  hovered.current = hoveredStep;
++  stepHoverHandler.current = onStepHover;
+ 
+   useEffect(() => {
+     let cancelled = false;
+@@ -91,6 +99,7 @@ export default function AmapMap({ points, height = 380, onFail, selectedId, onSe
+         mapRef.current = map;
+         ownedMap = map;
+         markerContents.current = [];
++        routeOverlays.current = [];
+ 
+         const overlays: any[] = [];
+ 
+@@ -118,19 +127,27 @@ export default function AmapMap({ points, height = 380, onFail, selectedId, onSe
+         for (let i = 1; i < points.length; i++) {
+           const a = points[i - 1]!;
+           const b = points[i]!;
+-          const hasRoad = Boolean(b.path && b.path.length > 1);
+-          overlays.push(
+-            new AMap.Polyline({
+-              path: hasRoad ? b.path!.map((coord) => [coord.lng, coord.lat]) : [
+-                [a.lng, a.lat],
+-                [b.lng, b.lat],
+-              ],
+-              strokeColor: hasRoad ? '#0b6e99' : b.estimated ? '#a86800' : '#78909c',
+-              strokeWeight: hasRoad ? 5 : 3,
+-              strokeStyle: hasRoad ? 'solid' : 'dashed',
++          for (const line of routeLines(a, b)) {
++            const overlay = new AMap.Polyline({
++              path: line.points.map(coord => [coord.lng,coord.lat]),
++              strokeColor: line.dashed ? '#a86800' : line.mode ? ROUTE_MODE_COLORS[line.mode] : '#0b6e99',
++              strokeWeight: isHighlightedRouteLine(line, hovered.current) ? 9 : line.dashed ? 3 : 5,
++              strokeStyle: line.dashed ? 'dashed' : 'solid',
+               lineJoin: 'round',
+-            })
+-          );
++            });
++            routeOverlays.current.push({ line, overlay });
++            if (!line.dashed && line.legSeq != null && line.stepIndexes.length) {
++              overlay.on?.('mouseover', () => stepHoverHandler.current?.({legSeq: line.legSeq!, stepIndex: line.stepIndexes[0]!}));
++              overlay.on?.('mouseout', () => stepHoverHandler.current?.(null));
++            }
++            overlays.push(overlay);
++            if (line.dashed) {
++              const content = document.createElement('div');
++              content.textContent = '路线待查询';
++              content.style.cssText = 'padding:2px 5px;background:#fff5e3;border:1px solid #a86800;color:#835000;font:11px sans-serif;white-space:nowrap;';
++              overlays.push(new AMap.Marker({position: [line.points[0]!.lng,line.points[0]!.lat], content, offset: new AMap.Pixel(4,4)}));
++            }
++          }
+         }
+ 
+         if (overlays.length > 0) {
+@@ -154,6 +171,7 @@ export default function AmapMap({ points, height = 380, onFail, selectedId, onSe
+       if (mapRef.current === ownedMap) {
+         mapRef.current = null;
+         markerContents.current = [];
++        routeOverlays.current = [];
+       }
+     };
+   }, [points, height, onFail]);
+@@ -164,6 +182,10 @@ export default function AmapMap({ points, height = 380, onFail, selectedId, onSe
+     }
+   }, [selectedId]);
+ 
++  useEffect(() => {
++    for (const {line, overlay} of routeOverlays.current) overlay.setOptions?.({strokeWeight: isHighlightedRouteLine(line, hoveredStep) ? 9 : line.dashed ? 3 : 5});
++  }, [hoveredStep]);
++
+   return (
+     <Box>
+       <Box
+@@ -171,13 +193,7 @@ export default function AmapMap({ points, height = 380, onFail, selectedId, onSe
+         aria-label={`行程地图：${points.map((point) => point.name).join('，')}`}
+         sx={{ width: '100%', height, borderRadius: 2, overflow: 'hidden', border: '1px solid #dbe4ea', position: 'relative' }}
+       />
+-      <Stack direction="row" sx={{ mt: 1, alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+-        {points.some((p) => p.path && p.path.length > 1) && <Chip size="small" label="道路几何（实线）" sx={{ bgcolor: '#0b6e99', color: '#fff' }} />}
+-        <Chip size="small" variant="outlined" label="顺序示意（虚线）" />
+-        <Typography variant="caption" color="text.secondary">
+-          起 / 终为出发与到达位置；虚线不能作为走法，请使用时间轴中的本段导航。
+-        </Typography>
+-      </Stack>
++      <RouteLegend points={points} />
+     </Box>
+   );
+ }
+diff --git a/askway-web/src/features/map/CanvasMap.tsx b/askway-web/src/features/map/CanvasMap.tsx
+index 2970c97..7e65b89 100644
+--- a/askway-web/src/features/map/CanvasMap.tsx
++++ b/askway-web/src/features/map/CanvasMap.tsx
+@@ -1,7 +1,8 @@
+ import { useEffect, useRef } from 'react';
+-import { Box, Chip, Stack, Typography } from '@mui/material';
+-import type { MapPoint } from './types';
+-import { pointLabel } from './types';
++import { Box } from '@mui/material';
++import type { HoveredRouteStep, MapPoint } from './types';
++import { isHighlightedRouteLine, pointLabel, ROUTE_MODE_COLORS, routeLines } from './types';
++import RouteLegend from './RouteLegend';
+ 
+ interface CanvasMapProps {
+   points: MapPoint[];
+@@ -9,6 +10,7 @@ interface CanvasMapProps {
+   height?: number;
+   selectedId?: string | null;
+   onSelect?: (id: string) => void;
++  hoveredStep?: HoveredRouteStep | null;
+ }
+ 
+ /** 单点坐标投影到画布像素。 */
+@@ -21,7 +23,7 @@ interface Projected {
+  * CanvasMap —— 无高德 Key 时的自绘降级地图。
+  * 道路几何用实线，其余用顺序示意虚线。纯 Canvas 2D，无外部依赖。
+  */
+-export default function CanvasMap({ points, height = 380, selectedId, onSelect }: CanvasMapProps) {
++export default function CanvasMap({ points, height = 380, selectedId, onSelect, hoveredStep }: CanvasMapProps) {
+   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+   const wrapRef = useRef<HTMLDivElement | null>(null);
+   const targets = useRef<({ p: MapPoint } & Projected)[]>([]);
+@@ -72,7 +74,7 @@ export default function CanvasMap({ points, height = 380, selectedId, onSelect }
+       }
+ 
+       // 计算经纬度范围
+-      const allCoords = points.flatMap((p) => [p, ...(p.path ?? [])]);
++      const allCoords = points.flatMap((p, index) => [p, ...(index > 0 ? routeLines(points[index - 1]!, p).flatMap(line => line.points) : [])]);
+       const lats = allCoords.map((p) => p.lat);
+       const lngs = allCoords.map((p) => p.lng);
+       const minLat = Math.min(...lats);
+@@ -99,14 +101,16 @@ export default function CanvasMap({ points, height = 380, selectedId, onSelect }
+       for (let i = 1; i < projected.length; i++) {
+         const a = projected[i - 1]!;
+         const b = projected[i]!;
+-        const hasRoad = Boolean(b.p.path && b.p.path.length > 1);
++        for (const line of routeLines(a.p, b.p)) {
+         ctx.beginPath();
+-        ctx.setLineDash(hasRoad ? [] : [7, 6]);
+-        ctx.lineWidth = hasRoad ? 3 : 2;
+-        ctx.strokeStyle = hasRoad ? '#0b6e99' : b.p.estimated ? '#a86800' : '#78909c';
+-        const line = hasRoad ? b.p.path!.map((coord) => project(coord.lat, coord.lng)) : [a, b];
+-        line.forEach((coord, index) => { if (index === 0) ctx.moveTo(coord.x, coord.y); else ctx.lineTo(coord.x, coord.y); });
++        ctx.setLineDash(line.dashed ? [7, 6] : []);
++        ctx.lineWidth = isHighlightedRouteLine(line, hoveredStep) ? 6 : line.dashed ? 2 : 3;
++        ctx.strokeStyle = line.dashed ? '#a86800' : line.mode ? ROUTE_MODE_COLORS[line.mode] : '#0b6e99';
++        const coordinates = line.points.map(coord => project(coord.lat, coord.lng));
++        coordinates.forEach((coord, index) => { if (index === 0) ctx.moveTo(coord.x, coord.y); else ctx.lineTo(coord.x, coord.y); });
+         ctx.stroke();
++        if (line.dashed) { ctx.fillStyle = '#835000';ctx.font = '11px sans-serif';ctx.textAlign = 'left';ctx.fillText('路线待查询',coordinates[0]!.x + 5,coordinates[0]!.y + 15); }
++        }
+       }
+       ctx.setLineDash([]);
+ 
+@@ -139,20 +143,14 @@ export default function CanvasMap({ points, height = 380, selectedId, onSelect }
+     const ro = new ResizeObserver(draw);
+     ro.observe(wrap);
+     return () => ro.disconnect();
+-  }, [points, height, selectedId]);
++  }, [points, height, selectedId, hoveredStep]);
+ 
+   return (
+     <Box>
+       <Box ref={wrapRef} sx={{ width: '100%', borderRadius: 2, overflow: 'hidden', border: '1px solid #dbe4ea' }}>
+         <canvas ref={canvasRef} role="img" onClick={event => { const rect = event.currentTarget.getBoundingClientRect(); const hit = targets.current.find(({ p, x, y }) => p.role === 'attraction' && Math.hypot(event.clientX - rect.left - x, event.clientY - rect.top - y) < 24); if (hit) onSelect?.(hit.p.id); }} aria-label={`行程顺序示意：${points.map((point) => point.name).join('，')}`} />
+       </Box>
+-      <Stack direction="row" sx={{ mt: 1, alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+-        {points.some((point) => point.path && point.path.length > 1) && <Chip size="small" label="道路几何（实线）" />}
+-        <Chip size="small" variant="outlined" label="顺序示意（虚线）" />
+-        <Typography variant="caption" color="text.secondary">
+-          起 / 终为出发与到达位置；虚线不能作为走法，请使用本段导航。
+-        </Typography>
+-      </Stack>
++      <RouteLegend points={points} />
+     </Box>
+   );
+ }
+diff --git a/askway-web/src/features/map/MapView.tsx b/askway-web/src/features/map/MapView.tsx
+index b97792e..376b8c1 100644
+--- a/askway-web/src/features/map/MapView.tsx
++++ b/askway-web/src/features/map/MapView.tsx
+@@ -2,13 +2,15 @@ import { useCallback, useEffect, useState } from 'react';
+ import { Alert, Box, Button, Stack } from '@mui/material';
+ import AmapMap from './AmapMap';
+ import CanvasMap from './CanvasMap';
+-import type { MapPoint } from './types';
++import type { HoveredRouteStep, MapPoint } from './types';
+ 
+ interface MapViewProps {
+   points: MapPoint[];
+   height?: number;
+   selectedId?: string | null;
+   onSelect?: (id: string) => void;
++  hoveredStep?: HoveredRouteStep | null;
++  onStepHover?: (step: HoveredRouteStep | null) => void;
+ }
+ 
+ /** 是否配置了高德 JS Key。 */
+@@ -23,7 +25,7 @@ function hasAmapKey(): boolean {
+  * 策略：有 `VITE_AMAP_JS_KEY` 时优先用高德 JS API 2.0；
+  *       无 Key 或加载失败（如 INVALID_USER_SCODE）自动降级 CanvasMap，并给出可读提示。
+  */
+-export default function MapView({ points, height = 380, selectedId, onSelect }: MapViewProps) {
++export default function MapView({ points, height = 380, selectedId, onSelect, hoveredStep, onStepHover }: MapViewProps) {
+   const configured = hasAmapKey();
+   const [mode, setMode] = useState<'amap' | 'canvas'>(configured ? 'amap' : 'canvas');
+   const [fallbackReason, setFallbackReason] = useState<string | null>(null);
+@@ -37,6 +39,7 @@ export default function MapView({ points, height = 380, selectedId, onSelect }:
+ 
+   return (
+     <Box>
++      {!configured && <Alert severity="info" sx={{ mb: 1 }}>底图未配置，当前为坐标投影示意。实线仅来自已查询道路片段；路线缺口以虚线和「路线待查询」标记。</Alert>}
+       {fallbackReason && (
+         <Alert
+           severity="warning"
+@@ -60,9 +63,11 @@ export default function MapView({ points, height = 380, selectedId, onSelect }:
+           onFail={handleFail}
+           selectedId={selectedId}
+           onSelect={onSelect}
++          hoveredStep={hoveredStep}
++          onStepHover={onStepHover}
+         />
+       ) : (
+-        <CanvasMap points={points} height={height} selectedId={selectedId} onSelect={onSelect} />
++        <CanvasMap points={points} height={height} selectedId={selectedId} onSelect={onSelect} hoveredStep={hoveredStep} />
+       )}
+       {onSelect && <Stack direction="row" sx={{ gap: 0.5, flexWrap: 'wrap', mt: 1 }}>
+         {points.filter(point => point.role === 'attraction').map(point => <Button key={point.id} size="small" variant={selectedId === point.id ? 'contained' : 'outlined'} aria-pressed={selectedId === point.id} onClick={() => onSelect(point.id)}>{point.seq}. {point.name}</Button>)}
+diff --git a/askway-web/src/features/map/route-repair.ts b/askway-web/src/features/map/route-repair.ts
+new file mode 100644
+--- /dev/null
++++ b/askway-web/src/features/map/route-repair.ts
+@@ -0,0 +1,84 @@
++import type { RouteAlternative, RouteDegradationReason, RouteOption, TripLeg } from '../../api/types';
++import { routeGeometryQuality } from './types';
++
++export interface RouteRepairResult {
++  kind: 'repaired' | 'changed' | 'failed';
++  leg: TripLeg;
++  /** Account/endpoint/calendar-bound quote returned by the server. Kept in memory only. */
++  quote?: RouteOption;
++  autoEligible?: boolean;
++}
++export type RouteRepairResponse = RouteOption & { alternatives?: RouteAlternative[] };
++
++function fareIdentity(route: RouteOption): string {
++  const fare = route.fare;
++  return fare ? [fare.state ?? (fare.amount == null ? 'UNKNOWN' : 'KNOWN'), fare.amount ?? '', fare.scope, fare.source].join('|') : '';
++}
++
++/** Geometry repair never mutates the signed plan's times, prices, walking metrics or selected route. */
++export function mergeRouteGeometry(leg: TripLeg, response: RouteRepairResponse): RouteRepairResult {
++  if (!response || (response.source !== 'amap' && response.source !== 'estimate') || !Number.isFinite(response.seconds) || !Number.isFinite(response.meters) || response.seconds < 0 || response.meters < 0 || (response.alternatives != null && !Array.isArray(response.alternatives))) {
++    return {kind:'failed',leg:{...leg,degradationReason:'PARSE_FAILED'}};
++  }
++  const candidates = [response, ...(response.alternatives ?? [])];
++  const matched = leg.routeId ? candidates.find(route => route.routeId === leg.routeId && route.mode === leg.mode) : undefined;
++  const route = matched ?? response;
++  const autoEligible = !(leg.userSelected && !matched);
++  if (routeGeometryQuality(route) === 'NONE') return { kind: 'failed', leg: { ...leg, degradationReason: route.degradationReason ?? (route.geometryQuality === 'FULL' || route.geometryQuality === 'PARTIAL' ? 'PARSE_FAILED' : 'NO_RESULT') } };
++  if (!matched || leg.source !== 'amap' || route.seconds !== leg.seconds || route.meters !== leg.meters || route.walkingMeters !== leg.walkingMeters || fareIdentity(route) !== fareIdentity(leg)) {
++    return { kind: 'changed', leg, quote: route, autoEligible };
++  }
++  return { kind: 'repaired', quote: route, autoEligible, leg: {
++    ...leg, geometryQuality: route.geometryQuality, geometrySegments: route.geometrySegments, gaps: route.gaps,
++    polyline: route.geometryQuality === 'FULL' ? route.polyline : undefined,
++    steps: route.steps, transitLines: route.transitLines, queriedAt: route.queriedAt, degradationReason: route.degradationReason,
++  } };
++}
++
++/** Use the signed leg's departure, including Shanghai calendar rollover, for every mode. */
++export function routeQueryCalendar(leg: TripLeg): {tripDate:string;departTime:string} {
++  const timestamp = Date.parse(leg.plannedDepart);
++  if (!Number.isFinite(timestamp)) throw new Error('路线出发时刻解析失败');
++  const shanghai = new Date(timestamp + 8 * 60 * 60 * 1000).toISOString();
++  return {tripDate:shanghai.slice(0,10),departTime:shanghai.slice(11,16)};
++}
++
++function failureReason(error: unknown): RouteDegradationReason {
++  const text = error instanceof Error ? `${error.name} ${error.message}` : String(error);
++  if (/Timeout|Abort|超时/i.test(text)) return 'TIMEOUT';
++  if (/INVALID.*KEY|认证|Key.*失效/i.test(text)) return 'INVALID_KEY';
++  if (/解析|parse/i.test(text)) return 'PARSE_FAILED';
++  return 'NETWORK_ERROR';
++}
++
++/** Separate 3s per-leg budget; three workers; one request per incomplete leg. No provider values are logged. */
++export async function repairRouteGeometry(
++  legs: TripLeg[],
++  query: (leg: TripLeg, signal: AbortSignal) => Promise<RouteRepairResponse>,
++  onResult: (seq: number, result: RouteRepairResult) => void,
++  signal: AbortSignal,
++): Promise<void> {
++  const pending = legs.filter(leg => !leg.noMovement && leg.degradationReason !== 'OFFLINE_GEOMETRY' && routeGeometryQuality(leg) !== 'FULL');
++  let cursor = 0;
++  const worker = async () => {
++    while (!signal.aborted && cursor < pending.length) {
++      const leg = pending[cursor++]!;
++      const controller = new AbortController();
++      let timer: ReturnType<typeof setTimeout> | undefined;
++      let rejectDeadline: (reason: Error) => void = () => {};
++      const deadline = new Promise<never>((_resolve, reject) => { rejectDeadline = reject; });
++      const abort = () => { controller.abort(); rejectDeadline(new Error('AbortError')); };
++      signal.addEventListener('abort', abort, {once:true});
++      timer = setTimeout(() => { controller.abort(); rejectDeadline(new Error('TimeoutError')); }, 3000);
++      try {
++        const response = await Promise.race([query(leg,controller.signal),deadline]);
++        if (!signal.aborted) onResult(leg.seq,mergeRouteGeometry(leg,response));
++      } catch (error) {
++        if (!signal.aborted) onResult(leg.seq,{ kind:'failed',leg:{...leg,degradationReason:failureReason(error)} });
++      } finally {
++        clearTimeout(timer); signal.removeEventListener('abort',abort);
++      }
++    }
++  };
++  await Promise.all(Array.from({length:Math.min(3,pending.length)},worker));
++}
+diff --git a/askway-web/src/features/map/useRouteGeometry.ts b/askway-web/src/features/map/useRouteGeometry.ts
+new file mode 100644
+--- /dev/null
++++ b/askway-web/src/features/map/useRouteGeometry.ts
+@@ -0,0 +1,49 @@
++import { useEffect, useMemo, useState } from 'react';
++import type { RouteSelection, TripLeg } from '../../api/types';
++import { queryRouteGeometry } from '../../api/endpoints';
++import { mergeRouteGeometry, repairRouteGeometry, routeQueryCalendar } from './route-repair';
++import type { RouteRepairResult } from './route-repair';
++
++interface GeometrySession {key:string;sequences:Set<number>;results:Record<number,RouteRepairResult>}
++// A single active plan cache survives page remounts; account/receipt changes discard it. Memory only.
++let cachedSession: GeometrySession = {key:'',sequences:new Set(),results:{}};
++
++/** Response geometry lives only in React memory. The active plan and its receipt remain the execution basis. */
++export function useRouteGeometry(legs: TripLeg[] | undefined, sessionKey: string, options: {enabled: boolean}) {
++  const [state,setState] = useState<{key:string;results:Record<number,RouteRepairResult>}>({key:'',results:{}});
++  const [running,setRunning] = useState(false);
++  if (cachedSession.key !== sessionKey) cachedSession = {key:sessionKey,sequences:new Set(),results:{}};
++  const session = cachedSession;
++  useEffect(() => {
++    const controller = new AbortController();
++    setState(current=>current.key === sessionKey ? current : {key:sessionKey,results:session.results});
++    if (!options.enabled || !legs?.length) { setRunning(false);return () => controller.abort(); }
++    setRunning(true);
++    // Defer work to the microtask so React StrictMode's discarded first mount sends no request.
++    void Promise.resolve().then(async () => {
++      if (controller.signal.aborted) return;
++      await repairRouteGeometry(legs.filter(leg=>!session.sequences.has(leg.seq)), (leg,signal) => {
++        session.sequences.add(leg.seq);
++        return queryRouteGeometry({from:leg.from.coord,to:leg.to.coord,mode:leg.mode,strategy:'normal',alternatives:3,...routeQueryCalendar(leg)}, {signal});
++      },
++        (seq,result) => {
++          session.results = {...session.results,[seq]:result};
++          setState(current => current.key === sessionKey ? {key:sessionKey,results:session.results} : current);
++        },controller.signal);
++      if (!controller.signal.aborted) setRunning(false);
++    });
++    return () => controller.abort();
++  }, [legs,sessionKey,options.enabled]);
++  const results = state.key === sessionKey ? state.results : session.results;
++  const currentResults = useMemo(()=>legs?.map(leg=>{
++    const result=results[leg.seq];
++    return result?.quote ? mergeRouteGeometry(leg,result.quote) : result ? {...result,leg:{...leg,degradationReason:result.leg.degradationReason}} : undefined;
++  }),[legs,results]);
++  const displayLegs = useMemo(() => legs?.map((leg,index) => currentResults?.[index]?.leg ?? leg),[legs,currentResults]);
++  const changedLegSeqs = (currentResults ?? []).filter(result => result?.kind === 'changed').map(result => result!.leg.seq);
++  const quoteRef = (result:RouteRepairResult | undefined):RouteSelection[]=>result?.kind !== 'failed' && result?.quote?.source === 'amap' && result.quote.routeId ? [{legSeq:result.leg.seq,routeId:result.quote.routeId}] : [];
++  const routeSelections = useMemo(()=>(currentResults ?? []).flatMap(result=>result?.autoEligible === false ? [] : quoteRef(result)),[currentResults]);
++  const manualRouteSelections = useMemo(()=>(currentResults ?? []).flatMap(result=>result?.kind === 'changed' ? quoteRef(result) : []),[currentResults]);
++  const protectedLegSeqs = (currentResults ?? []).filter(result=>result?.kind === 'changed' && result.autoEligible === false).map(result=>result!.leg.seq);
++  return {legs:displayLegs,changedLegSeqs,routeSelections,manualRouteSelections,protectedLegSeqs,running};
++}
+diff --git a/askway-web/src/api/endpoints.ts b/askway-web/src/api/endpoints.ts
+index b46407c..ba038ca 100644
+--- a/askway-web/src/api/endpoints.ts
++++ b/askway-web/src/api/endpoints.ts
+@@ -18,6 +18,11 @@ import type {
+   TripDetail,
+   TripVersion,
+   User,
++  Coord,
++  RouteOption,
++  RouteAlternative,
++  RouteSelection,
++  TravelMode,
+ } from './types';
+ 
+ // ============ 认证 ============
+@@ -60,6 +65,10 @@ export function getMapStatus(): Promise<MapStatus> {
+   return api.get<MapStatus>('/api/map/status');
+ }
+ 
++export function queryRouteGeometry(payload: {from:Coord;to:Coord;mode:TravelMode;strategy?:'normal'|'fast'|'cheap';alternatives?:1|2|3;tripDate?:string;departTime?:string},options?:{signal?:AbortSignal}): Promise<RouteOption & {alternatives?:RouteAlternative[]}> {
++  return api.post('/api/map/route',payload,options);
++}
++
+ // ============ 内容 ============
+ export interface ListResult<T> {
+   total: number;
+@@ -111,6 +120,9 @@ export interface RecomputeOverrides {
+   removeAvoid?: string[];
+   removeMust?: string[];
+   replace?: { fromAttractionId: string; toAttractionId: string };
++  routeSelection?: RouteSelection;
++  routeSelections?: RouteSelection[];
++  routeRefresh?: { legSeq: number };
+ }
+ 
+ export function recomputeItinerary(overrides: RecomputeOverrides & { basePlanReceipt: string }): Promise<RecomputeResult> {
+diff --git a/askway-web/src/features/itinerary/Timeline.tsx b/askway-web/src/features/itinerary/Timeline.tsx
+index 9e84dbc..25ac96e 100644
+--- a/askway-web/src/features/itinerary/Timeline.tsx
++++ b/askway-web/src/features/itinerary/Timeline.tsx
+@@ -3,14 +3,28 @@ import { Box, Button, Chip, Divider, Stack, Tooltip, Typography } from '@mui/mat
+ import DirectionsWalkIcon from '@mui/icons-material/DirectionsWalk';
+ import DirectionsBikeIcon from '@mui/icons-material/DirectionsBike';
+ import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
++import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
++import LocalTaxiIcon from '@mui/icons-material/LocalTaxi';
++import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
++import TurnLeftIcon from '@mui/icons-material/TurnLeft';
++import TurnRightIcon from '@mui/icons-material/TurnRight';
++import TurnSlightLeftIcon from '@mui/icons-material/TurnSlightLeft';
++import TurnSlightRightIcon from '@mui/icons-material/TurnSlightRight';
++import UTurnLeftIcon from '@mui/icons-material/UTurnLeft';
++import CallMergeIcon from '@mui/icons-material/CallMerge';
++import CallSplitIcon from '@mui/icons-material/CallSplit';
++import FlagIcon from '@mui/icons-material/Flag';
++import LoopIcon from '@mui/icons-material/Loop';
++import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+ import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+ import StarBorderIcon from '@mui/icons-material/StarBorder';
+ import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
+ import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
+ import { formatClock, formatMeters, formatMoney, formatSeconds } from '../../utils/format';
+ import { TRAVEL_MODE_LABELS } from '../../utils/labels';
+-import { navigationUrl } from '../map/types';
+-import type { JourneyView, PlannedActivity, TravelMode, TripActivityView, TripLeg } from '../../api/types';
++import { navigationUrl, routeGeometryQuality, routeQualityLabel } from '../map/types';
++import type { HoveredRouteStep } from '../map/types';
++import type { JourneyView, Maneuver, PlannedActivity, RouteFare, RouteSelection, TravelMode, TripActivityView, TripLeg } from '../../api/types';
+ 
+ interface TimelineProps extends JourneyView {
+   activities: (PlannedActivity | TripActivityView)[];
+@@ -23,15 +37,32 @@ interface TimelineProps extends JourneyView {
+   selectedId?: string | null;
+   onSelect?: (id: string) => void;
+   mustVisit?: string[];
++  hoveredStep?: HoveredRouteStep | null;
++  onStepHover?: (step: HoveredRouteStep | null) => void;
++  onRouteSelection?: (selection: RouteSelection) => void;
+ }
+ 
+ function modeIcon(mode: TravelMode) {
+   if (mode === 'WALK') return <DirectionsWalkIcon fontSize="small" />;
+   if (mode === 'BIKE') return <DirectionsBikeIcon fontSize="small" />;
++  if (mode === 'DRIVE') return <DirectionsCarIcon fontSize="small" />;
++  if (mode === 'TAXI') return <LocalTaxiIcon fontSize="small" />;
+   return <DirectionsBusIcon fontSize="small" />;
+ }
+ 
+-function LegRow({ leg, activity, timeZone, historical }: { leg?: TripLeg; activity?: PlannedActivity | TripActivityView; timeZone?: 'Asia/Shanghai'; historical: boolean }) {
++function maneuverIcon(maneuver: Maneuver = 'UNKNOWN') {
++  const icons = {STRAIGHT:ArrowUpwardIcon,LEFT:TurnLeftIcon,RIGHT:TurnRightIcon,KEEP_LEFT:TurnSlightLeftIcon,KEEP_RIGHT:TurnSlightRightIcon,UTURN:UTurnLeftIcon,MERGE:CallMergeIcon,ENTER_MAIN_ROAD:CallMergeIcon,ENTER_SIDE_ROAD:CallSplitIcon,ROUNDABOUT:LoopIcon,ARRIVE:FlagIcon,UNKNOWN:HelpOutlineIcon};
++  const Icon = icons[maneuver] ?? HelpOutlineIcon;
++  return <Icon fontSize="small" />;
++}
++
++function fareLabel(fare?: RouteFare, mode?: TravelMode): string {
++  if (mode === 'DRIVE') return '油费与停车费待核实';
++  if (!fare || fare.state === 'UNKNOWN' || fare.amount == null || !Number.isFinite(fare.amount)) return '交通费用待核实';
++  return `${formatMoney(fare.amount)} / ${fare.scope === 'PER_PERSON' ? '人' : mode === 'TAXI' ? '车' : '全组'}${fare.source === 'estimate' ? '（估计）' : ''}`;
++}
++
++export function LegRow({ leg, activity, timeZone, historical, hoveredStep, onStepHover, onRouteSelection }: { leg?: TripLeg; activity?: PlannedActivity | TripActivityView; timeZone?: 'Asia/Shanghai'; historical: boolean; hoveredStep?: HoveredRouteStep | null; onStepHover?: (step:HoveredRouteStep|null)=>void; onRouteSelection?: (selection:RouteSelection)=>void }) {
+   const mode = leg?.mode ?? activity?.legMode;
+   if (!mode) return null;
+   const source = leg?.source ?? (historical ? undefined : activity?.legSource);
+@@ -47,18 +78,30 @@ function LegRow({ leg, activity, timeZone, historical }: { leg?: TripLeg; activi
+         {leg && <Typography variant="caption" color="text.secondary">{formatClock(leg.plannedDepart, timeZone)} → {formatClock(leg.plannedArrive, timeZone)}</Typography>}
+         {url && <Button component="a" href={url} target="_blank" rel="noopener noreferrer" size="small" endIcon={<OpenInNewIcon fontSize="inherit" />} aria-label={`查询从${leg!.from.name}到${leg!.to.name}的${TRAVEL_MODE_LABELS[mode]}导航`}>本段导航</Button>}
+       </Stack>
+-      {leg?.mode === 'BUS' && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>换乘步行 {leg.walkingMeters == null ? '待查询' : formatMeters(leg.walkingMeters)} · 交通费用 {leg.fare ? `${formatMoney(leg.fare.amount)} / ${leg.fare.scope === 'PER_PERSON' ? '人' : '全组'}${leg.fare.source === 'estimate' ? '（估计）' : ''}` : '待核实'}</Typography>}
++      {leg && !leg.noMovement && <Typography variant="body2" sx={{ mt:0.5 }}>剩余 {(leg.meters / 1000).toFixed(1)} 公里 · 约 {Math.ceil(leg.seconds / 60)} 分钟</Typography>}
++      {leg && <Typography variant="caption" color={routeGeometryQuality(leg) === 'FULL' ? 'text.secondary' : 'warning.dark'} sx={{ display:'block',mt:0.5 }}>{routeQualityLabel({legSource:leg.source,geometryQuality:routeGeometryQuality(leg),degradationReason:leg.degradationReason,noMovement:leg.noMovement})}</Typography>}
++      {leg?.mode === 'BUS' && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>换乘步行 {leg.walkingMeters == null ? '待查询' : formatMeters(leg.walkingMeters)} · {fareLabel(leg.fare,leg.mode)}</Typography>}
++      {(leg?.mode === 'DRIVE' || leg?.mode === 'TAXI') && <Typography variant="caption" color="text.secondary" sx={{ display:'block',mt:0.5 }}>{fareLabel(leg.fare,leg.mode)}{leg.mode === 'TAXI' ? ' · 请核对乘车人数与行李' : ''}</Typography>}
++      {Boolean(leg?.alternatives?.length) && <Stack direction="row" sx={{flexWrap:'wrap',gap:0.75,mt:1}} aria-label={`第${leg!.seq}段候选路线`}>
++        {leg!.alternatives!.map(alternative => <Button key={alternative.routeId} size="small" data-route-id={alternative.routeId} variant={leg!.routeId === alternative.routeId ? 'contained' : 'outlined'} disabled={!onRouteSelection || leg!.routeId === alternative.routeId} aria-pressed={leg!.routeId === alternative.routeId} onClick={()=>onRouteSelection?.({legSeq:leg!.seq,routeId:alternative.routeId})}>
++          {alternative.label} · {formatSeconds(alternative.seconds)} · {formatMeters(alternative.meters)} · {fareLabel(alternative.fare,alternative.mode)}{alternative.roadSummary ? ` · ${alternative.roadSummary}` : ''}
++        </Button>)}
++      </Stack>}
++      {leg && !leg.alternatives?.length && <Typography variant="caption" color="text.secondary" sx={{display:'block',mt:0.5}}>当前接口未提供其他候选方案</Typography>}
+       {leg?.queriedAt && <Typography variant="caption" color="text.secondary">查询于 {new Date(leg.queriedAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}（北京时间）</Typography>}
+       {(Boolean(leg?.transitLines?.length) || Boolean(leg?.steps?.length)) && <Box component="details" sx={{ mt: 0.5 }}><Box component="summary" sx={{ cursor: 'pointer', fontSize: 13 }}>查看本段走法{leg?.transitLines?.length ? ` · ${leg.transitLines.map(line => line.name).join(' → ')}` : ''}</Box>
+         {leg?.transitLines?.map((line, i) => <Typography key={`line-${i}`} variant="body2" sx={{ mt: 0.75 }}>{line.name}：{line.departureStop} 上车 → {line.arrivalStop} 下车 · 途经 {line.viaStops} 站</Typography>)}
+-        {leg?.steps?.map((step, i) => <Typography key={`step-${i}`} variant="body2" sx={{ mt: 0.5 }}>{i + 1}. {step.instruction || step.road} · {formatMeters(step.distanceMeters)} · {formatSeconds(step.durationSeconds)}</Typography>)}
++        {leg?.steps?.map((step, i) => <Box key={`step-${i}`} data-step-index={i} data-maneuver={step.maneuver ?? 'UNKNOWN'} tabIndex={0} onMouseEnter={()=>onStepHover?.({legSeq:leg.seq,stepIndex:i})} onMouseLeave={()=>onStepHover?.(null)} onFocus={()=>onStepHover?.({legSeq:leg.seq,stepIndex:i})} onBlur={()=>onStepHover?.(null)} sx={{display:'flex',gap:1,p:0.75,mt:0.5,borderRadius:1,bgcolor:hoveredStep?.legSeq===leg.seq&&hoveredStep.stepIndex===i?'action.selected':undefined}}>
++          {maneuverIcon(step.maneuver)}
++          <Box><Typography variant="body2">{i + 1}. {step.instruction || '接口未返回文字指令'}</Typography><Typography variant="caption" color="text.secondary">{step.roadName || step.road || '道路名未返回'} · {formatMeters(step.distanceMeters)} · {formatSeconds(step.durationSeconds)}</Typography></Box>
++        </Box>)}
+       </Box>}
+       {leg?.warnings?.map((warning, index) => <Typography key={index} variant="caption" color="warning.dark" sx={{ display: 'block', mt: 0.5 }}>{warning}</Typography>)}
+     </Box>
+   );
+ }
+ 
+-export default function Timeline({ activities, origin, destination, legs, routeComplete, timeZone, onRemove, onMakeMust, onReplace, actionable = false, historical = false, selectionOnly = false, selectedId, onSelect, mustVisit = [] }: TimelineProps) {
++export default function Timeline({ activities, origin, destination, legs, routeComplete, timeZone, onRemove, onMakeMust, onReplace, actionable = false, historical = false, selectionOnly = false, selectedId, onSelect, mustVisit = [], hoveredStep,onStepHover,onRouteSelection }: TimelineProps) {
+   const selectedRow = useRef<HTMLDivElement | null>(null);
+   useEffect(() => { selectedRow.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [selectedId]);
+   if (activities.length === 0) return <Typography variant="body2" color="text.secondary" sx={{ py: 2 }}>暂无行程活动。</Typography>;
+@@ -72,7 +115,7 @@ export default function Timeline({ activities, origin, destination, legs, routeC
+         const unknownFee = activity.feeState !== 'KNOWN';
+         return (
+           <Box key={activity.attractionId + activity.seq} ref={selectedId === activity.attractionId ? selectedRow : undefined} data-selected={selectedId === activity.attractionId ? 'true' : 'false'} sx={{ borderRadius: 2, bgcolor: selectedId === activity.attractionId ? 'primary.50' : undefined, outline: selectedId === activity.attractionId ? '2px solid #0b6e99' : undefined, px: 1, mt: 0.75 }}>
+-            {!selectionOnly && <LegRow leg={incoming} activity={activity} timeZone={timeZone} historical={historical} />}
++            {!selectionOnly && <LegRow leg={incoming} activity={activity} timeZone={timeZone} historical={historical} hoveredStep={hoveredStep} onStepHover={onStepHover} onRouteSelection={actionable ? onRouteSelection : undefined} />}
+             <Box sx={{ display: 'flex', gap: 1.5, pt: selectionOnly ? 1 : 0 }}>
+               <Box sx={{ width: 30, flexShrink: 0 }}><Box sx={{ width: 26, height: 26, borderRadius: '50%', bgcolor: 'primary.main', color: '#fff', textAlign: 'center', lineHeight: '26px', fontWeight: 700 }}>{activity.seq}</Box></Box>
+               <Box sx={{ flexGrow: 1, minWidth: 0, pb: 1.5 }}>
+@@ -98,7 +141,7 @@ export default function Timeline({ activities, origin, destination, legs, routeC
+         );
+       })}
+       {destination && <>
+-        {!selectionOnly && <LegRow leg={terminalLeg} timeZone={timeZone} historical={historical} />}
++        {!selectionOnly && <LegRow leg={terminalLeg} timeZone={timeZone} historical={historical} hoveredStep={hoveredStep} onStepHover={onStepHover} onRouteSelection={actionable ? onRouteSelection : undefined} />}
+         <Box sx={{ p: 1.25, bgcolor: 'grey.100', borderRadius: 1 }}><Typography variant="subtitle2">终点 · {destination.name}</Typography>{!selectionOnly && <Typography variant="caption" color="text.secondary">{terminalLeg ? `${formatClock(terminalLeg.plannedArrive, timeZone)} 到达 · 末段已计入汇总` : '末段耗时未记录'}</Typography>}</Box>
+       </>}
+       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.5 }}>
+diff --git a/askway-web/src/features/itinerary/ItineraryPanel.tsx b/askway-web/src/features/itinerary/ItineraryPanel.tsx
+index 80430c7..66f85d7 100644
+--- a/askway-web/src/features/itinerary/ItineraryPanel.tsx
++++ b/askway-web/src/features/itinerary/ItineraryPanel.tsx
+@@ -34,6 +34,8 @@ import ValidationNotice from './ValidationNotice';
+ import PlanComparison from './PlanComparison';
+ import MapView from '../map/MapView';
+ import { buildPointsFromPlan, buildPointsFromTrip } from '../map/types';
++import type { HoveredRouteStep } from '../map/types';
++import { useRouteGeometry } from '../map/useRouteGeometry';
+ import type { Attraction } from '../../api/types';
+ 
+ /**
+@@ -51,6 +53,9 @@ export default function ItineraryPanel() {
+     condition,
+     attractions,
+     itinerary,
++    routeRepairSessionKey,
++    routeRepairRequiresReview,
++    applyRouteRepairs,
+     lastChanges,
+     canUndo,
+     adjustmentPreview,
+@@ -84,6 +89,7 @@ export default function ItineraryPanel() {
+ 
+   const [whyOpen, setWhyOpen] = useState(false);
+   const [selectedId, setSelectedId] = useState<string | null>(null);
++  const [hoveredStep,setHoveredStep] = useState<HoveredRouteStep | null>(null);
+   const [tripTab, setTripTab] = useState<'saved' | 'latest'>('saved');
+   const [replaceFrom, setReplaceFrom] = useState<{ id: string; name: string } | null>(null);
+   const [replaceTo, setReplaceTo] = useState<Attraction | null>(null);
+@@ -98,9 +104,19 @@ export default function ItineraryPanel() {
+   const saveBlockedReason = tripSaveBlockReason(itinerary);
+   const estimated = itinerary?.validation.verdict === 'ESTIMATED' || Boolean(itinerary?.validation.uncertainties?.length) || Boolean(itinerary?.estimated) || Boolean(itinerary?.activities.some((a) => a.legSource === 'estimate'));
+ 
++  const geometry = useRouteGeometry(itinerary?.legs, `${token ?? ''}:${routeRepairSessionKey ?? itinerary?.planReceipt ?? ''}`, {
++    enabled:Boolean(token && itinerary?.planReceipt && !planNeedsRegeneration),
++  });
++  useEffect(()=>{
++    if (!routeRepairRequiresReview && !geometry.running && geometry.routeSelections.length && !busy && !adjustmentPreview && !saveReview && !adoptionUncertain && !undoUncertain && !saveUncertain && planReady) {
++      void applyRouteRepairs(geometry.routeSelections);
++    }
++  },[routeRepairRequiresReview,geometry.running,geometry.routeSelections,busy,adjustmentPreview,saveReview,adoptionUncertain,undoUncertain,saveUncertain,planReady,applyRouteRepairs]);
++  const displayJourney = useMemo(()=>itinerary ? {...itinerary,legs:geometry.legs} : undefined,[itinerary,geometry.legs]);
++
+   const planPoints = useMemo(
+-    () => (itinerary ? buildPointsFromPlan(itinerary.activities, attractions, itinerary) : []),
+-    [itinerary, attractions]
++    () => (itinerary ? buildPointsFromPlan(itinerary.activities, attractions, displayJourney) : []),
++    [itinerary, attractions,displayJourney]
+   );
+ 
+   /** 保存（带乐观锁）；冲突时由 context 置 versionConflict，弹窗让用户选择。
+@@ -110,7 +126,7 @@ export default function ItineraryPanel() {
+   };
+ 
+   const shownTrip = tripTab === 'saved' ? savedTrip : latestTrip;
+-  const shownPoints = useMemo(() => (shownTrip ? buildPointsFromTrip(shownTrip.activities, shownTrip) : []), [shownTrip]);
++  const shownPoints = useMemo(() => (shownTrip ? buildPointsFromTrip(shownTrip.activities, shownTrip, true) : []), [shownTrip]);
+   const replacements = attractions.filter((spot) => !itinerary?.activities.some((activity) => activity.attractionId === spot.attractionId));
+   const replaceSpot = async () => {
+     if (!replaceFrom || !replaceTo || busy) return;
+@@ -204,6 +220,15 @@ export default function ItineraryPanel() {
+           {undoUncertain && <Alert severity="warning" sx={{ mt: 2 }} action={<Button disabled={busy} onClick={() => void reconcileAdjustment()}>刷新条件并重新规划</Button>}>撤销结果尚未确认，服务端可能已经撤销。请重试撤销并同步；屏幕保留上次收到的路线供参考。</Alert>}
+           {saveBlockedReason && <Alert severity="info" sx={{ mt: 2 }}>{saveBlockedReason}</Alert>}
+           <ValidationNotice validation={itinerary.validation} warnings={itinerary.warnings} title={estimated ? '估算方案' : '出行核对'} />
++          {geometry.running && <Typography role="status" variant="caption" sx={{display:'block',mt:1}}>正在补查路线几何；每段最多一次，同屏最多三段并发。</Typography>}
++          {geometry.changedLegSeqs.map(seq=>{
++            const manual=geometry.manualRouteSelections?.find(selection=>selection.legSeq===seq);
++            const protectedSelection=geometry.protectedLegSeqs?.includes(seq);
++            return <Alert key={seq} severity="info" sx={{mt:1}} action={<Button size="small" disabled={busy || !planReady || !manual} onClick={()=>{if(manual)void recompute({routeSelection:manual});}}>比较新路线</Button>}>
++              {protectedSelection ? `第 ${seq} 段补查未返回你已选的方案，保留已选方案。路线待查询，可手动比较新路线。` : routeRepairRequiresReview ? `第 ${seq} 段补查取得新候选，保留当前安排。请手动比较并采用新路线。` : `第 ${seq} 段补查取得了新的路线，正在按原条件重新核算。通过校验后自动采用并更新后续时刻；校验失败时保留原安排与路线待查询标记。`}
++            </Alert>;
++          })}
++          {geometry.changedLegSeqs.length > 0 && workflowError && <Alert severity="warning" sx={{mt:1}}>补查路线尚未采用：{workflowError}</Alert>}
+ 
+           {itinerary.adjustments.length > 0 && !itinerary.validation.passed && (
+             <Alert severity="info" sx={{ mt: 2 }}>
+@@ -227,7 +252,7 @@ export default function ItineraryPanel() {
+             <Typography variant="subtitle2" sx={{ mb: 1 }}>
+               {itinerary.origin?.name ?? '起点'} → {itinerary.destination?.name ?? '终点'} · 路线地图
+             </Typography>
+-            <MapView points={planPoints} height={440} selectedId={selectedId} onSelect={setSelectedId} />
++            <MapView points={planPoints} height={440} selectedId={selectedId} onSelect={setSelectedId} hoveredStep={hoveredStep} onStepHover={setHoveredStep} />
+           </Box>
+           <Box sx={{ minWidth: 0, maxHeight: { lg: 590 }, overflowY: { lg: 'auto' }, pr: { lg: 0.75 } }}>
+           <Typography variant="subtitle2" sx={{ mb: 1 }}>
+@@ -237,12 +262,15 @@ export default function ItineraryPanel() {
+             activities={itinerary.activities}
+             origin={itinerary.origin}
+             destination={itinerary.destination}
+-            legs={itinerary.legs}
++            legs={geometry.legs}
+             routeComplete={itinerary.routeComplete}
+             timeZone={itinerary.timeZone}
+             actionable={Boolean(token) && confirmed && !busy && !undoUncertain && planReady}
+             selectedId={selectedId}
+             onSelect={setSelectedId}
++            hoveredStep={hoveredStep}
++            onStepHover={setHoveredStep}
++            onRouteSelection={selection=>void recompute({routeSelection:selection})}
+             mustVisit={condition?.preference.mustVisit}
+             onRemove={(id) => {
+               void recompute({ addAvoid: [id], removeMust: [id] });
+diff --git a/askway-web/src/features/trips/TripsPage.tsx b/askway-web/src/features/trips/TripsPage.tsx
+index 4c689d4..c8f7c0c 100644
+--- a/askway-web/src/features/trips/TripsPage.tsx
++++ b/askway-web/src/features/trips/TripsPage.tsx
+@@ -25,6 +25,7 @@ import ValidationNotice from '../itinerary/ValidationNotice';
+ import SummaryBar from '../itinerary/SummaryBar';
+ import MapView from '../map/MapView';
+ import { buildPointsFromTrip } from '../map/types';
++import type { HoveredRouteStep } from '../map/types';
+ import type { TripDetail } from '../../api/types';
+ 
+ /** 把 TripVersion.summary 转成可读片段。 */
+@@ -54,6 +55,7 @@ export default function TripsPage() {
+   const [detailError, setDetailError] = useState<string | null>(null);
+   const [requestedVersion, setRequestedVersion] = useState<string | null>(null);
+   const [journeyTab, setJourneyTab] = useState<'baseline' | 'online'>('baseline');
++  const [hoveredStep,setHoveredStep] = useState<HoveredRouteStep | null>(null);
+   const detailRequest = useRef(0);
+   const currentToken = useRef(token);
+   currentToken.current = token;
+@@ -61,7 +63,7 @@ export default function TripsPage() {
+   const online = journeyTab === 'online' ? shown?.onlineJourney : undefined;
+   const route = online ?? shown;
+   const selectionOnly = !online && shown?.version.summary.routeSnapshotKind === 'SELECTION_ONLY';
+-  const shownPoints = useMemo(() => route ? buildPointsFromTrip(route.activities, route) : [], [route]);
++  const shownPoints = useMemo(() => route ? buildPointsFromTrip(route.activities, route, !online) : [], [route,online]);
+   const shownTimeZone = route?.timeZone ?? (!online && shown?.version.summary.timeZone === 'Asia/Shanghai' ? 'Asia/Shanghai' as const : undefined);
+ 
+   useEffect(() => {
+@@ -217,7 +219,8 @@ export default function TripsPage() {
+                 ...(route?.warnings ?? []),
+                 ...(!online && shown.version.summary.feeComplete === false ? ['费用含未知项，记录金额不代表完整花费，请结合逐项提示核实。'] : []),
+               ]} title={online ? '当次在线交通' : '已保存安排'} />
+-              <MapView points={shownPoints} height={300} />
++              {!online && <Alert severity="info" sx={{mb:1}}>离线无路线几何。保存版本仅包含出行安排；道路与指引需查看当次在线交通。</Alert>}
++              <MapView points={shownPoints} height={300} hoveredStep={hoveredStep} onStepHover={setHoveredStep} />
+ 
+               <Divider sx={{ my: 2 }} />
+ 
+@@ -233,6 +236,8 @@ export default function TripsPage() {
+                 legs={route?.legs}
+                 routeComplete={route?.routeComplete}
+                 timeZone={shownTimeZone}
++                hoveredStep={hoveredStep}
++                onStepHover={setHoveredStep}
+                 mustVisit={Array.isArray(shown.version.confirmedPrefSnapshot?.mustVisit) ? shown.version.confirmedPrefSnapshot.mustVisit as string[] : []}
+               />
+             </>
+diff --git a/askway-web/tests/ui-regressions.cjs b/askway-web/tests/ui-regressions.cjs
+index 50fee51..ead0c2c 100644
+--- a/askway-web/tests/ui-regressions.cjs
++++ b/askway-web/tests/ui-regressions.cjs
+@@ -8,11 +8,11 @@ const ts = require(path.join(root, 'node_modules/typescript'));
+ 
+ function harness(entry, app = {}) {
+   let cursor = 0;
+-  const slots = [], modules = new Map();
++  const slots = [], modules = new Map(), effects=[];
+   const react = {
+     useState(initial) { const id = cursor++; if (!(id in slots)) slots[id] = typeof initial === 'function' ? initial() : initial; return [slots[id], value => { slots[id] = typeof value === 'function' ? value(slots[id]) : value; }]; },
+     useRef(initial) { const id = cursor++; if (!(id in slots)) slots[id] = { current: initial }; return slots[id]; },
+-    useEffect() {}, useMemo: fn => fn(), useCallback: fn => fn,
++    useEffect(effect) {effects.push(effect);}, useMemo: fn => fn(), useCallback: fn => fn,
+   };
+   const jsx = (type, props) => ({ type, props });
+   function load(file) {
+@@ -20,7 +20,7 @@ function harness(entry, app = {}) {
+     if (modules.has(file)) return modules.get(file);
+     const module = { exports: {} }; modules.set(file, module.exports);
+     const source = fs.readFileSync(file, 'utf8').replace(/import\.meta\.env/g, '({})');
+-    const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
++    const compiled = ts.transpileModule(source, { fileName:file, compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+     vm.runInNewContext(compiled, { exports: module.exports, module, require(name) {
+       if (name === 'react') return react;
+       if (name === 'react-router-dom') return { useNavigate: () => () => {} };
+@@ -28,6 +28,7 @@ function harness(entry, app = {}) {
+       if (name === '@mui/material') return new Proxy({}, { get: (_o, key) => key });
+       if (name.startsWith('@mui/icons-material/')) return { default: name.split('/').pop() };
+       if (name.endsWith('state/AppContext')) return { useAppContext: () => app };
++      if (name.endsWith('map/useRouteGeometry') && app.routeGeometryForTest) return {useRouteGeometry:()=>app.routeGeometryForTest};
+       if (name.endsWith('api/client')) return { ApiError: Error };
+       if (name.startsWith('.')) return load(path.resolve(path.dirname(file), name));
+       throw new Error('Unexpected dependency ' + name);
+@@ -35,7 +36,7 @@ function harness(entry, app = {}) {
+     return module.exports;
+   }
+   const exports = load(path.join(root, entry));
+-  return { exports, render(props = {}) { cursor = 0; return exports.default(props); }, mountChild(component, props) { slots.length = 0; return { render() { cursor = 0; return component(props); } }; } };
++  return { exports, render(props = {}) { cursor = 0;effects.length=0; return exports.default(props); }, flushEffects(){effects.forEach(effect=>effect());},mountChild(component, props) { slots.length = 0; return { render() { cursor = 0; return component(props); } }; } };
+ }
+ function all(tree, type) {
+   if (!tree || typeof tree !== 'object') return [];
+@@ -59,10 +60,64 @@ const attraction = { attractionId: 's1', name: '景点', lat: 22.25, lng: 113.55
+ const activity = { seq: 1, attractionId: 's1', attractionName: '景点', legMode: 'WALK', legSource: 'estimate', legMeters: 800, legRouteTime: 600, plannedArrive: '2026-10-11T01:10:00Z', plannedLeave: '2026-10-11T01:40:00Z', stayDurationMin: 30, estFee: 0, feeState: 'UNKNOWN', notices: ['开放时间待核实'], reason: '适合步行' };
+ const spotPoint = { name: '景点', coord: { lat: 22.25, lng: 113.55 }, attractionId: 's1' };
+ const legs = [
+-  { seq: 1, from: origin, to: spotPoint, mode: 'WALK', seconds: 600, meters: 800, source: 'amap', plannedDepart: '2026-10-11T01:00:00Z', plannedArrive: '2026-10-11T01:10:00Z', polyline: '113.5,22.2;113.52,22.22;113.55,22.25' },
++  { seq: 1, from: origin, to: spotPoint, mode: 'WALK', seconds: 600, meters: 800, source: 'amap', plannedDepart: '2026-10-11T01:00:00Z', plannedArrive: '2026-10-11T01:10:00Z', geometryQuality:'FULL',geometrySegments:[{points:[{lng:113.5,lat:22.2},{lng:113.52,lat:22.22},{lng:113.55,lat:22.25}],stepIndexes:[0]}],gaps:[],polyline: '113.5,22.2;113.52,22.22;113.55,22.25' },
+   { seq: 2, from: spotPoint, to: destination, mode: 'BIKE', seconds: 1200, meters: 1800, source: 'estimate', plannedDepart: '2026-10-11T01:40:00Z', plannedArrive: '2026-10-11T02:00:00Z' },
+ ];
+ const cases = [
++  ['manual undo ownership leaves later quotes for explicit comparison without automatic adoption',()=>{
++    let automatic=0,manual;
++    const plan={status:'OK',planReceipt:'manual-receipt',activities:[activity],summary:{},validation:{passed:true},warnings:[],adjustments:[],origin:{...origin,attractionId:'start'},destination:{...destination,attractionId:'end'},legs};
++    const app={token:'A',condition:{preference:{status:'CONFIRMED'}},attractions:[attraction],itinerary:plan,canUndo:true,routeRepairSessionKey:'repair-session',routeRepairRequiresReview:true,busy:false,routeGeometryForTest:{legs,running:false,changedLegSeqs:[1],protectedLegSeqs:[],routeSelections:[{legSeq:1,routeId:'other-quote'}],manualRouteSelections:[{legSeq:1,routeId:'other-quote'}]},applyRouteRepairs:()=>{automatic++;},recompute:request=>{manual=request;}};
++    const h=harness('src/features/itinerary/ItineraryPanel.tsx',app),tree=h.render();h.flushEffects();assert.equal(automatic,0);assert.match(texts(tree),/保留当前安排.*手动比较/);
++    const notice=all(tree,'Alert').find(node=>texts(node).includes('保留当前安排'));notice.props.action.props.onClick();assert.equal(JSON.stringify(manual),'{"routeSelection":{"legSeq":1,"routeId":"other-quote"}}');
++    assert.ok(all(tree,'Button').find(node=>texts(node)==='撤销上次调整'));
++  }],
++  ['a protected missing alternative offers a singular manual comparison instead of automatic batch selection',()=>{
++    let request;
++    const selectedLegs=legs.map(leg=>({...leg,routeId:'manual-scheme-2',userSelected:true}));
++    const plan={status:'OK',planReceipt:'signed-plan',activities:[activity],summary:{},validation:{passed:true},warnings:[],adjustments:[],origin:{...origin,attractionId:'start'},destination:{...destination,attractionId:'end'},legs:selectedLegs};
++    const app={token:'A',condition:{preference:{status:'CONFIRMED'}},attractions:[attraction],itinerary:plan,routeRepairSessionKey:'repair-session',busy:false,routeGeometryForTest:{legs:selectedLegs,running:false,changedLegSeqs:[2],protectedLegSeqs:[2],routeSelections:[],manualRouteSelections:[{legSeq:2,routeId:'new-recommendation'}]},recompute:payload=>{request=payload;}};
++    const tree=harness('src/features/itinerary/ItineraryPanel.tsx',app).render();
++    assert.match(texts(tree),/保留已选方案/);const notice=all(tree,'Alert').find(node=>texts(node).includes('保留已选方案'));const button=notice.props.action;assert.equal(button.type,'Button');assert.equal(texts(button),'比较新路线');button.props.onClick();
++    assert.equal(JSON.stringify(request),'{"routeSelection":{"legSeq":2,"routeId":"new-recommendation"}}');
++  }],
++  ['explicit online history failures keep query-gap lines and are not mislabeled as offline snapshots',()=>{
++    const onlineLegs=legs.map(leg=>({...leg,geometryQuality:'NONE',geometrySegments:[],gaps:[],degradationReason:undefined}));
++    const detail={version:{versionId:'v1',versionNo:1,summary:{},confirmedPrefSnapshot:{},createdAt:'2026-10-08T00:00:00Z'},activities:[activity],origin,destination,legs,routeComplete:true,onlineStatus:'available',onlineJourney:{activities:[activity],origin,destination,legs:onlineLegs,routeComplete:true,queriedAt:'2026-10-09T02:00:00Z',validation:{passed:true},warnings:[],summary:{}}};
++    const h=harness('src/features/trips/TripsPage.tsx',{token:'A',versions:[],latestTrip:detail,busy:false});
++    const baseline=nodes(h.render()).find(node=>node.type?.name==='MapView').props.points;assert.equal(baseline.slice(1).every(point=>point.degradationReason==='OFFLINE_GEOMETRY'),true);
++    all(h.render(),'Tabs').find(node=>node.props['aria-label']==='行程路线视图').props.onChange(null,'online');
++    const p=nodes(h.render()).find(node=>node.type?.name==='MapView').props.points;
++    assert.equal(p.slice(1).some(point=>point.degradationReason==='OFFLINE_GEOMETRY'),false);
++    const {routeLines}=harness('src/features/map/types.ts').exports;assert.equal(routeLines(p[0],p[1])[0].dashed,true);
++  }],
++  ['completed supplementation automatically submits its quotes once the manual workflow is idle',()=>{
++    let batch;
++    const plan={status:'OK',planReceipt:'signed-plan',activities:[activity],summary:{},validation:{passed:true},warnings:[],adjustments:[],origin:{...origin,attractionId:'start'},destination:{...destination,attractionId:'end'},legs};
++    const app={token:'A',condition:{preference:{status:'CONFIRMED'}},attractions:[attraction],itinerary:plan,routeRepairSessionKey:'repair-session',busy:true,routeGeometryForTest:{legs,running:false,changedLegSeqs:[2],routeSelections:[{legSeq:2,routeId:'real-quote'}]},applyRouteRepairs:selections=>{batch=selections;}};
++    const h=harness('src/features/itinerary/ItineraryPanel.tsx',app);h.render();h.flushEffects();assert.equal(batch,undefined);
++    app.busy=false;h.render();h.flushEffects();assert.equal(JSON.stringify(batch),'[{"legSeq":2,"routeId":"real-quote"}]');
++  }],
++  ['new transport modes are independently selectable with parking and per-car guidance', () => {
++    const preference={status:'DRAFT',fieldStates:{},allowedModes:['WALK'],mustVisit:[],avoidVisit:[]};
++    const h=harness('src/features/condition/ConditionCard.tsx',{token:'A',condition:{preference,missing:[],conflicts:[]},attractions:[],attractionName:id=>id,busy:false});
++    all(h.render(),'IconButton').find(item=>item.props['aria-label']==='编辑允许交通').props.onClick();
++    const editor=nodes(h.render()).find(item=>item.type?.name==='FieldEditor');let selected;
++    const child=h.mountChild(editor.type,{...editor.props,onCommit:value=>selected=value});
++    const tree=child.render(),controls=all(tree,'FormControlLabel');assert.equal(controls.length,5);
++    assert.match(texts(tree),/驾车.*停车.*油费/);assert.match(texts(tree),/打车.*按车/);
++    controls.find(control=>control.props.label==='驾车').props.control.props.onChange(null,true);
++    all(child.render(),'FormControlLabel').find(control=>control.props.label==='打车').props.control.props.onChange(null,true);
++    all(child.render(),'IconButton').find(item=>item.props['aria-label']==='保存条件').props.onClick();
++    assert.equal(JSON.stringify(selected),'["WALK","DRIVE","TAXI"]');
++  }],
++  ['current timeline routes alternative selection through the existing plan comparison workflow', async () => {
++    let request;
++    const plan={status:'OK',planReceipt:'signed-plan',activities:[activity],summary:{},validation:{passed:true},warnings:[],adjustments:[],origin:{...origin,attractionId:'start'},destination:{...destination,attractionId:'end'},legs};
++    const panel=harness('src/features/itinerary/ItineraryPanel.tsx',{token:'A',condition:{preference:{status:'CONFIRMED'}},attractions:[attraction],itinerary:plan,busy:false,recompute:async payload=>{request=payload;}}).render();
++    const timeline=nodes(panel).find(node=>node.type?.name==='Timeline');timeline.props.onRouteSelection({legSeq:2,routeId:'provider-route-2'});
++    await Promise.resolve();assert.equal(JSON.stringify(request),'{"routeSelection":{"legSeq":2,"routeId":"provider-route-2"}}');
++  }],
+   ['history summaries and validation explanation mark unknown transit walking as known subtotal', () => {
+     for (const walkComplete of [false, undefined, true]) {
+       const summary = { totalMinutes: 60, totalFee: 0, walkMeters: 0, travelModes: ['BUS'], walkComplete };
+@@ -304,4 +359,4 @@ const cases = [
+     const raw = JSON.stringify(tree); assert.match(raw, /估计费用/); assert.doesNotMatch(raw, /已知费用至少/);
+   }],
+ ];
+-(async () => { let failed = 0; for (const [name, test] of cases) { try { await test(); process.stdout.write('PASS ' + name + '\n'); } catch (err) { failed++; process.stdout.write('FAIL ' + name + ': ' + err.message + '\n'); } } process.stdout.write(`${cases.length - failed}/${cases.length} passed\n`); process.exitCode = failed ? 1 : 0; })();
++(async () => { let failed = 0; for (const [name, test] of cases) { try { await test(); process.stdout.write('PASS ' + name + '\n'); } catch (err) { failed++; process.stdout.write('FAIL ' + name + ': ' + err.stack + '\n'); } } process.stdout.write(`${cases.length - failed}/${cases.length} passed\n`); process.exitCode = failed ? 1 : 0; })();
+diff --git a/askway-web/tests/map-lifecycle.cjs b/askway-web/tests/map-lifecycle.cjs
+index c20c1c5..48a7963 100644
+--- a/askway-web/tests/map-lifecycle.cjs
++++ b/askway-web/tests/map-lifecycle.cjs
+@@ -7,12 +7,14 @@ const root = path.resolve(__dirname, '..');
+ const ts = require(path.join(root, 'node_modules/typescript'));
+ const file = path.join(root, 'src/features/map/AmapMap.tsx');
+ const source = fs.readFileSync(file, 'utf8').replace(/import\.meta\.env/g, '({VITE_AMAP_JS_KEY:"synthetic-key"})');
+-const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
++const compiled = ts.transpileModule(source, { fileName:file, compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
++const typesFile=path.join(root,'src/features/map/types.ts'),typesModule={exports:{}};
++vm.runInNewContext(ts.transpileModule(fs.readFileSync(typesFile,'utf8'),{fileName:typesFile,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:typesModule.exports,module:typesModule,URLSearchParams});
+ async function setup(pending = false, initial = {}) {
+-  const refs = [], effects = [], timers = new Map(), listeners = new Set(), errors = [], markers = [];
++  const refs = [], effects = [], timers = new Map(), listeners = new Set(), errors = [], markers = [], polylines=[];
+   let destroyed = 0, created = 0, fitViews = 0, timerId = 0, rejectLoad, refCursor = 0, effectCursor = 0;
+   let scheduled = [];
+-  const sdk = { Map: class { constructor() { created++; } add() {} setFitView() { fitViews++; } on() {} off() {} destroy() { destroyed++; } }, Marker: class { constructor(options) { this.options = options; this.handlers = {}; markers.push(this); } on(type, callback) { this.handlers[type] = callback; } }, Pixel: class {}, Polyline: class {} };
++  const sdk = { Map: class { constructor() { created++; } add() {} setFitView() { fitViews++; } on() {} off() {} destroy() { destroyed++; } }, Marker: class { constructor(options) { this.options = options; this.handlers = {}; markers.push(this); } on(type, callback) { this.handlers[type] = callback; } }, Pixel: class {}, Polyline: class {constructor(options){this.options=options;this.handlers={};polylines.push(this);}setOptions(options){Object.assign(this.options,options);}on(type,callback){this.handlers[type]=callback;}} };
+   const loader = { load: () => pending ? new Promise((_resolve, reject) => { rejectLoad = reject; }) : Promise.resolve(sdk) };
+   const module = { exports: {} };
+   const jsx = (type, props) => ({ type, props });
+@@ -25,7 +27,8 @@ async function setup(pending = false, initial = {}) {
+     if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx };
+     if (name === '@mui/material') return new Proxy({}, { get: (_o, key) => key });
+     if (name === '@amap/amap-jsapi-loader') return { default: loader };
+-    if (name === './types') return { pointLabel: point => String(point.seq) };
++    if (name === './types') return typesModule.exports;
++    if (name === './RouteLegend') return {default:props=>({type:'RouteLegend',props})};
+     throw new Error(name);
+   }, window: { addEventListener: (type, fn) => { if (type === 'error') listeners.add(fn); }, removeEventListener: (type, fn) => { if (type === 'error') listeners.delete(fn); } }, document: { createElement: () => ({ style: {}, textContent: '' }) }, setTimeout: fn => { timers.set(++timerId, fn); return timerId; }, clearTimeout: id => timers.delete(id), Promise, Error }, { filename: file });
+   let props = { points: [], onFail: reason => errors.push(reason), ...initial };
+@@ -37,9 +40,26 @@ async function setup(pending = false, initial = {}) {
+   };
+   await rerender({});
+   const cleanup = () => effects.forEach(effect => effect.cleanup?.());
+-  return { timers, listeners, errors, markers, rerender, cleanup, reject: () => rejectLoad(new Error('late load rejection')), destroyed: () => destroyed, created: () => created, fitViews: () => fitViews };
++  return { timers, listeners, errors, markers,polylines, rerender, cleanup, reject: () => rejectLoad(new Error('late load rejection')), destroyed: () => destroyed, created: () => created, fitViews: () => fitViews };
+ }
+ const cases = [
++  ['NONE renders no solid polyline even if a legacy convenience path exists',async()=>{
++    const h=await setup(false,{points:[{seq:0,id:'origin',name:'起',lat:22.2,lng:113.5},{seq:1,id:'dest',name:'终',lat:22.23,lng:113.53,legSeq:1,legSource:'amap',legMode:'WALK',geometryQuality:'NONE',path:[{lat:22.2,lng:113.5},{lat:22.23,lng:113.53}]}]});
++    assert.equal(h.polylines.length,1);assert.equal(h.polylines.every(line=>line.options.strokeStyle==='dashed'),true);
++    assert.ok(h.markers.some(marker=>marker.options.content.textContent==='路线待查询'));h.cleanup();
++  }],
++  ['PARTIAL passes two independent provider fragments and the exact dashed gap to SDK',async()=>{
++    const a={lat:22.2,lng:113.5},b={lat:22.21,lng:113.51},c={lat:22.22,lng:113.52},d={lat:22.23,lng:113.53};
++    const h=await setup(false,{points:[{seq:0,id:'origin',name:'起',...a},{seq:1,id:'dest',name:'终',...d,legSeq:1,legSource:'amap',legMode:'BUS',geometryQuality:'PARTIAL',geometrySegments:[{points:[a,b],stepIndexes:[0]},{points:[c,d],stepIndexes:[2]}],gaps:[{from:b,to:c,reason:'MISSING_POLYLINE'}]}]});
++    assert.equal(h.polylines.length,3);assert.equal(h.polylines.filter(line=>line.options.strokeStyle==='solid').length,2);
++    assert.equal(JSON.stringify(h.polylines[2].options.path),'[[113.51,22.21],[113.52,22.22]]');h.cleanup();
++  }],
++  ['step hover updates the matching road width without rebuilding or refitting map',async()=>{
++    const points=[{seq:0,id:'origin',name:'起',lat:22.2,lng:113.5},{seq:1,id:'dest',name:'终',lat:22.23,lng:113.53,legSeq:1,legSource:'amap',legMode:'WALK',geometryQuality:'FULL',geometrySegments:[{points:[{lat:22.2,lng:113.5},{lat:22.23,lng:113.53}],stepIndexes:[0]}]}];let hovered;
++    const h=await setup(false,{points,onStepHover:value=>hovered=value});await h.rerender({hoveredStep:{legSeq:1,stepIndex:0}});
++    assert.equal(h.polylines[0].options.strokeWeight,9);assert.equal(h.created(),1);assert.equal(h.fitViews(),1);
++    h.polylines[0].handlers.mouseover();assert.equal(JSON.stringify(hovered),'{"legSeq":1,"stepIndex":0}');h.cleanup();
++  }],
+   ['selection highlights markers without rebuilding or fitting the map again', async () => {
+     const points = [{ id: 'a', seq: 1, role: 'attraction', name: 'A', lat: 22.2, lng: 113.5 }, { id: 'b', seq: 2, role: 'attraction', name: 'B', lat: 22.3, lng: 113.6 }];
+     const h = await setup(false, { points, selectedId: 'a', onSelect() {} });
+diff --git a/askway-web/tests/README.md b/askway-web/tests/README.md
+index 4a57234..68ee0fe 100644
+--- a/askway-web/tests/README.md
++++ b/askway-web/tests/README.md
+@@ -12,14 +12,17 @@ $taskNode = 'C:\Users\wzc\.workbuddy\binaries\node\versions\22.22.2-6\node.exe'
+ & $taskNode tests/state-regressions.cjs
+ & $taskNode tests/ui-regressions.cjs
+ & $taskNode tests/map-lifecycle.cjs
++& $taskNode tests/route-experience.cjs
+ & $taskNode node_modules/typescript/bin/tsc -b
+ & $taskNode node_modules/vite/bin/vite.js build
+ ```
+ 
+-`state-regressions.cjs` 共 41 项，覆盖会话与版本状态、保存失败、未保存标识、条件与列表重试、签名凭证绑定的活动顺序及末段方式、预览不改变条件、显式采用、服务端撤销令牌、撤销失败与迟到响应、取消对话和并发读取隔离，以及刷新条件后的方案身份。0.3.1 协议用例还覆盖取消预览、保存前核对、无效核对不可保存、采用／直接保存／确认保存／撤销丢失响应后的同令牌重试，以及过期方案与乐观版本冲突的区别。
++`state-regressions.cjs` 共 50 项，覆盖会话与版本状态、保存失败、未保存标识、条件与列表重试、签名凭证绑定的活动顺序及末段方式、预览不改变条件、显式采用、服务端撤销令牌、撤销失败与迟到响应、取消对话和并发读取隔离，以及刷新条件后的方案身份。0.3.1 协议用例还覆盖取消预览、保存前核对、无效核对不可保存、采用／直接保存／确认保存／撤销丢失响应后的同令牌重试，以及过期方案与乐观版本冲突的区别。补拉用例核对一次批量比较并复用既有采用/撤销、手动预览优先、独立校验失败、失联采用保留原proposal重试、换号后的迟到响应、手动请求在自动比较途中接管，以及自动采用/撤销均不重置本次查询配额。首次生成的批量采用过滤未匹配的手动方案，继续处理其他成功路段；人工采用拥有撤销时，其他补拉只待人工比较，不能覆盖人工undo，撤销恢复后也不会立刻自动反向采用。
+ 
+-`ui-regressions.cjs` 共 29 项，执行真实组件回调和纯函数，检查中文输入法 Enter、失败草稿保留、非空交通方式、原子替换请求、真实时区／历史墙钟兼容、完整起终点、导航坐标、真实几何与示意线区分、未知费用、合并警告、历史页不保存隐藏草稿、在线交通与执行基准的显式切换，以及具体约束冲突与不确定提示的区分和在线页传递。新增撤销结果待确认的提示／重试与保存禁用，以及汇总／比较／历史列表／解释抽屉中公交未知接驳步行的小计语义（包括缺少新字段的历史响应和明确完整的零值）。
++`ui-regressions.cjs` 共 35 项，执行真实组件回调和纯函数，检查中文输入法 Enter、失败草稿保留、非空交通方式、原子替换请求、真实时区／历史墙钟兼容、完整起终点、导航坐标、真实几何与示意线区分、未知费用、合并警告、历史页不保存隐藏草稿、在线交通与执行基准的显式切换，以及具体约束冲突与不确定提示的区分和在线页传递。新增撤销结果待确认的提示／重试与保存禁用，以及汇总／比较／历史列表／解释抽屉中公交未知接驳步行的小计语义（包括缺少新字段的历史响应和明确完整的零值）。路线升级增加五种方式的独立多选、停车与按车费用提示，以及时间轴方案选择传递到已有比较工作流；真实 effect 用例验证首次补拉完成且手动工作流空闲后提交批量采用。在线历史失败使用在线几何规则，离线执行基准仅显示站点且不画路线连线；未匹配已选方案与保有人工作业撤销时的提示只提供单段手动比较。
+ 
+-`map-lifecycle.cjs` 共 5 项，执行地图组件的真实 effect，以内存替身代替 SDK 和 DOM，检查选中样式/回调更新不重建地图、不重新缩放，以及加载计时器、错误监听、销毁和卸载后的迟到回调。
++`map-lifecycle.cjs` 共 8 项，执行地图组件的真实 effect，以内存替身代替 SDK 和 DOM，检查选中样式/回调更新不重建地图、不重新缩放，以及加载计时器、错误监听、销毁和卸载后的迟到回调。新增 NONE 不输出实线、PARTIAL 两个真实片段与原缺口分别传入 SDK、步骤 hover 只改变相应线宽。
++
++`route-experience.cjs` 共 27 项，覆盖缺少质量字段的历史响应、估算来源不得绘制实线、PARTIAL 不桥接缺口、NONE 与认证失败文案、坏点不得过滤后相连、步骤片段高亮、五方式与旧默认、原指令/道路/距离与未知驾车费用、候选只提交服务端方案身份、补拉保留签名计划的时间/费用/来源与queryDepart、单段一次与三段并发、取消后迟到结果、独立三秒预算、离线无几何不发请求、同计划重渲染和页面返回不重复补拉、畸形响应的解析失败标记，以及按每段真实出发时刻转换上海日期（包括跨午夜BUS）、采用后的缓存不能覆盖新签名时刻、采用后不再次补拉。新增离线所有路线线条为空、在线NONE保持查询缺口、六类共有边界质量规则与绕过DTO构建器直送renderer时的同等保护。手动选择的方案在补拉未匹配时保持原方案，只允许人工比较；该段被排除不会阻断其他成功段。测试实际读取 `../fixtures/route-experience.json` 共用合成 fixture，核对五段方式/秒数/质量/来源和四实线三虚线输出；此合成数据不作为真实高德路线证据。
+ 
+ 边界：Hook 与 MUI 在组件回归中使用内存替身；这些结果不代表 React 浏览器调度、实际页面尺寸、真实键盘输入法、高德在线鉴权／瓦片／导航页面或真机验收。生产构建产物仅写入本项目 `dist`。
+diff --git a/askway-web/tests/state-regressions.cjs b/askway-web/tests/state-regressions.cjs
+index 16a23ba..b2f21d5 100644
+--- a/askway-web/tests/state-regressions.cjs
++++ b/askway-web/tests/state-regressions.cjs
+@@ -84,6 +84,68 @@ function createHarness() {
+ }
+ 
+ const cases = [
++  ['a manual adoption keeps its undo token when other legs finish supplementation and undo stays restored',async()=>{
++    const h=createHarness();await h.login();await h.render().generate();const originalPref=h.render().condition.preference;
++    const manualPlan={...h.plan,legs:h.plan.legs.map(leg=>leg.seq===2?{...leg,routeId:'manual-scheme-2',userSelected:true,seconds:600}:leg)};
++    h.api.recomputeItinerary=async()=>({before:h.plan,after:manualPlan,changes:['手动采用方案2'],beforePreference:originalPref,afterPreference:originalPref,proposalToken:'manual-proposal'});
++    let adoptionCount=0;const adopt=h.api.adoptAdjustment;h.api.adoptAdjustment=async token=>({...await adopt(token),undoToken:++adoptionCount===1?'manual-undo':'auto-undo',planReceipt:adoptionCount===1?'manual-receipt':'auto-receipt'});
++    await h.render().recompute({routeSelection:{legSeq:2,routeId:'manual-scheme-2'}});await h.render().adoptAdjustment();const displayed=h.render().itinerary;
++    let comparisons=0;h.api.recomputeItinerary=async()=>{comparisons++;return{before:displayed,after:{...displayed,legs:displayed.legs.map(leg=>({...leg,seconds:leg.seconds+60}))},changes:['其他段补拉'],beforePreference:originalPref,afterPreference:originalPref,proposalToken:'auto-proposal'};};
++    assert.equal(await h.render().applyRouteRepairs([{legSeq:1,routeId:'other-leg-quote'}]),false);assert.equal(comparisons,0);assert.equal(adoptionCount,1);assert.equal(h.render().itinerary,displayed);
++    h.api.undoRecompute=async payload=>{assert.equal(payload.undoToken,'manual-undo');assert.equal(payload.basePlanReceipt,'manual-receipt');return{before:displayed,after:h.plan,beforePreference:originalPref,afterPreference:originalPref,changes:['撤销方案2'],planReceipt:'restored-before-manual'};};
++    assert.equal(await h.render().undoRecompute(),true);assert.equal(h.render().itinerary.legs[1].seconds,360);assert.equal(h.render().itinerary.planReceipt,'restored-before-manual');
++    assert.equal(await h.render().applyRouteRepairs([{legSeq:1,routeId:'other-leg-quote'}]),false);assert.equal(comparisons,0);assert.equal(adoptionCount,1);
++  }],
++  ['automatic batch filtering protects manual route identity and still adopts other legs',async()=>{
++    const h=createHarness();await h.login();h.plan.legs[0]={...h.plan.legs[0],userSelected:true,routeId:'manual-scheme-2'};await h.render().generate();let submitted;
++    const recompute=h.api.recomputeItinerary;h.api.recomputeItinerary=async payload=>{submitted=payload;return recompute(payload);};
++    assert.equal(await h.render().applyRouteRepairs([{legSeq:1,routeId:'new-recommendation'},{legSeq:2,routeId:'unlocked-quote'}]),true);
++    assert.equal(JSON.stringify(submitted.routeSelections),'[{"legSeq":2,"routeId":"unlocked-quote"}]');
++    assert.equal(h.render().itinerary.legs[0].routeId,'manual-scheme-2');assert.equal(h.render().itinerary.legs[0].userSelected,true);
++  }],
++  ['late automatic comparison after logout cannot adopt or restore the old account plan',async()=>{
++    const h=createHarness();await h.login();await h.render().generate();const response=deferred();let adopted=0;
++    h.api.recomputeItinerary=()=>response.promise;h.api.adoptAdjustment=async()=>{adopted++;};
++    const applying=h.render().applyRouteRepairs([{legSeq:2,routeId:'quote'}]);h.render().logout();
++    response.resolve({before:h.plan,after:h.plan,afterPreference:{status:'CONFIRMED'},proposalToken:'old-proposal'});await applying;
++    assert.equal(adopted,0);assert.equal(h.render().itinerary,null);assert.equal(h.render().routeRepairSessionKey,null);
++  }],
++  ['a manual request started during automatic comparison retains control of its preview',async()=>{
++    const h=createHarness();await h.login();await h.render().generate();const auto=deferred(),manual=deferred();let count=0,adopted=0;
++    h.api.recomputeItinerary=()=>++count===1?auto.promise:manual.promise;h.api.adoptAdjustment=async()=>{adopted++;};
++    const applying=h.render().applyRouteRepairs([{legSeq:2,routeId:'quote'}]);const comparing=h.render().recompute({addAvoid:['spot-1']});
++    const pref=h.render().condition.preference;auto.resolve({before:h.plan,after:h.plan,changes:[],beforePreference:pref,afterPreference:pref,proposalToken:'auto-proposal'});await applying;
++    manual.resolve({before:h.plan,after:h.plan,changes:[],beforePreference:pref,afterPreference:pref,proposalToken:'manual-proposal'});await comparing;
++    assert.equal(adopted,0);assert.equal(h.render().adjustmentPreview.proposalToken,'manual-proposal');
++  }],
++  ['successful geometry quotes are adopted as one server batch while retaining the repair session',async()=>{
++    const h=createHarness();await h.login();await h.render().generate();const session=h.render().routeRepairSessionKey,original=h.render().itinerary;let submitted;
++    h.api.recomputeItinerary=async payload=>{submitted=payload;return{before:original,after:{...original,legs:original.legs.map(leg=>({...leg,seconds:leg.seconds+60,geometryQuality:'FULL'})),summary:{totalMinutes:27},validation:{passed:true}},changes:['补拉路线已更新'],beforePreference:h.render().condition.preference,afterPreference:h.render().condition.preference,proposalToken:'repair-proposal'};};
++    const success=await h.render().applyRouteRepairs([{legSeq:2,routeId:'actual-quote'}]);assert.equal(success,true);
++    assert.equal(JSON.stringify(submitted),'{"routeSelections":[{"legSeq":2,"routeId":"actual-quote"}],"basePlanReceipt":"signed-plan-1"}');
++    assert.equal(h.render().itinerary.legs[1].seconds,420);assert.equal(h.render().itinerary.summary.totalMinutes,27);assert.equal(h.render().routeRepairSessionKey,session);assert.equal(h.render().canUndo,true);
++    assert.equal(await h.render().applyRouteRepairs([{legSeq:2,routeId:'actual-quote'}]),false);
++  }],
++  ['automatic repair does not displace a manual comparison preview',async()=>{
++    const h=createHarness();await h.login();await h.render().generate();await h.render().recompute({addAvoid:['spot-1']});const preview=h.render().adjustmentPreview;let calls=0;
++    h.api.recomputeItinerary=async()=>{calls++;};assert.equal(await h.render().applyRouteRepairs([{legSeq:2,routeId:'quote'}]),false);assert.equal(calls,0);assert.equal(h.render().adjustmentPreview,preview);
++  }],
++  ['failed independent validation preserves the original signed plan without adoption',async()=>{
++    const h=createHarness();await h.login();await h.render().generate();let adopted=0;
++    h.api.recomputeItinerary=async()=>{throw new h.client.ApiError(3001,'补拉路线超出确认时间');};h.api.adoptAdjustment=async()=>{adopted++;};
++    assert.equal(await h.render().applyRouteRepairs([{legSeq:2,routeId:'quote'}]),false);assert.equal(adopted,0);assert.equal(h.render().itinerary,h.plan);assert.match(h.render().workflowError,/超出确认时间/);
++  }],
++  ['lost automatic adoption keeps the same proposal for the existing retry action',async()=>{
++    const h=createHarness();await h.login();await h.render().generate();const session=h.render().routeRepairSessionKey,adopt=h.api.adoptAdjustment;let accepted;
++    h.api.adoptAdjustment=async token=>{accepted=await adopt(token);throw new Error('response lost');};
++    assert.equal(await h.render().applyRouteRepairs([{legSeq:2,routeId:'quote'}]),false);assert.equal(h.render().adoptionUncertain,true);const preview=h.render().adjustmentPreview;assert.ok(preview.proposalToken);
++    h.api.adoptAdjustment=async token=>{assert.equal(token,preview.proposalToken);return accepted;};assert.equal(await h.render().adoptAdjustment(),true);assert.equal(h.render().routeRepairSessionKey,session);
++  }],
++  ['undoing automatic supplementation cannot immediately reapply it or spend another attempt',async()=>{
++    const h=createHarness();await h.login();await h.render().generate();const originalPref=h.render().condition.preference;await h.render().applyRouteRepairs([{legSeq:2,routeId:'quote'}]);const session=h.render().routeRepairSessionKey;
++    h.api.undoRecompute=async()=>({after:h.plan,afterPreference:originalPref,changes:['撤销补拉'],planReceipt:'restored-receipt'});await h.render().undoRecompute();assert.equal(h.render().routeRepairSessionKey,session);
++    let calls=0;h.api.recomputeItinerary=async()=>{calls++;};assert.equal(await h.render().applyRouteRepairs([{legSeq:2,routeId:'quote'}]),false);assert.equal(calls,0);
++  }],
+   ['preview cancellation retains saved receipt, condition, and active plan', async () => {
+     const h = createHarness(); await h.login(); await h.render().generate(); await h.render().persistTrip();
+     const original = h.render().condition, receipt = h.render().savedReceipt;
+diff --git a/askway-web/src/state/AppContext.tsx b/askway-web/src/state/AppContext.tsx
+index c26856c..a6ac8bc 100644
+--- a/askway-web/src/state/AppContext.tsx
++++ b/askway-web/src/state/AppContext.tsx
+@@ -32,6 +32,7 @@ import type {
+   TripDetail,
+   TripVersion,
+   User,
++  RouteSelection,
+ } from '../api/types';
+ 
+ /** 连接状态。 */
+@@ -62,6 +63,10 @@ interface AppContextValue {
+   messages: ChatMessage[];
+   // —— 规划 ——
+   itinerary: Itinerary | null;
++  /** Memory-only query attempt scope; automatic adoption preserves it across receipt changes. */
++  routeRepairSessionKey: string | null;
++  /** Derived from undo provenance and the existing one-attempt fence; no new workflow state. */
++  routeRepairRequiresReview: boolean;
+   lastChanges: string[] | null;
+   previousPlan: Itinerary | null;
+   canUndo: boolean;
+@@ -102,6 +107,7 @@ interface AppContextValue {
+   generate: () => Promise<void>;
+   recompute: (overrides: apiEndpoints.RecomputeOverrides) => Promise<boolean>;
+   adoptAdjustment: () => Promise<boolean>;
++  applyRouteRepairs: (selections: RouteSelection[]) => Promise<boolean>;
+   discardAdjustment: () => void;
+   reconcileAdjustment: () => Promise<void>;
+   retryAdjustment: () => Promise<boolean>;
+@@ -166,6 +172,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
+   const [versionsError, setVersionsError] = useState<string | null>(null);
+   const [messages, setMessages] = useState<ChatMessage[]>([]);
+   const [itinerary, setItinerary] = useState<Itinerary | null>(null);
++  const [routeRepairSessionKey,setRouteRepairSessionKey] = useState<string | null>(null);
+   const [lastChanges, setLastChanges] = useState<string[] | null>(null);
+   const [previousPlan, setPreviousPlan] = useState<Itinerary | null>(null);
+   const [undoToken, setUndoToken] = useState<string | null>(null);
+@@ -201,10 +208,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
+   const currentCondition = useRef<ConditionView | null>(null);
+   const planConditionKey = useRef<string | null>(null);
+   const adjustmentRequest = useRef<apiEndpoints.RecomputeOverrides | null>(null);
++  const attemptedRepairBatches = useRef<Set<string>>(new Set());
++  const autoRepairProposal = useRef<string | null>(null);
++  const autoRepairUndo = useRef<string | null>(null);
+   const saveExpectedVersion = useRef<number | undefined>(undefined);
+   const versionsRead = useRef(0);
+   const latestRead = useRef(0);
+ 
++  const routeRepairRequiresReview = Boolean((undoToken && autoRepairUndo.current !== undoToken) ||
++    (!undoToken && routeRepairSessionKey && attemptedRepairBatches.current.has(routeRepairSessionKey) && !autoRepairProposal.current && !busy));
++
+   const isCurrentSession = useCallback((epoch: number) => epoch === sessionEpoch.current, []);
+ 
+   /** 换号或退出时同时作废在途请求，防止旧账号的异步结果写回。 */
+@@ -235,6 +248,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
+     setVersionsError(null);
+     setMessages([]);
+     setItinerary(null);
++    setRouteRepairSessionKey(null);attemptedRepairBatches.current.clear();autoRepairProposal.current=null;autoRepairUndo.current=null;
+     setLastChanges(null);
+     setPreviousPlan(null);
+     setUndoToken(null);
+@@ -273,6 +287,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
+     setAdoptionUncertain(false); setUndoUncertain(false); setSaveUncertain(false);
+     setPlanNeedsRegeneration(false);
+     setItinerary(null);
++    setRouteRepairSessionKey(null);attemptedRepairBatches.current.clear();autoRepairProposal.current=null;autoRepairUndo.current=null;
+     setLastChanges(null);
+     setPreviousPlan(null);
+     setUndoToken(null);
+@@ -613,6 +628,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
+       setAdoptionUncertain(false); setUndoUncertain(false); setSaveUncertain(false);
+       setPlanNeedsRegeneration(!result.planReceipt && result.validation.passed);
+       setItinerary(result);
++      setRouteRepairSessionKey(newId());attemptedRepairBatches.current.clear();autoRepairProposal.current=null;autoRepairUndo.current=null;
+       setPreviousPlan(null);
+       setUndoToken(null);
+       setSavedReceipt(null);
+@@ -642,6 +658,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
+         setAdoptionUncertain(false); setUndoUncertain(false); setSaveUncertain(false);
+         setPlanNeedsRegeneration(!payload.planReceipt && payload.validation.passed);
+         setItinerary(payload);
++        setRouteRepairSessionKey(newId());attemptedRepairBatches.current.clear();autoRepairProposal.current=null;autoRepairUndo.current=null;
+         setPreviousPlan(null);
+         setUndoToken(null);
+         setSavedReceipt(null);
+@@ -710,31 +727,65 @@ export function AppProvider({ children }: { children: ReactNode }) {
+   }, [readCondition, invalidatePlan]);
+   const retryAdjustment = useCallback(async () => adjustmentRequest.current ? recompute(adjustmentRequest.current) : false, [recompute]);
+ 
+-  const adoptAdjustment = useCallback(async () => {
+-    if (!adjustmentPreview?.proposalToken || planNeedsRegeneration) return false;
++  /** Both manual comparison and automatic geometry repair use this exact adoption path. */
++  const adoptPreview = useCallback(async (preview: RecomputeResult, preserveRepairSession = false) => {
++    if (!preview.proposalToken || planNeedsRegeneration) return false;
++    const isRepair = preserveRepairSession || autoRepairProposal.current === preview.proposalToken;
+     const epoch = beginRequest(), revision = ++conditionRevision.current;
+     const current = () => isCurrentSession(epoch) && revision === conditionRevision.current;
+     setWorkflowError(null); setError(null);
+     try {
+-      const result = await apiEndpoints.adoptAdjustment(adjustmentPreview.proposalToken);
++      const result = await apiEndpoints.adoptAdjustment(preview.proposalToken);
+       if (!current()) return false;
+       planConditionKey.current = planningConditionKey(result.afterPreference);
+       setPreviousPlan(itinerary);
+       setItinerary({ ...result.after, planReceipt: result.planReceipt });
+       setUndoToken(result.undoToken);
+-      setLastChanges(adjustmentPreview.changes);
++      setLastChanges(preview.changes);
+       setSavedReceipt(null); setPlanDirty(true); setAdjustmentPreview(null);
+       setAdoptionUncertain(false);
+       setUndoUncertain(false);
+       adjustmentRequest.current = null;
++      autoRepairUndo.current = isRepair ? result.undoToken : null;
++      autoRepairProposal.current = null;
++      if (!isRepair) {setRouteRepairSessionKey(newId());attemptedRepairBatches.current.clear();}
+       acceptCondition({ preference: result.afterPreference, missing: [], conflicts: [] });
+-      setNotice('已采用调整；当前方案未保存。'); setNoticeSeverity('info');
++      setNotice(isRepair ? '已采用补查路线，到达时刻与校验已重新计算；当前方案未保存，可撤销。' : '已采用调整；当前方案未保存。'); setNoticeSeverity('info');
+       return true;
+     } catch (err) {
+       if (current()) { if (outcomeUncertain(err)) setAdoptionUncertain(true); handleWorkflowError(err); }
+       return false;
+     } finally { finishRequest(epoch); }
+-  }, [adjustmentPreview, planNeedsRegeneration, itinerary, beginRequest, finishRequest, isCurrentSession, acceptCondition, handleWorkflowError]);
++  }, [planNeedsRegeneration, itinerary, beginRequest, finishRequest, isCurrentSession, acceptCondition, handleWorkflowError]);
++
++  const adoptAdjustment = useCallback(async()=>adjustmentPreview ? adoptPreview(adjustmentPreview) : false,[adjustmentPreview,adoptPreview]);
++
++  /** Adopt only server-owned quote identities as a batch, never client duration/fare/geometry values. */
++  const applyRouteRepairs = useCallback(async (selections: RouteSelection[]) => {
++    const eligible=selections.filter(selection=>{
++      const leg=itinerary?.legs?.find(leg=>leg.seq===selection.legSeq);
++      return Boolean(leg && (!leg.userSelected || leg.routeId===selection.routeId));
++    });
++    if (!eligible.length || routeRepairRequiresReview || !routeRepairSessionKey || attemptedRepairBatches.current.has(routeRepairSessionKey) ||
++      !getToken() || condition?.preference.status !== 'CONFIRMED' || !itinerary?.planReceipt || planNeedsRegeneration ||
++      pendingRequests.current > 0 || busy || adjustmentPreview || adjustmentRequest.current || saveReview ||
++      adoptionUncertain || undoUncertain || saveUncertain) return false;
++    attemptedRepairBatches.current.add(routeRepairSessionKey);
++    const epoch=beginRequest(),revision=conditionRevision.current;
++    const current=()=>isCurrentSession(epoch)&&revision===conditionRevision.current;
++    setError(null);setWorkflowError(null);
++    try {
++      const preview=await apiEndpoints.recomputeItinerary({routeSelections:eligible,basePlanReceipt:itinerary.planReceipt});
++      if (!current() || pendingRequests.current !== 1 || adjustmentRequest.current) return false;
++      if (!preview.proposalToken || !preview.after?.validation.passed) throw new Error('补查路线未通过独立校验，原方案已保留，请核对条件。');
++      autoRepairProposal.current=preview.proposalToken;
++      setAdjustmentPreview(preview);
++      return await adoptPreview(preview,true);
++    } catch (err) {
++      if (current()) handleWorkflowError(err);
++      return false;
++    } finally {finishRequest(epoch);}
++  },[routeRepairSessionKey,routeRepairRequiresReview,condition,itinerary,planNeedsRegeneration,busy,adjustmentPreview,saveReview,adoptionUncertain,undoUncertain,saveUncertain,beginRequest,finishRequest,isCurrentSession,handleWorkflowError,adoptPreview]);
+ 
+   const undoRecompute = useCallback(async () => {
+     if (!undoToken || !itinerary?.planReceipt || !getToken() || planNeedsRegeneration) return false;
+@@ -747,6 +798,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
+       if (!result.afterPreference || !(result.planReceipt ?? result.after.planReceipt)) throw new Error('撤销响应不完整，请刷新条件后重新生成。');
+       planConditionKey.current = planningConditionKey(result.afterPreference);
+       setItinerary({ ...result.after, planReceipt: result.planReceipt ?? result.after.planReceipt });
++      // Restore the manual/automatic baseline without immediately replaying cached repair quotes.
++      const retainedRepairSession=routeRepairSessionKey ?? newId();
++      setRouteRepairSessionKey(retainedRepairSession);attemptedRepairBatches.current.add(retainedRepairSession);
++      autoRepairUndo.current=null;autoRepairProposal.current=null;
+       setPreviousPlan(null); setUndoToken(null); setAdjustmentPreview(null); setSaveReview(null);
+       setUndoUncertain(false);
+       setLastChanges(result.changes); setSavedReceipt(null); setPlanDirty(true);
+@@ -758,7 +813,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
+       if (current()) { if (outcomeUncertain(err)) setUndoUncertain(true); handleWorkflowError(err); }
+       return false;
+     } finally { finishRequest(epoch); }
+-  }, [undoToken, itinerary, planNeedsRegeneration, beginRequest, finishRequest, isCurrentSession, acceptCondition, handleWorkflowError]);
++  }, [undoToken, itinerary,routeRepairSessionKey, planNeedsRegeneration, beginRequest, finishRequest, isCurrentSession, acceptCondition, handleWorkflowError]);
+ 
+   /** 保存为新版本（乐观锁冲突不静默覆盖，交由 UI 选择）。 */
+   const performSave = useCallback(
+@@ -910,6 +965,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
+       versionsError,
+       messages,
+       itinerary,
++      routeRepairSessionKey,
++      routeRepairRequiresReview,
+       lastChanges,
+       previousPlan,
+       canUndo: Boolean(undoToken),
+@@ -945,6 +1002,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
+       generate,
+       recompute,
+       adoptAdjustment,
++      applyRouteRepairs,
+       discardAdjustment,
+       reconcileAdjustment,
+       retryAdjustment,
+@@ -975,6 +1033,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
+       versionsError,
+       messages,
+       itinerary,
++      routeRepairSessionKey,
++      routeRepairRequiresReview,
+       lastChanges,
+       previousPlan,
+       undoToken,
+@@ -1007,6 +1067,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
+       generate,
+       recompute,
+       adoptAdjustment,
++      applyRouteRepairs,
+       discardAdjustment,
+       reconcileAdjustment,
+       retryAdjustment,

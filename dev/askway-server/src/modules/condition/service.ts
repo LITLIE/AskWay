@@ -21,9 +21,13 @@ import type {
   Preference,
   PrefStatus,
   TravelMode,
+  RouteStop,
+  WaypointMode,
 } from '../../shared/types.js';
 import { listAttractions } from '../content/service.js';
 import { detectConflicts, type Conflict } from './conflict.js';
+import { ensureCurrentJourney, updateJourneyTitle } from '../planning/store.js';
+import { normalizeRouteStops } from '../../shared/route-stops.js';
 
 /**
  * 将「地点标识」（景点 ID 或名称）归一化为景点 ID。
@@ -57,6 +61,8 @@ export const TRACKED_FIELDS = [
   'avoidVisit',
   'petNeed',
   'allowedModes',
+  'routeStops',
+  'waypointMode',
 ] as const;
 
 /** 硬字段：缺失则不允许确认（触发追问流程，code 2001）。 */
@@ -74,6 +80,8 @@ export type PreferenceField = (typeof TRACKED_FIELDS)[number];
 
 /** PREFERENCE 表行结构。 */
 interface PrefRow {
+  route_stops: string | null;
+  waypoint_mode: WaypointMode;
   pref_id: string;
   user_id: string;
   trip_date: string | null;
@@ -90,6 +98,7 @@ interface PrefRow {
   pet_need: number;
   allowed_modes: string;
   field_notes: string;
+  unresolved_places: string;
   field_states: string;
   status: string;
   created_at: string;
@@ -98,6 +107,8 @@ interface PrefRow {
 
 /** 条件补丁（部分字段）。 */
 export interface ConditionPatch {
+  routeStops?: RouteStop[] | null;
+  waypointMode?: WaypointMode;
   tripDate?: string | null;
   departTime?: string | null;
   durationLimit?: number | null;
@@ -130,6 +141,8 @@ export interface ConditionView {
  */
 function toPreference(row: PrefRow): Preference {
   return {
+    routeStops: row.route_stops ? JSON.parse(row.route_stops) as RouteStop[] : null,
+    waypointMode: row.waypoint_mode ?? 'MANUAL',
     prefId: row.pref_id,
     userId: row.user_id,
     tripDate: row.trip_date,
@@ -146,6 +159,7 @@ function toPreference(row: PrefRow): Preference {
     petNeed: row.pet_need === 1,
     allowedModes: JSON.parse(row.allowed_modes || '["WALK","BIKE","BUS"]') as TravelMode[],
     fieldNotes: JSON.parse(row.field_notes || '{}') as Record<string, string>,
+    unresolvedPlaces: JSON.parse(row.unresolved_places || '{"mustVisit":[],"avoidVisit":[]}'),
     fieldStates: JSON.parse(row.field_states) as Record<string, FieldState>,
     status: row.status as PrefStatus,
     createdAt: row.created_at,
@@ -210,12 +224,27 @@ export function computeMissing(pref: Preference): string[] {
  */
 export function getPreference(userId: string): Preference {
   const db = getDb();
-  const row = db
-    .prepare('SELECT * FROM PREFERENCE WHERE user_id = ? ORDER BY updated_at DESC LIMIT 1')
+  const active = db.prepare(`SELECT p.* FROM PREFERENCE p JOIN JOURNEY_GROUP j ON j.pref_id=p.pref_id AND j.user_id=p.user_id
+    JOIN PLANNING_DRAFT d ON d.journey_id=j.journey_id AND d.user_id=j.user_id WHERE p.user_id=?`).get(userId) as PrefRow | undefined;
+  const row = active ?? db
+    .prepare('SELECT * FROM PREFERENCE WHERE user_id = ? ORDER BY updated_at DESC, rowid DESC LIMIT 1')
     .get(userId) as PrefRow | undefined;
 
-  if (row) return toPreference(row);
+  if (row) {
+    ensureCurrentJourney(userId, row.pref_id);
+    return toPreference(row);
+  }
 
+  return db.transaction(() => {
+    const pref = createPreference(userId);
+    ensureCurrentJourney(userId, pref.prefId);
+    return pref;
+  })();
+}
+
+/** Create a fresh blank condition without selecting or overwriting a historical preference. */
+export function createPreference(userId: string): Preference {
+  const db = getDb();
   const now = new Date().toISOString();
   const prefId = `P-${randomUUID()}`;
   const emptyStates = recomputeFieldStates(
@@ -250,7 +279,7 @@ export function getPreference(userId: string): Preference {
      VALUES (?, ?, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '[]', '[]', 0, ?, 'DRAFT', ?, ?)`
   ).run(prefId, userId, JSON.stringify(emptyStates), now, now);
 
-  return getPreference(userId);
+  return toPreference(db.prepare('SELECT * FROM PREFERENCE WHERE pref_id=? AND user_id=?').get(prefId, userId) as PrefRow);
 }
 
 /**
@@ -260,15 +289,17 @@ export function getPreference(userId: string): Preference {
  */
 function persist(pref: Preference): Preference {
   const db = getDb();
+  ensureCurrentJourney(pref.userId, pref.prefId);
   const conflicts = detectConflicts(pref);
   const fieldStates = recomputeFieldStates(pref, conflicts);
-  const updatedAt = new Date().toISOString();
+  // Every condition transition has a distinct revision, including two actions in one millisecond.
+  const updatedAt = new Date(Math.max(Date.now(), (Date.parse(pref.updatedAt) || 0) + 1)).toISOString();
 
   db.prepare(
     `UPDATE PREFERENCE SET
        trip_date = ?, depart_time = ?, duration_limit = ?, origin = ?, destination = ?,
        budget_scope = ?, budget_amount = ?, party_size = ?, walk_limit = ?,
-       must_visit = ?, avoid_visit = ?, pet_need = ?, allowed_modes = ?, field_notes = ?, field_states = ?, status = ?, updated_at = ?
+       must_visit = ?, avoid_visit = ?, pet_need = ?, allowed_modes = ?, route_stops = ?, waypoint_mode = ?, field_notes = ?, unresolved_places = ?, field_states = ?, status = ?, updated_at = ?
      WHERE pref_id = ?`
   ).run(
     pref.tripDate,
@@ -284,14 +315,19 @@ function persist(pref: Preference): Preference {
     JSON.stringify(pref.avoidVisit),
     pref.petNeed ? 1 : 0,
     JSON.stringify(pref.allowedModes ?? ['WALK', 'BIKE', 'BUS']),
+    pref.routeStops ? JSON.stringify(normalizeRouteStops(pref.routeStops)) : null,
+    pref.waypointMode ?? 'MANUAL',
     JSON.stringify(pref.fieldNotes ?? {}),
+    JSON.stringify(pref.unresolvedPlaces ?? { mustVisit: [], avoidVisit: [] }),
     JSON.stringify(fieldStates),
     pref.status,
     updatedAt,
     pref.prefId
   );
 
-  return { ...pref, fieldStates, updatedAt };
+  const saved = { ...pref, fieldStates, updatedAt };
+  updateJourneyTitle(saved);
+  return saved;
 }
 
 /**
@@ -318,11 +354,23 @@ export function mergeField(userId: string, field: string, value: unknown): Prefe
  * @param patch 字段补丁
  * @returns 更新后的条件集
  */
-export function applyPatch(pref: Preference, patch: ConditionPatch, fieldNotes: Record<string, string> = {}): Preference {
+export function applyPatch(pref: Preference, patch: ConditionPatch, fieldNotes: Record<string, string> = {}, unresolvedPlaces?: Preference['unresolvedPlaces']): Preference {
   // All entry points (PATCH, field edit and model extraction) share this boundary.
   patch = validateInput(conditionPatchSchema.strict(),
     Object.fromEntries(Object.entries(patch).filter(([, value]) => value !== undefined)));
   const next: Preference = { ...pref, fieldNotes: { ...pref.fieldNotes } };
+  if(patch.routeStops){
+    const rows=normalizeRouteStops(patch.routeStops,listAttractions());
+    if(('origin' in patch && patch.origin!==rows[0]!.name)||('destination' in patch && patch.destination!==rows.at(-1)!.name))
+      throw new AppError(ErrorCode.VALIDATION_FAILED,'routeStops: 新旧起终点字段冲突，更新未提交');
+    next.routeStops=rows;next.origin=rows[0]!.name;next.destination=rows.at(-1)!.name;
+    delete next.fieldNotes!.origin;delete next.fieldNotes!.destination;
+  }else if('routeStops' in patch || 'origin' in patch || 'destination' in patch)next.routeStops=null;
+  if('waypointMode' in patch)next.waypointMode=patch.waypointMode;
+  next.unresolvedPlaces = unresolvedPlaces ?? {
+    mustVisit: 'mustVisit' in patch ? [] : [...(pref.unresolvedPlaces?.mustVisit ?? [])],
+    avoidVisit: 'avoidVisit' in patch ? [] : [...(pref.unresolvedPlaces?.avoidVisit ?? [])],
+  };
   for (const key of Object.keys(patch)) {
     if (fieldNotes[key]) next.fieldNotes![key] = fieldNotes[key];
     else delete next.fieldNotes![key];
@@ -340,7 +388,8 @@ export function applyPatch(pref: Preference, patch: ConditionPatch, fieldNotes: 
   if ('avoidVisit' in patch) next.avoidVisit = normalizeRefs(patch.avoidVisit ?? []);
   if ('petNeed' in patch) next.petNeed = patch.petNeed ?? false;
   if ('allowedModes' in patch) next.allowedModes = patch.allowedModes;
-  if (TRACKED_FIELDS.some((field) => JSON.stringify(next[field]) !== JSON.stringify(pref[field])) || Object.keys(fieldNotes).length > 0) {
+  if (TRACKED_FIELDS.some((field) => JSON.stringify(next[field]) !== JSON.stringify(pref[field])) || Object.keys(fieldNotes).length > 0 ||
+      JSON.stringify(next.unresolvedPlaces) !== JSON.stringify(pref.unresolvedPlaces ?? { mustVisit: [], avoidVisit: [] })) {
     next.status = 'DRAFT';
   }
   return persist(next);
@@ -352,8 +401,8 @@ export function applyPatch(pref: Preference, patch: ConditionPatch, fieldNotes: 
  * @param patch 补丁
  * @returns 条件视图
  */
-export function updatePreference(userId: string, patch: ConditionPatch, fieldNotes: Record<string, string> = {}): ConditionView {
-  const pref = applyPatch(getPreference(userId), patch, fieldNotes);
+export function updatePreference(userId: string, patch: ConditionPatch, fieldNotes: Record<string, string> = {}, unresolvedPlaces?: Preference['unresolvedPlaces']): ConditionView {
+  const pref = applyPatch(getPreference(userId), patch, fieldNotes, unresolvedPlaces);
   return buildView(pref);
 }
 

@@ -1,0 +1,1845 @@
+diff --git a/askway-android/app/src/test/java/com/askway/app/map/RouteQualityTest.kt b/askway-android/app/src/test/java/com/askway/app/map/RouteQualityTest.kt
+deleted file mode 100644
+--- a/askway-android/app/src/test/java/com/askway/app/map/RouteQualityTest.kt
++++ /dev/null
+@@ -1,81 +0,0 @@
+-package com.askway.app.map
+-
+-import com.askway.app.data.dto.TripLegDto
+-import com.google.gson.Gson
+-import org.junit.Assert.*
+-import org.junit.Test
+-
+-/** Hand-authored gap fixtures; no provider coordinates are synthesized by production code. */
+-class RouteQualityTest {
+-    private fun leg(extra: String) = Gson().fromJson("""{
+-      "seq":1,"mode":"WALK","seconds":120,"meters":100,"source":"amap",
+-      "from":{"name":"甲","coord":{"lat":22.2,"lng":113.5}},
+-      "to":{"name":"乙","coord":{"lat":22.4,"lng":113.7}},$extra
+-    }""", TripLegDto::class.java)
+-
+-    @Test fun legacyPolylineWithoutQualityNeverBecomesSolid() {
+-        val route = MapRouteGeometry.build(listOf(leg(""""polyline":"113.5,22.2;113.7,22.4"""")), emptyList())
+-        assertEquals(0,route.roadCount)
+-        assertFalse(route.paths.single().road)
+-    }
+-
+-    @Test fun noneQualityNeverTrustsACompatibilityPolyline() {
+-        val route = MapRouteGeometry.build(listOf(leg(""""geometryQuality":"NONE","polyline":"113.5,22.2;113.7,22.4"""")),emptyList())
+-        assertEquals(0,route.roadCount)
+-    }
+-
+-    @Test fun fullQualityRendersProviderSegmentVertices() {
+-        val route = MapRouteGeometry.build(listOf(leg(""""geometryQuality":"FULL","geometrySegments":[{"points":[{"lat":22.2,"lng":113.5},{"lat":22.3,"lng":113.6},{"lat":22.4,"lng":113.7}],"stepIndexes":[0]}]""")),emptyList())
+-        assertEquals(1,route.roadCount)
+-        assertEquals(listOf(MapPoint(22.2,113.5),MapPoint(22.3,113.6),MapPoint(22.4,113.7)),route.paths.single().points)
+-    }
+-
+-    @Test fun partialQualityKeepsDisconnectedProviderSegmentsAndDashedGap() {
+-        val route = MapRouteGeometry.build(listOf(leg(""""geometryQuality":"PARTIAL","geometrySegments":[
+-          {"points":[{"lat":22.2,"lng":113.5},{"lat":22.21,"lng":113.51}],"stepIndexes":[0]},
+-          {"points":[{"lat":22.39,"lng":113.69},{"lat":22.4,"lng":113.7}],"stepIndexes":[2]}],
+-          "gaps":[{"from":{"lat":22.21,"lng":113.51},"to":{"lat":22.39,"lng":113.69},"reason":"MISSING_POLYLINE","stepIndex":1}]""")),emptyList())
+-        assertEquals(2,route.roadCount)
+-        assertEquals(1,route.schematicCount)
+-        assertEquals(listOf(MapPoint(22.21,113.51),MapPoint(22.39,113.69)),route.paths.single { !it.road }.points)
+-    }
+-
+-    @Test fun unknownDrivingFareIsNeverReportedAsZero() {
+-        assertNull(leg(""""fare":{"scope":"PER_GROUP","source":"amap","state":"UNKNOWN"}""").fare?.amount)
+-    }
+-    @Test fun estimatedFullGeometryCannotBePaintedAsRoad() {
+-        val value=leg(""""geometryQuality":"FULL","geometrySegments":[{"points":[{"lat":22.2,"lng":113.5},{"lat":22.4,"lng":113.7}],"stepIndexes":[0]}]""").copy(source="estimate")
+-        assertEquals(0,MapRouteGeometry.build(listOf(value),emptyList()).roadCount)
+-    }
+-    @Test fun corruptMiddleCoordinateCannotBridgeTwoValidVertices() {
+-        val value=leg(""""geometryQuality":"FULL","geometrySegments":[{"points":[{"lat":22.2,"lng":113.5},{"lat":91,"lng":113.6},{"lat":22.4,"lng":113.7}],"stepIndexes":[0]}]""")
+-        val route=MapRouteGeometry.build(listOf(value),emptyList())
+-        assertEquals(0,route.roadCount)
+-        assertEquals("PARSE_FAILED",route.qualities.single().reason)
+-    }
+-    @Test fun offlineRetainsStopsButNeverDrawsAnyProviderOrSchematicPath() {
+-        val value=leg(""""geometryQuality":"FULL","polyline":"113.5,22.2;113.7,22.4"""")
+-        val route=MapRouteGeometry.build(listOf(value),emptyList(),offline=true)
+-        assertTrue(route.paths.isEmpty())
+-        assertEquals("OFFLINE_GEOMETRY",route.qualities.single().reason)
+-        assertTrue(com.askway.app.trip.RouteDetails.geometryStatus(value,offline=true).contains("离线无路线几何"))
+-    }
+-    @Test fun maneuverPointComesFromTheIndexedProviderStepStart() {
+-        val value=leg(""""geometryQuality":"FULL","geometrySegments":[{"points":[{"lat":22.2,"lng":113.5},{"lat":22.4,"lng":113.7}],"stepIndexes":[0]}],
+-            "steps":[{"instruction":"左转沿海滨路行驶100米","roadName":"海滨路","maneuver":"LEFT","distanceMeters":100,"durationSeconds":120}]""")
+-        val turn=MapRouteGeometry.build(listOf(value),emptyList()).turnPoints.single()
+-        assertEquals(MapPoint(22.2,113.5),turn.point)
+-        assertEquals("左转沿海滨路行驶100米",turn.step.instruction)
+-        assertEquals("海滨路",turn.step.roadName)
+-    }
+-    @Test fun aGapWithinOneStepCannotInventDuplicateManeuverStarts() {
+-        val value=leg(""""geometryQuality":"PARTIAL","geometrySegments":[
+-          {"points":[{"lat":22.2,"lng":113.5},{"lat":22.21,"lng":113.51}],"stepIndexes":[0]},
+-          {"points":[{"lat":22.39,"lng":113.69},{"lat":22.4,"lng":113.7}],"stepIndexes":[0]}],
+-          "gaps":[{"from":{"lat":22.21,"lng":113.51},"to":{"lat":22.39,"lng":113.69},"reason":"INVALID_COORDINATE","stepIndex":0}],
+-          "steps":[{"instruction":"左转沿海滨路行驶100米","roadName":"海滨路","maneuver":"LEFT","distanceMeters":100,"durationSeconds":120}]""")
+-        val route=MapRouteGeometry.build(listOf(value),emptyList())
+-        assertEquals(2,route.roadCount)
+-        assertTrue(route.turnPoints.isEmpty())
+-    }
+-}
+diff --git a/askway-android/app/src/main/java/com/askway/app/data/dto/TripDto.kt b/askway-android/app/src/main/java/com/askway/app/data/dto/TripDto.kt
+index b70e0c0..be70c87 100644
+--- a/askway-android/app/src/main/java/com/askway/app/data/dto/TripDto.kt
++++ b/askway-android/app/src/main/java/com/askway/app/data/dto/TripDto.kt
+@@ -111,43 +111,11 @@ data class TripLegDto(
+     val polyline: String? = null, val warnings: List<String> = emptyList(),
+     val walkingMeters: Int? = null, val fare: RouteFareDto? = null,
+     val steps: List<RouteStepDto> = emptyList(), val transitLines: List<TransitLineDto> = emptyList(),
+-    val queriedAt: String? = null,
+-    val geometryQuality: String? = null, val geometrySegments: List<RouteGeometrySegmentDto> = emptyList(),
+-    val gaps: List<RouteGeometryGapDto> = emptyList(), val degradationReason: String? = null,
+-    val routeId: String? = null, val label: String? = null, val roadSummary: String? = null,
+-    val alternatives: List<RouteAlternativeDto> = emptyList(), val noMovement: Boolean = false,
+-    /** BUS request departure in UTC, used by the server to flag timetable revalidation. Memory only. */
+-    val queryDepart: String? = null,
+-    /** Server marks singular route adoption; a supplemental recommendation cannot replace it. */
+-    val userSelected: Boolean = false
++    val queriedAt: String? = null
+ )
+ 
+-data class RouteFareDto(val amount: Double? = null, val scope: String = "PER_PERSON", val source: String = "estimate", val state: String? = null)
+-data class RouteStepDto(val instruction: String = "", val road: String = "", val distanceMeters: Int = 0, val durationSeconds: Int = 0,
+-    val roadName: String? = null, val maneuver: String? = null)
+-data class RouteGeometrySegmentDto(val points: List<CoordinateDto> = emptyList(), val stepIndexes: List<Int> = emptyList())
+-data class RouteGeometryGapDto(val from: CoordinateDto = CoordinateDto(), val to: CoordinateDto = CoordinateDto(), val reason: String = "MISSING_POLYLINE", val stepIndex: Int? = null)
+-/** Actual provider choices; values never enter a recompute request. */
+-data class RouteAlternativeDto(
+-    val routeId: String = "", val label: String = "", val roadSummary: String? = null,
+-    val mode: String = "WALK", val seconds: Int = 0, val meters: Int = 0, val source: String = "unknown",
+-    val geometryQuality: String? = null, val geometrySegments: List<RouteGeometrySegmentDto> = emptyList(),
+-    val gaps: List<RouteGeometryGapDto> = emptyList(), val degradationReason: String? = null,
+-    val polyline: String? = null, val walkingMeters: Int? = null, val fare: RouteFareDto? = null,
+-    val steps: List<RouteStepDto> = emptyList(), val transitLines: List<TransitLineDto> = emptyList(),
+-    val queriedAt: String? = null, val noMovement: Boolean = false, val queryDepart: String? = null
+-)
+-data class MapRouteRequestDto(val from: CoordinateDto, val to: CoordinateDto, val mode: String,
+-    val strategy: String = "normal", val alternatives: Int = 3, val tripDate: String? = null, val departTime: String? = null)
+-data class MapRouteResultDto(
+-    val mode: String = "WALK", val seconds: Int = 0, val meters: Int = 0, val source: String = "unknown",
+-    val geometryQuality: String? = null, val geometrySegments: List<RouteGeometrySegmentDto> = emptyList(),
+-    val gaps: List<RouteGeometryGapDto> = emptyList(), val degradationReason: String? = null,
+-    val routeId: String? = null, val label: String? = null, val roadSummary: String? = null,
+-    val polyline: String? = null, val walkingMeters: Int? = null, val fare: RouteFareDto? = null,
+-    val steps: List<RouteStepDto> = emptyList(), val transitLines: List<TransitLineDto> = emptyList(),
+-    val queriedAt: String? = null, val alternatives: List<RouteAlternativeDto> = emptyList(), val queryDepart: String? = null
+-)
++data class RouteFareDto(val amount: Double = 0.0, val scope: String = "PER_PERSON", val source: String = "estimate")
++data class RouteStepDto(val instruction: String = "", val road: String = "", val distanceMeters: Int = 0, val durationSeconds: Int = 0)
+ data class TransitLineDto(val name: String = "", val departureStop: String = "", val arrivalStop: String = "", val viaStops: Int = 0)
+ data class OnlineJourneyDto(
+     val activities: List<TripActivityDto> = emptyList(), val legs: List<TripLegDto> = emptyList(),
+diff --git a/askway-android/app/src/main/java/com/askway/app/data/dto/PlanningDto.kt b/askway-android/app/src/main/java/com/askway/app/data/dto/PlanningDto.kt
+index 37f43d6..a1a8891 100644
+--- a/askway-android/app/src/main/java/com/askway/app/data/dto/PlanningDto.kt
++++ b/askway-android/app/src/main/java/com/askway/app/data/dto/PlanningDto.kt
+@@ -42,12 +42,9 @@ data class ItineraryDto(val planReceipt: String? = null,val status: String = "NO
+     val routeComplete: Boolean = false,val timeZone: String? = null)
+ data class ReplaceAttractionDto(val fromAttractionId: String,val toAttractionId: String)
+ data class RecomputeOverrides(val addMust: List<String>? = null,val addAvoid: List<String>? = null,
+-    val removeAvoid: List<String>? = null,val removeMust: List<String>? = null,val replace: ReplaceAttractionDto? = null,
+-    val routeSelection: RouteSelectionDto? = null,val routeSelections: List<RouteSelectionDto>? = null)
++    val removeAvoid: List<String>? = null,val removeMust: List<String>? = null,val replace: ReplaceAttractionDto? = null)
+ data class RecomputeRequest(val basePlanReceipt: String,val addMust: List<String>? = null,val addAvoid: List<String>? = null,
+-    val removeAvoid: List<String>? = null,val removeMust: List<String>? = null,val replace: ReplaceAttractionDto? = null,
+-    val routeSelection: RouteSelectionDto? = null,val routeSelections: List<RouteSelectionDto>? = null)
+-data class RouteSelectionDto(val legSeq: Int, val routeId: String)
++    val removeAvoid: List<String>? = null,val removeMust: List<String>? = null,val replace: ReplaceAttractionDto? = null)
+ data class RecomputeDto(val before: ItineraryDto = ItineraryDto(),val after: ItineraryDto = ItineraryDto(),val changes: List<String> = emptyList(),
+     val beforePreference: PreferenceDto? = null,val afterPreference: PreferenceDto? = null,val undoToken: String? = null,
+     val proposalToken: String? = null,val planReceipt: String? = null)
+diff --git a/askway-android/app/src/main/java/com/askway/app/planning/PlanningRepository.kt b/askway-android/app/src/main/java/com/askway/app/planning/PlanningRepository.kt
+index 525d7ef..b4ece58 100644
+--- a/askway-android/app/src/main/java/com/askway/app/planning/PlanningRepository.kt
++++ b/askway-android/app/src/main/java/com/askway/app/planning/PlanningRepository.kt
+@@ -5,45 +5,11 @@ import com.askway.app.data.dto.*
+ import com.google.gson.JsonParser
+ import kotlinx.coroutines.CancellationException
+ import retrofit2.HttpException
+-import com.askway.app.map.RouteGeometryRefresher
+ 
+ /** All draft proofs are in memory. The immutable session and generation fence every response. */
+ class PlanningRepository(private val api: PlanningApi, val session: SessionContext, private val isCurrent: () -> Boolean) {
+     var state = PlanningState(); private set
+     private val requests = RequestGeneration()
+-    var repairGeneration: Long = 0; private set
+-    private var geometryRefresher: RouteGeometryRefresher? = null
+-    private var automaticRepairAttempted = false
+-    private var manualIntentFence = false
+-    // Local origin metadata follows the existing pending token through uncertain retries.
+-    private var pendingAdoptionAutomatic = false
+-    private var lastAdoptionAutomatic = false
+-    private fun resetRepairGeneration(clearManualIntent: Boolean = false) {
+-        repairGeneration++; geometryRefresher=null; automaticRepairAttempted=false
+-        if (clearManualIntent) manualIntentFence=false
+-    }
+-    fun routeGeometryRefresher(query: suspend (MapRouteRequestDto) -> MapRouteResultDto, onDegraded: (Int,String) -> Unit): RouteGeometryRefresher =
+-        geometryRefresher ?: RouteGeometryRefresher(query,onDegraded=onDegraded).also { geometryRefresher=it }
+-    suspend fun autoRepair(selections: List<RouteSelectionDto>, expectedReceipt: String, generation: Long): PlanningOutcome<*> {
+-        if (blocked() || automaticRepairAttempted || repairGeneration != generation || state.plan?.planReceipt != expectedReceipt ||
+-            state.pending != null || state.preview != null || state.review != null || state.saved != null || state.needsRegeneration || selections.isEmpty()) return PlanningOutcome.Stale
+-        if (manualIntentFence || state.undoToken != null && !lastAdoptionAutomatic) {
+-            state=state.copy(notice="路线已查询；人工调整及撤销入口已保留，新的时间或候选方案需比较采用")
+-            return PlanningOutcome.Stale
+-        }
+-        automaticRepairAttempted=true
+-        val result=preview(RecomputeOverrides(routeSelections=selections.distinctBy { it.legSeq }.sortedBy { it.legSeq }))
+-        if (result !is PlanningOutcome.Data) return result
+-        val comparison=state.preview ?: return PlanningOutcome.Stale
+-        if (!isCurrent() || repairGeneration != generation || state.plan?.planReceipt != expectedReceipt || state.preview !== result.data) return PlanningOutcome.Stale
+-        if (!comparison.after.validation.passed || !comparison.after.routeComplete || comparison.after.activities.isEmpty() || comparison.proposalToken.isNullOrBlank()) {
+-            state=state.copy(preview=null)
+-            return failure("路线补查未通过行程校验，原方案已保留；缺口路线待查询",3001)
+-        }
+-        val adopted=adopt(automatic=true)
+-        if (adopted is PlanningOutcome.Data) state=state.copy(notice="路线查询结果已应用，到达时间与校验已同步；剩余缺口仍待查询")
+-        return adopted
+-    }
+     private val candidates = setOf(0, 3001, 3002, 3003)
+     private fun owned(view: ConditionViewDto) = view.preference.prefId.isNotBlank() && view.preference.userId == session.scope.userId
+     private fun same(a: ConditionViewDto?, b: ConditionViewDto?) = a?.preference == b?.preference
+@@ -56,7 +22,6 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
+     fun dismissPreview() { if (!blocked()) state = state.copy(preview = null) }
+     fun dismissReview() { if (!blocked()) state = state.copy(review = null, needsRegeneration = true, notice = "交通信息已变化，请重新生成后保存") }
+     private fun invalidate(view: ConditionViewDto, notice: String) {
+-        resetRepairGeneration(clearManualIntent=true)
+         state = state.copy(draft = state.draft?.copy(condition = view), plan = null, preview = null, previousPlan = null,
+             undoToken = null, review = null, saved = null, saveExpectedVersionNo = null, needsRegeneration = true,
+             versionConflict = false, notice = notice)
+@@ -195,7 +160,6 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
+         val current = readCondition()
+         if (current !is PlanningOutcome.Data) return current
+         if (!same(confirmed, current.data)) return failure("生成期间条件已变化，请重新生成")
+-        resetRepairGeneration(clearManualIntent=true)
+         state = state.copy(plan = result.data, preview = null, undoToken = null, previousPlan = null, saved = null,
+             review = null, saveExpectedVersionNo = null, needsRegeneration = false, versionConflict = false, error = null,
+             notice = result.message.ifBlank { "路线已生成，核对景点和交通后保存" })
+@@ -209,29 +173,24 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
+         val checked = readCondition()
+         if (checked !is PlanningOutcome.Data) return checked
+         if (!same(before, checked.data)) return failure("旅行条件已变化，请重新生成")
+-        return previewRequest(RecomputeRequest(receipt, overrides.addMust, overrides.addAvoid, overrides.removeAvoid, overrides.removeMust, overrides.replace, overrides.routeSelection, overrides.routeSelections))
++        return previewRequest(RecomputeRequest(receipt, overrides.addMust, overrides.addAvoid, overrides.removeAvoid, overrides.removeMust, overrides.replace))
+     }
+     private suspend fun previewRequest(body: RecomputeRequest): PlanningOutcome<*> {
+         val result = request("正在比较调整方案", PendingPlanningOperation.Preview(body), codes = candidates) { api.recompute(body) }
+         if (result is PlanningOutcome.Data) state = state.copy(preview = result.data, notice = "比较已准备好；采用后才会更新当前路线")
+         return result
+     }
+-    suspend fun adopt(): PlanningOutcome<*> = adopt(automatic=false)
+-    private suspend fun adopt(automatic: Boolean): PlanningOutcome<*> {
++    suspend fun adopt(): PlanningOutcome<*> {
+         if (blocked()) return failure("请先完成或重试当前操作")
+         val preview = state.preview ?: return failure("请先比较调整方案")
+         if (!preview.after.validation.passed || preview.after.activities.isEmpty() || preview.proposalToken.isNullOrBlank()) return failure("此调整尚不可采用，请查看建议")
+-        pendingAdoptionAutomatic=automatic
+-        return adoptRequest(AdoptRequest(preview.proposalToken),automatic)
++        return adoptRequest(AdoptRequest(preview.proposalToken))
+     }
+-    private suspend fun adoptRequest(body: AdoptRequest, automatic: Boolean): PlanningOutcome<*> {
++    private suspend fun adoptRequest(body: AdoptRequest): PlanningOutcome<*> {
+         val result = request("正在采用调整", PendingPlanningOperation.Adopt(body), uncertain = true) { api.adopt(body) }
+         if (result is PlanningOutcome.Data) {
+             val data = result.data
+             if (!owned(ConditionViewDto(data.afterPreference)) || data.planReceipt.isBlank() || data.undoToken.isBlank()) return uncertainPayload(PendingPlanningOperation.Adopt(body))
+-            if (!automatic) { resetRepairGeneration(); manualIntentFence=true }
+-            lastAdoptionAutomatic=automatic
+-            pendingAdoptionAutomatic=false
+             state = state.copy(previousPlan = state.plan, plan = data.after.copy(planReceipt = data.planReceipt), preview = null,
+                 draft = state.draft?.copy(condition = ConditionViewDto(data.afterPreference)), undoToken = data.undoToken,
+                 review = null, saved = null, needsRegeneration = false, saveExpectedVersionNo = null, notice = "已采用调整，可撤销上次调整")
+@@ -250,8 +209,6 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
+             val preference = result.data.afterPreference
+             val receipt = result.data.planReceipt ?: result.data.after.planReceipt
+             if (preference == null || !owned(ConditionViewDto(preference)) || receipt.isNullOrBlank()) return uncertainPayload(PendingPlanningOperation.Undo(body))
+-            if (!lastAdoptionAutomatic) { resetRepairGeneration(); manualIntentFence=true }
+-            lastAdoptionAutomatic=false
+             state = state.copy(plan = result.data.after.copy(planReceipt = receipt), draft = state.draft?.copy(condition = ConditionViewDto(preference)),
+                 undoToken = null, previousPlan = null, preview = null, review = null, saved = null, notice = "已撤销上次调整")
+         }
+@@ -307,7 +264,7 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
+     suspend fun retry(): PlanningOutcome<*> {
+         if (!isCurrent()) return PlanningOutcome.Stale
+         return when (val operation = state.pending) {
+-            is PendingPlanningOperation.Adopt -> adoptRequest(operation.body,pendingAdoptionAutomatic)
++            is PendingPlanningOperation.Adopt -> adoptRequest(operation.body)
+             is PendingPlanningOperation.Undo -> undoRequest(operation.body)
+             is PendingPlanningOperation.Save -> saveRequest(operation)
+             is PendingPlanningOperation.Preview -> previewRequest(operation.body)
+@@ -322,7 +279,6 @@ class PlanningRepository(private val api: PlanningApi, val session: SessionConte
+         val result = request("正在创建新旅行", PendingPlanningOperation.Condition, uncertain = true) { api.newPlanning(NewPlanningRequest(prefId)) }
+         if (result is PlanningOutcome.Data) {
+             if (!owned(result.data.condition) || result.data.journeyId.isBlank() || result.data.condition.preference.prefId == prefId) return failure("新旅行响应不完整，请刷新草稿")
+-            resetRepairGeneration(clearManualIntent=true)
+             state = PlanningState(draft = result.data, attractions = state.attractions, latestVersionNo = state.latestVersionNo,
+                 notice = "新旅行已准备好，请告诉我这次的出行想法")
+         }
+diff --git a/askway-android/app/src/main/java/com/askway/app/trip/RouteDetails.kt b/askway-android/app/src/main/java/com/askway/app/trip/RouteDetails.kt
+index f41c54a..0b427bc 100644
+--- a/askway-android/app/src/main/java/com/askway/app/trip/RouteDetails.kt
++++ b/askway-android/app/src/main/java/com/askway/app/trip/RouteDetails.kt
+@@ -2,9 +2,6 @@ package com.askway.app.trip
+ 
+ import com.askway.app.data.dto.TripLegDto
+ import com.askway.app.data.dto.SummaryDto
+-import com.askway.app.data.dto.TravelModes
+-import com.askway.app.map.MapRouteGeometry
+-import java.util.Locale
+ import java.math.BigDecimal
+ 
+ object RouteDetails {
+@@ -18,7 +15,6 @@ object RouteDetails {
+     fun describe(snapshot: TripSnapshot): String = buildList {
+         val online = snapshot.liveJourney
+         add(if (online != null) "本次在线路线参考" else "已保存安排")
+-        if (snapshot.offline) add("离线无路线几何")
+         online?.queriedAt?.let { add("查询时间（上海）：${TimeFormat.isoToLocalDateTime(it)}") }
+         addAll(snapshot.onlineWarnings.map { "【本次在线参考】$it" })
+         if (snapshot.displayRouteAvailable) addAll(snapshot.displayLegs.map { describe(it) })
+@@ -26,48 +22,18 @@ object RouteDetails {
+     }.joinToString("\n\n")
+ 
+     fun describe(leg: TripLegDto): String = buildList {
+-        val mode = TravelModes.label(leg.mode)
++        val mode = when (leg.mode) { "BUS" -> "公共交通"; "BIKE" -> "骑行"; else -> "步行" }
+         add("${leg.from.name} → ${leg.to.name} · $mode · ${(leg.seconds + 59) / 60} 分钟 · ${leg.meters} 米")
+-        add(remaining(leg))
+-        add(geometryStatus(leg))
+         leg.walkingMeters?.let { add("其中步行 $it 米") }
+         leg.fare?.let { fare ->
+-            val amount = fare.amount?.takeIf { it.isFinite() && fare.state != "UNKNOWN" }?.let { BigDecimal.valueOf(it).stripTrailingZeros().toPlainString() } ?: "待核实"
+-            add("${if (leg.mode == "BUS") "票价" else "费用"} $amount 元${if (leg.mode == "TAXI") "/车" else if (fare.scope == "PER_GROUP") "/组" else "/人"} · ${if (fare.source == "amap") "高德查询" else "估算"}")
+-        } ?: if (leg.mode == "BUS") add("公共交通票价待核实") else if (leg.mode == "TAXI") add("按车费用待核实") else Unit
+-        if (leg.mode == "DRIVE") add("油费与停车费待核实")
++            val amount = if (fare.amount.isFinite()) BigDecimal.valueOf(fare.amount).stripTrailingZeros().toPlainString() else "待核实"
++            add("票价 $amount 元${if (fare.scope == "PER_GROUP") "/组" else "/人"} · ${if (fare.source == "amap") "高德查询" else "估算"}")
++        } ?: if (leg.mode == "BUS") add("公共交通票价待核实") else Unit
+         leg.transitLines.forEach { add("${it.name}：${it.departureStop} 上车 → ${it.arrivalStop} 下车 · 途经 ${it.viaStops} 站") }
+-        leg.steps.forEach { val road=it.roadName ?: it.road; add("${maneuverIcon(it.maneuver)} ${it.instruction}${if (road.isBlank()) "" else "（$road）"} · ${it.distanceMeters} 米 · ${(it.durationSeconds + 59) / 60} 分钟") }
++        leg.steps.forEach { add("${it.instruction}${if (it.road.isBlank()) "" else "（${it.road}）"} · ${it.distanceMeters} 米 · ${(it.durationSeconds + 59) / 60} 分钟") }
+         leg.queriedAt?.let { add("查询时间（上海）：${TimeFormat.isoToLocalDateTime(it)}") }
+         addAll(leg.warnings)
+     }.joinToString("\n")
+-    fun remaining(leg: TripLegDto) = "剩余 ${String.format(Locale.ROOT,"%.1f",leg.meters / 1000.0)} 公里 · 约 ${(leg.seconds + 59) / 60} 分钟"
+-    fun degradation(reason: String?) = when (reason) {
+-        "UNCONFIGURED" -> "路线服务尚未配置"
+-        "TIMEOUT" -> "路线查询超时"
+-        "NO_RESULT" -> "路线服务未返回结果"
+-        "GEOMETRY_GAP" -> "存在路线几何缺口"
+-        "PARSE_FAILED" -> "路线解析失败"
+-        "NETWORK_ERROR" -> "网络不可用"
+-        "INVALID_KEY" -> "路线服务密钥无效"
+-        "OFFLINE_GEOMETRY" -> "离线无路线几何"
+-        else -> "路线几何尚未取得"
+-    }
+-    fun geometryStatus(leg: TripLegDto, offline: Boolean = false): String {
+-        if (offline) return "离线无路线几何"
+-        if (leg.noMovement) return "同一地点，无需交通路线"
+-        val quality=MapRouteGeometry.build(listOf(leg),emptyList()).qualities.firstOrNull()
+-        return when (quality?.quality) {
+-            "FULL" -> if (leg.noMovement) "同一地点，无需交通路线" else "完整道路路线"
+-            "PARTIAL" -> "路线待查询 · ${degradation(quality.reason)}；虚线为缺口"
+-            else -> "路线待查询 · ${degradation(quality?.reason ?: leg.degradationReason)}；虚线不代表道路"
+-        }
+-    }
+-    fun maneuverIcon(value: String?) = when (value) {
+-        "STRAIGHT" -> "↑"; "LEFT" -> "↰"; "RIGHT" -> "↱"; "KEEP_LEFT" -> "↖"; "KEEP_RIGHT" -> "↗"
+-        "UTURN" -> "↶"; "MERGE" -> "⇢"; "ENTER_MAIN_ROAD" -> "⇒"; "ENTER_SIDE_ROAD" -> "↪"
+-        "ROUNDABOUT" -> "⟳"; "ARRIVE" -> "⚑"; else -> "•"
+-    }
+ }
+ 
+ object ExecutionStops {
+diff --git a/askway-android/app/src/main/java/com/askway/app/map/MapRouteGeometry.kt b/askway-android/app/src/main/java/com/askway/app/map/MapRouteGeometry.kt
+index 33e1401..25df3ee 100644
+--- a/askway-android/app/src/main/java/com/askway/app/map/MapRouteGeometry.kt
++++ b/askway-android/app/src/main/java/com/askway/app/map/MapRouteGeometry.kt
+@@ -1,16 +1,11 @@
+ package com.askway.app.map
+ 
+ import com.askway.app.data.dto.TripLegDto
+-import com.askway.app.data.dto.RouteStepDto
+ import com.askway.app.trip.Spot
+ 
+ data class MapPoint(val lat: Double, val lng: Double)
+-data class MapPath(val points: List<MapPoint>, val road: Boolean, val mode: String,
+-    val legSeq: Int = 0, val stepIndexes: List<Int> = emptyList(), val reason: String? = null)
+-data class MapTurnPoint(val point: MapPoint, val legSeq: Int, val stepIndex: Int, val step: RouteStepDto)
+-data class MapLegQuality(val seq: Int, val quality: String, val reason: String?)
+-data class MapRoute(val paths: List<MapPath>, val rejectedLegs: Int = 0,
+-    val turnPoints: List<MapTurnPoint> = emptyList(), val qualities: List<MapLegQuality> = emptyList()) {
++data class MapPath(val points: List<MapPoint>, val road: Boolean, val mode: String)
++data class MapRoute(val paths: List<MapPath>, val rejectedLegs: Int = 0) {
+     val roadCount get() = paths.count { it.road }
+     val schematicCount get() = paths.count { !it.road }
+ }
+@@ -20,75 +15,29 @@ object MapRouteGeometry {
+     private const val MAX_LEGS = 128
+     private const val MAX_POINTS = 4096
+     private const val MAX_ROUTE_POINTS = 16384
++    private const val MAX_TEXT = 196608
+     private const val MAX_SPOTS = 512
+     fun valid(point: MapPoint) = point.lat.isFinite() && point.lng.isFinite() &&
+         point.lat in -90.0..90.0 && point.lng in -180.0..180.0 && (point.lat != 0.0 || point.lng != 0.0)
+ 
+-    fun build(legs: List<TripLegDto>, spots: List<Spot>, offline: Boolean = false): MapRoute {
+-        if (offline) return MapRoute(emptyList(),qualities=legs.take(MAX_LEGS).map { MapLegQuality(it.seq,"NONE","OFFLINE_GEOMETRY") })
++    fun build(legs: List<TripLegDto>, spots: List<Spot>): MapRoute {
+         val paths = mutableListOf<MapPath>()
+-        val turns = mutableListOf<MapTurnPoint>()
+-        val qualities = mutableListOf<MapLegQuality>()
+         var rejected = (legs.size - MAX_LEGS).coerceAtLeast(0)
+         var roadPoints = 0
+         if (legs.isNotEmpty()) {
+             legs.take(MAX_LEGS).forEach { leg ->
+-                val start = paths.size
+-                fun dashed(from: MapPoint, to: MapPoint, reason: String?) {
+-                    if (valid(from) && valid(to) && from != to) paths.add(MapPath(listOf(from,to),false,leg.mode,leg.seq,reason=reason))
++                val supplied = leg.source == "amap" && !leg.polyline.isNullOrBlank()
++                val parsed = if (supplied) parse(requireNotNull(leg.polyline)) else null
++                val road = parsed?.takeIf { roadPoints + it.size <= MAX_ROUTE_POINTS }
++                if (road != null) {
++                    roadPoints += road.size
++                    paths.add(MapPath(road, true, leg.mode))
++                } else {
++                    if (supplied) rejected++
++                    val from = MapPoint(leg.from.coord.lat, leg.from.coord.lng)
++                    val to = MapPoint(leg.to.coord.lat, leg.to.coord.lng)
++                    if (valid(from) && valid(to) && from != to) paths.add(MapPath(listOf(from,to), false, leg.mode))
+                 }
+-                if (leg.noMovement) {
+-                    qualities.add(MapLegQuality(leg.seq,"NONE",leg.degradationReason))
+-                    return@forEach
+-                }
+-                val allowed = leg.source == "amap" && leg.geometryQuality in listOf("FULL","PARTIAL")
+-                val supplied = leg.geometrySegments.orEmpty()
+-                val parsed = if (allowed) supplied.take(MAX_LEGS).map { segment ->
+-                    segment.points.orEmpty().takeIf { it.size in 2..MAX_POINTS }
+-                        ?.map { MapPoint(it.lat,it.lng) }?.takeIf { it.all(::valid) && it.distinct().size >= 2 }
+-                } else emptyList()
+-                var invalidSegments = supplied.size > MAX_LEGS || parsed.any { it == null }
+-                val invalidFull = allowed && leg.geometryQuality == "FULL" &&
+-                    (supplied.isEmpty() || invalidSegments || leg.gaps.orEmpty().isNotEmpty() ||
+-                        roadPoints + parsed.sumOf { it?.size ?: 0 } > MAX_ROUTE_POINTS)
+-                if (invalidFull) {
+-                    rejected++
+-                    dashed(MapPoint(leg.from.coord.lat,leg.from.coord.lng),MapPoint(leg.to.coord.lat,leg.to.coord.lng),"PARSE_FAILED")
+-                    qualities.add(MapLegQuality(leg.seq,"NONE","PARSE_FAILED"))
+-                    return@forEach
+-                }
+-                if (allowed) {
+-                    supplied.take(MAX_LEGS).zip(parsed).forEach { (segment,parsedPoints) ->
+-                        val points=parsedPoints?.takeIf { roadPoints + it.size <= MAX_ROUTE_POINTS }
+-                        if (points == null) invalidSegments=true
+-                        else {
+-                            roadPoints += points.size
+-                            paths.add(MapPath(points,true,leg.mode,leg.seq,segment.stepIndexes.orEmpty()))
+-                            segment.stepIndexes.orEmpty().firstOrNull()?.let { index ->
+-                                val intact=leg.gaps.orEmpty().none { it.stepIndex == index }
+-                                leg.steps.orEmpty().getOrNull(index)?.takeIf { intact && turns.none { turn -> turn.legSeq == leg.seq && turn.stepIndex == index } && it.maneuver !in listOf(null,"UNKNOWN","STRAIGHT") }?.let {
+-                                    turns.add(MapTurnPoint(points.first(),leg.seq,index,it))
+-                                }
+-                            }
+-                        }
+-                    }
+-                    leg.gaps.orEmpty().take(MAX_LEGS).forEach { gap ->
+-                        dashed(MapPoint(gap.from.lat,gap.from.lng),MapPoint(gap.to.lat,gap.to.lng),gap.reason)
+-                    }
+-                }
+-                val roads = paths.drop(start).count { it.road }
+-                val quality = when {
+-                    roads == 0 -> "NONE"
+-                    leg.geometryQuality == "PARTIAL" || invalidSegments -> "PARTIAL"
+-                    else -> "FULL"
+-                }
+-                val reason = if (invalidSegments) "PARSE_FAILED" else leg.degradationReason
+-                    ?: if (quality == "PARTIAL") "GEOMETRY_GAP" else if (quality == "NONE") "NO_RESULT" else null
+-                if (invalidSegments) rejected++
+-                if (quality != "FULL" && paths.drop(start).none { !it.road }) {
+-                    dashed(MapPoint(leg.from.coord.lat,leg.from.coord.lng),MapPoint(leg.to.coord.lat,leg.to.coord.lng),reason)
+-                }
+-                qualities.add(MapLegQuality(leg.seq,quality,reason))
+             }
+         } else {
+             // Inspect adjacent original sequence entries, never filtered neighbours.
+@@ -99,7 +48,24 @@ object MapRouteGeometry {
+                 }
+             }
+         }
+-        return MapRoute(paths,rejected,turns,qualities)
++        return MapRoute(paths,rejected)
++    }
++    private fun parse(value: String): List<MapPoint>? {
++        if (value.length > MAX_TEXT) return null
++        var count = 1
++        for (char in value) if (char == ';' && ++count > MAX_POINTS) return null
++        if (count < 2) return null
++        val points = ArrayList<MapPoint>(count)
++        for (part in value.split(';')) {
++            val pair = part.split(',')
++            if (pair.size != 2) return null
++            val lng = pair[0].trim().toDoubleOrNull() ?: return null
++            val lat = pair[1].trim().toDoubleOrNull() ?: return null
++            val point = MapPoint(lat,lng)
++            if (!valid(point)) return null
++            if (points.lastOrNull() != point) points.add(point)
++        }
++        return points.takeIf { it.size >= 2 }
+     }
+     fun cameraPoints(route: MapRoute, spots: List<Spot>): List<MapPoint> =
+         (route.paths.flatMap { it.points } + spots.take(MAX_SPOTS).filter { it.hasCoordinate }.map { MapPoint(it.lat,it.lng) })
+diff --git a/askway-android/app/src/test/java/com/askway/app/map/MapRouteGeometryTest.kt b/askway-android/app/src/test/java/com/askway/app/map/MapRouteGeometryTest.kt
+index 8f34731..9713fe0 100644
+--- a/askway-android/app/src/test/java/com/askway/app/map/MapRouteGeometryTest.kt
++++ b/askway-android/app/src/test/java/com/askway/app/map/MapRouteGeometryTest.kt
+@@ -8,8 +8,7 @@ import org.junit.Test
+ class MapRouteGeometryTest {
+     private fun spot(id: String, seq: Int, lat: Double = 22.2, lng: Double = 113.5) = Spot(id,seq,id,id,lat,lng,0.0,0,null,null,0,0,"WALK","","","",true,"")
+     private fun leg(source: String = "amap", line: String? = "113.5,22.2;113.6,22.3;113.7,22.4", mode: String = "WALK") = TripLegDto(
+-        from=RoutePointDto("a",CoordinateDto(22.2,113.5),"a"), to=RoutePointDto("b",CoordinateDto(22.4,113.7),"b"),source=source,polyline=line,mode=mode,geometryQuality="FULL",
+-        geometrySegments=line?.let { listOf(RouteGeometrySegmentDto(it.split(';').map { token -> val pair=token.split(','); CoordinateDto(pair.getOrNull(1)?.toDoubleOrNull() ?: Double.NaN,pair.getOrNull(0)?.toDoubleOrNull() ?: Double.NaN) },listOf(0))) }.orEmpty())
++        from=RoutePointDto("a",CoordinateDto(22.2,113.5),"a"), to=RoutePointDto("b",CoordinateDto(22.4,113.7),"b"),source=source,polyline=line,mode=mode)
+     @Test fun roadsUseIntermediateVerticesInLngLatOrder() {
+         val route=MapRouteGeometry.build(listOf(leg()),emptyList())
+         assertEquals(listOf(MapPoint(22.2,113.5),MapPoint(22.3,113.6),MapPoint(22.4,113.7)),route.paths.single().points)
+diff --git a/askway-android/app/src/test/java/com/askway/app/map/MapSceneGeometryTest.kt b/askway-android/app/src/test/java/com/askway/app/map/MapSceneGeometryTest.kt
+index 0bf203a..903a18a 100644
+--- a/askway-android/app/src/test/java/com/askway/app/map/MapSceneGeometryTest.kt
++++ b/askway-android/app/src/test/java/com/askway/app/map/MapSceneGeometryTest.kt
+@@ -7,8 +7,7 @@ import org.junit.Test
+ 
+ class MapSceneGeometryTest {
+     private fun spot() = Spot("a",1,"a","a",22.2,113.5,0.0,0,null,null,0,0,"WALK","","","",true,"")
+-    private fun leg(line: String) = TripLegDto(from=RoutePointDto("a",CoordinateDto(22.2,113.5)),to=RoutePointDto("b",CoordinateDto(22.4,113.7)),source="amap",polyline=line,geometryQuality="FULL",
+-        geometrySegments=listOf(RouteGeometrySegmentDto(line.split(';').map { token -> val pair=token.split(','); CoordinateDto(pair[1].toDouble(),pair[0].toDouble()) },listOf(0))))
++    private fun leg(line: String) = TripLegDto(from=RoutePointDto("a",CoordinateDto(22.2,113.5)),to=RoutePointDto("b",CoordinateDto(22.4,113.7)),source="amap",polyline=line)
+     private class Surface : MapScene.Surface {
+         var road: MapRoute? = null
+         var routeUpdates = 0
+diff --git a/askway-android/app/src/main/java/com/askway/app/map/RouteGeometryRefresher.kt b/askway-android/app/src/main/java/com/askway/app/map/RouteGeometryRefresher.kt
+deleted file mode 100644
+--- a/askway-android/app/src/main/java/com/askway/app/map/RouteGeometryRefresher.kt
++++ /dev/null
+@@ -1,80 +0,0 @@
+-package com.askway.app.map
+-
+-import com.askway.app.data.dto.*
+-import java.io.IOException
+-import com.askway.app.trip.TimeFormat
+-import kotlinx.coroutines.*
+-import kotlinx.coroutines.sync.Semaphore
+-import kotlinx.coroutines.sync.withPermit
+-import java.util.concurrent.ConcurrentHashMap
+-
+-data class RouteGeometryRefresh(val legs: List<TripLegDto>, val changed: Map<Int,MapRouteResultDto> = emptyMap(),
+-    val quoteSelections: List<RouteSelectionDto> = emptyList())
+-
+-/** Screen-lifetime memory only; the signed plan remains the schedule authority. */
+-class RouteGeometryQueryException(val reason: String) : Exception()
+-class RouteGeometryRefresher(private val query: suspend (MapRouteRequestDto) -> MapRouteResultDto,
+-    private val budgetMillis: Long = 3000,private val onDegraded: (Int,String) -> Unit = { _,_ -> }) {
+-    private val attempted = mutableSetOf<Int>()
+-    private val semaphore = Semaphore(3)
+-    private fun quality(leg: TripLegDto) = MapRouteGeometry.build(listOf(leg),emptyList()).qualities.firstOrNull()?.quality ?: "NONE"
+-    fun hasPending(legs: List<TripLegDto>): Boolean = legs.any { !it.noMovement && quality(it) != "FULL" && !synchronized(attempted) { it.seq in attempted } }
+-    suspend fun refresh(legs: List<TripLegDto>, tripDate: String? = null, departTime: String? = null): RouteGeometryRefresh = coroutineScope {
+-        val quotes=ConcurrentHashMap<Int,RouteSelectionDto>()
+-        val rows = legs.map { leg -> async {
+-            if (leg.noMovement || quality(leg) == "FULL") return@async leg to null
+-            semaphore.withPermit {
+-                if (!synchronized(attempted) { attempted.add(leg.seq) }) return@withPermit leg to null
+-                try {
+-                    // Reuse the minSdk 24 formatter; java.time would require a new desugaring dependency.
+-                    val departure=TimeFormat.isoToLocalDateTime(leg.plannedDepart)?.takeIf { Regex("^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}$").matches(it) }
+-                    val response=withTimeout(budgetMillis) { query(MapRouteRequestDto(leg.from.coord,leg.to.coord,leg.mode,
+-                        tripDate=departure?.substringBefore(' ') ?: tripDate,departTime=departure?.substringAfter(' ') ?: departTime)) }
+-                    val matching = response.takeIf { it.routeId == leg.routeId && it.mode == leg.mode }
+-                        ?: response.alternatives.orEmpty().firstOrNull { it.routeId == leg.routeId && it.mode == leg.mode }?.asResult()
+-                    val candidate=matching ?: response
+-                    val supplied=leg.copy(mode=candidate.mode,source=candidate.source,geometryQuality=candidate.geometryQuality,
+-                        geometrySegments=candidate.geometrySegments,gaps=candidate.gaps,polyline=candidate.polyline,degradationReason=candidate.degradationReason,
+-                        queryDepart=candidate.queryDepart)
+-                    val candidateQuality=MapRouteGeometry.build(listOf(supplied),emptyList()).qualities.single()
+-                    if (candidate.mode != leg.mode || candidate.source != "amap" || candidate.routeId.isNullOrBlank() ||
+-                        candidate.seconds < 0 || candidate.meters < 0 || candidateQuality.quality == "NONE") {
+-                        return@withPermit leg.copy(degradationReason=if (candidate.mode != leg.mode) "PARSE_FAILED" else candidateQuality.reason ?: candidate.degradationReason ?: "NO_RESULT") to null
+-                    }
+-                    if (leg.userSelected && matching == null) {
+-                        // Keep the signed manual choice. The fresh recommendation is available only for manual comparison.
+-                        return@withPermit leg.copy(warnings=(leg.warnings.orEmpty()+"已保留手动所选路线；新路线需比较采用，当前路线待查询").distinct()) to
+-                            candidate.copy(alternatives=response.alternatives)
+-                    }
+-                    quotes[leg.seq]=RouteSelectionDto(leg.seq,requireNotNull(candidate.routeId))
+-                    if (matching != null && !leg.routeId.isNullOrBlank() && leg.source == "amap" && matching.source == "amap" &&
+-                        matching.mode == leg.mode && matching.seconds == leg.seconds && matching.meters == leg.meters &&
+-                        matching.walkingMeters == leg.walkingMeters && fareIdentity(matching.fare) == fareIdentity(leg.fare)) {
+-                        val replacement=leg.copy(geometryQuality=matching.geometryQuality,geometrySegments=matching.geometrySegments,
+-                            gaps=matching.gaps,degradationReason=matching.degradationReason,polyline=matching.polyline,
+-                            steps=matching.steps,transitLines=matching.transitLines,queriedAt=matching.queriedAt,queryDepart=matching.queryDepart)
+-                        val checked=MapRouteGeometry.build(listOf(replacement),emptyList()).qualities.single()
+-                        replacement.copy(geometryQuality=checked.quality,degradationReason=checked.reason) to null
+-                    } else {
+-                        leg.copy(warnings=(leg.warnings.orEmpty()+"路线已查询，将通过比较采用同步时间与费用；当前路线待查询").distinct()) to candidate.copy(alternatives=response.alternatives)
+-                    }
+-                } catch (_: TimeoutCancellationException) {
+-                    leg.copy(degradationReason="TIMEOUT") to null
+-                } catch (cancelled: CancellationException) { throw cancelled }
+-                catch (failure: RouteGeometryQueryException) { leg.copy(degradationReason=failure.reason) to null }
+-                catch (_: IOException) { leg.copy(degradationReason="NETWORK_ERROR") to null }
+-                catch (_: Exception) { leg.copy(degradationReason="PARSE_FAILED") to null }
+-            }
+-        } }.awaitAll()
+-        rows.forEach { (leg,_) -> if (leg.geometryQuality != "FULL" && !leg.noMovement) onDegraded(leg.seq,leg.degradationReason ?: "GEOMETRY_GAP") }
+-        RouteGeometryRefresh(rows.map { it.first },rows.mapNotNull { (leg,change) -> change?.let { leg.seq to it } }.toMap(),quotes.values.sortedBy { it.legSeq })
+-    }
+-    private fun fareIdentity(fare: RouteFareDto?) = fare?.let {
+-        listOf(it.amount,it.state ?: if (it.amount == null) "UNKNOWN" else "KNOWN",it.scope,it.source)
+-    }
+-}
+-
+-fun RouteAlternativeDto.asResult() = MapRouteResultDto(mode,seconds,meters,source,geometryQuality,geometrySegments,gaps,
+-    degradationReason,routeId,label,roadSummary,polyline,walkingMeters,fare,steps,transitLines,queriedAt,queryDepart=queryDepart)
+-fun MapRouteResultDto.asAlternative() = RouteAlternativeDto(routeId.orEmpty(),label ?: "推荐",roadSummary,mode,seconds,meters,
+-    source,geometryQuality,geometrySegments,gaps,degradationReason,polyline,walkingMeters,fare,steps,transitLines,queriedAt,queryDepart=queryDepart)
+diff --git a/askway-android/app/src/test/java/com/askway/app/map/RouteGeometryRefresherTest.kt b/askway-android/app/src/test/java/com/askway/app/map/RouteGeometryRefresherTest.kt
+deleted file mode 100644
+--- a/askway-android/app/src/test/java/com/askway/app/map/RouteGeometryRefresherTest.kt
++++ /dev/null
+@@ -1,154 +0,0 @@
+-package com.askway.app.map
+-
+-import com.askway.app.data.dto.*
+-import kotlinx.coroutines.delay
+-import kotlinx.coroutines.runBlocking
+-import org.junit.Assert.*
+-import org.junit.Test
+-import java.io.IOException
+-import java.util.concurrent.atomic.AtomicInteger
+-
+-class RouteGeometryRefresherTest {
+-    private fun leg(seq: Int = 1) = TripLegDto(seq=seq,from=RoutePointDto("甲",CoordinateDto(22.2,113.5)),to=RoutePointDto("乙",CoordinateDto(22.3,113.6)),
+-        mode="DRIVE",source="amap",seconds=90,meters=100,geometryQuality="NONE",routeId="recommended",
+-        fare=RouteFareDto(scope="PER_GROUP",source="amap",state="UNKNOWN"))
+-    private fun result(seconds: Int = 90) = MapRouteResultDto(mode="DRIVE",source="amap",seconds=seconds,meters=100,
+-        geometryQuality="FULL",routeId="recommended",fare=RouteFareDto(scope="PER_GROUP",source="amap",state="UNKNOWN"),
+-        geometrySegments=listOf(RouteGeometrySegmentDto(listOf(CoordinateDto(22.2,113.5),CoordinateDto(22.3,113.6)),listOf(0))))
+-
+-    @Test fun successfulMatchingGeometryReplacesOnlyGeometry() = runBlocking {
+-        var request: MapRouteRequestDto? = null
+-        val original = leg()
+-        val refreshed = RouteGeometryRefresher({ request=it; result() }).refresh(listOf(original),"2026-10-31","09:00")
+-        assertEquals("FULL",refreshed.legs.single().geometryQuality)
+-        assertEquals(90,refreshed.legs.single().seconds)
+-        assertEquals(original.fare,refreshed.legs.single().fare)
+-        assertEquals("NONE",original.geometryQuality)
+-        assertEquals("DRIVE",request!!.mode)
+-        assertEquals(3,request!!.alternatives)
+-        assertEquals(listOf(RouteSelectionDto(1,"recommended")),refreshed.quoteSelections)
+-    }
+-
+-    @Test fun networkFailureIsVisibleAndSameLegNeverQueriesTwice() = runBlocking {
+-        var calls = 0
+-        val refresher = RouteGeometryRefresher({ calls++; throw IOException("offline") })
+-        val first = refresher.refresh(listOf(leg()))
+-        val second = refresher.refresh(first.legs)
+-        assertEquals(1,calls)
+-        assertEquals("NETWORK_ERROR",second.legs.single().degradationReason)
+-        assertEquals(0,MapRouteGeometry.build(second.legs,emptyList()).roadCount)
+-    }
+-
+-    @Test fun atMostThreeCallsRunTogetherAndEveryMissingLegGetsOneAttempt() = runBlocking {
+-        val active=AtomicInteger(); val peak=AtomicInteger(); val total=AtomicInteger()
+-        val refresher = RouteGeometryRefresher({
+-            val current=active.incrementAndGet(); peak.updateAndGet { maxOf(it,current) }; total.incrementAndGet()
+-            try { delay(25); result() } finally { active.decrementAndGet() }
+-        })
+-        val refreshed=refresher.refresh((1..7).map { leg(it) })
+-        assertEquals(7,total.get()); assertTrue(peak.get() in 1..3)
+-        assertTrue(refreshed.legs.all { it.geometryQuality == "FULL" })
+-    }
+-
+-    @Test fun changedRouteTimeRequiresComparisonAndKeepsOriginalSchedule() = runBlocking {
+-        val refreshed=RouteGeometryRefresher({ result(180) }).refresh(listOf(leg()))
+-        assertEquals("NONE",refreshed.legs.single().geometryQuality)
+-        assertEquals(90,refreshed.legs.single().seconds)
+-        assertEquals(180,refreshed.changed[1]!!.seconds)
+-        assertTrue(refreshed.legs.single().warnings.any { it.contains("比较") })
+-        assertEquals(listOf(RouteSelectionDto(1,"recommended")),refreshed.quoteSelections)
+-    }
+-
+-    @Test fun timeoutUsesIndependentBudgetAndLabelsReason() = runBlocking {
+-        val refreshed=RouteGeometryRefresher({ delay(200); result() },20).refresh(listOf(leg()))
+-        assertEquals("TIMEOUT",refreshed.legs.single().degradationReason)
+-        assertEquals("NONE",refreshed.legs.single().geometryQuality)
+-    }
+-    @Test fun repairUsesTheLegDepartureInShanghaiIncludingDateRollover() = runBlocking {
+-        var request: MapRouteRequestDto? = null
+-        RouteGeometryRefresher({ request=it; result() }).refresh(listOf(leg().copy(plannedDepart="2026-10-31T17:05:00.000Z")),"2026-10-31","09:00")
+-        assertEquals("2026-11-01",request!!.tripDate)
+-        assertEquals("01:05",request!!.departTime)
+-    }
+-    @Test fun malformedDeclaredFullGeometryStillReceivesItsOneSupplementalQuery() = runBlocking {
+-        var calls=0
+-        val refresher=RouteGeometryRefresher({ calls++;result() })
+-        val original=leg().copy(geometryQuality="FULL",geometrySegments=emptyList())
+-        assertTrue(refresher.hasPending(listOf(original)))
+-        val refreshed=refresher.refresh(listOf(original))
+-        assertEquals(1,calls)
+-        assertEquals("FULL",refreshed.legs.single().geometryQuality)
+-        assertEquals(1,refreshed.quoteSelections.size)
+-    }
+-    @Test fun automaticReceiptRouteIdAndDepartureChangesDoNotResetTheSameSegmentAttempt() = runBlocking {
+-        var calls=0
+-        val refresher=RouteGeometryRefresher({ calls++;result() })
+-        refresher.refresh(listOf(leg()))
+-        val after=leg().copy(routeId="new-auto-receipt-choice",plannedDepart="2026-11-01T01:10:00.000Z",geometryQuality="PARTIAL")
+-        assertFalse(refresher.hasPending(listOf(after)))
+-        assertTrue(refresher.refresh(listOf(after)).quoteSelections.isEmpty())
+-        assertEquals(1,calls)
+-    }
+-    @Test fun anAmapResponseWithoutUsableGeometryIsFailedRatherThanAnAutomaticQuote() = runBlocking {
+-        val refreshed=RouteGeometryRefresher({ result().copy(routeId="different",geometryQuality="NONE",geometrySegments=emptyList(),degradationReason="PARSE_FAILED") }).refresh(listOf(leg()))
+-        assertTrue(refreshed.quoteSelections.isEmpty());assertTrue(refreshed.changed.isEmpty())
+-        assertEquals("PARSE_FAILED",refreshed.legs.single().degradationReason)
+-        assertEquals(90,refreshed.legs.single().seconds)
+-    }
+-    @Test fun transitQueryDepartureSurvivesDtoConversionAndMatchingGeometryReplacement() = runBlocking {
+-        val gson=com.google.gson.Gson();val queried="2026-11-01T01:10:00.000Z"
+-        val fare=RouteFareDto(2.0,"PER_PERSON","amap")
+-        val json=gson.toJsonTree(result().copy(mode="BUS",fare=fare)).asJsonObject.also { it.addProperty("queryDepart",queried) }
+-        val quote=gson.fromJson(json,MapRouteResultDto::class.java)
+-        val alternative=quote.asAlternative()
+-        assertEquals(queried,gson.toJsonTree(alternative).asJsonObject.get("queryDepart")?.asString)
+-        assertEquals(queried,gson.toJsonTree(alternative.asResult()).asJsonObject.get("queryDepart")?.asString)
+-        val original=gson.fromJson(gson.toJsonTree(leg().copy(mode="BUS",fare=fare)).asJsonObject.also { it.addProperty("queryDepart","2026-11-01T01:00:00.000Z") },TripLegDto::class.java)
+-        val refreshed=RouteGeometryRefresher({ quote }).refresh(listOf(original))
+-        assertEquals(queried,gson.toJsonTree(refreshed.legs.single()).asJsonObject.get("queryDepart")?.asString)
+-        assertEquals("2026-11-01T01:00:00.000Z",gson.toJsonTree(original.copy(seconds=100)).asJsonObject.get("queryDepart")?.asString)
+-    }
+-
+-    private fun manuallySelected(value: TripLegDto): TripLegDto {
+-        val gson=com.google.gson.Gson()
+-        return gson.fromJson(gson.toJsonTree(value).asJsonObject.also { it.addProperty("userSelected",true) },TripLegDto::class.java)
+-    }
+-    @Test fun supplementalRecommendationCannotAutomaticallyReplaceAUserSelectedDifferentRoute() = runBlocking {
+-        val original=manuallySelected(leg().copy(routeId="route-2"))
+-        val response=result(180).copy(routeId="new-recommendation")
+-        val refreshed=RouteGeometryRefresher({ response }).refresh(listOf(original))
+-        assertTrue(refreshed.quoteSelections.isEmpty())
+-        assertEquals("new-recommendation",refreshed.changed[1]!!.routeId)
+-        val retained=refreshed.legs.single()
+-        assertEquals(original.routeId,retained.routeId);assertEquals(original.seconds,retained.seconds)
+-        assertEquals(original.source,retained.source);assertEquals(original.fare,retained.fare)
+-        assertEquals(original.geometryQuality,retained.geometryQuality);assertEquals(original.geometrySegments,retained.geometrySegments)
+-        assertTrue(retained.warnings.any { it.contains("手动") && it.contains("比较") })
+-    }
+-    @Test fun userSelectedRouteOnlyAcceptsItsExactIdIncludingAnAlternativeAndPreservesSelectionFlag() = runBlocking {
+-        for (seconds in listOf(90,180)) {
+-            val original=manuallySelected(leg().copy(routeId="route-2"))
+-            val matching=result(seconds).copy(routeId="route-2")
+-            val response=result(240).copy(routeId="different-recommendation",alternatives=listOf(matching.asAlternative()))
+-            val refreshed=RouteGeometryRefresher({ response }).refresh(listOf(original))
+-            assertEquals(listOf(RouteSelectionDto(1,"route-2")),refreshed.quoteSelections)
+-            assertEquals("route-2",refreshed.legs.single().routeId)
+-            assertEquals(90,refreshed.legs.single().seconds)
+-            assertEquals(true,com.google.gson.Gson().toJsonTree(refreshed.legs.single()).asJsonObject.get("userSelected")?.asBoolean)
+-            if (seconds == 90) {
+-                assertEquals("FULL",refreshed.legs.single().geometryQuality);assertTrue(refreshed.changed.isEmpty())
+-            } else {
+-                assertEquals("NONE",refreshed.legs.single().geometryQuality);assertEquals("route-2",refreshed.changed[1]!!.routeId)
+-            }
+-        }
+-    }
+-    @Test fun mixedBatchExcludesAnUnmatchedManualRouteAndStillRepairsAnUnlockedEstimate() = runBlocking {
+-        val selected=manuallySelected(leg().copy(routeId="route-2"))
+-        val estimate=leg(2).copy(source="estimate",routeId=null)
+-        val refreshed=RouteGeometryRefresher({ result(180).copy(routeId="new-recommendation") }).refresh(listOf(selected,estimate))
+-        assertEquals(listOf(RouteSelectionDto(2,"new-recommendation")),refreshed.quoteSelections)
+-        assertEquals(setOf(1,2),refreshed.changed.keys)
+-        assertEquals("route-2",refreshed.legs.first().routeId)
+-        assertEquals(90,refreshed.legs.last().seconds)
+-    }
+-}
+diff --git a/askway-android/app/src/main/java/com/askway/app/data/MapApi.kt b/askway-android/app/src/main/java/com/askway/app/data/MapApi.kt
+deleted file mode 100644
+--- a/askway-android/app/src/main/java/com/askway/app/data/MapApi.kt
++++ /dev/null
+@@ -1,9 +0,0 @@
+-package com.askway.app.data
+-
+-import com.askway.app.data.dto.*
+-import retrofit2.http.Body
+-import retrofit2.http.POST
+-
+-interface MapApi {
+-    @POST("api/map/route") suspend fun route(@Body body: MapRouteRequestDto): ApiResponse<MapRouteResultDto>
+-}
+diff --git a/askway-android/app/src/main/java/com/askway/app/data/ApiClient.kt b/askway-android/app/src/main/java/com/askway/app/data/ApiClient.kt
+index bb7f3f2..17d5feb 100644
+--- a/askway-android/app/src/main/java/com/askway/app/data/ApiClient.kt
++++ b/askway-android/app/src/main/java/com/askway/app/data/ApiClient.kt
+@@ -28,6 +28,4 @@ object ApiClient {
+         create(session.scope.origin, session.token, PlanningApi::class.java)
+     fun createJourneyService(session: SessionContext): JourneyApi =
+         create(session.scope.origin, session.token, JourneyApi::class.java)
+-    fun createMapService(session: SessionContext): MapApi =
+-        create(session.scope.origin, session.token, MapApi::class.java)
+ }
+diff --git a/askway-android/app/src/main/java/com/askway/app/data/dto/TravelModes.kt b/askway-android/app/src/main/java/com/askway/app/data/dto/TravelModes.kt
+deleted file mode 100644
+--- a/askway-android/app/src/main/java/com/askway/app/data/dto/TravelModes.kt
++++ /dev/null
+@@ -1,16 +0,0 @@
+-package com.askway.app.data.dto
+-
+-/** Extend this catalog without relying on a fixed option count. Legacy defaults stay unchanged. */
+-object TravelModes {
+-    data class Detail(val value: String,val label: String,val scenario: String,val color: String)
+-    val details = listOf(
+-        Detail("WALK","步行","适合短距离游览，请留意步行上限","#087EAB"),
+-        Detail("BIKE","骑行","适合中短距离，需核实车辆和骑行条件","#8253A1"),
+-        Detail("BUS","公共交通","需留意班次与接驳步行","#247760"),
+-        Detail("DRIVE","驾车","需考虑停车；油费与停车费待核实","#BC5C16"),
+-        Detail("TAXI","打车","按车计费，需考虑人数与行李","#BD426D")
+-    )
+-    val defaults = listOf("WALK","BIKE","BUS")
+-    fun label(value: String) = details.firstOrNull { it.value == value }?.label ?: value
+-    fun color(value: String) = details.firstOrNull { it.value == value }?.color ?: "#637582"
+-}
+diff --git a/askway-android/app/src/main/java/com/askway/app/trip/TripModels.kt b/askway-android/app/src/main/java/com/askway/app/trip/TripModels.kt
+index b720355..5b9c8b0 100644
+--- a/askway-android/app/src/main/java/com/askway/app/trip/TripModels.kt
++++ b/askway-android/app/src/main/java/com/askway/app/trip/TripModels.kt
+@@ -23,7 +23,7 @@ import com.askway.app.data.dto.OnlineJourneyDto
+  * @property plannedLeave 计划离开（ISO8601 或 null）
+  * @property estFee 预估费用（元）
+  * @property legRouteTimeSec 自上一站到此站的路线耗时（秒）
+- * @property legMode 交通方式（以共享注册表为准，兼容后续扩展）
++ * @property legMode 交通方式（WALK/BIKE/BUS）
+  * @property reason 入选理由（取舍解释）
+  * @property guideText 讲解文本（用于 TTS 兜底）
+  * @property openInfoText 开放信息文本
+@@ -100,8 +100,7 @@ data class TripSnapshot(
+         spots.map { it.activityId to it.attractionId } == other.spots.map { it.activityId to it.attractionId }
+     val hasOwnedRouteEstimate: Boolean
+         get() = summary.routeSnapshotKind == "LOCAL_ESTIMATE" && legs.isNotEmpty() &&
+-             legs.all { it.source == "estimate" && it.polyline == null && it.geometrySegments.orEmpty().isEmpty() &&
+-                 it.gaps.orEmpty().isEmpty() && it.alternatives.orEmpty().isEmpty() && it.steps.orEmpty().isEmpty() && it.seconds >= 0 && it.meters >= 0 }
++             legs.all { it.source == "estimate" && it.polyline == null && it.seconds >= 0 && it.meters >= 0 }
+ 
+     val routeEstimatesAvailable: Boolean get() = hasOwnedRouteEstimate ||
+         (!offline && summary.routeSnapshotKind != "SELECTION_ONLY")
+diff --git a/askway-android/app/src/main/java/com/askway/app/trip/RouteLegDetailsDialog.kt b/askway-android/app/src/main/java/com/askway/app/trip/RouteLegDetailsDialog.kt
+deleted file mode 100644
+--- a/askway-android/app/src/main/java/com/askway/app/trip/RouteLegDetailsDialog.kt
++++ /dev/null
+@@ -1,56 +0,0 @@
+-package com.askway.app.trip
+-
+-import android.content.Context
+-import android.graphics.Color
+-import android.view.Gravity
+-import android.widget.LinearLayout
+-import android.widget.ScrollView
+-import android.widget.TextView
+-import androidx.appcompat.app.AlertDialog
+-import com.askway.app.data.dto.*
+-import com.google.android.material.button.MaterialButton
+-
+-/** Original instructions remain separate from our distance/road captions. Nothing is persisted. */
+-object RouteLegDetailsDialog {
+-    fun create(context: Context, leg: TripLegDto, offline: Boolean = false,
+-        candidates: List<RouteAlternativeDto> = leg.alternatives.orEmpty(),
+-        onSelect: ((RouteAlternativeDto) -> Unit)? = null, onStep: ((Int) -> Unit)? = null): AlertDialog {
+-        val density=context.resources.displayMetrics.density
+-        fun dp(value: Int)=(value*density).toInt()
+-        val body=LinearLayout(context).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(20),dp(12),dp(20),dp(16)); isSaveEnabled=false }
+-        fun caption(value: String,size: Float = 15f) = TextView(context).apply {
+-            text=value; textSize=size; setTextColor(Color.parseColor("#123B52")); setPadding(0,dp(8),0,dp(8)); isSaveEnabled=false
+-        }
+-        body.addView(caption("${TravelModes.label(leg.mode)} · ${RouteDetails.remaining(leg)}",18f))
+-        body.addView(caption(RouteDetails.geometryStatus(leg,offline)))
+-        if (leg.mode == "DRIVE") body.addView(caption("油费与停车费待核实；请考虑停车安排"))
+-        leg.fare?.let { body.addView(caption(RouteDetails.describe(leg).lineSequence().firstOrNull { line -> line.startsWith("费用") || line.startsWith("票价") }.orEmpty())) }
+-        if (leg.steps.orEmpty().isEmpty()) body.addView(caption(if (offline) "离线无路线几何与转向指引" else "路线待查询 · 尚无逐步转向指引"))
+-        leg.steps.orEmpty().forEachIndexed { index,step ->
+-            val row=LinearLayout(context).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL; setPadding(0,dp(10),0,dp(10)); isSaveEnabled=false }
+-            row.addView(caption(RouteDetails.maneuverIcon(step.maneuver),28f),LinearLayout.LayoutParams(dp(44),-2))
+-            val words=LinearLayout(context).apply { orientation=LinearLayout.VERTICAL }
+-            words.addView(caption(step.instruction,16f).apply { setTextIsSelectable(true) })
+-            words.addView(caption("${(step.roadName ?: step.road).ifBlank { "道路名未提供" }} · ${step.distanceMeters} 米 · 约 ${(step.durationSeconds+59)/60} 分钟",13f))
+-            row.addView(words,LinearLayout.LayoutParams(0,-2,1f))
+-            row.contentDescription="第${index+1}步，${step.instruction}，${step.distanceMeters}米"
+-            row.setOnClickListener { onStep?.invoke(index) }; body.addView(row)
+-        }
+-        leg.warnings.orEmpty().forEach { body.addView(caption(it,13f)) }
+-        if (!offline && candidates.any { it.routeId.isNotBlank() && it.routeId != leg.routeId }) {
+-            body.addView(caption(if (onSelect != null) "选择本段方案，先比较再采用" else "本次可查询方案（执行版请在规划页比较采用）",17f))
+-            candidates.distinctBy { it.routeId }.take(3).forEach { candidate ->
+-                val amount=candidate.fare?.amount?.takeIf { it.isFinite() && candidate.fare.state != "UNKNOWN" }
+-                val fare=if (amount == null) "费用待核实" else "$amount 元${if (candidate.mode == "TAXI") "/车" else if (candidate.fare.scope == "PER_GROUP") "/组" else "/人"}"
+-                val button=MaterialButton(context).apply {
+-                    text="${candidate.label}${if (candidate.routeId == leg.routeId) " · 当前" else ""}\n约 ${(candidate.seconds+59)/60} 分钟 · ${candidate.meters} 米 · $fare\n${candidate.roadSummary.orEmpty()}"
+-                    isAllCaps=false; isSaveEnabled=false; isEnabled=onSelect != null && candidate.routeId != leg.routeId
+-                    setOnClickListener { onSelect?.invoke(candidate) }
+-                }
+-                body.addView(button)
+-            }
+-        } else if (!offline) body.addView(caption("本段暂无可切换候选方案",13f))
+-        return AlertDialog.Builder(context).setTitle("${leg.from.name} → ${leg.to.name}")
+-            .setView(ScrollView(context).apply { addView(body); isSaveEnabled=false }).setPositiveButton("返回",null).create()
+-    }
+-}
+diff --git a/askway-android/app/src/main/java/com/askway/app/map/MapScene.kt b/askway-android/app/src/main/java/com/askway/app/map/MapScene.kt
+index 05d5db9..1481641 100644
+--- a/askway-android/app/src/main/java/com/askway/app/map/MapScene.kt
++++ b/askway-android/app/src/main/java/com/askway/app/map/MapScene.kt
+@@ -21,7 +21,7 @@ class MapScene(private val surface: Surface, initialFit: Boolean = true) {
+     private var fitted = !initialFit
+     val hasViewport get() = fitted
+     private var previousRoute: MapRoute? = null
+-    fun sync(spots: List<Spot>, legs: List<TripLegDto> = emptyList(), refit: Boolean = false, offline: Boolean = false) {
++    fun sync(spots: List<Spot>, legs: List<TripLegDto> = emptyList(), refit: Boolean = false) {
+         val next = spots.take(512).filter { it.hasCoordinate }.sortedBy { it.seq }
+         val ids = next.map { it.activityId }.toSet()
+         (markers.keys - ids).forEach { markers.remove(it)?.remove() }
+@@ -33,7 +33,7 @@ class MapScene(private val surface: Surface, initialFit: Boolean = true) {
+         }
+         fun geometry(values: List<Spot>) = values.map { Triple(it.activityId,it.lat,it.lng) }
+         if (geometry(previous) != geometry(next)) surface.route(next)
+-        val route = MapRouteGeometry.build(legs,spots,offline)
++        val route = MapRouteGeometry.build(legs,spots)
+         if (route != previousRoute) surface.paths(route)
+         val points = MapRouteGeometry.cameraPoints(route,next)
+         if ((!fitted || refit) && points.isNotEmpty()) { surface.fitPoints(points,next); fitted = true }
+diff --git a/askway-android/app/src/main/java/com/askway/app/map/AmapViewWrapper.kt b/askway-android/app/src/main/java/com/askway/app/map/AmapViewWrapper.kt
+index 93d049f..308eba6 100644
+--- a/askway-android/app/src/main/java/com/askway/app/map/AmapViewWrapper.kt
++++ b/askway-android/app/src/main/java/com/askway/app/map/AmapViewWrapper.kt
+@@ -2,9 +2,6 @@ package com.askway.app.map
+ 
+ import android.content.Context
+ import android.graphics.Color
+-import android.graphics.Bitmap
+-import android.graphics.Canvas
+-import android.graphics.Paint
+ import android.os.Bundle
+ import android.os.SystemClock
+ import android.util.Log
+@@ -15,9 +12,7 @@ import com.amap.api.maps.MapView
+ import com.amap.api.maps.MapsInitializer
+ import com.amap.api.maps.model.*
+ import com.askway.app.data.dto.TripLegDto
+-import com.askway.app.data.dto.TravelModes
+ import com.askway.app.trip.Spot
+-import com.askway.app.trip.RouteDetails
+ 
+ /** Creates the SDK only after consent; provider geometry remains in view memory. */
+ class AmapViewWrapper(context: Context) : FrameLayout(context) {
+@@ -32,10 +27,6 @@ class AmapViewWrapper(context: Context) : FrameLayout(context) {
+     private var scene: MapScene? = null
+     private var locationMarker: Marker? = null
+     private val lines = mutableListOf<Polyline>()
+-    private val routeMarkers = mutableListOf<Marker>()
+-    private var renderedPaths = emptyList<MapPath>()
+-    private var highlighted: Pair<Int,Int>? = null
+-    private var offline = false
+     private var spots = emptyList<Spot>()
+     private var legs = emptyList<TripLegDto>()
+     private var location: MapPoint? = null
+@@ -82,25 +73,13 @@ class AmapViewWrapper(context: Context) : FrameLayout(context) {
+                 override fun fit(spots: List<Spot>) { /* Use actual route bounds below. */ }
+                 override fun paths(route: MapRoute) {
+                     lines.forEach { it.remove() }; lines.clear()
+-                    routeMarkers.forEach { it.remove() }; routeMarkers.clear()
+-                    renderedPaths=route.paths
+                     route.paths.forEach { path ->
+-                        val color = TravelModes.color(path.mode)
++                        val color = when (path.mode) { "BUS" -> "#247760"; "BIKE" -> "#8253A1"; else -> "#087EAB" }
+                         val line = map.addPolyline(PolylineOptions().addAll(path.points.map { LatLng(it.lat,it.lng) })
+                             .width(if (path.road) 10f else 7f).color(Color.parseColor(color))
+                             .setDottedLine(!path.road).geodesic(false)) ?: error("地图路径不可用")
+                         lines.add(line)
+-                        if (!path.road) map.addMarker(MarkerOptions().position(LatLng(path.points.first().lat,path.points.first().lng))
+-                            .title("路线待查询").snippet(RouteDetails.degradation(path.reason))
+-                            .icon(turnIcon("?")))?.let(routeMarkers::add)
+                     }
+-                    route.turnPoints.take(128).forEach { turn ->
+-                        map.addMarker(MarkerOptions().position(LatLng(turn.point.lat,turn.point.lng))
+-                            .title("第${turn.stepIndex+1}步 · ${turn.step.instruction}")
+-                            .snippet("${turn.step.roadName ?: turn.step.road} · ${turn.step.distanceMeters} 米")
+-                            .icon(turnIcon(RouteDetails.maneuverIcon(turn.step.maneuver))))?.let(routeMarkers::add)
+-                    }
+-                    applyHighlight()
+                 }
+                 override fun fitPoints(points: List<MapPoint>, spots: List<Spot>) {
+                     if (!gate.canRender || points.isEmpty()) return
+@@ -131,8 +110,8 @@ class AmapViewWrapper(context: Context) : FrameLayout(context) {
+         }
+     }
+ 
+-    fun setRoute(spots: List<Spot>, legs: List<TripLegDto>, refit: Boolean = false, offline: Boolean = false) {
+-        this.spots = spots; this.legs = legs; this.offline=offline; fitRequested = fitRequested || refit
++    fun setRoute(spots: List<Spot>, legs: List<TripLegDto>, refit: Boolean = false) {
++        this.spots = spots; this.legs = legs; fitRequested = fitRequested || refit
+         flush()
+     }
+     fun updateSpots(spots: List<Spot>) { setRoute(spots,legs) }
+@@ -154,7 +133,7 @@ class AmapViewWrapper(context: Context) : FrameLayout(context) {
+                 aMap?.isTrafficEnabled = traffic
+                 appliedLayers = requested
+             }
+-            scene?.sync(spots,legs,fitRequested,offline)
++            scene?.sync(spots,legs,fitRequested)
+             fitRequested = false
+             flushLocation()
+         } catch (error: Throwable) { fail("高德地图绘制失败，可重试或使用本地示意",error) }
+@@ -193,8 +172,7 @@ class AmapViewWrapper(context: Context) : FrameLayout(context) {
+         gate.destroy(); removeCallbacks(loadingTimeout); onStateChanged = null
+         try { mapView?.onDestroy() } catch (_: Throwable) { Log.w(TAG,"地图释放失败") }
+         spots = emptyList(); legs = emptyList(); location = null
+-        scene = null; lines.clear(); routeMarkers.clear(); renderedPaths=emptyList(); highlighted=null
+-        locationMarker = null; aMap = null; mapView = null; isAvailable = false
++        scene = null; lines.clear(); locationMarker = null; aMap = null; mapView = null; isAvailable = false
+     }
+     fun onSaveInstanceState(outState: Bundle) {
+         try {
+@@ -213,26 +191,6 @@ class AmapViewWrapper(context: Context) : FrameLayout(context) {
+         Log.w(TAG,reason + (error?.javaClass?.simpleName?.let { " ($it)" } ?: ""))
+         onStateChanged?.invoke(State.FAILED)
+     }
+-    fun highlightStep(legSeq: Int,stepIndex: Int) { highlighted=legSeq to stepIndex; applyHighlight() }
+-    private fun applyHighlight() {
+-        val selected=highlighted
+-        lines.zip(renderedPaths).forEach { (line,path) ->
+-            line.width=if (path.road && selected?.first == path.legSeq && selected.second in path.stepIndexes) 17f else if (path.road) 10f else 7f
+-        }
+-    }
+-    /** Locally drawn symbols, no removed DrivingRouteOverlay or extra navigation SDK. */
+-    private fun turnIcon(symbol: String): BitmapDescriptor {
+-        val size=(36*resources.displayMetrics.density).toInt().coerceAtLeast(36)
+-        val bitmap=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888)
+-        val canvas=Canvas(bitmap)
+-        val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.WHITE }
+-        canvas.drawCircle(size/2f,size/2f,size*0.45f,paint)
+-        paint.color=Color.parseColor("#123B52"); paint.style=Paint.Style.STROKE; paint.strokeWidth=size*0.04f
+-        canvas.drawCircle(size/2f,size/2f,size*0.45f,paint)
+-        paint.style=Paint.Style.FILL; paint.textSize=size*0.6f; paint.textAlign=Paint.Align.CENTER
+-        canvas.drawText(symbol,size/2f,size/2f-(paint.ascent()+paint.descent())/2f,paint)
+-        return BitmapDescriptorFactory.fromBitmap(bitmap)
+-    }
+     companion object {
+         private const val TAG = "AskWayAmap"
+         private const val CAMERA_READY_KEY = "askway_route_camera_ready"
+diff --git a/askway-android/app/src/main/java/com/askway/app/map/RouteMapHost.kt b/askway-android/app/src/main/java/com/askway/app/map/RouteMapHost.kt
+index bea6ee5..ffcb4f1 100644
+--- a/askway-android/app/src/main/java/com/askway/app/map/RouteMapHost.kt
++++ b/askway-android/app/src/main/java/com/askway/app/map/RouteMapHost.kt
+@@ -6,7 +6,6 @@ import android.util.AttributeSet
+ import android.view.MotionEvent
+ import android.widget.FrameLayout
+ import com.askway.app.data.dto.TripLegDto
+-import com.askway.app.trip.RouteDetails
+ import com.askway.app.trip.Spot
+ 
+ /** Both pages share SDK lifetime, fallback and in-memory provider paths. */
+@@ -22,7 +21,6 @@ class RouteMapHost @JvmOverloads constructor(context: Context, attrs: AttributeS
+     private var current: Pair<Double,Double>? = null
+     private var resumed = false
+     private var failure: String? = null
+-    private var offline = false
+     val onlineEnabled get() = online != null
+ 
+     fun configure(consent: Boolean, savedMapState: Bundle? = null) {
+@@ -46,20 +44,19 @@ class RouteMapHost @JvmOverloads constructor(context: Context, attrs: AttributeS
+             if (online === wrapper) { failure = wrapper.initError; showSchematic() }
+             return
+         }
+-        wrapper.setLayers(satellite,traffic); wrapper.setRoute(spots,legs,offline=offline)
++        wrapper.setLayers(satellite,traffic); wrapper.setRoute(spots,legs)
+         current?.let { wrapper.updateLocation(it.first,it.second) }
+         if (resumed) wrapper.onResume()
+         report()
+     }
+-    fun setRoute(spots: List<Spot>, legs: List<TripLegDto>, refit: Boolean = false, offline: Boolean = false) {
+-        this.spots = spots; this.legs = legs; this.offline=offline
+-        route = MapRouteGeometry.build(legs,spots,offline)
+-        online?.setRoute(spots,legs,refit,offline); schematic?.setSpots(spots,offline); report()
++    fun setRoute(spots: List<Spot>, legs: List<TripLegDto>, refit: Boolean = false) {
++        this.spots = spots; this.legs = legs
++        route = MapRouteGeometry.build(legs,spots)
++        online?.setRoute(spots,legs,refit); schematic?.setSpots(spots); report()
+     }
+     fun setSatellite(value: Boolean) { satellite = value; online?.setLayers(satellite,traffic); report() }
+     fun setTraffic(value: Boolean) { traffic = value; online?.setLayers(satellite,traffic); report() }
+     fun fitRoute() { online?.fitRoute() }
+-    fun highlightStep(legSeq: Int,stepIndex: Int) { online?.highlightStep(legSeq,stepIndex) }
+     fun updateLocation(lat: Double, lng: Double) {
+         if (!MapRouteGeometry.valid(MapPoint(lat,lng))) return
+         current = lat to lng; online?.updateLocation(lat,lng); schematic?.setCurrentLocation(lat,lng)
+@@ -73,20 +70,18 @@ class RouteMapHost @JvmOverloads constructor(context: Context, attrs: AttributeS
+         online?.onDestroy(); online = null; removeAllViews()
+         val simple = SimpleMapView(context); schematic = simple
+         addView(simple,LayoutParams(LayoutParams.MATCH_PARENT,LayoutParams.MATCH_PARENT))
+-        simple.setSpots(spots,offline); current?.let { simple.setCurrentLocation(it.first,it.second) }
++        simple.setSpots(spots); current?.let { simple.setCurrentLocation(it.first,it.second) }
+         report()
+     }
+     private fun report() {
+         val map = online
+-        val text = if (offline) "离线无路线几何 · 仅显示已保存站点，联网后可查询路线"
+-        else if (map == null) (failure?.let { "$it\n" } ?: "") + "路线待查询 · 本地景点顺序示意，虚线不代表道路，可启用或重试在线地图"
++        val text = if (map == null) (failure?.let { "$it\n" } ?: "") + "本地景点顺序示意 · 虚线不代表道路，可启用或重试在线地图"
+         else {
+             val state = if (map.loadState == AmapViewWrapper.State.READY) "高德${if (satellite) "卫星" else "普通"}底图" else "正在加载高德底图"
+             "$state · 实时交通${if (traffic) "已开启" else "已关闭"}\n" +
+-                "完整 ${route.qualities.count { it.quality == "FULL" }} 段 · 部分 ${route.qualities.count { it.quality == "PARTIAL" }} 段 · 待查询 ${route.qualities.count { it.quality == "NONE" }} 段" +
++                "实线路径 ${route.roadCount} 段 · 虚线示意 ${route.schematicCount} 段" +
+                 (if (route.rejectedLegs > 0) " · ${route.rejectedLegs} 段几何不可用" else "") +
+-                route.qualities.filter { it.quality != "FULL" }.map { "第${it.seq}段路线待查询：${RouteDetails.degradation(it.reason)}" }.distinct().joinToString("\n",prefix="\n") +
+-                "\n蓝：步行 · 紫：骑行 · 绿：公交 · 橙：驾车 · 粉：打车；虚线是路线缺口，交通图层不改变行程时间。"
++                "\n蓝：步行 · 紫：骑行 · 绿：公交；交通图层不改变行程时间，导航请实时查询。"
+         }
+         onStatusChanged?.invoke(text)
+     }
+diff --git a/askway-android/app/src/main/java/com/askway/app/map/SimpleMapView.kt b/askway-android/app/src/main/java/com/askway/app/map/SimpleMapView.kt
+index f064b79..f4db554 100644
+--- a/askway-android/app/src/main/java/com/askway/app/map/SimpleMapView.kt
++++ b/askway-android/app/src/main/java/com/askway/app/map/SimpleMapView.kt
+@@ -76,8 +76,8 @@ class SimpleMapView @JvmOverloads constructor(
+      * 设置要展示的站点（仅带坐标的会被绘制）。
+      * @param spots 站点列表
+      */
+-    fun setSpots(spots: List<Spot>, offline: Boolean = false) {
+-        paths = if (offline) emptyList() else MapRouteGeometry.build(emptyList(),spots).paths
++    fun setSpots(spots: List<Spot>) {
++        paths = MapRouteGeometry.build(emptyList(),spots).paths
+         this.spots = spots.take(512).filter { it.hasCoordinate }.sortedBy { it.seq }
+         invalidate()
+     }
+diff --git a/askway-android/app/src/main/java/com/askway/app/planning/PlanningFragment.kt b/askway-android/app/src/main/java/com/askway/app/planning/PlanningFragment.kt
+index 60aa4ad..5c93185 100644
+--- a/askway-android/app/src/main/java/com/askway/app/planning/PlanningFragment.kt
++++ b/askway-android/app/src/main/java/com/askway/app/planning/PlanningFragment.kt
+@@ -7,7 +7,6 @@ import android.content.Intent
+ import android.content.ActivityNotFoundException
+ import android.net.Uri
+ import android.os.Bundle
+-import android.util.Log
+ import android.text.InputType
+ import android.view.Gravity
+ import android.view.LayoutInflater
+@@ -33,13 +32,8 @@ import com.askway.app.databinding.FragmentPlanningBinding
+ import com.askway.app.databinding.ItemPlanningStopBinding
+ import com.askway.app.map.MapPoint
+ import com.askway.app.map.MapRouteGeometry
+-import com.askway.app.map.RouteGeometryRefresher
+-import com.askway.app.map.RouteGeometryQueryException
+-import com.askway.app.map.asAlternative
+ import com.askway.app.trip.Spot
+ import com.askway.app.trip.TimeFormat
+-import com.askway.app.trip.RouteDetails
+-import com.askway.app.trip.RouteLegDetailsDialog
+ import com.google.android.material.button.MaterialButton
+ import kotlinx.coroutines.CancellationException
+ import kotlinx.coroutines.Job
+@@ -65,12 +59,6 @@ class PlanningFragment : Fragment() {
+     private var mapConfigured = false
+     private var mapPlan: ItineraryDto? = null
+     private var savedMapState: Bundle? = null
+-    private var geometryJob: Job? = null
+-    private var geometryBase: ItineraryDto? = null
+-    private var geometryLegs = emptyList<TripLegDto>()
+-    private var geometryChanges = emptyMap<Int,MapRouteResultDto>()
+-    private var geometryRefresher: RouteGeometryRefresher? = null
+-    private var geometryFetching = false
+ 
+     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+         _binding = FragmentPlanningBinding.inflate(inflater, container, false)
+@@ -137,7 +125,6 @@ class PlanningFragment : Fragment() {
+         val active = prefs.session()
+         if (active == null || repository?.session?.scope != active.scope || repository?.session?.epoch != active.epoch) {
+             operation?.cancel(); dialog?.dismiss(); uiBusy = false
+-            geometryJob?.cancel(); geometryBase=null; geometryLegs=emptyList(); geometryChanges=emptyMap(); geometryRefresher=null; geometryFetching=false
+             conditionsExpanded = false
+             conditionsReviewed = false
+             noticesExpanded = false
+@@ -150,7 +137,6 @@ class PlanningFragment : Fragment() {
+     }
+     override fun onDestroyView() {
+         operation?.cancel(); dialog?.dismiss(); dialog = null
+-        geometryJob?.cancel(); geometryBase=null; geometryLegs=emptyList(); geometryChanges=emptyMap(); geometryRefresher=null; geometryFetching=false
+         binding.planningMap.onDestroy(); mapConfigured = false; mapPlan = null; savedMapState = null
+         _binding = null; uiBusy = false; conditionsExpanded = false; conditionsReviewed = false; noticesExpanded = false
+         super.onDestroyView()
+@@ -222,7 +208,7 @@ class PlanningFragment : Fragment() {
+                 listOf(p.durationLimit, p.budgetAmount, p.partySize, p.walkLimit).any { it != null } ||
+                 p.mustVisit.isNotEmpty() || p.avoidVisit.isNotEmpty() || p.petNeed || p.fieldNotes.isNotEmpty() ||
+                 !p.unresolvedPlaces?.mustVisit.isNullOrEmpty() || !p.unresolvedPlaces?.avoidVisit.isNullOrEmpty() ||
+-                p.allowedModes?.toSet()?.let { it != TravelModes.defaults.toSet() } == true ||
++                p.allowedModes?.toSet()?.let { it != setOf("WALK", "BIKE", "BUS") } == true ||
+                 p.status == "CONFIRMED" ||
+                 p.createdAt.isNotBlank() && p.updatedAt.isNotBlank() && p.createdAt != p.updatedAt
+         } == true
+@@ -321,26 +307,22 @@ class PlanningFragment : Fragment() {
+             binding.planningMap.clear(); mapConfigured = false; mapPlan = null; savedMapState = null
+         }
+         state.plan?.let { plan ->
+-            prepareGeometry(plan)
+-            val display = if (geometryBase === plan) plan.copy(legs=geometryLegs) else plan
+             binding.tvPlanStatus.text = when (plan.status) {
+                 "OK" -> "为你安排的路线"
+                 "TIMEOUT_WITH_CANDIDATE" -> "可用的候选路线"
+                 "TIMEOUT_NO_CANDIDATE" -> "还需要一点时间"
+                 else -> "暂时没有满足条件的路线"
+             }
+-            if (geometryFetching) binding.tvPlanStatus.append(" · 正在补查道路路线")
+-            else if (geometryChanges.isNotEmpty()) binding.tvPlanStatus.append(" · 已查询待比较")
+             binding.tvPlanSummary.text = summary(plan)
+             binding.tvEndpoints.text = "出发：${plan.origin?.name ?: "待确定"}\n结束：${plan.destination?.name ?: "待确定"}"
+             if (!mapConfigured) {
+                 mapConfigured = true
+                 binding.planningMap.configure(prefs.onlineMapConsent,savedMapState); savedMapState = null
+             }
+-            binding.planningMap.setRoute(mapSpots(display,state.attractions),display.legs,refit = mapPlan != null && mapPlan !== plan)
++            binding.planningMap.setRoute(mapSpots(plan,state.attractions),plan.legs,refit = mapPlan != null && mapPlan !== plan)
+             mapPlan = plan
+             renderMapControls()
+-            renderActivities(display, enabled && !state.needsRegeneration && state.review == null)
++            renderActivities(plan, enabled && !state.needsRegeneration && state.review == null)
+             // Hard violations determine feasibility. Uncertainties and ESTIMATED notices
+             // remain informational; the repository's canSave guard is authoritative.
+             val blockers = buildList {
+@@ -361,7 +343,7 @@ class PlanningFragment : Fragment() {
+         }
+         visible(binding.btnUndo, state.undoToken != null)
+         binding.btnUndo.isEnabled = enabled && !state.needsRegeneration && state.review == null
+-        binding.btnSave.isEnabled = state.canSave && !busy && state.preview == null && !geometryFetching
++        binding.btnSave.isEnabled = state.canSave && !busy && state.preview == null
+         binding.btnSave.text = if (state.saved != null) "行程已保存" else if (state.needsRegeneration) "条件已变化，请重新生成" else "保存这次行程"
+         visible(binding.comparisonCard, state.preview != null)
+         state.preview?.let {
+@@ -454,8 +436,8 @@ class PlanningFragment : Fragment() {
+             "budgetScope" -> showDialog(AlertDialog.Builder(requireContext()).setTitle("预算口径").setItems(arrayOf("每人预算", "全组预算")) { _, i -> submit(if (i == 0) "PER_PERSON" else "PER_GROUP") }.setNegativeButton("取消", null).create())
+             "petNeed" -> showDialog(AlertDialog.Builder(requireContext()).setTitle("携带宠物").setItems(arrayOf("不带宠物", "带宠物")) { _, i -> submit(i == 1) }.setNegativeButton("取消", null).create())
+             "allowedModes" -> {
+-                val modes = TravelModes.details.map { it.value }; val selected = modes.map { it in p.allowedModes.orEmpty() }.toBooleanArray()
+-                val alert = AlertDialog.Builder(requireContext()).setTitle("可接受的交通方式，可多选").setMultiChoiceItems(TravelModes.details.map { "${it.label} · ${it.scenario}" }.toTypedArray(), selected) { _, i, checked -> selected[i] = checked }
++                val modes = listOf("WALK", "BIKE", "BUS"); val selected = modes.map { it in p.allowedModes.orEmpty() }.toBooleanArray()
++                val alert = AlertDialog.Builder(requireContext()).setTitle("可接受的交通方式").setMultiChoiceItems(modes.map(::mode).toTypedArray(), selected) { _, i, checked -> selected[i] = checked }
+                     .setPositiveButton("更新", null).setNegativeButton("取消", null).create()
+                 showDialog(alert); alert.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                     val values = modes.filterIndexed { i, _ -> selected[i] }
+@@ -501,8 +483,7 @@ class PlanningFragment : Fragment() {
+             row.tvStopTime.text = "${TimeFormat.isoToLocalHm(item.plannedArrive, plan.timeZone) ?: "到达待定"} → ${TimeFormat.isoToLocalHm(item.plannedLeave, plan.timeZone) ?: "离开待定"}\n停留 ${item.stayDurationMin} 分钟" +
+                 if (item.waitMinutes > 0) " · 等待开放 ${item.waitMinutes} 分钟" else ""
+             val seconds = leg?.seconds ?: item.legRouteTime
+-            row.tvStopTransport.text = "${leg?.from?.name?.let { "从$it · " }.orEmpty()}${mode(leg?.mode ?: item.legMode)}约 ${(seconds + 59) / 60} 分钟\n${if (leg?.source == "amap" || item.legSource == "amap") "在线交通参考" else "自有估算"}\n${leg?.let { RouteDetails.geometryStatus(it) }.orEmpty()} · 点击查看此段"
+-            row.tvStopTransport.setOnClickListener { leg?.let { showRouteLeg(it,enabled) } }
++            row.tvStopTransport.text = "${leg?.from?.name?.let { "从$it · " }.orEmpty()}${mode(leg?.mode ?: item.legMode)}约 ${(seconds + 59) / 60} 分钟\n${if (leg?.source == "amap" || item.legSource == "amap") "在线交通参考" else "自有估算"}"
+             row.btnStopEdit.text = if (enabled) "调整此站 · 查看安排原因" else "查看安排原因"
+             row.btnStopEdit.contentDescription = "${name}，${row.btnStopEdit.text}"
+             row.btnStopEdit.setOnClickListener {
+@@ -524,7 +505,7 @@ class PlanningFragment : Fragment() {
+             binding.activitiesContainer.addView(row.root)
+         }
+         plan.legs.lastOrNull()?.takeIf { it.to.attractionId == plan.destination?.attractionId }?.let { leg ->
+-            binding.activitiesContainer.addView(text("前往终点 · ${leg.to.name}\n${mode(leg.mode)}约 ${(leg.seconds + 59) / 60} 分钟 · ${if (leg.source == "amap") "在线交通参考" else "自有估算"}\n${RouteDetails.geometryStatus(leg)} · 点击查看末段", 14f).apply { setPadding(0, dp(12), 0, 0); setOnClickListener { showRouteLeg(leg,enabled) } })
++            binding.activitiesContainer.addView(text("前往终点 · ${leg.to.name}\n${mode(leg.mode)}约 ${(leg.seconds + 59) / 60} 分钟 · ${if (leg.source == "amap") "在线交通参考" else "自有估算"}", 14f).apply { setPadding(0, dp(12), 0, 0) })
+         }
+     }
+     private fun replace(from: String, plan: ItineraryDto) {
+@@ -595,53 +576,7 @@ class PlanningFragment : Fragment() {
+     private fun routeNames(plan: ItineraryDto) = plan.activities.sortedBy { it.seq }.joinToString(" → ") { it.attractionName.ifBlank { placeName(it.attractionId) } }
+     private fun placeName(id: String?) = id?.let { value -> repository?.state?.attractions?.firstOrNull { it.attractionId == value }?.name ?: value } ?: "待补充"
+     private fun fieldName(field: String) = mapOf("tripDate" to "出行日期", "departTime" to "出发时间", "durationLimit" to "可用时长", "origin" to "出发地点", "destination" to "结束地点", "budgetAmount" to "预算金额", "budgetScope" to "预算口径", "partySize" to "同行人数", "walkLimit" to "步行上限", "mustVisit" to "必去景点", "avoidVisit" to "不去景点", "allowedModes" to "交通方式", "petNeed" to "宠物同行")[field] ?: field
+-    private fun mode(value: String) = TravelModes.label(value)
+-    private fun prepareGeometry(plan: ItineraryDto) {
+-        if (geometryBase === plan) return
+-        val captured=repository ?: return
+-        geometryJob?.cancel(); geometryBase=plan; geometryLegs=plan.legs; geometryChanges=emptyMap()
+-        geometryFetching=false
+-        val generation=captured.repairGeneration
+-        val expectedReceipt=plan.planReceipt ?: return
+-        val refresher=captured.routeGeometryRefresher({ body ->
+-            val response=ApiClient.createMapService(captured.session).route(body)
+-            response.data?.takeIf { response.code == 0 } ?: throw RouteGeometryQueryException("NO_RESULT")
+-        },onDegraded={ seq,reason -> Log.w("AskWayRoute","leg=$seq reason=$reason") }).also { geometryRefresher=it }
+-        if (!refresher.hasPending(plan.legs)) return
+-        geometryFetching=true
+-        geometryJob=viewLifecycleOwner.lifecycleScope.launch {
+-            try {
+-                val result=refresher.refresh(plan.legs,captured.state.condition?.preference?.tripDate,captured.state.condition?.preference?.departTime)
+-                if (_binding == null || repository !== captured || !prefs.isCurrent(captured.session) || captured.state.plan !== plan || geometryBase !== plan || captured.repairGeneration != generation) return@launch
+-                geometryLegs=result.legs; geometryChanges=result.changed; render()
+-                // Initial generation may still be synchronizing its baseline. Never race that request.
+-                operation?.join()
+-                if (_binding != null && repository === captured && prefs.isCurrent(captured.session) && captured.state.plan === plan &&
+-                    geometryBase === plan && captured.repairGeneration == generation && result.quoteSelections.isNotEmpty() &&
+-                    captured.state.busy == null && captured.state.pending == null && captured.state.preview == null && captured.state.review == null && !captured.state.uncertain) {
+-                    perform { it.autoRepair(result.quoteSelections,expectedReceipt,generation) }
+-                    operation?.join()
+-                }
+-            } finally {
+-                if (_binding != null && repository === captured && geometryBase === plan) {
+-                    geometryFetching=false; render()
+-                }
+-            }
+-        }
+-    }
+-    private fun showRouteLeg(leg: TripLegDto,enabled: Boolean) {
+-        val captured=repository ?: return
+-        if (!prefs.isCurrent(captured.session)) return
+-        val queried=geometryChanges[leg.seq]
+-        val candidates=(queried?.let { listOf(it.asAlternative())+it.alternatives.orEmpty() }.orEmpty() + leg.alternatives.orEmpty())
+-            .distinctBy { it.routeId }.take(3)
+-        val choose: ((RouteAlternativeDto) -> Unit)? = if (enabled) { alternative ->
+-            dialog?.dismiss()
+-            if (repository === captured && prefs.isCurrent(captured.session)) perform { it.preview(RecomputeOverrides(routeSelection=RouteSelectionDto(leg.seq,alternative.routeId))) }
+-        } else null
+-        showDialog(RouteLegDetailsDialog.create(requireContext(),leg,candidates=candidates,onSelect=choose,
+-            onStep={ index -> _binding?.planningMap?.highlightStep(leg.seq,index) }))
+-    }
++    private fun mode(value: String) = when (value) { "WALK" -> "步行"; "BIKE" -> "骑行"; "BUS" -> "公交"; else -> "交通" }
+     private fun decimal(value: Double) = String.format(Locale.CHINA, "%.1f", value)
+     private fun text(value: String, size: Float) = TextView(requireContext()).apply { text = value; textSize = size; setTextColor(color(R.color.ink_primary)); setLineSpacing(dp(3).toFloat(), 1f) }
+     private fun button(value: String, action: () -> Unit) = MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply { text = value; minHeight = dp(48); minimumWidth = dp(64); setOnClickListener { action() } }
+diff --git a/askway-android/app/src/main/java/com/askway/app/trip/TripDetailFragment.kt b/askway-android/app/src/main/java/com/askway/app/trip/TripDetailFragment.kt
+index 405ca29..e58c610 100644
+--- a/askway-android/app/src/main/java/com/askway/app/trip/TripDetailFragment.kt
++++ b/askway-android/app/src/main/java/com/askway/app/trip/TripDetailFragment.kt
+@@ -27,9 +27,6 @@ import com.askway.app.data.ApiClient
+ import com.askway.app.data.ApiResult
+ import com.askway.app.data.dto.RoutePointDto
+ import com.askway.app.data.dto.CoordinateDto
+-import com.askway.app.data.dto.TripLegDto
+-import com.askway.app.map.RouteGeometryRefresher
+-import com.askway.app.map.RouteGeometryQueryException
+ import com.askway.app.data.local.TripCacheRepository
+ import com.askway.app.data.local.ProgressRepository
+ import com.askway.app.databinding.FragmentTripDetailBinding
+@@ -46,7 +43,6 @@ import kotlinx.coroutines.launch
+ import kotlinx.coroutines.CancellationException
+ import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.withContext
+-import kotlinx.coroutines.Job
+ 
+ /**
+  * TripDetailFragment —— 行程执行页（执行步骤 / 到达标记 / 到点讲解 / 本地进度）。
+@@ -82,10 +78,6 @@ class TripDetailFragment : Fragment() {
+     private val pendingPlayed = mutableSetOf<String>()
+     private var primarySpot: Spot? = null
+     private var lastMapLocation: Pair<Double,Double>? = null
+-    private var geometryJob: Job? = null
+-    private var geometryBase: TripSnapshot? = null
+-    private var geometryRefresher: RouteGeometryRefresher? = null
+-    private var routeDialog: AlertDialog? = null
+ 
+     override fun onCreate(savedInstanceState: Bundle?) {
+         super.onCreate(savedInstanceState)
+@@ -188,7 +180,6 @@ class TripDetailFragment : Fragment() {
+     }
+ 
+     override fun onDestroyView() {
+-        geometryJob?.cancel(); geometryBase=null; geometryRefresher=null; routeDialog?.dismiss(); routeDialog=null
+         super.onDestroyView()
+         // A restored Fragment may have no in-memory TripSession and return before initialization.
+         if (::locationManager.isInitialized) locationManager.stop()
+@@ -219,7 +210,6 @@ class TripDetailFragment : Fragment() {
+         }) + (snapshot.liveJourney?.let { "\n在线参考 · ${it.summary.totalMinutes} 分钟 · ${if (it.summary.feeComplete == false) "已知费用 ${it.summary.totalFee} 元，另有待核实费用" else "约 ${it.summary.totalFee} 元"} · ${RouteDetails.walkingSummary(it.summary,it.legs.map { leg -> leg.mode } + it.activities.map { activity -> activity.legMode })}" }.orEmpty()) +
+             (snapshot.liveJourney?.queriedAt?.let { "\n路线查询（上海）：${TimeFormat.isoToLocalDateTime(it)}" }.orEmpty()) +
+             (if (snapshot.onlineStatus == "unavailable") "\n在线路线暂不可用，已保存活动继续保留" else "") +
+-            (if (snapshot.offline) "\n离线无路线几何" else "") +
+             (snapshot.origin?.let { "\n起点：${it.name}" }.orEmpty()) +
+             (snapshot.destination?.let { "\n终点：${it.name}" } ?: "\n历史安排未保存终点") +
+             (if (snapshot.displayRouteAvailable) snapshot.displayLegs.lastOrNull()?.let {
+@@ -240,9 +230,6 @@ class TripDetailFragment : Fragment() {
+                 playSpot(spot, manual = true)
+             }
+             override fun onComplete(spot: Spot) { markCompleted(spot) }
+-            override fun onRoute(spot: Spot) {
+-                snapshot?.displayLegs?.firstOrNull { it.to.attractionId == spot.attractionId }?.let(::showRouteLeg)
+-            }
+         })
+         binding.rvSteps.layoutManager = LinearLayoutManager(requireContext())
+         binding.rvSteps.adapter = adapter
+@@ -358,10 +345,9 @@ class TripDetailFragment : Fragment() {
+             }
+         }
+         map.configure(prefs.onlineMapConsent,savedInstanceState?.getBundle("execution_map_state"))
+-        map.setRoute(selected.mapSpots,selected.displayLegs,offline=selected.offline)
++        map.setRoute(selected.mapSpots,selected.displayLegs)
+         lastMapLocation?.let { map.updateLocation(it.first,it.second) }
+         renderMapControls()
+-        prepareGeometry(selected)
+     }
+ 
+     private fun renderMapControls() {
+@@ -375,7 +361,6 @@ class TripDetailFragment : Fragment() {
+     }
+ 
+     private fun clearExpiredMap() {
+-        geometryJob?.cancel(); geometryBase=null; geometryRefresher=null; routeDialog?.dismiss(); routeDialog=null
+         _binding?.mapContainer?.clear()
+         lastMapLocation = null
+         if (_binding != null) {
+@@ -427,14 +412,7 @@ class TripDetailFragment : Fragment() {
+         }
+         binding.btnRouteDetails.setOnClickListener {
+             val selected = snapshot ?: return@setOnClickListener
+-            val legs=selected.displayLegs.sortedBy { it.seq }
+-            if (legs.isEmpty()) showFullText("全程路线详情",RouteDetails.describe(selected) + if (selected.offline) "\n离线无路线几何" else "\n路线待查询")
+-            else {
+-                routeDialog?.dismiss()
+-                routeDialog=AlertDialog.Builder(requireContext()).setTitle("选择路线段，含末段")
+-                    .setItems(legs.map { "第${it.seq}段 · ${it.from.name} → ${it.to.name}\n${RouteDetails.remaining(it)}" }.toTypedArray()) { _,index -> showRouteLeg(legs[index]) }
+-                    .setNegativeButton("返回",null).create().also { it.show() }
+-            }
++            showFullText("全程路线详情",RouteDetails.describe(selected))
+         }
+         binding.btnAllSteps.setOnClickListener {
+             val visible = binding.rvSteps.visibility != View.VISIBLE
+@@ -770,7 +748,7 @@ class TripDetailFragment : Fragment() {
+                         snapshot = updated
+                         ExecutionRefresh.apply(baseline,updated,currentSpot,
+                             updateMap = { spots ->
+-                                binding.mapContainer.setRoute(spots,updated.displayLegs,offline=updated.offline)
++                                binding.mapContainer.setRoute(spots,updated.displayLegs)
+                             },
+                             updateSelected = { refreshed ->
+                                 currentSpot?.let { old ->
+@@ -788,10 +766,9 @@ class TripDetailFragment : Fragment() {
+                                 binding.tvNearest.text = ""
+                             })
+                         // Current road geometry may change even when every marker is identical.
+-                        binding.mapContainer.setRoute(updated.mapSpots,updated.displayLegs,offline=updated.offline)
++                        binding.mapContainer.setRoute(updated.mapSpots,updated.displayLegs)
+                         TripSession.select(active.scope.key,updated)
+                         setupHeader()
+-                        prepareGeometry(updated)
+                         adapter.timeZone = updated.displayTimeZone
+                         adapter.routeEstimatesAvailable = updated.displayRouteAvailable
+                         adapter.legs = updated.displayLegs
+@@ -811,37 +788,6 @@ class TripDetailFragment : Fragment() {
+         }
+     }
+ 
+-    private fun showRouteLeg(leg: TripLegDto) {
+-        val selected=snapshot ?: return
+-        if (session?.let(prefs::isCurrent) != true) return
+-        routeDialog?.dismiss()
+-        routeDialog=RouteLegDetailsDialog.create(requireContext(),leg,offline=selected.offline,
+-            onStep={ index -> _binding?.mapContainer?.highlightStep(leg.seq,index) }).also { it.show() }
+-    }
+-    private fun prepareGeometry(baseline: TripSnapshot) {
+-        if (baseline.offline || geometryBase === baseline) return
+-        val active=session ?: return
+-        if (!prefs.isCurrent(active)) return
+-        geometryJob?.cancel(); geometryBase=baseline; geometryRefresher=null
+-        if (baseline.displayLegs.none { it.geometryQuality != "FULL" && !it.noMovement }) return
+-        val refresher=geometryRefresher ?: RouteGeometryRefresher({ body ->
+-            val response=ApiClient.createMapService(active).route(body)
+-            response.data?.takeIf { response.code == 0 } ?: throw RouteGeometryQueryException("NO_RESULT")
+-        },onDegraded={ seq,reason -> Log.w("AskWayRoute","leg=$seq reason=$reason") }).also { geometryRefresher=it }
+-        geometryJob=viewLifecycleOwner.lifecycleScope.launch {
+-            val result=refresher.refresh(baseline.displayLegs)
+-            if (_binding == null || !prefs.isCurrent(active) || snapshot !== baseline || geometryBase !== baseline) return@launch
+-            val updated=if (baseline.liveJourney != null) baseline.copy(onlineJourney=baseline.liveJourney?.copy(legs=result.legs)) else baseline.copy(legs=result.legs)
+-            snapshot=updated; geometryBase=updated
+-            // Pure memory publication: no Room/cache write, no changed schedule or execution identity.
+-            TripSession.select(active.scope.key,updated)
+-            binding.mapContainer.setRoute(updated.mapSpots,updated.displayLegs,offline=updated.offline)
+-            adapter.legs=updated.displayLegs
+-            adapter.notifyDataSetChanged()
+-            setupHeader()
+-        }
+-    }
+-
+     companion object {
+         /** 冷却时长（毫秒）：10 分钟。 */
+         private const val COOLDOWN_MILLIS = 10 * 60 * 1000L
+diff --git a/askway-android/app/src/main/java/com/askway/app/trip/ActivityAdapter.kt b/askway-android/app/src/main/java/com/askway/app/trip/ActivityAdapter.kt
+index 924ca00..2b97fb0 100644
+--- a/askway-android/app/src/main/java/com/askway/app/trip/ActivityAdapter.kt
++++ b/askway-android/app/src/main/java/com/askway/app/trip/ActivityAdapter.kt
+@@ -25,7 +25,6 @@ class ActivityAdapter(
+         /** 播放该景点讲解。 */
+         fun onPlay(spot: Spot)
+         fun onComplete(spot: Spot) { }
+-        fun onRoute(spot: Spot) { }
+     }
+ 
+     private var spots: List<Spot> = emptyList()
+@@ -87,8 +86,7 @@ class ActivityAdapter(
+             } else {
+                 legModeLabel(spot.legMode)
+             }
+-            binding.tvMeta.text = "费用 $feeText · 到达方式 $legText · 点击查看此段"
+-            binding.tvMeta.setOnClickListener { listener.onRoute(spot) }
++            binding.tvMeta.text = "费用 $feeText · 到达方式 $legText"
+ 
+             binding.tvReason.text = buildList {
+                 if (spot.reason.isNotBlank()) add(spot.reason)
+@@ -115,5 +113,10 @@ class ActivityAdapter(
+         }
+     }
+ 
+-    private fun legModeLabel(mode: String) = com.askway.app.data.dto.TravelModes.label(mode)
++    private fun legModeLabel(mode: String): String = when (mode) {
++        "WALK" -> "步行"
++        "BIKE" -> "骑行"
++        "BUS" -> "公共交通"
++        else -> mode
++    }
+ }
+diff --git a/askway-android/app/src/test/java/com/askway/app/trip/ReliabilityTest.kt b/askway-android/app/src/test/java/com/askway/app/trip/ReliabilityTest.kt
+index bf49f2e..c1adfa9 100644
+--- a/askway-android/app/src/test/java/com/askway/app/trip/ReliabilityTest.kt
++++ b/askway-android/app/src/test/java/com/askway/app/trip/ReliabilityTest.kt
+@@ -10,14 +10,6 @@ import org.junit.Assert.*
+ import org.junit.Test
+ 
+ class ReliabilityTest {
+-    @Test fun drivingAndTaxiExternalLinksUseCarInsteadOfWalking() {
+-        val point=RoutePointDto("终点",CoordinateDto(22.2,113.5))
+-        for (mode in listOf("DRIVE","TAXI")) {
+-            val links=NavigationLinks.forPoint(point,mode)
+-            assertTrue(links.web.contains("mode=car"))
+-            assertTrue(links.app.contains("&t=0"))
+-        }
+-    }
+     @Test fun eventDateTimesUseShanghaiEvenWhenTheDeviceUsesAnotherZone() {
+         val previous = java.util.TimeZone.getDefault()
+         try {
+@@ -82,10 +74,7 @@ class ReliabilityTest {
+         val online = OnlineJourneyDto(activities=listOf(TripActivityDto(activityId="a1",attractionId="p1",legRouteTime=333,legMode="BUS")),
+             routeComplete=true,summary=SummaryDto(totalMinutes=77),
+             legs=listOf(TripLegDto(source="amap",polyline="PRIVATE_ROUTE",fare=RouteFareDto(2.5,"PER_PERSON","amap"),
+-                geometryQuality="PARTIAL",geometrySegments=listOf(RouteGeometrySegmentDto(listOf(CoordinateDto(22.34567891,113.45678912),CoordinateDto(22.34567892,113.45678913)),listOf(0))),
+-                gaps=listOf(RouteGeometryGapDto(CoordinateDto(22.34567892,113.45678913),CoordinateDto(22.34567894,113.45678914),"MISSING_POLYLINE")),
+-                alternatives=listOf(RouteAlternativeDto(routeId="PRIVATE_OPTION",label="路线2")),
+-                transitLines=listOf(TransitLineDto(name="PRIVATE_TRANSIT_LINE")),queryDepart="PRIVATE_QUERY_DEPART",userSelected=true)),queriedAt="ONLINE_QUERY_TIME")
++                transitLines=listOf(TransitLineDto(name="PRIVATE_TRANSIT_LINE")))),queriedAt="ONLINE_QUERY_TIME")
+         val live = owned.copy(onlineJourney=online,onlineStatus="available")
+         assertEquals(77,live.displaySummary.totalMinutes)
+         assertEquals(333,live.displaySpots.single().legRouteTimeSec)
+@@ -93,12 +82,6 @@ class ReliabilityTest {
+         assertFalse(encoded.contains("PRIVATE_ROUTE"))
+         assertFalse(encoded.contains("PRIVATE_TRANSIT_LINE"))
+         assertFalse(encoded.contains("ONLINE_QUERY_TIME"))
+-        assertFalse(encoded.contains("22.3456789"))
+-        assertFalse(encoded.contains("PRIVATE_OPTION"))
+-        assertFalse(encoded.contains("PRIVATE_QUERY_DEPART"))
+-        assertFalse(encoded.contains("userSelected"))
+-        assertTrue(OwnedSnapshotCodec.decode(encoded)!!.legs.all { it.queryDepart == null })
+-        assertTrue(OwnedSnapshotCodec.decode(encoded)!!.legs.all { it.geometrySegments.isEmpty() && it.gaps.isEmpty() && it.alternatives.isEmpty() })
+         assertEquals(55,OwnedSnapshotCodec.decode(encoded)!!.summary.totalMinutes)
+         assertNull(live.copy(onlineJourney=online.copy(activities=listOf(TripActivityDto(activityId="other",attractionId="p1")))).liveJourney)
+         assertNull(live.copy(offline=true).liveJourney)
+diff --git a/askway-android/app/src/test/java/com/askway/app/planning/PlanningRepositoryTest.kt b/askway-android/app/src/test/java/com/askway/app/planning/PlanningRepositoryTest.kt
+index 922a075..5bd8167 100644
+--- a/askway-android/app/src/test/java/com/askway/app/planning/PlanningRepositoryTest.kt
++++ b/askway-android/app/src/test/java/com/askway/app/planning/PlanningRepositoryTest.kt
+@@ -35,12 +35,6 @@ class PlanningRepositoryTest {
+         var generateCalls = 0
+         var undoFailure: Throwable? = null
+         val undos = mutableListOf<UndoRequest>()
+-        val recomputes = mutableListOf<RecomputeRequest>()
+-        var recomputeReply: RecomputeDto? = null
+-        var adoptedPlan: ItineraryDto? = null
+-        var undonePlan: ItineraryDto? = null
+-        var adoptedReceipt = "adopted-receipt"
+-        var adoptedUndoToken = "undo"
+         override suspend fun draft(): ApiResponse<PlanningDraftDto> { draftFailure?.let { throw it }; return ApiResponse(code=draftCode,data=if (draftCode == 0) PlanningDraftDto("j1","海边一天",current) else null) }
+         override suspend fun newPlanning(body: NewPlanningRequest) = ApiResponse(code=0,data=PlanningDraftDto("j2","新旅行",condition(id="p2")))
+         override suspend fun condition() = ApiResponse(code=0,data=current)
+@@ -48,265 +42,19 @@ class PlanningRepositoryTest {
+         override suspend fun field(body: DialogFieldRequest): ApiResponse<DialogReplyDto> { fieldFailure?.let { throw it }; current = current.copy(preference=current.preference.copy(budgetAmount=50, updatedAt="field-edit")); return message(DialogMessageRequest("")) }
+         override suspend fun confirm(body: Map<String,String>) = ApiResponse(code=0,data=current)
+         override suspend fun generate(body: Map<String,String>): ApiResponse<ItineraryDto> { generateCalls += 1; generateFailure?.let { throw it }; generateBlock?.invoke(); return generated }
+-        override suspend fun recompute(body: RecomputeRequest): ApiResponse<RecomputeDto> { recomputes += body; return ApiResponse(code=0,data=recomputeReply ?: RecomputeDto(before=plan(),after=plan(""),proposalToken="proposal",changes=listOf("移除海边"))) }
++        override suspend fun recompute(body: RecomputeRequest) = ApiResponse(code=0,data=RecomputeDto(before=plan(),after=plan(""),proposalToken="proposal",changes=listOf("移除海边")))
+         override suspend fun adopt(body: AdoptRequest): ApiResponse<AdoptDto> {
+             adoptions += body; adoptFailure?.let { throw it }
+             current = condition("adopted")
+-            return ApiResponse(code=0,data=AdoptDto(adoptedPlan ?: plan(adoptedReceipt),current.preference,adoptedReceipt,adoptedUndoToken))
++            return ApiResponse(code=0,data=AdoptDto(plan("adopted-receipt"),current.preference,"adopted-receipt","undo"))
+         }
+-        override suspend fun undo(body: UndoRequest): ApiResponse<RecomputeDto> { undos += body; undoFailure?.let { throw it }; current=condition("restored"); return ApiResponse(code=0,data=RecomputeDto(after=undonePlan ?: plan("restored"),afterPreference=current.preference,planReceipt="restored")) }
++        override suspend fun undo(body: UndoRequest): ApiResponse<RecomputeDto> { undos += body; undoFailure?.let { throw it }; current=condition("restored"); return ApiResponse(code=0,data=RecomputeDto(after=plan("restored"),afterPreference=current.preference,planReceipt="restored")) }
+         override suspend fun save(body: SaveTripRequest): ApiResponse<SaveResponseDto> { saves += body; saveFailure?.let { throw it }; return ApiResponse(code=0,data=saveReply) }
+         override suspend fun latest() = ApiResponse(code=0,data=TripLatestDto(version=TripVersionDto(versionId="v2",userId="u1",versionNo=2)))
+         override suspend fun attractions() = ApiResponse(code=0,data=AttractionListDto())
+     }
+     private suspend fun ready(api: FakeApi = FakeApi()): PlanningRepository = PlanningRepository(api,session) { true }.also { it.loadDraft(); it.generate() }
+ 
+-    @Test fun segmentAlternativeReusesCompareAdoptUndoAndServerSchedule() = runBlocking {
+-        val api=FakeApi()
+-        val before=plan().copy(legs=listOf(TripLegDto(seq=1,mode="TAXI",seconds=90,routeId="recommended")),summary=SummaryDto(totalMinutes=2))
+-        val after=before.copy(planReceipt="",legs=listOf(TripLegDto(seq=1,mode="TAXI",seconds=180,routeId="second")),summary=SummaryDto(totalMinutes=3))
+-        api.generated=ApiResponse(code=0,data=before)
+-        api.recomputeReply=RecomputeDto(before=before,after=after,proposalToken="proposal")
+-        api.adoptedPlan=after.copy(planReceipt="adopted-receipt")
+-        api.undonePlan=before.copy(planReceipt="restored")
+-        val repository=ready(api)
+-        repository.preview(RecomputeOverrides(routeSelection=RouteSelectionDto(1,"second")))
+-        assertEquals(RecomputeRequest("receipt",routeSelection=RouteSelectionDto(1,"second")),api.recomputes.single())
+-        assertEquals(90,repository.state.plan!!.legs.single().seconds)
+-        assertEquals(180,repository.state.preview!!.after.legs.single().seconds)
+-        repository.adopt()
+-        assertEquals(180,repository.state.plan!!.legs.single().seconds)
+-        assertEquals(3,repository.state.plan!!.summary.totalMinutes)
+-        assertEquals("undo",repository.state.undoToken)
+-        repository.undo()
+-        assertEquals(90,repository.state.plan!!.legs.single().seconds)
+-        assertEquals(2,repository.state.plan!!.summary.totalMinutes)
+-        assertNull(repository.state.undoToken)
+-    }
+-    @Test fun supplementalBatchAutomaticallyUsesExistingPreviewAdoptAndNewReceiptOncePerGeneration() = runBlocking {
+-        val api=FakeApi(); val before=plan().copy(legs=listOf(TripLegDto(seq=1,seconds=90,geometryQuality="NONE",source="estimate")))
+-        val after=before.copy(planReceipt="",legs=listOf(TripLegDto(seq=1,seconds=180,source="amap",geometryQuality="FULL",routeId="queried")))
+-        api.generated=ApiResponse(code=0,data=before)
+-        api.recomputeReply=RecomputeDto(before=before,after=after,proposalToken="proposal")
+-        api.adoptedPlan=after.copy(planReceipt="adopted-receipt")
+-        val repository=ready(api);val generation=repository.repairGeneration
+-        val selections=listOf(RouteSelectionDto(1,"queried"))
+-        repository.autoRepair(selections,"receipt",generation)
+-        assertEquals(RecomputeRequest("receipt",routeSelections=selections),api.recomputes.single())
+-        assertEquals(180,repository.state.plan!!.legs.single().seconds)
+-        assertEquals("adopted-receipt",repository.state.plan!!.planReceipt)
+-        assertEquals("undo",repository.state.undoToken)
+-        repository.autoRepair(selections,"adopted-receipt",generation)
+-        assertEquals(1,api.recomputes.size);assertEquals(1,api.adoptions.size)
+-    }
+-    @Test fun automaticRepairNeverOverwritesAManualComparison() = runBlocking {
+-        val api=FakeApi();val repository=ready(api)
+-        repository.preview(RecomputeOverrides(addAvoid=listOf("a")))
+-        val manual=repository.state.preview
+-        repository.autoRepair(listOf(RouteSelectionDto(1,"queried")),"receipt",repository.repairGeneration)
+-        assertSame(manual,repository.state.preview);assertEquals(1,api.recomputes.size);assertTrue(api.adoptions.isEmpty())
+-    }
+-    @Test fun failedAutomaticBatchValidationRetainsOriginalPlanAndDoesNotAdopt() = runBlocking {
+-        val api=FakeApi();val repository=ready(api);val before=repository.state.plan
+-        api.recomputeReply=RecomputeDto(before=plan(),after=plan("").copy(validation=ValidationDto()),proposalToken="proposal")
+-        repository.autoRepair(listOf(RouteSelectionDto(1,"queried")),"receipt",repository.repairGeneration)
+-        assertEquals(1,api.recomputes.size);assertTrue(api.adoptions.isEmpty())
+-        assertSame(before,repository.state.plan);assertNull(repository.state.preview)
+-        assertTrue(repository.state.error?.message?.contains("待查询") == true)
+-    }
+-    @Test fun uncertainAutomaticAdoptionRetriesOriginalTokenWithoutAnotherQueryOrPreview() = runBlocking {
+-        val api=FakeApi();val repository=ready(api);api.adoptFailure=IOException("response lost")
+-        repository.autoRepair(listOf(RouteSelectionDto(1,"queried")),"receipt",repository.repairGeneration)
+-        assertTrue(repository.state.adoptionUncertain)
+-        assertEquals(1,api.recomputes.size)
+-        api.adoptFailure=null;repository.retry()
+-        assertEquals(listOf(AdoptRequest("proposal"),AdoptRequest("proposal")),api.adoptions)
+-        assertEquals(1,api.recomputes.size)
+-        assertEquals("adopted-receipt",repository.state.plan?.planReceipt)
+-    }
+-    @Test fun regeneratedPlanRejectsAnOldAutomaticRepairFence() = runBlocking {
+-        val api=FakeApi();val repository=ready(api);val old=repository.repairGeneration
+-        repository.generate()
+-        assertTrue(repository.repairGeneration > old)
+-        repository.autoRepair(listOf(RouteSelectionDto(1,"queried")),"receipt",old)
+-        assertTrue(api.recomputes.isEmpty());assertTrue(api.adoptions.isEmpty())
+-    }
+-    @Test fun automaticAdoptionRetainsTheRepositoryQueryFenceAcrossViewRefresherRecreation() = runBlocking {
+-        val api=FakeApi()
+-        val from=RoutePointDto("甲",CoordinateDto(22.2,113.5));val to=RoutePointDto("乙",CoordinateDto(22.3,113.6))
+-        val half=CoordinateDto(22.25,113.55)
+-        val before=plan().copy(legs=listOf(TripLegDto(seq=1,from=from,to=to,mode="DRIVE",seconds=90,meters=100,source="estimate",geometryQuality="NONE")))
+-        val partial=MapRouteResultDto(mode="DRIVE",seconds=180,meters=100,source="amap",routeId="queried",geometryQuality="PARTIAL",
+-            geometrySegments=listOf(RouteGeometrySegmentDto(listOf(from.coord,half),listOf(0))),gaps=listOf(RouteGeometryGapDto(half,to.coord,"MISSING_POLYLINE")))
+-        val after=before.copy(planReceipt="",legs=listOf(before.legs.single().copy(source="amap",seconds=180,routeId="queried",geometryQuality="PARTIAL",
+-            geometrySegments=partial.geometrySegments,gaps=partial.gaps,plannedDepart="2026-11-01T01:10:00.000Z")))
+-        api.generated=ApiResponse(code=0,data=before);api.recomputeReply=RecomputeDto(before=before,after=after,proposalToken="proposal")
+-        api.adoptedPlan=after.copy(planReceipt="adopted-receipt")
+-        val repository=ready(api);val generation=repository.repairGeneration;var queries=0
+-        val first=repository.routeGeometryRefresher({ queries++;partial }) { _,_ -> }
+-        val result=first.refresh(before.legs)
+-        repository.autoRepair(result.quoteSelections,"receipt",generation)
+-        val remounted=repository.routeGeometryRefresher({ queries++;partial }) { _,_ -> }
+-        assertSame(first,remounted)
+-        assertEquals(generation,repository.repairGeneration)
+-        assertFalse(remounted.hasPending(repository.state.plan!!.legs))
+-        remounted.refresh(repository.state.plan!!.legs)
+-        assertEquals(1,queries)
+-    }
+-
+-    private fun repairLeg() = TripLegDto(seq=2,from=RoutePointDto("甲",CoordinateDto(22.2,113.5),"a"),
+-        to=RoutePointDto("乙",CoordinateDto(22.3,113.6),"b"),mode="DRIVE",seconds=90,meters=100,
+-        source="estimate",geometryQuality="NONE")
+-    private fun partialQuote(request: MapRouteRequestDto) = MapRouteResultDto(mode=request.mode,seconds=180,meters=100,
+-        source="amap",routeId="queried-${request.mode}",geometryQuality="PARTIAL",
+-        geometrySegments=listOf(RouteGeometrySegmentDto(listOf(request.from,CoordinateDto(22.25,113.55)),listOf(0))),
+-        gaps=listOf(RouteGeometryGapDto(CoordinateDto(22.25,113.55),request.to,"MISSING_POLYLINE")))
+-
+-    @Test fun manualAdoptionStartsANewQueryBatchForReusedSeqWithNewEndpointOrMode() = runBlocking {
+-        for (changeMode in listOf(false,true)) {
+-            val api=FakeApi();val before=plan().copy(legs=listOf(repairLeg()))
+-            api.generated=ApiResponse(code=0,data=before)
+-            val repository=ready(api);var queries=0
+-            val first=repository.routeGeometryRefresher({ queries++;partialQuote(it) }) { _,_ -> }
+-            val initial=first.refresh(before.legs)
+-            api.recomputeReply=RecomputeDto(before=before,after=before,proposalToken="automatic-proposal")
+-            api.adoptedPlan=before
+-            repository.autoRepair(initial.quoteSelections,"receipt",repository.repairGeneration)
+-            val priorGeneration=repository.repairGeneration
+-            val manualLeg=if (changeMode) repairLeg().copy(mode="BUS",routeId="new-bus") else
+-                repairLeg().copy(to=RoutePointDto("丙",CoordinateDto(22.4,113.7),"c"),routeId="new-endpoint")
+-            val after=before.copy(planReceipt="",legs=listOf(manualLeg))
+-            api.recomputeReply=RecomputeDto(before=repository.state.plan!!,after=after,proposalToken="manual-proposal")
+-            api.adoptedPlan=after
+-            repository.preview(RecomputeOverrides(replace=ReplaceAttractionDto("b","c")))
+-            repository.adopt()
+-            val next=repository.routeGeometryRefresher({ queries++;partialQuote(it) }) { _,_ -> }
+-            assertNotSame(first,next)
+-            assertTrue(repository.repairGeneration > priorGeneration)
+-            assertTrue(next.hasPending(repository.state.plan!!.legs))
+-            val supplemental=next.refresh(repository.state.plan!!.legs)
+-            next.refresh(repository.state.plan!!.legs)
+-            assertEquals(2,queries)
+-            api.recomputeReply=RecomputeDto(before=repository.state.plan!!,after=after,proposalToken="next-auto-proposal")
+-            repository.autoRepair(supplemental.quoteSelections,"adopted-receipt",repository.repairGeneration)
+-            assertEquals(2,api.adoptions.size)
+-        }
+-    }
+-
+-    @Test fun uncertainManualAdoptionResetsQueryFenceOnlyAfterOriginalTokenRetrySucceeds() = runBlocking {
+-        val api=FakeApi();val before=plan().copy(legs=listOf(repairLeg()))
+-        api.generated=ApiResponse(code=0,data=before);val repository=ready(api);var queries=0
+-        val first=repository.routeGeometryRefresher({ queries++;partialQuote(it) }) { _,_ -> }
+-        first.refresh(before.legs);val generation=repository.repairGeneration
+-        api.adoptedPlan=before.copy(legs=listOf(repairLeg().copy(mode="BUS")))
+-        repository.preview(RecomputeOverrides(routeSelection=RouteSelectionDto(2,"second")))
+-        api.adoptFailure=IOException("lost response");repository.adopt()
+-        assertEquals(generation,repository.repairGeneration)
+-        api.adoptFailure=null;repository.retry()
+-        assertEquals(listOf(AdoptRequest("proposal"),AdoptRequest("proposal")),api.adoptions)
+-        val next=repository.routeGeometryRefresher({ queries++;partialQuote(it) }) { _,_ -> }
+-        assertNotSame(first,next);assertTrue(repository.repairGeneration > generation)
+-        next.refresh(repository.state.plan!!.legs)
+-        assertEquals(2,queries)
+-    }
+-
+-    @Test fun manualUndoStartsANewQueryBatchForTheRestoredRoute() = runBlocking {
+-        val api=FakeApi();val before=plan().copy(legs=listOf(repairLeg()))
+-        api.generated=ApiResponse(code=0,data=before);val repository=ready(api);var queries=0
+-        val first=repository.routeGeometryRefresher({ queries++;partialQuote(it) }) { _,_ -> };first.refresh(before.legs)
+-        api.adoptedPlan=before.copy(legs=listOf(repairLeg().copy(mode="BUS")))
+-        repository.preview(RecomputeOverrides(routeSelection=RouteSelectionDto(2,"second")));repository.adopt()
+-        val adopted=repository.routeGeometryRefresher({ queries++;partialQuote(it) }) { _,_ -> }
+-        adopted.refresh(repository.state.plan!!.legs);val generation=repository.repairGeneration
+-        api.undonePlan=before;api.undoFailure=IOException("lost undo response");repository.undo()
+-        assertEquals(generation,repository.repairGeneration)
+-        api.undoFailure=null;repository.retry()
+-        assertEquals(listOf(UndoRequest("undo","adopted-receipt"),UndoRequest("undo","adopted-receipt")),api.undos)
+-        val restored=repository.routeGeometryRefresher({ queries++;partialQuote(it) }) { _,_ -> }
+-        assertNotSame(adopted,restored);assertTrue(repository.repairGeneration > generation)
+-        restored.refresh(repository.state.plan!!.legs);restored.refresh(repository.state.plan!!.legs)
+-        assertEquals(3,queries)
+-    }
+-
+-    @Test fun automaticUndoAndUncertainRetriesRetainTheOriginalQueryFence() = runBlocking {
+-        val api=FakeApi();val before=plan().copy(legs=listOf(repairLeg()))
+-        api.generated=ApiResponse(code=0,data=before);api.adoptedPlan=before;api.undonePlan=before
+-        val repository=ready(api);var queries=0
+-        val first=repository.routeGeometryRefresher({ queries++;partialQuote(it) }) { _,_ -> }
+-        val result=first.refresh(before.legs);val generation=repository.repairGeneration
+-        api.adoptFailure=IOException("lost auto response")
+-        repository.autoRepair(result.quoteSelections,"receipt",generation)
+-        api.adoptFailure=null;repository.retry()
+-        api.undoFailure=IOException("lost auto undo response");repository.undo()
+-        api.undoFailure=null;repository.retry()
+-        val remounted=repository.routeGeometryRefresher({ queries++;partialQuote(it) }) { _,_ -> }
+-        assertSame(first,remounted);assertEquals(generation,repository.repairGeneration)
+-        assertFalse(remounted.hasPending(repository.state.plan!!.legs))
+-        remounted.refresh(repository.state.plan!!.legs)
+-        repository.autoRepair(result.quoteSelections,"restored",generation)
+-        assertEquals(1,queries);assertEquals(1,api.recomputes.size)
+-        assertEquals(2,api.adoptions.size);assertEquals(2,api.undos.size)
+-    }
+-
+-    @Test fun geometryRepairAfterManualAdoptionPreservesItsOriginalUndoAndPreviousPlan() = runBlocking {
+-        val api=FakeApi()
+-        val manualLeg=TripLegDto(seq=1,from=plan().origin!!,to=repairLeg().from,mode="DRIVE",seconds=90,meters=100,
+-            source="amap",routeId="route-1",geometryQuality="FULL",geometrySegments=listOf(RouteGeometrySegmentDto(listOf(plan().origin!!.coord,repairLeg().from.coord),listOf(0))))
+-        val before=plan().copy(legs=listOf(manualLeg,repairLeg()))
+-        val after=before.copy(planReceipt="",summary=SummaryDto(totalMinutes=5),legs=listOf(manualLeg.copy(routeId="route-2",seconds=120,userSelected=true),repairLeg()))
+-        api.generated=ApiResponse(code=0,data=before);api.recomputeReply=RecomputeDto(before=before,after=after,proposalToken="manual-proposal")
+-        api.adoptedPlan=after;api.adoptedReceipt="manual-receipt";api.adoptedUndoToken="manual-undo"
+-        val repository=ready(api)
+-        repository.preview(RecomputeOverrides(routeSelection=RouteSelectionDto(1,"route-2")));repository.adopt()
+-        val manualPlan=repository.state.plan;val previous=repository.state.previousPlan
+-        var queries=0
+-        val refresher=repository.routeGeometryRefresher({ queries++;partialQuote(it) }) { _,_ -> }
+-        val refreshed=refresher.refresh(manualPlan!!.legs)
+-        assertEquals(2,refresher.refresh(manualPlan.legs).legs.size);assertEquals(1,queries)
+-        api.recomputeReply=RecomputeDto(before=manualPlan,after=after.copy(summary=SummaryDto(totalMinutes=7)),proposalToken="automatic-proposal")
+-        api.adoptedReceipt="automatic-receipt";api.adoptedUndoToken="automatic-undo"
+-        repository.autoRepair(refreshed.quoteSelections,"manual-receipt",repository.repairGeneration)
+-        assertEquals(1,api.recomputes.size);assertEquals(1,api.adoptions.size)
+-        assertSame(manualPlan,repository.state.plan);assertSame(previous,repository.state.previousPlan)
+-        assertEquals("route-2",repository.state.plan!!.legs.first().routeId)
+-        assertEquals("manual-undo",repository.state.undoToken)
+-        assertNull(repository.state.busy);assertNull(repository.state.pending);assertNull(repository.state.preview)
+-        assertTrue(repository.state.canSave)
+-        assertTrue(repository.state.notice?.contains("比较") == true)
+-        api.undonePlan=before;repository.undo()
+-        assertEquals(UndoRequest("manual-undo","manual-receipt"),api.undos.single())
+-        assertEquals(before.legs,repository.state.plan!!.legs);assertEquals("restored",repository.state.plan!!.planReceipt)
+-    }
+-
+-    @Test fun manualUndoRestoredPlanCanQueryGeometryOnceWithoutAutomaticAdoption() = runBlocking {
+-        val api=FakeApi();val before=plan().copy(legs=listOf(repairLeg()))
+-        api.generated=ApiResponse(code=0,data=before);api.adoptedPlan=before.copy(summary=SummaryDto(totalMinutes=5));api.undonePlan=before
+-        val repository=ready(api)
+-        repository.preview(RecomputeOverrides(routeSelection=RouteSelectionDto(2,"second")));repository.adopt();repository.undo()
+-        val restored=repository.state.plan!!;var queries=0
+-        val refresher=repository.routeGeometryRefresher({ queries++;partialQuote(it) }) { _,_ -> }
+-        val refreshed=refresher.refresh(restored.legs);refresher.refresh(restored.legs)
+-        api.recomputeReply=RecomputeDto(before=restored,after=before.copy(summary=SummaryDto(totalMinutes=9)),proposalToken="post-undo-auto")
+-        repository.autoRepair(refreshed.quoteSelections,"restored",repository.repairGeneration)
+-        assertEquals(1,queries);assertEquals(1,api.recomputes.size);assertEquals(1,api.adoptions.size)
+-        assertSame(restored,repository.state.plan);assertNull(repository.state.undoToken)
+-        assertTrue(repository.state.canSave);assertNull(repository.state.busy)
+-    }
+-
+-    @Test fun explicitRegenerationAfterManualUndoAllowsInitialAutomaticRepairAgain() = runBlocking {
+-        val api=FakeApi();val before=plan().copy(legs=listOf(repairLeg()))
+-        api.generated=ApiResponse(code=0,data=before);api.undonePlan=before
+-        val repository=ready(api)
+-        repository.preview(RecomputeOverrides(routeSelection=RouteSelectionDto(2,"second")));repository.adopt();repository.undo()
+-        repository.generate()
+-        var queries=0
+-        val refreshed=repository.routeGeometryRefresher({ queries++;partialQuote(it) }) { _,_ -> }.refresh(repository.state.plan!!.legs)
+-        api.recomputeReply=RecomputeDto(before=before,after=before.copy(summary=SummaryDto(totalMinutes=7)),proposalToken="new-generation-auto")
+-        repository.autoRepair(refreshed.quoteSelections,"receipt",repository.repairGeneration)
+-        assertEquals(1,queries);assertEquals(2,api.recomputes.size);assertEquals(2,api.adoptions.size)
+-        assertEquals("adopted-receipt",repository.state.plan?.planReceipt)
+-    }
+-
+     @Test fun timeoutCandidateKeepsPayloadAndCanSave() = runBlocking {
+         val api=FakeApi(); api.generated=ApiResponse(code=3003,message="候选",data=plan().copy(status="TIMEOUT_WITH_CANDIDATE"))
+         val repository=ready(api)
+diff --git a/askway-android/app/src/main/java/com/askway/app/trip/NavigationLinks.kt b/askway-android/app/src/main/java/com/askway/app/trip/NavigationLinks.kt
+index b1c7a76..151ee1b 100644
+--- a/askway-android/app/src/main/java/com/askway/app/trip/NavigationLinks.kt
++++ b/askway-android/app/src/main/java/com/askway/app/trip/NavigationLinks.kt
+@@ -9,8 +9,8 @@ data class NavigationLinks(val app: String, val web: String) {
+             val lat = point.coord.lat; val lng = point.coord.lng
+             require(lat.isFinite() && lng.isFinite() && lat in -90.0..90.0 && lng in -180.0..180.0 && (lat != 0.0 || lng != 0.0))
+             val name = URLEncoder.encode(point.name, "UTF-8").replace("+", "%20")
+-            val type = when (mode) { "DRIVE", "TAXI" -> 0; "BIKE" -> 3; "BUS" -> 1; else -> 2 }
+-            val webMode = when (mode) { "DRIVE", "TAXI" -> "car"; "BIKE" -> "ride"; "BUS" -> "bus"; else -> "walk" }
++            val type = when (mode) { "BIKE" -> 3; "BUS" -> 1; else -> 2 }
++            val webMode = when (mode) { "BIKE" -> "ride"; "BUS" -> "bus"; else -> "walk" }
+             return NavigationLinks(
+                 "androidamap://route?sourceApplication=AskWay&dlat=$lat&dlon=$lng&dname=$name&dev=0&t=$type",
+                 "https://uri.amap.com/navigation?to=$lng,$lat,$name&mode=$webMode&coordinate=gaode&src=AskWay&callnative=0"

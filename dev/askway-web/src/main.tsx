@@ -1,11 +1,11 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
-import { ThemeProvider, CssBaseline } from '@mui/material';
+import { ProductPreferences } from './styles/ProductPreferences';
 import App from './App';
-import { theme } from './styles/theme';
 import { AppProvider } from './state/AppContext';
 import './styles/index.css';
+import './styles/product.css';
 
 const rootEl = document.getElementById('root');
 if (!rootEl) {
@@ -14,13 +14,12 @@ if (!rootEl) {
 
 ReactDOM.createRoot(rootEl).render(
   <React.StrictMode>
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
+    <ProductPreferences>
       <BrowserRouter>
         <AppProvider>
           <App />
         </AppProvider>
       </BrowserRouter>
-    </ThemeProvider>
+    </ProductPreferences>
   </React.StrictMode>
 );

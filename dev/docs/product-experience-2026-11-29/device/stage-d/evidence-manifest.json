@@ -1,0 +1,61 @@
+{
+  "candidate": "005",
+  "sha256": "3d81a8dde56c791f3d4010bb7a7bc6551b1c9392e3f76c05cfc945ee077fcb23",
+  "files": [
+    {
+      "file": "d12-005-range-readable-screen.png",
+      "source": ".agent_tmp/askway-product-experience/device-acceptance-20261129/captures/d12-005-range-readable/screen.png",
+      "sha256": "ba8de85482037b5d14f3c602dbc9b1cd647fefdea491157ec714247dfc6a6cf4",
+      "bytes": 181025
+    },
+    {
+      "file": "d12-005-range-readable-ui.xml",
+      "source": ".agent_tmp/askway-product-experience/device-acceptance-20261129/captures/d12-005-range-readable/ui.xml",
+      "sha256": "0afa2be477f49cd5cfeedd85059fd3f52ded4d3b59b3b63d808bdabe621b5b70",
+      "bytes": 9953
+    },
+    {
+      "file": "d14-restore-app-size-screen.png",
+      "source": ".agent_tmp/askway-product-experience/device-acceptance-20261129/captures/d14-restore-app-size/screen.png",
+      "sha256": "722e6d0327ec094c1b99fd7f89bff6dcd2567ed03a838073b30143abd26a8849",
+      "bytes": 174102
+    },
+    {
+      "file": "d14-restore-app-size-ui.xml",
+      "source": ".agent_tmp/askway-product-experience/device-acceptance-20261129/captures/d14-restore-app-size/ui.xml",
+      "sha256": "97d911ff2c1ce989e2dec86d7866e2735af6db50bb5963bc45f5fe5c68fb4dcb",
+      "bytes": 20269
+    },
+    {
+      "file": "d15-005-restored-screen.png",
+      "source": ".agent_tmp/askway-product-experience/device-acceptance-20261129/captures/d15-005-restored/screen.png",
+      "sha256": "811bb6086afea9df522d1f3013fe3b12f5e2ca063b83bd966172681bf0a21f1b",
+      "bytes": 167763
+    },
+    {
+      "file": "d15-005-restored-ui.xml",
+      "source": ".agent_tmp/askway-product-experience/device-acceptance-20261129/captures/d15-005-restored/ui.xml",
+      "sha256": "1590af03a64ea7857396c96fea3f0138db7015c9aa7fc0607bf30df83ac48d1e",
+      "bytes": 20636
+    },
+    {
+      "file": "005-large-test-settings.json",
+      "source": ".agent_tmp/askway-product-experience/device-acceptance-20261129/005-large-test-settings.json",
+      "sha256": "1d4abdd8add676cec5b6ff843f162e0442b1a6282d0563b0ba22eb76bac912f9",
+      "bytes": 151
+    },
+    {
+      "file": "005-final-restoration.json",
+      "source": ".agent_tmp/askway-product-experience/device-acceptance-20261129/005-final-restoration.json",
+      "sha256": "0c1b3f675820ca882a51b0915d3efb38ab38387f36e7d4d4fc343cb7fead7342",
+      "bytes": 375
+    },
+    {
+      "file": "current-candidate.json",
+      "source": ".agent_tmp/askway-product-experience/device-acceptance-20261129/current-candidate.json",
+      "sha256": "835630c0768f4a8b0d25225b52d1fbf4144a351e83d51bb53c18e642c12a81fa",
+      "bytes": 233
+    }
+  ],
+  "scope": "Three original PNGs and matching XML plus three non-secret configuration/identity records. Full d01-d15 remain in workspace evidence."
+}

@@ -1,0 +1,22 @@
+{
+  "checkedAt": "2026-10-25T13:32:21.692Z",
+  "deviceTested": false,
+  "checks": [
+    {
+      "file": "AskWay-0.4.0-debug.apk",
+      "versionName": "0.4.0",
+      "versionCode": 5,
+      "targetSdk": 34,
+      "bytes": 47399276,
+      "sha256Matches": true
+    },
+    {
+      "file": "AskWay-0.4.0-release.apk",
+      "versionName": "0.4.0",
+      "versionCode": 5,
+      "targetSdk": 34,
+      "bytes": 45506766,
+      "sha256Matches": true
+    }
+  ]
+}

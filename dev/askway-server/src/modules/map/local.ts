@@ -11,19 +11,10 @@
 
 import type { Coord, TravelMode } from '../../shared/types.js';
 import { getDb } from '../../db/index.js';
-import { haversineMeters } from './geo.js';
+import { estimateRoute } from './estimate.js';
 import { matchesOwnedPlace } from './place-names.js';
-import type { GeocodeResult, MapProvider, Poi, RouteEstimate } from './provider.js';
-
-/** 经验速度（km/h）。 */
-const SPEED_KMH: Record<TravelMode, number> = {
-  WALK: 5,
-  BIKE: 15,
-  BUS: 20,
-};
-
-/** 直线距离 → 实际路径的绕行系数（滨海线性片区经验值）。 */
-const DETOUR_FACTOR = 1.3;
+import type { GeocodeResult, MapProvider, MapRequestOptions, Poi, PoiSearchResult, RouteEstimate } from './provider.js';
+import type { AroundPoiResult } from './along-route-types.js';
 
 /** 本地地点记录（名称 + 坐标）。 */
 interface PlaceRecord {
@@ -39,6 +30,14 @@ interface PlaceRecord {
 export class LocalMapProvider implements MapProvider {
   /** Provider 类型标识。 */
   public readonly kind = 'local' as const;
+
+  /** Owned catalog facts only; the corridor service performs real-segment filtering. */
+  public async poiAround(_coord: Coord, options?: MapRequestOptions): Promise<AroundPoiResult> {
+    options?.signal?.throwIfAborted();
+    return {status:'LOCAL',reasonCode:'LOCAL_MODE',pageLimited:false,items:this.loadPlaces().slice(0,1000).map(p=>({
+      id:p.id,attractionId:p.id,name:p.name,coord:{...p.coord},source:'owned' as const,typecode:/公园/.test(p.type)?'110100':'110000',
+    }))};
+  }
 
   /** 缓存的本地地点列表（进程内，仅来自自有 DB）。 */
   private places: PlaceRecord[] | null = null;
@@ -70,17 +69,7 @@ export class LocalMapProvider implements MapProvider {
    * @returns 估算结果（source=estimate）
    */
   public async routeTime(from: Coord, to: Coord, mode: TravelMode): Promise<RouteEstimate> {
-    const straight = haversineMeters(from, to);
-    const meters = Math.round(straight * DETOUR_FACTOR);
-    const metersPerSecond = (SPEED_KMH[mode] * 1000) / 3600;
-    const seconds = Math.round(meters / metersPerSecond);
-    return {
-      seconds,
-      meters,
-      mode,
-      source: 'estimate',
-      fallbackReason: '使用本地估算（直线距离×绕行系数×经验速度），非实时路况',
-    };
+    return estimateRoute(from,to,mode);
   }
 
   /**
@@ -113,6 +102,7 @@ export class LocalMapProvider implements MapProvider {
       .filter((p) => p.name.includes(kw) || kw.includes(p.name))
       .map((p) => ({
         id: p.id,
+        attractionId: p.id,
         name: p.name,
         type: p.type,
         coord: p.coord,
@@ -122,6 +112,12 @@ export class LocalMapProvider implements MapProvider {
         openTime: '',
         source: 'estimate' as const,
       }));
+  }
+
+  public async poiSearchWithStatus(keyword: string, _region?: string, options?: MapRequestOptions): Promise<PoiSearchResult> {
+    options?.signal?.throwIfAborted();
+    const items = await this.poiSearch(keyword);
+    return { total: items.length, items, searchStatus: 'LOCAL', reasonCode: 'LOCAL_MODE' };
   }
 
   /** 本地 Provider 恒为「离线估算」。 */

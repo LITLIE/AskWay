@@ -35,3 +35,9 @@ class RequestGeneration {
 }
 
 data class SessionContext(val scope: SessionScope, val token: String, val account: String, val epoch: Long)
+
+/** Account spelling is deliberately exact: unverified aliases may belong to another user. */
+object SessionContinuity {
+    fun canRenew(current: SessionContext?, origin: String, account: String, register: Boolean): Boolean =
+        !register && current != null && current.scope.origin == SessionScope.normalizeOrigin(origin) && current.account == account.trim()
+}

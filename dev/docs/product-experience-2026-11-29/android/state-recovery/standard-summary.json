@@ -1,0 +1,8 @@
+{
+  "suites": 59,
+  "tests": 498,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "scope": "State-recovery production core and actual SavedStateHandle restoration under Gradle JVM. Android UI verification is performed separately by root."
+}

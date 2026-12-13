@@ -1,0 +1,15 @@
+{
+  "checkedAt": "2026-11-29T08:04:45.9828912Z",
+  "paths": [
+    "C:\\Users\\wzc\\Desktop\\问途 AskWay.lnk",
+    "C:\\Users\\wzc\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\问途 AskWay.lnk",
+    "C:\\Users\\wzc\\AppData\\Local\\askway-desktop-updater\\installer.exe"
+  ],
+  "keys": [
+    "HKCU:\\Software\\a8ab7ab2-a19b-5579-a5ad-f9e6d8b173b7",
+    "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\a8ab7ab2-a19b-5579-a5ad-f9e6d8b173b7"
+  ],
+  "allAbsent": true,
+  "programsParentExisted": true,
+  "installDirectory": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-install-validation\\AskWay"
+}

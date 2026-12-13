@@ -1,0 +1,10 @@
+{
+  "candidate": "005",
+  "sourceSha256": "e9156185a4a192b1bbcf52d74012ec9ca339026268a4d743ea1afe9a91dfc883",
+  "inputCount": 314,
+  "changedDuringBuild": [],
+  "changedFrom004": [
+    "app/src/main/java/com/askway/app/content/DiscoverFragment.kt"
+  ],
+  "scope": "Three presentation-only edits; exact diff in change.patch"
+}

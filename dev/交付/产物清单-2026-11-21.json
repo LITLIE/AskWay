@@ -1,0 +1,746 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-11-21T03:05:28.455Z",
+  "localDate": "2026-11-21",
+  "branch": "feat/mobile-ui-0.4.1",
+  "userRequestedAllCurrentDeliveryArtifacts": true,
+  "originalFiles": 90,
+  "originalApkPaths": 40,
+  "originalBytes": 1892162511,
+  "currentAccepted": [
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-accepted-debug.apk",
+      "bytes": 48072155,
+      "sha256": "a57afd7cad6792074192d7b20a29fa35b9579625bc6554257a311710ab8735a3"
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-019-debug.apk",
+      "bytes": 48072155,
+      "sha256": "a57afd7cad6792074192d7b20a29fa35b9579625bc6554257a311710ab8735a3"
+    }
+  ],
+  "files": [
+    {
+      "path": "dev/交付/AskWay-0.2.0/artifacts.json",
+      "bytes": 1495,
+      "sha256": "bfb597cc9c78a70b81e8902083a431537f88d8c59865023273db9df02e6b3205",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.2.0/AskWay-0.2.0-debug.apk",
+      "bytes": 46900816,
+      "sha256": "76beddf4cdb1539f9f2cc49763d0badb0492282cdd3989db17868ee73067da5c",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.2.0/AskWay-0.2.0-release.apk",
+      "bytes": 45372287,
+      "sha256": "091d30cff56c57adc200a89f6017c08771d34c434f6e9df325c9140fa7600314",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.2.0/SHA256SUMS.txt",
+      "bytes": 180,
+      "sha256": "83111a8e3fe7d8542b871c7d687a98df361936e21166ab3ae357d4f983c0b08a",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.2.0/手机安装与试用.md",
+      "bytes": 5798,
+      "sha256": "f784f97f3d0aebff3e975e83f99efcf6ed4bb51128a78e059677ade2fd69371a",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.2.0/真机验收记录.md",
+      "bytes": 2837,
+      "sha256": "33cd69cf523227ce4e89fb3fba9e9835f564ebe6a81455046ce3bc4c616eb97a",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.3.0/artifacts.json",
+      "bytes": 1495,
+      "sha256": "9816bd492836cecfa99fa5c29d2840174d3bb0a398df946eb3a1131d440fd2e1",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.3.0/AskWay-0.3.0-debug.apk",
+      "bytes": 47034776,
+      "sha256": "2b657d91bd2f3b85a2ca0a9c91d569bad07aa6a54c0ff1355c978e873759f922",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.3.0/AskWay-0.3.0-release.apk",
+      "bytes": 45410815,
+      "sha256": "d0c98072abef5452a8585ad2e6ff4e100238021b8f6f99a9576633e2847c77ee",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.3.0/SHA256SUMS.txt",
+      "bytes": 180,
+      "sha256": "c4f666a7439f58cf1eb1df284323770b5b38b795d5768ec68bd09403370f1bd0",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.3.0/手机安装与试用.md",
+      "bytes": 5158,
+      "sha256": "00815ae8da50505051fa9252824151c376bc44235f232a4445d3c6de8951cf8c",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.3.0/真机验收记录.md",
+      "bytes": 2592,
+      "sha256": "17846dbde6daba6cc594c2149df449b1abf78fbf2cae176f0caea8a6ad51ccb4",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.3.1/artifacts.json",
+      "bytes": 1495,
+      "sha256": "b9c0de718c271879a781ef3c8df98abb2c1c9bfc7f1aab77b2e8b03defa9c2c4",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.3.1/AskWay-0.3.1-debug.apk",
+      "bytes": 46936009,
+      "sha256": "785d798a78724e71eb16acb3b1d088b70e6faee72841ee6389a8f1090e4331e3",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.3.1/AskWay-0.3.1-release.apk",
+      "bytes": 45411199,
+      "sha256": "7d5ddc91058287d029fd2c2bc786e3014602c7612faf40b65f9cdab2cc6c8008",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.3.1/SHA256SUMS.txt",
+      "bytes": 180,
+      "sha256": "6d512fd88df521f5913060d8e7c3fe2d771cf9babf149d434cb2040134989b1c",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.3.1/手机安装与试用.md",
+      "bytes": 6533,
+      "sha256": "71358a278cd1786a1b25221bdd10fa75e29956adad5ada73aaa5c7ee5a9c944f",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.3.1/真机验收记录.md",
+      "bytes": 3055,
+      "sha256": "880022a567495ea1a98df5a05d9c1093078adcfb3533ce49c4de7cbb2b945bf4",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.0/artifacts.json",
+      "bytes": 1495,
+      "sha256": "a8f8fae3f98822b7783286a7cb8dc981397068fa4a8162f05d03c55b8e5fa9f3",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.0/AskWay-0.4.0-debug.apk",
+      "bytes": 47399276,
+      "sha256": "bd4b21eebcc284988b92e8026955bd9650aeae160898b39f5ec8d66f6cf37b93",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.0/AskWay-0.4.0-release.apk",
+      "bytes": 45506766,
+      "sha256": "b23b8251c99f09ca68195ec440fda50cb32b5b897947330e43b9210502bc64e0",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.0/SHA256SUMS.txt",
+      "bytes": 180,
+      "sha256": "e77429c5d4e0f830ee437fe7a103918c51d6e9c679f4a25f73f595631e35bcc7",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.0/手机安装与试用.md",
+      "bytes": 3535,
+      "sha256": "30006b2aac30e4b94beb589127ffd16a0a12b85406629b11a4c8cb587d2f66ee",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.0/真机验收记录.md",
+      "bytes": 2508,
+      "sha256": "00d8c79bcba19c78d59a913c8c73257a9dffa1df978fa9daa4586439125c4ad8",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.1/artifacts.json",
+      "bytes": 1591,
+      "sha256": "51f0219d4955041b05c88efd0cd569656e7b9f5afb8f68e857119049d96c7484",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.1/AskWay-0.4.1-debug.apk",
+      "bytes": 47084698,
+      "sha256": "4da0a57a6f4a29f149befaa3a2e70d576553ac4688b3933670fa8d0f835ceb24",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.1/AskWay-0.4.1-release.apk",
+      "bytes": 45526286,
+      "sha256": "8d31a8a3e10be028c07d7da67f59ee629a6e864f06b7d15890d3902e43e182d9",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.1/SHA256SUMS.txt",
+      "bytes": 180,
+      "sha256": "e0b13545f26b16ea29722ae12228a1767dd148a6a3d5459b600c7b28276a5666",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.1/手机安装与试用.md",
+      "bytes": 3087,
+      "sha256": "f926b097e7e34af48bf2a7afce977483c7fd5996396f75461d9cfd8f459688f2",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.1/真机验收记录.md",
+      "bytes": 2534,
+      "sha256": "4d5e350df73529479771472ae404345463be0eae72fc27ad5562e6c0cfd6e44e",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2/artifacts.json",
+      "bytes": 1591,
+      "sha256": "c02631603745c58bafd223b558fa152a4058825aca6fb42d78d1a42b2eeafdc0",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2/AskWay-0.4.2-debug.apk",
+      "bytes": 47101914,
+      "sha256": "f35aaa03db2cb55cc2b2c4b489e4262a756e3a5ba705c6736afbac3b39947f03",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2/AskWay-0.4.2-release.apk",
+      "bytes": 45527110,
+      "sha256": "3ff5c110800da493ee76edd8d48264d7e76a5f9c695c6b568f55f8a4de17e3f1",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2/SHA256SUMS.txt",
+      "bytes": 180,
+      "sha256": "b6ed258379164f644358a0e2a382b5b17620e62dbd8e6ab7512cb2f32f470fb1",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2/手机安装与试用.md",
+      "bytes": 3507,
+      "sha256": "c19d56c08ae2630787e8adcefa05baf4935ee760bd2eaf7654a1c5c6f49cdb20",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2/真机验收记录.md",
+      "bytes": 2781,
+      "sha256": "e94fbaf907491d63549c5f74f47e14c3c38278ed2959ae09b950252802ef1060",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/AskWay-0.4.2-along-route-poi-debug.apk",
+      "bytes": 47332570,
+      "sha256": "1c4b66bd44d63a5734a362f2b88272fd49a6b1b4c6bfa2403290ccd3c49785aa",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/AskWay-0.4.2-debug.apk",
+      "bytes": 47332570,
+      "sha256": "2bfd355cc9c4fd4969c7172ebca2c7321358c8272dfd7d4a948e16629f9c30c0",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/AskWay-0.4.2-G3-debug.apk",
+      "bytes": 47332570,
+      "sha256": "f05fe3a8a18f216e7d8c35cc06808eee654af2b99db60edc0c8af6ef08624ec6",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/AskWay-0.4.2-G3-first-frame-debug.apk",
+      "bytes": 47365338,
+      "sha256": "fd955dbe08acc5e214f26837641508591025b9add3bcf4accd94daabbbc25a69",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/AskWay-0.4.2-G3-version-intent-debug.apk",
+      "bytes": 47348954,
+      "sha256": "09a83e9f96672ad6bf35e48b07148c22731e1e6fdf29d44a15aaaf565830e001",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/SHA256SUMS.txt",
+      "bytes": 312,
+      "sha256": "3ab2161e50bba67b42f0304e30f28ccd875bc9f099cdf41fc39a80b6c630f6f6",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/版本意图修复包说明.md",
+      "bytes": 2808,
+      "sha256": "1787a9ef1cf6a4e16c23fe02a470244856c90d2b03202aabfb56c5a001f86d0a",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/说明-superseded-1.md",
+      "bytes": 2165,
+      "sha256": "fc1d05b53adc52d1153d473934c62d0907bb4a0614fc327b2c820060dd0b9e2d",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/说明-superseded-2.md",
+      "bytes": 1680,
+      "sha256": "8b339e781e757e9c102d2329bda279f8bab50612a147189d33202027fe28d9cf",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/说明.md",
+      "bytes": 1689,
+      "sha256": "8138167cea63ce69f566a075c63c3f96751fbd0ab52355c08dee126129e71ccf",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/首次帧候选包说明.md",
+      "bytes": 2949,
+      "sha256": "7ccb8a55ac305163025a3c0ea257c7ed2c53c65020d1a2fb22db0a031d12daff",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-free-points-location/artifacts.json",
+      "bytes": 1199,
+      "sha256": "3d715279e31858da4336ed307dbdfb21c320d9c8f9635a67f1484766ddb8ebe6",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-free-points-location/AskWay-0.4.2-free-points-location-debug.apk",
+      "bytes": 47366269,
+      "sha256": "1fec7b439ca896911175d178491cf1dd2abb9e136e45a50c1f797bd7ec614c16",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-free-points-location/SHA256SUMS.txt",
+      "bytes": 110,
+      "sha256": "a62e535549cd993bcfe975ec801aa75e43a65d6f5c5fd75b9b37b9dd41daef56",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-free-points-location/signature.log",
+      "bytes": 1064,
+      "sha256": "7c6a81228a029e9e770c42ec7a3833105eac5293f9921fd467900f92f0bcdd7f",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-free-points-location/说明.md",
+      "bytes": 1391,
+      "sha256": "d502486687c4dd89cbb684ac9307e157af8f96675f847e272b054893b810ad4d",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-route-upgrade/artifacts.json",
+      "bytes": 394,
+      "sha256": "cf134cde4b96f108712aee7ed42906e92deed0ac2a98c2df99f211672424ce9e",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-route-upgrade/AskWay-0.4.2-route-upgrade-debug.apk",
+      "bytes": 47295486,
+      "sha256": "9f78ef67c2acdf3d6d18ada19014a71f7541789a3127186ae61da6ce86fb1025",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-route-upgrade/debug-signature.json",
+      "bytes": 378,
+      "sha256": "534a2744966cc70446f42daa5e673497125c0bc8b80d4bdc633d84d40a84cf83",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-route-upgrade/SHA256SUMS.txt",
+      "bytes": 103,
+      "sha256": "8c6ce01f1b7a7b99fd34bf7499910d53d53a1e950f0785774a877ab10621c247",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-route-upgrade/真机待验清单.md",
+      "bytes": 1767,
+      "sha256": "22feb84926cf14f30cb3e81ba7ade740e26d7f6389e094e9cda3fc504cc3b309",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-route-upgrade/真机验收记录.md",
+      "bytes": 1318,
+      "sha256": "2092d3f13ea7f748726d22db8826e7a793d8dc553b444f01b6999866b3e3991f",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-route-upgrade/说明.md",
+      "bytes": 1408,
+      "sha256": "90eebff7463219bc31e25f2dc98a921c8c180144f3a8b958ffbc46a06721023c",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-accepted-debug.apk",
+      "bytes": 48072155,
+      "sha256": "a57afd7cad6792074192d7b20a29fa35b9579625bc6554257a311710ab8735a3",
+      "kind": "apk",
+      "role": "current-accepted-019",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-001-debug.apk",
+      "bytes": 47551296,
+      "sha256": "f6ecc6892e4f900ea41ec087589928bd66d02b2a2d6eba668ab501d38409ccaa",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-002-debug.apk",
+      "bytes": 47551296,
+      "sha256": "780354aacc97633d082fee36ce1680e404feaaf69e695150d32710dfb77d2d61",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-003-debug.apk",
+      "bytes": 47809780,
+      "sha256": "796da72da4747902884f05ff9c2075d85fb41a650cf2b69653982e86d9c89b9d",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-004-debug.apk",
+      "bytes": 47809780,
+      "sha256": "15e023f85ae1850cbc342bfb4f10cb6d4bfdf9509438c19f5f8c5448e934d87d",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-005-debug.apk",
+      "bytes": 47809780,
+      "sha256": "90fe5b747949ff24d9f4214eb6bcb9b3897733214f08dd685948964d9120fb53",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-006-debug.apk",
+      "bytes": 47946022,
+      "sha256": "e142452352452e49a1014c05c6fd249adcaea4abb9b74197e1d6674787a38ab0",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-007-debug.apk",
+      "bytes": 47946022,
+      "sha256": "962d6607644aa1508aaa8c7dbfa26380c5aa8ce39b68b41c3536d73bfc3e109f",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-008-debug.apk",
+      "bytes": 47946022,
+      "sha256": "aa5d89ddf7d55289da5ca0740701448fa3b35f3a4d1369798517bbdf495c06aa",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-009-debug.apk",
+      "bytes": 47946022,
+      "sha256": "e47556ed9e8198131fd39f833a0e3089311c95f40e22ac7fa6fd77a188e5c3ca",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-010-debug.apk",
+      "bytes": 47946022,
+      "sha256": "11c3bcfebdf03fe60034ae0473eafda2c25542faf98360f1edf84d6531de97b4",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-011-debug.apk",
+      "bytes": 47946022,
+      "sha256": "df149934529bc4ceba5fddbf27e8f27609a6abfd5a78bf7dd0e387ade6e49355",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-012-debug.apk",
+      "bytes": 47946022,
+      "sha256": "3c95e6ed3235b367e0d30714dfafdfa5bd6d905c163ec3cfa4e8cf9e82e6df2d",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-013-debug.apk",
+      "bytes": 47809922,
+      "sha256": "883e24d539a4c94d286385d3ca6eb955544a76c3eab8345ae8aeb91df3c1c10b",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-014-debug.apk",
+      "bytes": 47809922,
+      "sha256": "98ea52b26b0a1a345f004ba8ce57e6c753004fa45cf2933fda77bab7dff55f94",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-015-debug.apk",
+      "bytes": 47809922,
+      "sha256": "933d133e3979d332f8196622d2e5579a1b7925929fa35dff451f0f1b209b23c3",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-015-debug.apk.sha256",
+      "bytes": 106,
+      "sha256": "f76adb78dfd4ed6788d2c0df4462cb2a70386be7308880ad5888304dc873c954",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-016-debug.apk",
+      "bytes": 48071748,
+      "sha256": "64350cd3a286f649c6559d0c55f64ff66d942f4f2e8d228787a7dac1dded951f",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-016-debug.apk.sha256",
+      "bytes": 106,
+      "sha256": "eb824bc4ce6d7d54b9f69b4aaae875f442d11120c9df866592686944c7681f06",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-017-debug.apk",
+      "bytes": 48072155,
+      "sha256": "0b2848203d92568a7b2d2f1e006ce59c0f2d269c3b19ef72ed090aec2824988d",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-017-debug.apk.sha256",
+      "bytes": 106,
+      "sha256": "129f76eac23ff9836dc04f4c99d7e7a5c5acbc86ac0d9be5def174801d6cdba2",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-018-debug.apk",
+      "bytes": 48072155,
+      "sha256": "82f5fbbbe61434f1959ba4a128ef4cb247a5ce78d7b5b76df92d6e4f57872108",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-019-debug.apk",
+      "bytes": 48072155,
+      "sha256": "a57afd7cad6792074192d7b20a29fa35b9579625bc6554257a311710ab8735a3",
+      "kind": "apk",
+      "role": "current-accepted-019",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/SHA256SUMS-accepted.txt",
+      "bytes": 98,
+      "sha256": "02b72d445e5ed75774b8bf57a858155f99ed7902640cf51a7147962d6b53ce9b",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/SHA256SUMS-candidate-001.txt",
+      "bytes": 107,
+      "sha256": "3e40e41a4423a0d3d7d83772e9fd3594436646c8874432f7cc5188ba080fd7b6",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/SHA256SUMS-candidate-002.txt",
+      "bytes": 107,
+      "sha256": "202521e332d24eadae8aa4f0b81387f3e96333506df27209ccff624dac4ebb10",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/SHA256SUMS-candidate-013.txt",
+      "bytes": 106,
+      "sha256": "3dd1d841d2cb07be0313989a464958e12a05679bbd1bb657c551f96e676923a7",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/说明.md",
+      "bytes": 10931,
+      "sha256": "ed21cb7ec0e061ca3ae7fff9eda4511f4f08279ee2b4c10e5f76412b87bd32bf",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-waypoint-reminders/AskWay-0.4.2-G4-waypoint-reminders-debug.apk",
+      "bytes": 47544633,
+      "sha256": "e34b0d46eeb926dfdf914653a0a83618ee74b06de0cf0f4c7b1e352604548429",
+      "kind": "apk",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-waypoint-reminders/SHA256SUMS.txt",
+      "bytes": 111,
+      "sha256": "ab78a390b8bef3af068a3b11e768a0e1fea9f0f4f1d6d4109893d8b4f8a9afc0",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-waypoint-reminders/说明.md",
+      "bytes": 1269,
+      "sha256": "8257d7ec5ab483b432ba9a25949d8be2892433f010104c6ffebfc24515db262a",
+      "kind": "delivery-document",
+      "role": "historical-stage-artifact",
+      "committed": true
+    }
+  ],
+  "manifestSelfExcluded": true,
+  "note": "This inventories all original delivery files present at the start with their final working-tree hashes. Git normalizes text line endings; APK binary hashes remain exact. New manifest/readme/checksum files are self-excluded from original-file count."
+}

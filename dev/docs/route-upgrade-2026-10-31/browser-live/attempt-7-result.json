@@ -1,0 +1,374 @@
+{
+  "startedAt": "2026-10-31T20:42:22.817Z",
+  "browser": "real headless Chromium",
+  "providerConfigured": true,
+  "webSdkConfigured": true,
+  "securityCodeConfigured": true,
+  "businessDatabaseWritten": false,
+  "businessAccountCreated": false,
+  "providerPayloadsPersisted": false,
+  "rawInstructionsPersisted": false,
+  "geometryPersisted": false,
+  "credentialsPersisted": false,
+  "receiptsPersisted": false,
+  "realDeviceVerified": false,
+  "a4GuiVerified": false,
+  "a4Status": "GUI_EVIDENCE_NOT_COLLECTED",
+  "a2": [
+    {
+      "mode": "WALK",
+      "legSeq": 2,
+      "source": "actual same-run AMap WS response",
+      "rawStepCount": 6,
+      "parsedStepCount": 6,
+      "apiStepCount": 6,
+      "uiStepCount": 6,
+      "routeIdMatchedInMemory": true,
+      "rawFieldsExist": true,
+      "rawToParsedEqual": true,
+      "rawToApiEqual": true,
+      "apiToUiEqual": true,
+      "passed": true,
+      "map": {
+        "sdkLoaded": true,
+        "sdkRendered": true,
+        "fallbackCanvas": false,
+        "solidCount": 26,
+        "dashedCount": 10,
+        "canvasPendingLabelCount": 0,
+        "fallbackTimeout": false,
+        "fallbackAuthentication": false,
+        "pendingLabelPresent": true
+      },
+      "runStartedAt": "2026-10-31T20:21:04.103Z"
+    },
+    {
+      "mode": "BIKE",
+      "legSeq": 2,
+      "source": "actual same-run AMap WS response",
+      "rawStepCount": 5,
+      "parsedStepCount": 5,
+      "apiStepCount": 5,
+      "uiStepCount": 5,
+      "routeIdMatchedInMemory": true,
+      "rawFieldsExist": true,
+      "rawToParsedEqual": true,
+      "rawToApiEqual": true,
+      "apiToUiEqual": true,
+      "passed": true,
+      "map": {
+        "sdkLoaded": true,
+        "sdkRendered": true,
+        "fallbackCanvas": false,
+        "solidCount": 41,
+        "dashedCount": 11,
+        "canvasPendingLabelCount": 0,
+        "fallbackTimeout": false,
+        "fallbackAuthentication": false,
+        "pendingLabelPresent": true
+      },
+      "runStartedAt": "2026-10-31T20:22:41.308Z"
+    },
+    {
+      "mode": "DRIVE",
+      "legSeq": 2,
+      "source": "actual same-run AMap WS response",
+      "rawStepCount": 4,
+      "parsedStepCount": 4,
+      "apiStepCount": 4,
+      "uiStepCount": 4,
+      "routeIdMatchedInMemory": true,
+      "rawFieldsExist": true,
+      "rawToParsedEqual": true,
+      "rawToApiEqual": true,
+      "apiToUiEqual": true,
+      "passed": true,
+      "map": {
+        "sdkLoaded": true,
+        "sdkRendered": true,
+        "fallbackCanvas": false,
+        "solidCount": 28,
+        "dashedCount": 16,
+        "canvasPendingLabelCount": 0,
+        "fallbackTimeout": false,
+        "fallbackAuthentication": false,
+        "pendingLabelPresent": true
+      },
+      "runStartedAt": "2026-10-31T20:22:41.308Z"
+    }
+  ],
+  "degradation": [
+    {
+      "scenario": "NONE",
+      "source": "synthetic fixture injected in real browser, not AMap provider data",
+      "sdkLoaded": true,
+      "sdkRendered": true,
+      "fallbackCanvas": false,
+      "solidCount": 0,
+      "dashedCount": 6,
+      "canvasPendingLabelCount": 0,
+      "fallbackTimeout": false,
+      "fallbackAuthentication": false,
+      "pendingLabelPresent": true,
+      "passed": true,
+      "runStartedAt": "2026-10-31T20:27:45.432Z"
+    },
+    {
+      "scenario": "PARTIAL",
+      "source": "synthetic fixture injected in real browser, not AMap provider data",
+      "sdkLoaded": true,
+      "sdkRendered": true,
+      "fallbackCanvas": false,
+      "solidCount": 2,
+      "dashedCount": 6,
+      "canvasPendingLabelCount": 0,
+      "fallbackTimeout": false,
+      "fallbackAuthentication": false,
+      "pendingLabelPresent": true,
+      "passed": true,
+      "runStartedAt": "2026-10-31T20:27:45.432Z"
+    },
+    {
+      "scenario": "INVALID_FULL",
+      "source": "synthetic fixture injected in real browser, not AMap provider data",
+      "sdkLoaded": true,
+      "sdkRendered": true,
+      "fallbackCanvas": false,
+      "solidCount": 0,
+      "dashedCount": 6,
+      "canvasPendingLabelCount": 0,
+      "fallbackTimeout": false,
+      "fallbackAuthentication": false,
+      "pendingLabelPresent": true,
+      "passed": true,
+      "runStartedAt": "2026-10-31T20:27:45.432Z"
+    }
+  ],
+  "actions": [
+    "REGISTER_REAL_UI_DISPOSABLE_ACCOUNT",
+    "SET_SEVEN_OWNED_CATALOG_CONDITIONS_REAL_API",
+    "DRIVE_SELECT_SINGLE_MODE_AND_CONFIRM_UI",
+    "DRIVE_CLICK_SCHEME_2",
+    "DRIVE_COMPARE",
+    "DRIVE_ADOPT"
+  ],
+  "screenshots": [
+    "a2-walk-steps.png",
+    "a2-bike-steps.png",
+    "a2-drive-steps.png",
+    "synthetic-none.png",
+    "synthetic-partial.png",
+    "synthetic-invalid_full.png",
+    "scheme-failure.png"
+  ],
+  "http": [
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    },
+    {
+      "phase": "DRIVE",
+      "pathname": "/v5/direction/driving",
+      "status": 200
+    }
+  ],
+  "pageErrorCount": 0,
+  "priorRunStartedAt": "2026-10-31T20:27:45.432Z",
+  "priorAcceptedModeCount": 3,
+  "priorDegradationPassCount": 3,
+  "databaseIsolationAsserted": true,
+  "ownedCatalogAttractionCount": 7,
+  "schemeFlow": {
+    "attempted": true,
+    "source": "actual live AMap alternative",
+    "alternativeCount": 2,
+    "clickedRouteMatchedSameRawResponse": true,
+    "routeSelectionEqual": false,
+    "secondsEqual": false,
+    "adoptedApiRouteEqual": false,
+    "passed": false,
+    "checkpoint": "WAIT_FOR_ADOPTED_SCHEME_SELECTION",
+    "error": {
+      "name": "TimeoutError"
+    }
+  },
+  "sdkLoaded": true,
+  "sdkRendered": true,
+  "uiRenderingVerified": true,
+  "temporaryProfileAndDatabaseRemoved": true,
+  "maximumObservedWsConcurrency": 3,
+  "finishedAt": "2026-10-31T20:42:52.736Z",
+  "passed": false,
+  "exitCode": 1
+}

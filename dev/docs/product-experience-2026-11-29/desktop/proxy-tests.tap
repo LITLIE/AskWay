@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: service address validation rejects credentials, paths and unsafe schemes
+ok 1 - service address validation rejects credentials, paths and unsafe schemes
+  ---
+  duration_ms: 0.7144
+  type: 'test'
+  ...
+# Subtest: service sessions are stable and separate across hosts/ports
+ok 2 - service sessions are stable and separate across hosts/ports
+  ---
+  duration_ms: 0.4341
+  type: 'test'
+  ...
+# Subtest: health check recognizes AskWay and does not accept redirects
+ok 3 - health check recognizes AskWay and does not accept redirects
+  ---
+  duration_ms: 53.3943
+  type: 'test'
+  ...
+# Subtest: local proxy preserves JSON/auth, rejects other origins, and reports disconnect
+ok 4 - local proxy preserves JSON/auth, rejects other origins, and reports disconnect
+  ---
+  duration_ms: 38.8307
+  type: 'test'
+  ...
+# Subtest: switching the proxy targets only the explicitly selected server
+ok 5 - switching the proxy targets only the explicitly selected server
+  ---
+  duration_ms: 24.8038
+  type: 'test'
+  ...
+# Subtest: conditional API reads preserve 304 instead of treating cache validation as a redirect
+ok 6 - conditional API reads preserve 304 instead of treating cache validation as a redirect
+  ---
+  duration_ms: 7.02
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 186.929

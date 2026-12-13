@@ -1,0 +1,19 @@
+{
+  "checkedAt": "2026-11-29T15:17:20.490Z",
+  "postId": "POST-8bc37b90-20b4-436d-9226-069504f76d65",
+  "reportId": "REPORT-2781b3b2-5dcd-41c4-a227-55e5f794336e",
+  "reporter": "synthetic userB",
+  "reason": "Acceptance_report_only",
+  "beforeStatus": "OPEN",
+  "afterStatus": "RESOLVED",
+  "resolution": "隔离验收举报已核对，不对合成内容作处罚",
+  "restriction": {
+    "account": "synthetic userB",
+    "role": "USER",
+    "restricted": true,
+    "reason": "验收权限"
+  },
+  "protectedAdminUserAAndOtherPostUnchanged": true,
+  "deviceOldTokenRejection": "Awaiting root device verification",
+  "passed": true
+}

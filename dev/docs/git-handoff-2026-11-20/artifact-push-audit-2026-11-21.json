@@ -1,0 +1,275 @@
+{
+  "at": "2026-11-21T03:12:00.155Z",
+  "branch": "feat/mobile-ui-0.4.1",
+  "stagedAuditPassed": true,
+  "originalDeliveryFiles": 90,
+  "allCurrentDeliveryFiles": 93,
+  "apkPaths": 40,
+  "uniqueApkBlobs": 39,
+  "current019Exact": true,
+  "current019Sha256": "a57afd7cad6792074192d7b20a29fa35b9579625bc6554257a311710ab8735a3",
+  "g6Documents": [
+    "dev/docs/superpowers/plans/2026-11-05-askway-next-upgrade.md",
+    "dev/docs/superpowers/plans/2026-11-20-askway-g6-plan.md",
+    "dev/docs/superpowers/plans/2026-11-20-askway-g6-readiness.json",
+    "dev/docs/superpowers/plans/2026-11-20-askway-goal-stage6.md",
+    "dev/docs/superpowers/specs/2026-11-20-askway-g6-design.md"
+  ],
+  "textBlobsScanned": 1030,
+  "secretPatternFindings": 0,
+  "privatePathFindings": 0,
+  "productSourceChanges": 0,
+  "productTestsRerun": false,
+  "apkChecks": [
+    {
+      "path": "dev/交付/AskWay-0.2.0/AskWay-0.2.0-debug.apk",
+      "sha256": "76beddf4cdb1539f9f2cc49763d0badb0492282cdd3989db17868ee73067da5c",
+      "gitBlob": "0f87239b72b88d17851cf434fa3fc606c7050ab4",
+      "bytes": 46900816
+    },
+    {
+      "path": "dev/交付/AskWay-0.2.0/AskWay-0.2.0-release.apk",
+      "sha256": "091d30cff56c57adc200a89f6017c08771d34c434f6e9df325c9140fa7600314",
+      "gitBlob": "5982a9c6de31b3507d254788212ff5461aab99ea",
+      "bytes": 45372287
+    },
+    {
+      "path": "dev/交付/AskWay-0.3.0/AskWay-0.3.0-debug.apk",
+      "sha256": "2b657d91bd2f3b85a2ca0a9c91d569bad07aa6a54c0ff1355c978e873759f922",
+      "gitBlob": "919d257529e4f51300b8486415beabdcde92ae6c",
+      "bytes": 47034776
+    },
+    {
+      "path": "dev/交付/AskWay-0.3.0/AskWay-0.3.0-release.apk",
+      "sha256": "d0c98072abef5452a8585ad2e6ff4e100238021b8f6f99a9576633e2847c77ee",
+      "gitBlob": "f9d8d94fabcc95fd33ece706183f4e636c163d84",
+      "bytes": 45410815
+    },
+    {
+      "path": "dev/交付/AskWay-0.3.1/AskWay-0.3.1-debug.apk",
+      "sha256": "785d798a78724e71eb16acb3b1d088b70e6faee72841ee6389a8f1090e4331e3",
+      "gitBlob": "507a0bc0ae3c842701ce9e5815ccbf5648b2e4be",
+      "bytes": 46936009
+    },
+    {
+      "path": "dev/交付/AskWay-0.3.1/AskWay-0.3.1-release.apk",
+      "sha256": "7d5ddc91058287d029fd2c2bc786e3014602c7612faf40b65f9cdab2cc6c8008",
+      "gitBlob": "8ac7c5e50d2ea263f9657ab041eda9e295f1909e",
+      "bytes": 45411199
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.0/AskWay-0.4.0-debug.apk",
+      "sha256": "bd4b21eebcc284988b92e8026955bd9650aeae160898b39f5ec8d66f6cf37b93",
+      "gitBlob": "8efc669c8cd2542c13de8fc7b7c55d33a533469e",
+      "bytes": 47399276
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.0/AskWay-0.4.0-release.apk",
+      "sha256": "b23b8251c99f09ca68195ec440fda50cb32b5b897947330e43b9210502bc64e0",
+      "gitBlob": "742f91fce71b8844411d3bec13e1986407ff58ac",
+      "bytes": 45506766
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.1/AskWay-0.4.1-debug.apk",
+      "sha256": "4da0a57a6f4a29f149befaa3a2e70d576553ac4688b3933670fa8d0f835ceb24",
+      "gitBlob": "7da6675efaf0b4798c35462c799ff25b70697fa8",
+      "bytes": 47084698
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.1/AskWay-0.4.1-release.apk",
+      "sha256": "8d31a8a3e10be028c07d7da67f59ee629a6e864f06b7d15890d3902e43e182d9",
+      "gitBlob": "0bcb6c6040c3ae47909b4cbd0373e35752fea244",
+      "bytes": 45526286
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2/AskWay-0.4.2-debug.apk",
+      "sha256": "f35aaa03db2cb55cc2b2c4b489e4262a756e3a5ba705c6736afbac3b39947f03",
+      "gitBlob": "9d4f33af46f44764230f73d4ed6338bb046fa92f",
+      "bytes": 47101914
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2/AskWay-0.4.2-release.apk",
+      "sha256": "3ff5c110800da493ee76edd8d48264d7e76a5f9c695c6b568f55f8a4de17e3f1",
+      "gitBlob": "95a169c2dcc5c134079e5a70864048dd9a734c5f",
+      "bytes": 45527110
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/AskWay-0.4.2-along-route-poi-debug.apk",
+      "sha256": "1c4b66bd44d63a5734a362f2b88272fd49a6b1b4c6bfa2403290ccd3c49785aa",
+      "gitBlob": "7915ea918575e8cca874c516857dea7f8086d50b",
+      "bytes": 47332570
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/AskWay-0.4.2-debug.apk",
+      "sha256": "2bfd355cc9c4fd4969c7172ebca2c7321358c8272dfd7d4a948e16629f9c30c0",
+      "gitBlob": "d98d9df3a4c297e16c9776eda13c90bae1c78b4f",
+      "bytes": 47332570
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/AskWay-0.4.2-G3-debug.apk",
+      "sha256": "f05fe3a8a18f216e7d8c35cc06808eee654af2b99db60edc0c8af6ef08624ec6",
+      "gitBlob": "2bf38270ac269cb0884d71b498164624d85acd28",
+      "bytes": 47332570
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/AskWay-0.4.2-G3-first-frame-debug.apk",
+      "sha256": "fd955dbe08acc5e214f26837641508591025b9add3bcf4accd94daabbbc25a69",
+      "gitBlob": "8e7debd50c4314e0f6d9ac50f422d321e19d3631",
+      "bytes": 47365338
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-along-route-poi/AskWay-0.4.2-G3-version-intent-debug.apk",
+      "sha256": "09a83e9f96672ad6bf35e48b07148c22731e1e6fdf29d44a15aaaf565830e001",
+      "gitBlob": "456803652a0d8960b32b10f069df9994b2a6c4cd",
+      "bytes": 47348954
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-free-points-location/AskWay-0.4.2-free-points-location-debug.apk",
+      "sha256": "1fec7b439ca896911175d178491cf1dd2abb9e136e45a50c1f797bd7ec614c16",
+      "gitBlob": "9730d91b55d6c4558ffebe96953a1a6a1c6fcf10",
+      "bytes": 47366269
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-route-upgrade/AskWay-0.4.2-route-upgrade-debug.apk",
+      "sha256": "9f78ef67c2acdf3d6d18ada19014a71f7541789a3127186ae61da6ce86fb1025",
+      "gitBlob": "746d1f59632376bf44d20431fe2294ca85f98504",
+      "bytes": 47295486
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-accepted-debug.apk",
+      "sha256": "a57afd7cad6792074192d7b20a29fa35b9579625bc6554257a311710ab8735a3",
+      "gitBlob": "2c719b11385d4fcbbd3a609e6e69f0a815848527",
+      "bytes": 48072155
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-001-debug.apk",
+      "sha256": "f6ecc6892e4f900ea41ec087589928bd66d02b2a2d6eba668ab501d38409ccaa",
+      "gitBlob": "eaef6fc14ed21754d292505983e94cb8181365c1",
+      "bytes": 47551296
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-002-debug.apk",
+      "sha256": "780354aacc97633d082fee36ce1680e404feaaf69e695150d32710dfb77d2d61",
+      "gitBlob": "ee23335f15b177311da540c528c14edef8623473",
+      "bytes": 47551296
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-003-debug.apk",
+      "sha256": "796da72da4747902884f05ff9c2075d85fb41a650cf2b69653982e86d9c89b9d",
+      "gitBlob": "3629ab9baab3007cb016eed531cab0c496962bfe",
+      "bytes": 47809780
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-004-debug.apk",
+      "sha256": "15e023f85ae1850cbc342bfb4f10cb6d4bfdf9509438c19f5f8c5448e934d87d",
+      "gitBlob": "dc7da85efc73c565f87ff7fc5baf5e08ec396ea1",
+      "bytes": 47809780
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-005-debug.apk",
+      "sha256": "90fe5b747949ff24d9f4214eb6bcb9b3897733214f08dd685948964d9120fb53",
+      "gitBlob": "99ff8abf9feb341c5e45d539a504ec4519f4a566",
+      "bytes": 47809780
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-006-debug.apk",
+      "sha256": "e142452352452e49a1014c05c6fd249adcaea4abb9b74197e1d6674787a38ab0",
+      "gitBlob": "5facfaa1b79de8b7eddd1ba23c405249cb2d8da6",
+      "bytes": 47946022
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-007-debug.apk",
+      "sha256": "962d6607644aa1508aaa8c7dbfa26380c5aa8ce39b68b41c3536d73bfc3e109f",
+      "gitBlob": "91f85d00a4e8de7e97f12109b5ddb333588e9d70",
+      "bytes": 47946022
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-008-debug.apk",
+      "sha256": "aa5d89ddf7d55289da5ca0740701448fa3b35f3a4d1369798517bbdf495c06aa",
+      "gitBlob": "1a635c7f673faae63716b2b21d24ca128119ada7",
+      "bytes": 47946022
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-009-debug.apk",
+      "sha256": "e47556ed9e8198131fd39f833a0e3089311c95f40e22ac7fa6fd77a188e5c3ca",
+      "gitBlob": "dab83b341dff36d80acb4588a2f08a3bf072d57a",
+      "bytes": 47946022
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-010-debug.apk",
+      "sha256": "11c3bcfebdf03fe60034ae0473eafda2c25542faf98360f1edf84d6531de97b4",
+      "gitBlob": "084fb834732563651e8830507f60347a22ce576d",
+      "bytes": 47946022
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-011-debug.apk",
+      "sha256": "df149934529bc4ceba5fddbf27e8f27609a6abfd5a78bf7dd0e387ade6e49355",
+      "gitBlob": "1d2fab49d1c7907c7434accffcf717da39c3b7c8",
+      "bytes": 47946022
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-012-debug.apk",
+      "sha256": "3c95e6ed3235b367e0d30714dfafdfa5bd6d905c163ec3cfa4e8cf9e82e6df2d",
+      "gitBlob": "a0d248e590c8d3752ac899ff32fdfc6f71ab04ac",
+      "bytes": 47946022
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-013-debug.apk",
+      "sha256": "883e24d539a4c94d286385d3ca6eb955544a76c3eab8345ae8aeb91df3c1c10b",
+      "gitBlob": "cd8fe88717a1d5b3467fd5a0dda78580e3e87386",
+      "bytes": 47809922
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-014-debug.apk",
+      "sha256": "98ea52b26b0a1a345f004ba8ce57e6c753004fa45cf2933fda77bab7dff55f94",
+      "gitBlob": "e5b569bd555aa0dc6855353929d048ca1c7beacd",
+      "bytes": 47809922
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-015-debug.apk",
+      "sha256": "933d133e3979d332f8196622d2e5579a1b7925929fa35dff451f0f1b209b23c3",
+      "gitBlob": "c2f775c29549ae6d3c04e27485a009255b5d06b9",
+      "bytes": 47809922
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-016-debug.apk",
+      "sha256": "64350cd3a286f649c6559d0c55f64ff66d942f4f2e8d228787a7dac1dded951f",
+      "gitBlob": "8b76b019061bcb05e168ee1e6121f68ef918353a",
+      "bytes": 48071748
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-017-debug.apk",
+      "sha256": "0b2848203d92568a7b2d2f1e006ce59c0f2d269c3b19ef72ed090aec2824988d",
+      "gitBlob": "84db0d72c9fe6b2a36bcc2dd988adcc31e6c7a20",
+      "bytes": 48072155
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-018-debug.apk",
+      "sha256": "82f5fbbbe61434f1959ba4a128ef4cb247a5ce78d7b5b76df92d6e4f57872108",
+      "gitBlob": "880a5a040ca6ce43f7bd31cb4e7d5ade75e5f52e",
+      "bytes": 48072155
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-019-debug.apk",
+      "sha256": "a57afd7cad6792074192d7b20a29fa35b9579625bc6554257a311710ab8735a3",
+      "gitBlob": "2c719b11385d4fcbbd3a609e6e69f0a815848527",
+      "bytes": 48072155
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-waypoint-reminders/AskWay-0.4.2-G4-waypoint-reminders-debug.apk",
+      "sha256": "e34b0d46eeb926dfdf914653a0a83618ee74b06de0cf0f4c7b1e352604548429",
+      "gitBlob": "4229e3b453507d1c7b5a71748a9c4f8a15b4ee4b",
+      "bytes": 47544633
+    }
+  ],
+  "excluded": "Runtime caches, private keys/configuration, business databases and original login-token evidence remain local.",
+  "whitespaceCheck": {
+    "exitCode": 2,
+    "notices": [
+      "dev/交付/AskWay-0.4.2-free-points-location/signature.log:18: trailing whitespace.",
+      "dev/交付/AskWay-0.4.2-free-points-location/signature.log:19: trailing whitespace.",
+      "dev/交付/AskWay-0.4.2-free-points-location/signature.log:20: trailing whitespace."
+    ],
+    "reason": "Only historical signature.log notices; preserve exact original log content. Artifact identity/privacy checks passed independently."
+  }
+}

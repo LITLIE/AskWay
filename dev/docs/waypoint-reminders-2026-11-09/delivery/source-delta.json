@@ -1,0 +1,1500 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-09T15:14:35.719Z",
+  "head": "fa29d3f6969dee739b122a0e6f45a87a3f1dc061",
+  "branch": "feat/mobile-ui-0.4.1",
+  "baseline": "Registered actual G1-G3 uncommitted working tree bytes; not HEAD",
+  "files": [
+    {
+      "path": "dev/交付/AskWay-0.4.2-waypoint-reminders/说明.md",
+      "sha256": "8257d7ec5ab483b432ba9a25949d8be2892433f010104c6ffebfc24515db262a",
+      "bytes": 1269,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-waypoint-reminders/AskWay-0.4.2-G4-waypoint-reminders-debug.apk",
+      "sha256": "e34b0d46eeb926dfdf914653a0a83618ee74b06de0cf0f4c7b1e352604548429",
+      "bytes": 47544633,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/交付/AskWay-0.4.2-waypoint-reminders/SHA256SUMS.txt",
+      "sha256": "ab78a390b8bef3af068a3b11e768a0e1fea9f0f4f1d6d4109893d8b4f8a9afc0",
+      "bytes": 111,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/debug/java/com/askway/app/testing/G4ForegroundSimulation.kt",
+      "sha256": "69e315128cf5963481b560da3a12f3d43c34f63fe2db47aa013922f106f6da67",
+      "bytes": 3469,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/account/AccountFragment.kt",
+      "sha256": "f7d2ac0cd6005d1210340b1edf33fe43e5bfbc10f9f7e69ef9623ff0364943e4",
+      "bytes": 8536,
+      "existedBefore": true,
+      "beforeSha256": "047842265b37f8fe1e1915f2ae0d2f4136e53e50a5535ff88de30161daeb4df1",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-android/app/src/main/java/com/askway/app/account/AccountFragment.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/AlongRouteReminderPreference.kt",
+      "sha256": "d1d6302026ef60a02b374aa70d8712a33ed6ebe15e06757a62c793f000ca46ea",
+      "bytes": 623,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/ApiClient.kt",
+      "sha256": "ff6998d1085520d057b412bcc28f6b40a6b5a2f349c238392498c638bf95cf1a",
+      "bytes": 2154,
+      "existedBefore": true,
+      "beforeSha256": "4500204b1bffd5b93f03d09eaedbb8e38ce41a9e52a449fd4910142557166aed",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-android/app/src/main/java/com/askway/app/data/ApiClient.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/AppPrefs.kt",
+      "sha256": "3dc221bdf044a000d77346a8ec2645ecd2d5a7c5110a99db7898560e8249f239",
+      "bytes": 4491,
+      "existedBefore": true,
+      "beforeSha256": "6e7420ca140e67a37aba48f8f56d456838347f86e38be268431a1d9c364afaee",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-android/app/src/main/java/com/askway/app/data/AppPrefs.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/dto/PlanningDto.kt",
+      "sha256": "1bdb063cde5cc7ae0b0b2e1a3fb09dd8e264af411e58f2b75e534b2813d11d90",
+      "bytes": 7168,
+      "existedBefore": true,
+      "beforeSha256": "ad7fd0f4062076106d671c7316caeb8d26371c66b9511cc4747750de23fd328a",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-android/app/src/main/java/com/askway/app/data/dto/PlanningDto.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/dto/RouteStopDto.kt",
+      "sha256": "e6b8703444bb4951e93d589c8222e31fffe2a2c8d6abb5af2ec847715cd794d4",
+      "bytes": 3960,
+      "existedBefore": true,
+      "beforeSha256": "bc5221c6bfd75d435e46812ae692aa36fd136a70cbacf7671099f86198bbb79d",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-android/app/src/main/java/com/askway/app/data/dto/RouteStopDto.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/dto/WaypointSuggestionDto.kt",
+      "sha256": "1dcd2ccceefe307ec959075cc50c4a5dd79060803c57affaf9dca2e61ad84af9",
+      "bytes": 1103,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/WaypointSuggestionApi.kt",
+      "sha256": "9e0f588923f5ca2ba96090dda6b130d64afdfa9ee43b3fae5137b013c5977e8d",
+      "bytes": 573,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/guide/AlongRouteReminderAdapter.kt",
+      "sha256": "5e2c5d27ef28c3350300bbb1be58f1650bbbfbdbaf11e5328521b87ed37b816f",
+      "bytes": 3172,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/guide/AlongRouteReminderEngine.kt",
+      "sha256": "76b4506c1ea2570e6ad028e492faa2b7c1090cda05431b00021695181203054f",
+      "bytes": 3939,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/guide/AlongRouteReminderMotion.kt",
+      "sha256": "b4540af91d1162ca6d1a13e3d7253f5a039ccba2598e1b7de6af566682f668c0",
+      "bytes": 8255,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/guide/AlongRouteReminderSession.kt",
+      "sha256": "741195f671ae77a6c49e671c29704b4f14760e482c8abd2a67477d86e9cbb54f",
+      "bytes": 1327,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/PlanningFragment.kt",
+      "sha256": "454150aa909309ce859a5daa80c8a015bb660eb6def7d3f0205f2d97ad0d176e",
+      "bytes": 66216,
+      "existedBefore": true,
+      "beforeSha256": "d14281f16b399f3059cb19bbed2a926847c6191f75274c0e16d807574e510ec6",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-android/app/src/main/java/com/askway/app/planning/PlanningFragment.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/PlanningRepository.kt",
+      "sha256": "0bf474076bcbd67de230b547051a52d73d1bf17657ec5b0b74d98724815609f4",
+      "bytes": 35821,
+      "existedBefore": true,
+      "beforeSha256": "ac51b4007f69fb336af288f189cfbf5a50f742937a211988b71b79e2b438fb5c",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-android/app/src/main/java/com/askway/app/planning/PlanningRepository.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/PlanningState.kt",
+      "sha256": "20a2bfaead7219fdd824cf04de6b759e255553754137d58a56299676ecb7fa00",
+      "bytes": 2517,
+      "existedBefore": true,
+      "beforeSha256": "58ebb45fe28bcf42f5f836713808658ad1fa793dcf39dde0cb5ab74b8208701a",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-android/app/src/main/java/com/askway/app/planning/PlanningState.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/RouteStopEditorDialog.kt",
+      "sha256": "ea21c5f20995c355a6ee87952facd3a43b382acc9d84eed7656633508f85d53f",
+      "bytes": 17216,
+      "existedBefore": true,
+      "beforeSha256": "637f82858045244ffac5812b6f8446c604498f421bab873a8cebcadfaa5f63f5",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-android/app/src/main/java/com/askway/app/planning/RouteStopEditorDialog.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/RouteStopEditState.kt",
+      "sha256": "1ddcdd99966cbd5d42f809c4564f58a90eed01c15b4869f93880b1e2168d6899",
+      "bytes": 7479,
+      "existedBefore": true,
+      "beforeSha256": "7d0c2fc5a07338300e9f8fa888c76947d9f059f4c7eb9f0f397ff8672b974861",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-android/app/src/main/java/com/askway/app/planning/RouteStopEditState.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/WaypointSuggestionDialog.kt",
+      "sha256": "5bae467087498457d3bf58d80fbdf4684c6b4218ef65205ded5b3bb5d639414e",
+      "bytes": 6285,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/WaypointSuggestionState.kt",
+      "sha256": "5c090aa8a727aa0e56c15a22deb90453dda87fac57099a1da62d8687c60ecbcc",
+      "bytes": 4840,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/trip/OwnedSnapshotCodec.kt",
+      "sha256": "ca92ae9de523c364a070420966d4b3e37d416561d0ef1457621f0f9d72d16ad8",
+      "bytes": 9258,
+      "existedBefore": true,
+      "beforeSha256": "4aa34b786d13a82255b32a53d327712aa67cf057bd5c1a9c5a0d80ac6643bd95",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-android/app/src/main/java/com/askway/app/trip/OwnedSnapshotCodec.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/trip/TripDetailFragment.kt",
+      "sha256": "1bf71a4abdad1c3d35f4a3c35d92ea3c634700c55c852b09c5f3a40d07615d10",
+      "bytes": 63906,
+      "existedBefore": true,
+      "beforeSha256": "ece5e6a558a0304ba92cc1bb6ce86b9d24bb8535574d4db5a7cf6b1bc05ca542",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-android/app/src/main/java/com/askway/app/trip/TripDetailFragment.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/layout/fragment_account.xml",
+      "sha256": "ce6f1e81c0136699594eac0b1dc1cd27e6b3b72e20efba6e72a4027d09fd9a34",
+      "bytes": 8025,
+      "existedBefore": true,
+      "beforeSha256": "17bbe3319676611f57105482137262a5d7e253cfbcca892af0e50fd2a6c9d0ce",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-android/app/src/main/res/layout/fragment_account.xml"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/layout/fragment_planning.xml",
+      "sha256": "33178d7293db6e5bf4a72642914eac159dd751243d9f09aa9f715e0e8359ede9",
+      "bytes": 23930,
+      "existedBefore": true,
+      "beforeSha256": "bb3704dccf954d7b1104aa7a1e2090c019eb3d254cac4954ece5268fdf06fb48",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-android/app/src/main/res/layout/fragment_planning.xml"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/layout/fragment_trip_detail.xml",
+      "sha256": "af723a70d124a60f05384c0166747fb40680b265b1160556c32793b0f05bd3f2",
+      "bytes": 19554,
+      "existedBefore": true,
+      "beforeSha256": "a2980621b472f8c4d99466c509f35146cfb3870fad168f0b172cf7e9168b947f",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-android/app/src/main/res/layout/fragment_trip_detail.xml"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/values-night/waypoint_suggestions.xml",
+      "sha256": "733dade29a4e12cc2cdf6235925ba3ee1e95e24a3e0ad39c8a03309984fdb309",
+      "bytes": 218,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/values/along_route_reminders.xml",
+      "sha256": "abe63aecbf292a064e9c606367881629374e04a0e06e9e1eaff3d236aa37881d",
+      "bytes": 813,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/values/waypoint_suggestions.xml",
+      "sha256": "7e4e846b001cc2740c566d3da2d6001e752bf4c3c9222b71ce8845ef35dafe11",
+      "bytes": 218,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/data/AlongRouteReminderPreferenceTest.kt",
+      "sha256": "d4c8ce487f3db22d2f467f02b1baf40221b8003472212365fa556673468baaf3",
+      "bytes": 1354,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/guide/AlongRouteReminderEngineTest.kt",
+      "sha256": "2e12a62bf5d3738cd9846866cf09c0e45f18313b6628fc4bbc7edc68e3bb4cec",
+      "bytes": 7895,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/guide/AlongRouteReminderLifecycleTest.kt",
+      "sha256": "22e7fb3d597eecbb5dc55df93ee4dd2d2b9a1446a0528e47ca196258c5b9c421",
+      "bytes": 5607,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/guide/AlongRouteReminderMotionTest.kt",
+      "sha256": "38bd1c2e2e12f9e4cd14a5a7c82ef06616b096c827043ce21f19224e2db2257d",
+      "bytes": 12772,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/guide/AlongRouteReminderSessionTest.kt",
+      "sha256": "d2ddea8067bb223fe97527d0968c2142f0b68dba850cc094becd9f0d660ae919",
+      "bytes": 4429,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/planning/WaypointSuggestionApiContractTest.kt",
+      "sha256": "3dd0ebf6d2081ed1e7cbc90cb5264ae7e780b37134083a61620b130eec303057",
+      "bytes": 5177,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/planning/WaypointSuggestionStateTest.kt",
+      "sha256": "8bea363a04f66de4badfc3585fc50c8898ed3a0ea7901d19cf383577fe78e434",
+      "bytes": 30591,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/trip/RouteStopContractTest.kt",
+      "sha256": "65d17accc04d902c06941053cd85ccbdbd57e2e6c933b58dd9974d05aa22b19c",
+      "bytes": 12357,
+      "existedBefore": true,
+      "beforeSha256": "01e501cc086d65df1e358b85c429ef013d2152a68fbb2a1ff3327f16cdd7c3af",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-android/app/src/test/java/com/askway/app/trip/RouteStopContractTest.kt"
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/trip/WaypointModeContractTest.kt",
+      "sha256": "ddf7c33006059c9f4da42e0b9e5451ea57f178721c08075e62fecf0cdcb3c083",
+      "bytes": 15386,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-android/scripts/run-pure-jvm-tests.ps1",
+      "sha256": "28506a1d6897785a480b17a696e1cabbc4794e3288c6b1f31a98cedb16988af1",
+      "bytes": 16163,
+      "existedBefore": true,
+      "beforeSha256": "880d412f4bbfa5f2a457029a0570737124ee0ad519fd4c46d61214c23a05768b",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-android/scripts/run-pure-jvm-tests.ps1"
+    },
+    {
+      "path": "dev/askway-server/src/modules/planner/order.ts",
+      "sha256": "0b5a1d44d70dc27aa34447f60ae60e543b9224d9da4f16a0fbd9d7605eb3d52d",
+      "bytes": 29274,
+      "existedBefore": true,
+      "beforeSha256": "471a64440741d13075db34ad0aca3d1c37931366a01ec683b856ee97bd33494b",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-server/src/modules/planner/order.ts"
+    },
+    {
+      "path": "dev/askway-server/src/modules/planner/receipt.ts",
+      "sha256": "efb0b8f4baa24a55d539923e5dbffb13b59369b2abc2d70cc210859bcffa3450",
+      "bytes": 8143,
+      "existedBefore": true,
+      "beforeSha256": "a35e9886e747d0b72536fdd9cc1c8b2c2a3870c773bada503c292a03cb7ec3d3",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-server/src/modules/planner/receipt.ts"
+    },
+    {
+      "path": "dev/askway-server/src/modules/planner/route-selection.ts",
+      "sha256": "d39afabb5774f3fc549be1c16e3e13609cd56979806ded6b3485fa1b77c2163c",
+      "bytes": 6018,
+      "existedBefore": true,
+      "beforeSha256": "b05c8d44d41ef84caa78581c9566f138274e9d6ea61141874b597f9cbd7a7d59",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-server/src/modules/planner/route-selection.ts"
+    },
+    {
+      "path": "dev/askway-server/src/modules/planner/routes.ts",
+      "sha256": "2c52dfc5081187ca58f7596d10056b2fb6dbddc25d5a60ada4a0de42147d1afb",
+      "bytes": 5084,
+      "existedBefore": true,
+      "beforeSha256": "bf3ecc717e5a5e3ed2ffaafe3eb2ad408698d4701c3e1cbfb2ca201f975ff5e0",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-server/src/modules/planner/routes.ts"
+    },
+    {
+      "path": "dev/askway-server/src/modules/planner/service.ts",
+      "sha256": "fb7dfc0cdade513e52776f02395cef2f5dc45ce24d9ebc9df5ac49e8c1212164",
+      "bytes": 32385,
+      "existedBefore": true,
+      "beforeSha256": "19f59bd5167c13645578fc3f92bbb62ff0552518a3e8d5b434a77888e9525ed3",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-server/src/modules/planner/service.ts"
+    },
+    {
+      "path": "dev/askway-server/src/modules/planner/waypoint-recommendations.ts",
+      "sha256": "01d23e0a1a8f0377d9444a3eb513d39d5d2cbb895a4f2da130d3d02ed9454795",
+      "bytes": 6057,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-server/src/modules/planner/waypoint-suggestion-store.ts",
+      "sha256": "675d5f8c9a3274ab1e213c6fff2d63dd3c4ba2509c6864953e9e66f898a3dc0e",
+      "bytes": 4181,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-server/src/modules/tripplan/service.ts",
+      "sha256": "cc3b4837d0ceea180240059604f9857fa8e20b30e526b06e79721af8bcf4ed0f",
+      "bytes": 33834,
+      "existedBefore": true,
+      "beforeSha256": "6ecc82bd90e8fb4f4e44fb0d0afd1e6655eaa9e99dc46d21e89e743b3dd5a877",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-server/src/modules/tripplan/service.ts"
+    },
+    {
+      "path": "dev/askway-server/src/modules/validator/service.ts",
+      "sha256": "9d1a6b85990db550b8d244173fbf01003b02e377c60a41fe99c4627ce9634305",
+      "bytes": 22273,
+      "existedBefore": true,
+      "beforeSha256": "7785120189925235865af79976932570faaefc541d3de6b1131b227270aa74f8",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-server/src/modules/validator/service.ts"
+    },
+    {
+      "path": "dev/askway-server/src/shared/route-stops.ts",
+      "sha256": "22e9ce8492b6ac68b97f3d08ab4bc0d23e9f79b7c3b3f038dea98c43cc897e92",
+      "bytes": 3760,
+      "existedBefore": true,
+      "beforeSha256": "9ab7a5ee0006d3a44fa0f3828d04abd58f28c544d26c3b73ed54a01bce5e4fe6",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-server/src/shared/route-stops.ts"
+    },
+    {
+      "path": "dev/askway-server/src/shared/types.ts",
+      "sha256": "920f270096904cc43f31059718736d9b00f77416d272e195859b5a10c631b03d",
+      "bytes": 12993,
+      "existedBefore": true,
+      "beforeSha256": "5672ae4eda712c20c15b6970a70d18b1530271ab51fd8e775b85d92f089dc73a",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-server/src/shared/types.ts"
+    },
+    {
+      "path": "dev/askway-server/src/shared/validation.ts",
+      "sha256": "400e6447817308f7df5451cc62944327c46b58c04bbc179a2d5d2382e221c559",
+      "bytes": 9264,
+      "existedBefore": true,
+      "beforeSha256": "624c749e27e204a1e9fa6e019e12e7293c0292ce5d1893df45ab256a48d065ef",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-server/src/shared/validation.ts"
+    },
+    {
+      "path": "dev/askway-server/tests/route-stops-contract.test.mjs",
+      "sha256": "dc473fe1795b4fe3ba44f67c74fd19138d85b449d3aea07ccd6a02e4346e8ac2",
+      "bytes": 8530,
+      "existedBefore": true,
+      "beforeSha256": "8920defd579ed8d92694d7528b3edd998aa657c3f2d6afb3fdf676b24ce84221",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-server/tests/route-stops-contract.test.mjs"
+    },
+    {
+      "path": "dev/askway-server/tests/waypoint-modes.test.mjs",
+      "sha256": "b3f967e9b0753244fbd4ef9f92ab0965490c638d98e126dc41b5a8ce77aabd49",
+      "bytes": 4036,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-server/tests/waypoint-recommendations.test.mjs",
+      "sha256": "8ffab4cddf4c0d158d9e4c5187c6388efde57ccebb6134fc7ea6734286c65556",
+      "bytes": 6158,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-server/tests/waypoint-suggestion-adoption.test.mjs",
+      "sha256": "72a8c8131376a02a0eaa8884a68b9cedbddd4843093b2bab08463f4765d22362",
+      "bytes": 13885,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-server/tests/waypoint-suggestion-store.test.mjs",
+      "sha256": "1d79c773835f56a3cbf1839ac816fbfc344bc0845689b94f8b99563468fa9081",
+      "bytes": 3745,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-web/src/api/endpoints.ts",
+      "sha256": "1cd459203c74a4c0e5be04d42bac1866a1e7b2fa4487a7d83512c89bd2e15a2c",
+      "bytes": 6632,
+      "existedBefore": true,
+      "beforeSha256": "3c075fd71475dcba15061b309b8b19fd670489ab121a520618277bb9a50eefd9",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-web/src/api/endpoints.ts"
+    },
+    {
+      "path": "dev/askway-web/src/api/types.ts",
+      "sha256": "005d97a19c9cd31652f4188fb5e7e7cfd43fbaa4b280cae941af52bd19eeba96",
+      "bytes": 14260,
+      "existedBefore": true,
+      "beforeSha256": "1675abf93160620358b9707230ff7a270e7b35ec5adf5a803a5ffdf37ad1848c",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-web/src/api/types.ts"
+    },
+    {
+      "path": "dev/askway-web/src/features/condition/ConditionCard.tsx",
+      "sha256": "04306a11991c205508eaf269ebaac4b9dee8389e268f218bbe97be761a5a1e7e",
+      "bytes": 17512,
+      "existedBefore": true,
+      "beforeSha256": "b1209b1dbf33c2cec2e66a97de3cfe588066fecfdd27de22dc1d9f54a2ac4edd",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-web/src/features/condition/ConditionCard.tsx"
+    },
+    {
+      "path": "dev/askway-web/src/features/condition/route-stop-selection.ts",
+      "sha256": "c7ea1932f92451fcd1ded535f36da835cc142dd97906c826faf0100353d192e3",
+      "bytes": 9735,
+      "existedBefore": true,
+      "beforeSha256": "aef126f0aa205fbb3a1a0e0a2e45720df1e4d4e9c88ddd055cbd3f01c3f3658a",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-web/src/features/condition/route-stop-selection.ts"
+    },
+    {
+      "path": "dev/askway-web/src/features/condition/RouteStopEditor.tsx",
+      "sha256": "c6fba960a241a9577e57ab7b911431e1d8e0292753fb5eb645e762a049f96eb1",
+      "bytes": 15492,
+      "existedBefore": true,
+      "beforeSha256": "7f7807a2c9dfb5cda55a30190cc8e681729d9d3277935c9bf0ef8102424d5f1a",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-web/src/features/condition/RouteStopEditor.tsx"
+    },
+    {
+      "path": "dev/askway-web/src/features/itinerary/ItineraryPanel.tsx",
+      "sha256": "e4a3cbce3d22bd5d0a1b1a341f1b439ea45fbecb3bc58526d8e607dfbc0f27c9",
+      "bytes": 29104,
+      "existedBefore": true,
+      "beforeSha256": "e116027deb3ff9996ea047ba565a10abc146490ede691e47ec07cea042aa1baa",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-web/src/features/itinerary/ItineraryPanel.tsx"
+    },
+    {
+      "path": "dev/askway-web/src/features/itinerary/PlanComparison.tsx",
+      "sha256": "e5b02a0321bdf469a7b986d98d0b9eeb04bbafc4fbf9838ad123f8c62197876d",
+      "bytes": 5950,
+      "existedBefore": true,
+      "beforeSha256": "2ddc415ef48a4efdf23de6bd196df3e0fe2779174f7aa7f65c823528167f40e0",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-web/src/features/itinerary/PlanComparison.tsx"
+    },
+    {
+      "path": "dev/askway-web/src/features/plan/PlanPage.tsx",
+      "sha256": "68ee450e1e9f3b27f94b529815f9f7562ae6ff14d8f95da4e9983057c1accfc9",
+      "bytes": 3682,
+      "existedBefore": true,
+      "beforeSha256": "dbada5d5f5e45cdf747211b795f44a9b227482d025a62ca8fdc0bf80b1ba36d6",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-web/src/features/plan/PlanPage.tsx"
+    },
+    {
+      "path": "dev/askway-web/src/features/plan/waypoint-suggestion-state.ts",
+      "sha256": "fd4b6baf7ba12c81d5bb9b09b53ce1b8e758971627873970f2b642eef0d4f62e",
+      "bytes": 8718,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-web/src/features/plan/WaypointSuggestionPanel.tsx",
+      "sha256": "2a420e8490c7682722e9e5a3fee5721e56a382225d3272a849e7507ef37497f7",
+      "bytes": 6798,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-web/src/state/AppContext.tsx",
+      "sha256": "fa27dd047e44afe6a17c0e71dae157d10193173374ad40003b33beaba997c347",
+      "bytes": 56690,
+      "existedBefore": true,
+      "beforeSha256": "6b31a32dd08c0c2df8a170a51ff85d6e1629b3c1a2914c7daf5b106edf373483",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-web/src/state/AppContext.tsx"
+    },
+    {
+      "path": "dev/askway-web/src/utils/tripSave.ts",
+      "sha256": "133e766a9898d1d8ecc8deb07cc867f451e2fc98734b1fde823f4aecd87bc90c",
+      "bytes": 3992,
+      "existedBefore": true,
+      "beforeSha256": "994cc1ef4ccbf707167f1cd04f4548354c0dfaa051c2255eaa618ecaaa78fd84",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-web/src/utils/tripSave.ts"
+    },
+    {
+      "path": "dev/askway-web/tests/along-route-pois.cjs",
+      "sha256": "ad45311fa6ee471912261add3c8be78453becca51559c1b26dd3d6eb6dc4ded2",
+      "bytes": 56262,
+      "existedBefore": true,
+      "beforeSha256": "949b9e590f3f99c346cd737bed0589bdb94012ef2518882843a0bb252417517f",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-web/tests/along-route-pois.cjs"
+    },
+    {
+      "path": "dev/askway-web/tests/state-regressions.cjs",
+      "sha256": "d9c7e341bdd2790a39cf6b6b0221dadec35ab4eaec5a78eeb31e064ca080e617",
+      "bytes": 43331,
+      "existedBefore": true,
+      "beforeSha256": "541b9df46762a1769e4fd15d5dba4083aaa693bf1b4becd9157a73aad6fd1023",
+      "original": ".agent_tmp/askway-g4/before/files/dev/askway-web/tests/state-regressions.cjs"
+    },
+    {
+      "path": "dev/askway-web/tests/waypoint-modes.cjs",
+      "sha256": "1a5d842e8b1c024320117e2f0b6f9ffddc71b423d299dc5c75dce7e4e9b9d139",
+      "bytes": 1056,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/askway-web/tests/waypoint-suggestions.cjs",
+      "sha256": "54ac56fa07807526131c9624275740f7bd41c638d7e2496bbb91d9db87932550",
+      "bytes": 31853,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/acceptance.md",
+      "sha256": "0f734301f2f769b92806cab9e716034c2d80a941ee56d6c900a9cea8d5973769",
+      "bytes": 3593,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/browser/regression-g3-full-summary-001/process-cleanup.json",
+      "sha256": "86c5a853eedd0aba0f89ee53e927efd0a4b840ac976c3511f8b10dd2d4b15523",
+      "bytes": 879,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/browser/regression-g3-full-summary-001/REPORT.md",
+      "sha256": "7c7d59d6ecefa004a144d1ede31790b5d78616f07a3c5633d9b690e4985195de",
+      "bytes": 2138,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/browser/regression-g3-full-summary-001/summary.json",
+      "sha256": "2e71312581609a8da0eede6210802c7062c8f43fa9d07e15fe821ee458950088",
+      "bytes": 7979,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/browser/regression-g3-full-summary-002/process-cleanup.json",
+      "sha256": "602c445cdf38a07a48944c2ff2367ab9f9338b1f1cbc7a4ba2a16d3ffbfef97b",
+      "bytes": 733,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/browser/regression-g3-full-summary-002/REPORT.md",
+      "sha256": "06c518cf5d3a1baed9058ad363c05e2f9eb266c21dc2f6bc489c27c681e6e846",
+      "bytes": 2145,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/browser/regression-g3-full-summary-002/summary.json",
+      "sha256": "f841660b6015ba6b4fd1e5cd41bbe1740ba29665c8da039c24a093703f5850d1",
+      "bytes": 8497,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/contract.md",
+      "sha256": "0a6fdce75f51c2cb625445f03057985baa4d73817d5bdce141b6475687607ae4",
+      "bytes": 15327,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/delivery/rollback.md",
+      "sha256": "9c84a05475433b9df7c95597ffd1cb7d7a80a3114350b9650d3f9d09c51d9426",
+      "bytes": 1140,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/delivery/summary.json",
+      "sha256": "1e1ea449d2f61a4213ec372f8c53780d855b7ce4affd067fac790fab70f60863",
+      "bytes": 6467,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/device/permission-plan.md",
+      "sha256": "eb7f6a27f22417393e6ebd5713dce780053d321ac68f6517f182d77eeabacc03",
+      "bytes": 3068,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/progress.md",
+      "sha256": "95b1640563e5793df954bb31c8b9704606e2f86dad765ef1ed0a778a83837764",
+      "bytes": 2039,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/REPORT.md",
+      "sha256": "5d0769c97996f7e9c65b91f648a238e49769370cf222654bb5edebee008cddd7",
+      "bytes": 3812,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/a6-input-ledger-001.json",
+      "sha256": "c43867ce52820292040bcfc51dc9b43cf2cfdc1e3cd32099ab3b91e1f5e2d127",
+      "bytes": 25918,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-mode-001/compile-green.log",
+      "sha256": "3ab1a4d650fa04628eca9a369688ce001e8aeb7790163621d51f0628ce5c0e15",
+      "bytes": 2774,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-mode-001/green-001.log",
+      "sha256": "81a1c1dc5507366cfeacee236582ce53cc1202510395a7a7c9853605559444a9",
+      "bytes": 1475,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-mode-001/green.log",
+      "sha256": "afdc72753c6021f6f1c2036694634727107a8d4ce11f2a49c08cd2718622814f",
+      "bytes": 815,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-mode-001/red.log",
+      "sha256": "531ea5d79ee2fb55107e07736adab810d7ef0a7a58dcd77dc3a5d835abcb4556",
+      "bytes": 18956,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-mode-001/REPORT.md",
+      "sha256": "9b89b6c2ec696e069151a3e6c5b1d4977d60276068eac093fdf916842d185b96",
+      "bytes": 3989,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-mode-001/results.json",
+      "sha256": "ed0e4298f074a8928854eac9af90771dba4d6bb1711486290461186ce8d0a2f8",
+      "bytes": 4581,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-reminders-logic-001/compile-green.log",
+      "sha256": "3ab1a4d650fa04628eca9a369688ce001e8aeb7790163621d51f0628ce5c0e15",
+      "bytes": 2774,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-reminders-logic-001/green.log",
+      "sha256": "2b8bdf9c3db448c976410950eb929e252a5793f238c4ac9669e978e209cb4166",
+      "bytes": 888,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-reminders-logic-001/red.log",
+      "sha256": "71bca773e007057244b1f808eefa3fd7597f78e1002dce5f20382cc55055d8d5",
+      "bytes": 15272,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-reminders-logic-001/REPORT.md",
+      "sha256": "36aa117a0364654231b12003a1ff56f3bf1a7450fb2dcfbd6ab83508779ea41d",
+      "bytes": 4839,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-reminders-logic-001/results.json",
+      "sha256": "81bdb00a054cb2c63ccde9fd5e0db2dde44ec8a9d0291d301578c74bb728eb9f",
+      "bytes": 2943,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-reminders-logic-001/source-delta.json",
+      "sha256": "705a74863e14ae0bff9e3a0df2c52b3590de03ade15565113e8e75ca826c09fc",
+      "bytes": 1647,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/archive-timefix.json",
+      "sha256": "99a13b85410ad3850147994c02d9e27552a9d42304203f4100cc02cba2d7f551",
+      "bytes": 303,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/final-compile.log",
+      "sha256": "3ab1a4d650fa04628eca9a369688ce001e8aeb7790163621d51f0628ce5c0e15",
+      "bytes": 2774,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/green-001.log",
+      "sha256": "c8981f4124786381a696072250411ea9fa25e536e7816ab106da52e73bd8b478",
+      "bytes": 835,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/green.log",
+      "sha256": "155448f6ff0bb6ba73024a577e5e913553c25bfac9199138d727603a069d9d3d",
+      "bytes": 845,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/red.log",
+      "sha256": "ebbf98ddda0b2231b6c720323d4ac6cfbdb75c5d7e53988c056109efbea6fead",
+      "bytes": 17052,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/REPORT.md",
+      "sha256": "36f6bb89a7456607132e27babe9f4a49ad5c04a99486127eab880116203bee62",
+      "bytes": 4990,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/results.json",
+      "sha256": "e2065a230f07495ca127b0b64e1b762a22c6052c08920420e03bf92040869e30",
+      "bytes": 3301,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/review-green.log",
+      "sha256": "e1896a728d8586506b346038e58cfb2aaf7072771dc5bee05b8cbe293c9ea5b3",
+      "bytes": 845,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/review-red.log",
+      "sha256": "d8f5bda693e66f5ef51757281c452229aef42703a8b78853a428ab1d88aa6cdb",
+      "bytes": 9844,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/source-delta.json",
+      "sha256": "1fb1bbebc1c9bc949f72e83615d05fcb9974a95496eabedd3c661b2ac600f90e",
+      "bytes": 5214,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/standard-build-001.log",
+      "sha256": "eb850ea79263761ea5cc21b3eabb05078957025d8daeead002dbb036b30a3164",
+      "bytes": 25275,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/standard-build.log",
+      "sha256": "81d02c8efaef040d1d71a6c899dd4921fcb4459f4344a5e53dc1d595a2f2d1ea",
+      "bytes": 5261,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/standard-run-001.json",
+      "sha256": "a86e2a3d22bfedf1cb9f30383dbf5fd3a9dda9ae1fdd714501ba2a4cf57f63c8",
+      "bytes": 360,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/standard-run.json",
+      "sha256": "ac19e17b319b38a6fc94e98361b2ccfc74eff6c25d93b642524e3e35c163ac3f",
+      "bytes": 377,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/ui-compile-run.json",
+      "sha256": "41a4d337d45b442661acb4fbce138a3ccf63380b850d27e0f923e435cec1f40d",
+      "bytes": 358,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/ui-compile.log",
+      "sha256": "af549a974090f75fd2d1b688b1da2836c7498275260e22619a41c4a1eaa902cd",
+      "bytes": 2654,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/summary.json",
+      "sha256": "caf7830acc9118b6b05dd57f0b59fec5b598161ba303cce99f9a7eb85d78f369",
+      "bytes": 11067,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.guide.ForegroundGuideIntegrationTest.xml",
+      "sha256": "9c4089b01b0c481d77ee41876f42d7859cbcc66ccf57dd0e54aae938d34ca59c",
+      "bytes": 1447,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.guide.TriggerEngineTest.xml",
+      "sha256": "6f942ab0ab6575c8ce2f283462dc0cbe284950e12995a6fb4eada047a668d8e9",
+      "bytes": 1381,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.location.CoordinateTransformTest.xml",
+      "sha256": "1dbe5627420dac8c88f0ffd2f514808207f0c526936117a980c5a849956e6579",
+      "bytes": 851,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.location.ForegroundExpiryTest.xml",
+      "sha256": "dadd54b001aa6572ed066c5fccb0f51051c1df3a71d5d471a67be71bfe618108",
+      "bytes": 935,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.location.ForegroundLocationControllerTest.xml",
+      "sha256": "58fa25406c5f2cb40473591e71426750fc77f5108d33dd01835f5f5a5cb84879",
+      "bytes": 676,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.location.GeoUtilsTest.xml",
+      "sha256": "63440e52bad7f55a30b93e14afd07a23eb8dd9d233208808471912ce4f771b49",
+      "bytes": 773,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.location.LocationDisplayGateTest.xml",
+      "sha256": "f370879c6e1e3194caf904aea6c59fd22e89b68dbd25a8d5664fc3f4eec3eb33",
+      "bytes": 474,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.location.LocationStatusRecoveryTest.xml",
+      "sha256": "b2205d8165dbde549dae45f2ad6de0c3b842f27b34bf59cc22d6bc5b2ddf6514",
+      "bytes": 981,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.map.AlongRoutePoiContractTest.xml",
+      "sha256": "ca4d15818292564704a7c5ae10324641f1bebfc5e92b4f3be20ef99525de87fb",
+      "bytes": 900,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.map.AlongRoutePoiGeometryTest.xml",
+      "sha256": "143b8a6c64f2097514f6fd3295bbcd5016acf217d3f666b55c8f59593985037e",
+      "bytes": 1736,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.map.AlongRoutePoiStateTest.xml",
+      "sha256": "5cb9ece9b4126a768102ecc32cf941a1e6abdaf13b6dc08da5263f72db7f48e7",
+      "bytes": 3592,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.map.MapFollowStateTest.xml",
+      "sha256": "a5b2a080b2ccffb73bf8344acdb75bff8d474ebbb7933920efcc4a1c754164d1",
+      "bytes": 728,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.map.MapLoadGateTest.xml",
+      "sha256": "9aff2ffb2ae6568afa6e07d2649408ff42e9804bdaa61c5a1c63d7bc73200c5a",
+      "bytes": 873,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.map.MapRouteGeometryTest.xml",
+      "sha256": "2bd916d61e7ef969b4895502e99b988f80ff7cef7e85464614e50bc3ead76b09",
+      "bytes": 1423,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.map.MapSceneGeometryTest.xml",
+      "sha256": "e85d3a9259d21957e82fcb494c556f268dd89c02a5d6de038182d02b3e2b7954",
+      "bytes": 1073,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.map.MapTouchGesturesTest.xml",
+      "sha256": "d1fd3246c66386615bc2b20fb42ad1c0a903f8f90b965eec33f8020b4f7ecb5b",
+      "bytes": 1008,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.map.RootFirstFrameGateTest.xml",
+      "sha256": "37ab827cd75319582312bb922527db61587df44dd498ccb411b4d730842ca553",
+      "bytes": 2959,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.map.RouteGeometryRefresherTest.xml",
+      "sha256": "da778d77f4dfc27c09fa1c55b65aff361152cc7849ac678e0fc8a8581e2c31d8",
+      "bytes": 2388,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.map.RouteQualityTest.xml",
+      "sha256": "99ca894c62cecf6deb7f8ed1b169ddfd2c339b00b309d5f4cef49680b52c2583",
+      "bytes": 1642,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.map.SharedRouteContractTest.xml",
+      "sha256": "cb78039442e9a54d4073d2a754a1d7d29a227610780bf0125e67d52915db5a9a",
+      "bytes": 652,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.planning.AlongRouteColdHandoffTest.xml",
+      "sha256": "405711a29df1e5ae08a85b88ab05dc2425cae03fbe2e79e3bc9fc62a7960ee8a",
+      "bytes": 986,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.planning.AlongRoutePlanningContextTest.xml",
+      "sha256": "6a73f000ba320f226626381d5b82b9fd1737ee3efa0c7735f13334a4ca67e300",
+      "bytes": 837,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.planning.AlongRouteSelectionTest.xml",
+      "sha256": "f780e3d1e684b16c28d31dfd3acd0cdc83fac71164dc52bb0192139b1ac4d0ae",
+      "bytes": 1585,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.planning.PlaceSearchRepositoryTest.xml",
+      "sha256": "af2cab049bfa5207f77ade657bacaaf965729507a72a8491b03a11b9a67ace68",
+      "bytes": 1571,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.planning.PlanningRepositoryTest.xml",
+      "sha256": "346b93f23e056a894ced16cb6fc59bef88dd3f211e37b1087345f8699b83689a",
+      "bytes": 6436,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.planning.PointSelectionSharedContractTest.xml",
+      "sha256": "0921b450086f0bb90e0ea1f8babb848f98c03dd894d9ec8a2d3dad1f41942a0c",
+      "bytes": 991,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.planning.RouteStopEditStateTest.xml",
+      "sha256": "90765eb1fcada86e88a9302f87925e62b499ea731b160c4afa4b507c3f0ea2e7",
+      "bytes": 1358,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.planning.RouteStopInputControllerTest.xml",
+      "sha256": "87b456b1d7a7501597f8a3d5827b082c7f52396d94a5d8b31383ac21a779a673",
+      "bytes": 1147,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.planning.WaypointSuggestionApiContractTest.xml",
+      "sha256": "1646dc2cbceb2317890d8053b1d00b063630bf90d6ae44be6a22ad1d2cc69ccd",
+      "bytes": 526,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.planning.WaypointSuggestionStateTest.xml",
+      "sha256": "9993e3e4f1ab97a3a16338ef586fa14a1c0978bba06d800361a172bc706965a6",
+      "bytes": 5091,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.trip.AlongRouteCrossEndTest.xml",
+      "sha256": "45381dd59a98fc998b2e08b705fedc627f61035dd3be887cfab7478c80a62b46",
+      "bytes": 728,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.trip.ContentRefreshTest.xml",
+      "sha256": "f692f9be03d29d00d7d89923079574f283f9ce2c2802c7fb549aff51dafc7a4c",
+      "bytes": 1117,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.trip.ExecutionRefreshTest.xml",
+      "sha256": "b68f41a03798e94124e64b8ab98344dde09ae1116f2eb8b6aa25d4e9d0faff00",
+      "bytes": 921,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.trip.JourneyGroupingTest.xml",
+      "sha256": "5eabcefb8b2bccddf0ce677838e887f21a4c915eaea3ff733ba9882488114b78",
+      "bytes": 1666,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.trip.ReliabilityTest.xml",
+      "sha256": "c7887d86dc9ee65f144f15e7f5be2ce1041d2fef1ba2ad2b2635c41bca5edf16",
+      "bytes": 4287,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.trip.RouteStopCacheRoundtripTest.xml",
+      "sha256": "b5091b3e57b3bb002be0fea5b66117711bffee77c8e7685463a5deaf0e6bcc4f",
+      "bytes": 1406,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.trip.RouteStopContractTest.xml",
+      "sha256": "af81a45a094459edb07ae25629ac3314fd00d6ead4f01642fa377d67fb348a4f",
+      "bytes": 2507,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.trip.TripRepositoryTest.xml",
+      "sha256": "bb3f8a1da7447cc05950a005d2338e0bab9d269f7c0f3c112afbc78ff5f3527f",
+      "bytes": 1200,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.trip.VersionOnlineRefreshOperationTest.xml",
+      "sha256": "2c3094c16147990515e9269da87665d528aa09b7930f759ab66b3e3614dffeb0",
+      "bytes": 4013,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/verification-android-suggestions-001/android-standard/TEST-com.askway.app.trip.WaypointModeContractTest.xml",
+      "sha256": "61b97ccdccd17aa267e2282b5ed220b71503f1623039a9b9a90e817e01f188b3",
+      "bytes": 2934,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/green-final-002.log",
+      "sha256": "ea8c5e52fc3d51c8a3a3bf928758579139050a2b56a67c48d7f669a5d215c2f4",
+      "bytes": 3323,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/green.log",
+      "sha256": "1d3a82db196c91c72361b7a9634527c4f73df6a5d8c88b7422c3f83cd9bcc4c6",
+      "bytes": 2850,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/path-validation-001.log",
+      "sha256": "3dc7653f4d8e51a73e0a07cadd57d1bc08453c24814de143bf668b9b721b8e69",
+      "bytes": 71,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/red-abort-003.log",
+      "sha256": "dc64145dab10c590ba9e786d39d7d21c2a662f28219009385dd1622b12053e38",
+      "bytes": 3033,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/red-legacy-mode-004.log",
+      "sha256": "9b7633519a4e98a2f0f94c1ff5738ad1ed64d7ed01246e5ffaaaa6b1c64816d3",
+      "bytes": 3366,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/red-null-mode-005.log",
+      "sha256": "31bf06eeabb4ae5faa3133aa52965111554454363dd5af426c4d23e1ee286d09",
+      "bytes": 4656,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/red-ui-002.log",
+      "sha256": "377dd7f3652ad5f4d3ef5e80c7773e1de26cbc749398287992620890c0013518",
+      "bytes": 2742,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/red.log",
+      "sha256": "0342aca68ffc9127ba86e189e64fdd2f5e8e6ac7af95ba1574c989382ab6e421",
+      "bytes": 5437,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/regressions-final-002.log",
+      "sha256": "a9cb61d388846aeaa15f86d00530aa4ec66c4bba8e5848c3fa1f5b9962b64aa7",
+      "bytes": 24947,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/regressions.log",
+      "sha256": "a9cb61d388846aeaa15f86d00530aa4ec66c4bba8e5848c3fa1f5b9962b64aa7",
+      "bytes": 24947,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/summary.json",
+      "sha256": "7ce486c29dc73009ff00b4355ec85e051f8fbcc6d41425141180319fe1ef52bf",
+      "bytes": 5709,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/typecheck-final-002.log",
+      "sha256": "44040e6c01c41b49ec258e0c72ceefb4d28b8df4b7464d83b4361e29572601b1",
+      "bytes": 66,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/docs/waypoint-reminders-2026-11-09/verification/web-suggestions-001/typecheck.log",
+      "sha256": "44040e6c01c41b49ec258e0c72ceefb4d28b8df4b7464d83b4361e29572601b1",
+      "bytes": 66,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/fixtures/waypoint-modes.json",
+      "sha256": "6664d631ce314d96bcbfbfa4dbdabd0b2ba9731d0ee4bc138ca06796dc95b752",
+      "bytes": 475,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/README.md",
+      "sha256": "30e691fe94d9b48ecd0d33c227ba59d40e5dc0d359b6b4f4ef342eb050caa40c",
+      "bytes": 23082,
+      "existedBefore": true,
+      "beforeSha256": "cc728cc041576a25266261276fdc7b0dbf504631c21e3c8446e8a72dcfdfc04f",
+      "original": ".agent_tmp/askway-g4/before/files/dev/README.md"
+    },
+    {
+      "path": "dev/scripts/archive-g4-android-tests.mjs",
+      "sha256": "ef71ab6cc3bd7467aded2f8ca9de50feeb0b66b39b17b0a3db24d8ca0adf3ab3",
+      "bytes": 1952,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/scripts/finalize-waypoint-reminders.mjs",
+      "sha256": "2d22afcf960503aeeb4b245d4dbd924c6d4f63a3a0e9605d746062e98c1f2a20",
+      "bytes": 2726,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/scripts/g4-rollback.test.mjs",
+      "sha256": "90acda5a35a7d6310417acf5b36e2d4527161812197a50b2838ec016c5643837",
+      "bytes": 6032,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/scripts/g4-snapshot.mjs",
+      "sha256": "b764c599294e717881c4f332ab289b024a596054e9305b2fbb198dd15361f982",
+      "bytes": 2641,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/scripts/prepare-g4-delivery.mjs",
+      "sha256": "dc265a7e999ecf3e5d7dc74d8c1ba7cf47d2cef94157bf853e5a01711afcaffc",
+      "bytes": 14977,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/scripts/record-g4-apk-build.mjs",
+      "sha256": "eb704bf31a3b8da41d0d5ce9bd88f6b1256013ece12fd197b6a634a38fa0d165",
+      "bytes": 2999,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/scripts/run-g4-preference-jvm.mjs",
+      "sha256": "061bf1823de173c33bf4cb47030d960ec7c8358bdc45b1d19169836e56c63bc9",
+      "bytes": 4594,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/scripts/verification-paths.test.mjs",
+      "sha256": "5b4c1eccd5f43000601c727666ea1c844fc47652b1c5c5437bd99e0566992eb0",
+      "bytes": 2700,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/scripts/verify-g3-full-browser-regression.mjs",
+      "sha256": "7f411b8aaeeef29ff81f02f28d00626613a16ac7e1165eb2aa08b643fef88ba2",
+      "bytes": 11970,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/scripts/verify-g4-rollback.mjs",
+      "sha256": "603b7d2ecac429e5aa8f532c964daa7ef2e2150838f4615f4d2bf1b76600e68c",
+      "bytes": 5041,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/scripts/verify-waypoint-reminders-apk.mjs",
+      "sha256": "cc94c0fd46cc6f7206baf541a3912f04d3b90062d1bdcf464be106d73d24f9b2",
+      "bytes": 6899,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/scripts/verify-waypoint-reminders-browser.mjs",
+      "sha256": "d25b7b44cf56922a2f8001e27a53f099241ad83dec4715ae721e992f88a31311",
+      "bytes": 35270,
+      "existedBefore": false,
+      "beforeSha256": null,
+      "original": null
+    },
+    {
+      "path": "dev/scripts/verify-workspace.mjs",
+      "sha256": "0cf6a0a4b40f2087ab4e13e935bcf450d3bd1b86fe366a5beb63da76ec28a804",
+      "bytes": 6596,
+      "existedBefore": true,
+      "beforeSha256": "6216392f47a6ef144bbfc6c91da69ee6dda3fea8a9743e6a585e858539e1f0c6",
+      "original": ".agent_tmp/askway-g4/before/files/dev/scripts/verify-workspace.mjs"
+    }
+  ],
+  "registeredOriginals": 42,
+  "unusedRegisteredPaths": [
+    "dev/askway-server/tests/waypoint-suggestion-api.test.mjs",
+    "dev/docs/waypoint-reminders-2026-11-09/verification/android-suggestions-001/api-loopback.log",
+    "dev/askway-android/app/src/test/java/com/askway/app/trip/WaypointSuggestionCrossEndTest.kt",
+    "dev/docs/waypoint-reminders-2026-11-09/verification/android-g4-cross-end-001/REPORT.md",
+    "dev/docs/waypoint-reminders-2026-11-09/verification/android-g4-cross-end-001/results.json",
+    "dev/docs/waypoint-reminders-2026-11-09/verification/android-g4-cross-end-001/jvm.log"
+  ],
+  "manifestSelfExcluded": true,
+  "retainedEvidence": "Browser/device/verification scratch and all prior/refused recovery material are retained; rollback removes only explicitly registered G4 files."
+}

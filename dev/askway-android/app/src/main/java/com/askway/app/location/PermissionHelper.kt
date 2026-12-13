@@ -18,6 +18,8 @@ import androidx.fragment.app.Fragment
  *   - [deniedMessage]：权限被拒后的可读兜底话术
  */
 object PermissionHelper {
+    fun hasPreciseLocation(context: Context): Boolean = ContextCompat.checkSelfPermission(
+        context,Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
     /** 定位权限集合（精确定位 + 粗略定位）。 */
     val LOCATION_PERMISSIONS: Array<String> = arrayOf(
@@ -79,8 +81,8 @@ object PermissionHelper {
      */
     fun deniedMessage(permanentlyDenied: Boolean): String =
         if (permanentlyDenied) {
-            "定位权限已被永久拒绝。你仍可「手动选择讲解」并按顺序「手动确认到达」。如需自动讲解，请到系统设置中开启定位权限。"
+            "定位权限已被永久拒绝，位置预览与我的位置选点不可用。仍可搜索、库内或手动选点及手动讲解；如需定位，可到应用系统设置开启权限。"
         } else {
-            "未授予定位权限，自动讲解不可用。你仍可「手动选择讲解」或「手动确认到达」。"
+            "未授予定位权限，位置预览与我的位置选点不可用。仍可搜索、库内或手动选点、手动播放和确认到达。"
         }
 }

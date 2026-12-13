@@ -1,0 +1,6 @@
+{
+  "source": "Direct parent-agent completion instruction after terminal rm and ls-not-exist verification",
+  "target": "/data/local/tmp/askway-product-ui.xml",
+  "result": "Parent reports deleted; subsequent ls reported not found",
+  "scope": "Only the UI dump recreated by this 005 targeted test. This reviewer did not execute device commands or independently query the device."
+}

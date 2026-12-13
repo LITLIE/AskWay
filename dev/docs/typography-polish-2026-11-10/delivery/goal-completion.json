@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "stage": "G5",
+  "status": "complete",
+  "goalStatus": "complete",
+  "goalComplete": true,
+  "fullUpgrade": true,
+  "recordedAt": "2026-11-20T12:04:27.328Z",
+  "localDate": "2026-11-20",
+  "timezone": "Asia/Hong_Kong",
+  "basis": "user_approved_manual_acceptance_and_direct_closure",
+  "userInstruction": "直接标记G5完成即可",
+  "scopeAdjustment": "按用户在获知剩余技术证据及交付收尾后直接关闭G5的明确指示，以人工验收及已有证据接受本阶段；未执行技术项目不再作为阶段关闭前置条件，保留真实状态。",
+  "manualAcceptance": [
+    {
+      "batch": "019地图修复：深浅主题边界、拖动缩放、选点与详情",
+      "userFeedback": "没问题",
+      "status": "passed_human"
+    },
+    {
+      "batch": "最大可用系统字体＋应用大字号：深浅主题长内容、末尾按钮、备注取消",
+      "userFeedback": "没问题",
+      "status": "passed_human",
+      "systemFontScaleNumeric": "not_measured_in_this_chat"
+    },
+    {
+      "batch": "切应用字号后的未发送输入、列表位置、地图视角与选择、播放连续性",
+      "userFeedback": "没问题",
+      "status": "passed_human"
+    }
+  ],
+  "apk": {
+    "candidate": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-G5-candidate-019-debug.apk",
+    "accepted": "dev/交付/AskWay-0.4.2-typography-polish/AskWay-0.4.2-accepted-debug.apk",
+    "sha256": "a57afd7cad6792074192d7b20a29fa35b9579625bc6554257a311710ab8735a3",
+    "bytes": 48072155,
+    "sourceInputs": 193,
+    "sourceInputsMatch": true,
+    "acceptance": "passed_human",
+    "freshDeviceHashReadback": false
+  },
+  "remaining": [],
+  "deferredTechnicalItems": [
+    "尚未闭合的完整A7定量矩阵、像素/hitRect与独立SDK测量",
+    "临时服务/桥接与设备设置的机器读回收尾（用户已在人工步骤中恢复常用设置）"
+  ],
+  "limitations": [
+    "物理GPS未执行",
+    "物理触屏未执行",
+    "API34+非线性字体平台未执行",
+    "instrumentation未执行",
+    "真实IME未执行；保留已批准受控高度替代范围",
+    "019设备APK哈希未由本次代理读回；安装与运行按用户人工确认记录"
+  ],
+  "applicationGoal": {
+    "activeGoalInThisChat": false,
+    "toolStatusUpdated": false,
+    "reason": "get_goal返回null；本次完成状态写入工作区G5记录，没有新建Goal或改写其他聊天。"
+  },
+  "noNewProductTestsRun": true,
+  "noDeviceOrServiceMutationInThisClosure": true,
+  "rollback": "保留pre-G5完整原件；刷新清单并执行默认只读预检，不执行--apply。"
+}

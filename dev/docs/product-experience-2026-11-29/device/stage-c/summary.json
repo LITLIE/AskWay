@@ -1,0 +1,20 @@
+{
+  "status": "OFFLINE_ASSET_AND_BACKEND_RESTART_VERIFIED",
+  "candidate": "004",
+  "offlineReopenCache": true,
+  "offlineArrivalRestored": true,
+  "offlinePresetPlayback": true,
+  "activeAudioTrackBoundToApp": true,
+  "normalStopVisible": true,
+  "samePortRestart": true,
+  "databaseRowsAndMediaHashesEqual": {
+    "versions": true,
+    "posts": true,
+    "comments": true,
+    "reports": true,
+    "media": true
+  },
+  "restoredServicePID": 28696,
+  "appReconnectionUI": "root continuing after restart; not claimed by c01-c15",
+  "credentialsPublished": false
+}

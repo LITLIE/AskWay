@@ -1,0 +1,230 @@
+{
+  "checkedAt": "2026-10-31T21:59:59.9195887Z",
+  "name": "android-original-script-rollback",
+  "scope": "Independently compile and run restored task-start Android core Kotlin/tests with the complete verified original run-pure-jvm-tests.ps1. Pure JVM and Android stubs only; no AGP, full SDK UI, APK, device or network validation.",
+  "exitCode": 0,
+  "tests": 124,
+  "passed": 124,
+  "failed": 0,
+  "junitDurationSeconds": 0.349,
+  "compilerStagesRequiredBeforeJUnit": true,
+  "originalScriptVerified": true,
+  "originalScriptExecuted": true,
+  "originalScriptUnmodifiedInCopy": true,
+  "originalScriptPath": "D:\\AAA大三上\\软件工程\\问途立项\\dev\\askway-android\\.agent_tmp\\rollback-compile-2026-11-01-android-jvm\\scripts\\run-pure-jvm-tests.ps1",
+  "originalScriptSHA256": "28695F589A9AB3C18F40046B63A71697CE26BBAB3F18EF81C28ECA44E9B34531",
+  "originalScriptBytes": 8994,
+  "originalScriptLines": 121,
+  "reconstructionMethod": "MIXED_PATCH_AND_LITERAL_MUTATION_CHAIN",
+  "reconstructionPatchOperations": 6,
+  "reconstructionRoundTrip": true,
+  "reconstructionCheckedAt": "2026-10-31T21:57:22.358Z",
+  "rollbackCopy": "D:\\AAA大三上\\软件工程\\问途立项\\dev\\askway-android\\.agent_tmp\\rollback-compile-2026-11-01-android-jvm",
+  "restoredAndroidSourceCount": 19,
+  "provenNewSourceExcludedCount": 7,
+  "compilerSourceCount": 45,
+  "compiledClassCount": 279,
+  "compilerSourcesAllInsideRollbackCopy": true,
+  "sourceHashesMatchEarlierDerivedRun": true,
+  "compilerInputs": [
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\location\\GeoUtils.kt",
+      "sha256": "3FA072094C3620CBDA3B2888ABD5B47659560210EC0DC81A6BC4379514B178A6"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\location\\CoordinateTransform.kt",
+      "sha256": "8178F1EA23481AC04F081DD9579F09AB283F4C94F6FF8E9CC3CF5A5D56285F05"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\guide\\TriggerEngine.kt",
+      "sha256": "D9AA515A2594D87A9AE522C611B1A05B16DE3837DDCF368C63C3658B51AE1D72"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\data\\AskWayApi.kt",
+      "sha256": "3E995DD87CB144C9766328BC42F13E34A13E64727A59D1452F9E83A257763563"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\data\\PlanningApi.kt",
+      "sha256": "A4386A1265D42BEBC6A681654B40AFB6819FB39BE719B4FC5CA22832D9EDB3E9"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\data\\dto\\PlanningDto.kt",
+      "sha256": "700FB69BB1385520C182602C5551A94ECBDBEA2C4407EDCC48EFF8CF311606F7"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\data\\dto\\JourneyDto.kt",
+      "sha256": "72630257974D0935A98F30A0B31857D5BE6BE48B14042639330D152D5AB0CA0E"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\planning\\PlanningState.kt",
+      "sha256": "2FA6CB1944D51265CBA9EC85D3DED1FFD612A0FBEA0B55F026D753ADF48F6C28"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\planning\\PlanningRepository.kt",
+      "sha256": "BDC10C8C8B7197F360E892C88591F60D49B10A95DA4CE4A4575019A5B44317B4"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\data\\ApiResult.kt",
+      "sha256": "D9512A5BC7616214D390D6DC7D93831D59BD66053441B885953DE2DA83151001"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\data\\dto\\ApiResponse.kt",
+      "sha256": "85F66027EA77DA3DB87FB4D151A81D6591C7F1ADB2E8F9531DC878AEB07C8CCF"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\data\\dto\\AuthDto.kt",
+      "sha256": "2D1920C336F20F4319C53FCEEBAE19CD3BC80CFDB6EA1ECEB2996C567731D931"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\data\\dto\\ContentDto.kt",
+      "sha256": "766FAF583C5C4275DB3825E78A8A300F7D17FCCA7EC083FCAF925C758F095E9D"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\data\\dto\\TripDto.kt",
+      "sha256": "6D86E8A1F5DAC8808C1318FE91110C8A8026A082900A417C80B11DE845C6F37D"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\trip\\TripModels.kt",
+      "sha256": "1790A05206BDDE6CCD5C353F603434A55C05D40498333F3321F27B85C9DEAED7"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\trip\\JourneyGrouping.kt",
+      "sha256": "2943F441828A00D0D30BB9031FED7C561905D748F97B8BA4B104B7CFF05C5185"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\trip\\TripRepository.kt",
+      "sha256": "D39740EB8158F5D8D8DBC95A962049E20FCBE95B736E0B8CFB94A1AEE0C46565"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\trip\\TripSession.kt",
+      "sha256": "5C242F0E1F9386AF73AF58DED3EE3D26B186F51CC22C3E2A4ADC8FBCE791C593"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\trip\\ExecutionRefresh.kt",
+      "sha256": "78E81DC899D11570B9D5F23F4C09017FE9417D2ECE1A24D1F274A7AD099A189A"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\map\\MapScene.kt",
+      "sha256": "5A78717138C35C54C52D3F3442DD0AB6397A907C58722A41AEA50A80F0BF314F"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\map\\MapRouteGeometry.kt",
+      "sha256": "C7894BAD24FD3FB290AAD80B4575AEDDCA4DEE8EFD86B1F8B61C1A381C3F3134"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\map\\MapLoadGate.kt",
+      "sha256": "6C8CB9507928269FAB49D490DB42792030B1CF2B62EC83191D3398F89AF83DE1"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\trip\\TimeFormat.kt",
+      "sha256": "26572D41C659E5693F5CEF6BE12A8CF873EDC735B6C5E77E1111750BCFD46E39"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\trip\\OwnedSnapshotCodec.kt",
+      "sha256": "7BB0DCEE77030C184DF50DE63CAAB0F2ADDD3545662167740B8F63D0C6ABD2EC"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\trip\\NavigationLinks.kt",
+      "sha256": "86D6409D27F56342EEEE18B0A93A655D000F2DB0D7D4422E802B72F963A32475"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\trip\\RouteDetails.kt",
+      "sha256": "0E2222531C8CC28109A907CC42081A06596B033E5B11919F76B2C0F92F5BD526"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\data\\SessionScope.kt",
+      "sha256": "27E0FC39B7DEBB36D7A90F351670CD0070540A572BF183064F2B8D69877774EB"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\data\\AppPrefs.kt",
+      "sha256": "6E7420CA140E67A37ABA48F8F56D456838347F86E38BE268431A1D9C364AFAEE"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\location\\LocationFixGate.kt",
+      "sha256": "67D0D47E1180C92C09A264B4BB7A444BE26495BBB5E94069A8D4DC9ECA23F9E6"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\guide\\PlaybackSequence.kt",
+      "sha256": "E7F3FAA5B133FD038DB8A7910E1FA30DB09EF1DE96ECE1B55894EFF906406D2A"
+    },
+    {
+      "relativePath": "app\\src\\main\\java\\com\\askway\\app\\guide\\AudioPlayer.kt",
+      "sha256": "1FCCC2D12151208E7618D13DA243AE78820D9FA764D1DE025403E06618404A57"
+    },
+    {
+      "relativePath": "app\\src\\test\\java\\com\\askway\\app\\trip\\TripRepositoryTest.kt",
+      "sha256": "51E1D37358362F233D89785033DB5A47DB59F65A01189C2D61F4FC43E232862F"
+    },
+    {
+      "relativePath": "app\\src\\test\\java\\com\\askway\\app\\trip\\ContentRefreshTest.kt",
+      "sha256": "463F04A6FFE2EDD790641670271351315AD1D7D45EF34322E5D9EDA96083ADFF"
+    },
+    {
+      "relativePath": "app\\src\\test\\java\\com\\askway\\app\\trip\\ExecutionRefreshTest.kt",
+      "sha256": "5C21D272CDFA41A2FD220699156609E62B994FF1F9549979670854D82EC83A16"
+    },
+    {
+      "relativePath": "app\\src\\test\\java\\com\\askway\\app\\map\\MapRouteGeometryTest.kt",
+      "sha256": "4DB4722283738F682818869F13F5ABFCBE13C5C6B11C79F667F6172624E4254C"
+    },
+    {
+      "relativePath": "app\\src\\test\\java\\com\\askway\\app\\map\\MapLoadGateTest.kt",
+      "sha256": "876914EA5A8316F0B622E3B1375FF5A92B1DF0C48C633BD69727FB3259B71C14"
+    },
+    {
+      "relativePath": "app\\src\\test\\java\\com\\askway\\app\\map\\MapSceneGeometryTest.kt",
+      "sha256": "DA0AB86A122B86C767B7A9284844D30274363BF0951BF6F5A96BAC5937F4E1A6"
+    },
+    {
+      "relativePath": "app\\src\\test\\java\\com\\askway\\app\\trip\\ReliabilityTest.kt",
+      "sha256": "F4D205C23AA2C53049CBE0E38C0535020E18DBF09D5FC269C5990EE9AFAD8B41"
+    },
+    {
+      "relativePath": "app\\src\\test\\java\\com\\askway\\app\\trip\\JourneyGroupingTest.kt",
+      "sha256": "C0BA4EE3F0F2859974727704E0C4926287D676CD8D004939C006E35647472F51"
+    },
+    {
+      "relativePath": "app\\src\\test\\java\\com\\askway\\app\\planning\\PlanningRepositoryTest.kt",
+      "sha256": "C601E291D94450995739413C48930C57B6A598191DEE6E1FE54978B8D73C789B"
+    },
+    {
+      "relativePath": "app\\src\\test\\java\\com\\askway\\app\\location\\GeoUtilsTest.kt",
+      "sha256": "429C01276CC2710556F0CAFC47D9E059A0FC68FBBA6E2B7227D2C21755E64D85"
+    },
+    {
+      "relativePath": "app\\src\\test\\java\\com\\askway\\app\\location\\CoordinateTransformTest.kt",
+      "sha256": "4560E5898E9487B59E984625FBB3A39DCB07F21C1B2FB4191E2E64E42C0BB947"
+    },
+    {
+      "relativePath": "app\\src\\test\\java\\com\\askway\\app\\guide\\TriggerEngineTest.kt",
+      "sha256": "6BD1834010D417B6506C7CD5A996DB00BC65AE86C8CA8CC1DD1B4249D11BE5DE"
+    },
+    {
+      "relativePath": "scripts\\jvm-tests\\AudioPlayerLifecycleTest.kt",
+      "sha256": "80A1C4648B128BAE7F1D7A1E526714442F0641460E601A21E80B57B174B422FF"
+    },
+    {
+      "relativePath": "scripts\\jvm-tests\\SessionContinuityTest.kt",
+      "sha256": "D5B0ACABCB86026EAAA49A6652CDCC4481E5FDCE9DCD109F798F638E9D74666E"
+    }
+  ],
+  "runtimeTemporaryRoot": "D:\\AAA大三上\\软件工程\\问途立项\\dev\\askway-android\\.agent_tmp\\rollback-compile-2026-11-01-android-jvm\\.agent_tmp\\pure-jvm-tests\\verified-original-rollback",
+  "readOnlyDependencyRoot": "D:\\AAA大三上\\软件工程\\.agent_cache\\askway-gradle\\caches\\modules-2\\files-2.1",
+  "productionSourceMutated": false,
+  "productionSourceHashesVerifiedCount": 106,
+  "currentStandardTestsUnchanged": 149,
+  "currentJvmTestsUnchanged": 164,
+  "currentApkSHA256Unchanged": "9F78EF67C2ACDF3D6D18ADA19014A71F7541789A3127186AE61DA6CE86FB1025",
+  "log": "android-original-script-rollback.log",
+  "junitLog": "android-original-script-rollback-tests.log",
+  "earlierDerivedRun": "android-independent-rollback-jvm.json",
+  "withdrawnPrefixEvidence": "android-withdrawn-before-script-prefix.log",
+  "earlierEvidencePreserved": true,
+  "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\run-pure-jvm-tests.ps1 -ReadOnlyDependencyRoot 'D:\\AAA大三上\\软件工程\\.agent_cache\\askway-gradle\\caches\\modules-2\\files-2.1' -JavaExecutable 'C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.10.7-hotspot\\bin\\java.exe' -RunName verified-original-rollback",
+  "tempAndCachesInsideWorkspace": true,
+  "gradleSdkApkDeviceNetworkExecuted": false,
+  "limitations": [
+    "Pure JVM covers the original script core source/test selection and Android stubs, not complete SDK UI/AGP compilation.",
+    "No production rollback executed; independent stage rollback package results are separate."
+  ]
+}

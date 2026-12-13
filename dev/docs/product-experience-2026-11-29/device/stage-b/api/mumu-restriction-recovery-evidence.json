@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-11-29T15:25:12.608Z",
+  "account": "synthetic userB",
+  "postId": "POST-8bc37b90-20b4-436d-9226-069504f76d65",
+  "beforeRestricted": true,
+  "afterRestricted": false,
+  "deviceObservation": {
+    "source": "root capture b50",
+    "message": "此账号暂不能进行该操作，请联系维护者",
+    "oldSessionInteractionRejected": true
+  },
+  "likeCountBeforeAndAfter": 1,
+  "userBLikeRows": 0,
+  "postOrCommentModified": false,
+  "passed": true
+}

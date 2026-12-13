@@ -1,0 +1,216 @@
+{
+  "startedAt": "2026-10-31T20:19:34.702Z",
+  "browser": "real headless Chromium",
+  "providerConfigured": true,
+  "webSdkConfigured": true,
+  "securityCodeConfigured": true,
+  "businessDatabaseWritten": false,
+  "businessAccountCreated": false,
+  "providerPayloadsPersisted": false,
+  "rawInstructionsPersisted": false,
+  "geometryPersisted": false,
+  "credentialsPersisted": false,
+  "receiptsPersisted": false,
+  "realDeviceVerified": false,
+  "a2": [],
+  "degradation": [],
+  "actions": [
+    "REGISTER_REAL_UI_DISPOSABLE_ACCOUNT",
+    "SET_SEVEN_OWNED_CATALOG_CONDITIONS_REAL_API",
+    "WALK_SELECT_SINGLE_MODE_AND_CONFIRM_UI"
+  ],
+  "screenshots": [
+    "failure.png"
+  ],
+  "http": [
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "error": {
+        "name": "AbortError",
+        "code": 20
+      }
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    },
+    {
+      "phase": "WALK",
+      "pathname": "/v3/direction/walking",
+      "status": 200
+    }
+  ],
+  "pageErrorCount": 0,
+  "databaseIsolationAsserted": true,
+  "error": {
+    "name": "AssertionError"
+  },
+  "failedPhase": "WALK",
+  "temporaryProfileAndDatabaseRemoved": true,
+  "maximumObservedWsConcurrency": 3,
+  "finishedAt": "2026-10-31T20:19:44.241Z",
+  "passed": false,
+  "exitCode": 1
+}

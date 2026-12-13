@@ -1,0 +1,32 @@
+{
+  "checkedAt": "2026-11-29T14:26:32.026Z",
+  "postId": "POST-8bc37b90-20b4-436d-9226-069504f76d65",
+  "commentId": "COMMENT-dd5d30ba-1178-4f67-970e-c68e1733b181",
+  "body": "Comment_survives_recreation",
+  "before": {
+    "status": "PENDING",
+    "ownerVisible": true,
+    "guestVisible": false,
+    "userBVisible": false
+  },
+  "after": {
+    "status": "PUBLISHED",
+    "guestVisible": true
+  },
+  "reaction": {
+    "liked": true,
+    "favorite": true,
+    "likeCount": 1
+  },
+  "mediaBeforeRestart": [
+    {
+      "id": "MEDIA-4461a668-818d-42e4-87e8-ef809a2c30f7",
+      "mimeType": "image/png",
+      "bytes": 29917,
+      "sha256": "f93be14f4d249142c883931bc206dc58cd652c5bbb66580d61895b7079a2f8a2"
+    }
+  ],
+  "mediaPublicReadbackMatches": true,
+  "onlyRequestedCommentReviewed": true,
+  "passed": true
+}

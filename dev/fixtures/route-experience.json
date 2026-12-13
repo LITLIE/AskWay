@@ -1,0 +1,949 @@
+{
+  "schemaVersion": 1,
+  "synthetic": true,
+  "description": "共享契约测试用手工合成数据；所有坐标、道路名、指令、费用均为合成。source=amap 仅模拟接口形状，不代表调用过高德或验证了真实道路；不得用此文件冒充真实路线/渲染验收。",
+  "legs": [
+    {
+      "seq": 1,
+      "from": {
+        "name": "合成起点",
+        "coord": {
+          "lat": 22.2,
+          "lng": 113.5
+        },
+        "attractionId": "SYN-0"
+      },
+      "to": {
+        "name": "合成站一",
+        "coord": {
+          "lat": 22.202,
+          "lng": 113.502
+        },
+        "attractionId": "SYN-1"
+      },
+      "mode": "WALK",
+      "seconds": 120,
+      "meters": 180,
+      "source": "amap",
+      "routeId": "synthetic-walk",
+      "label": "推荐",
+      "roadSummary": "合成步道",
+      "plannedDepart": "2026-10-31T01:00:00.000Z",
+      "plannedArrive": "2026-10-31T01:02:00.000Z",
+      "geometryQuality": "FULL",
+      "geometrySegments": [
+        {
+          "points": [
+            {
+              "lat": 22.2,
+              "lng": 113.5
+            },
+            {
+              "lat": 22.201,
+              "lng": 113.5005
+            },
+            {
+              "lat": 22.202,
+              "lng": 113.502
+            }
+          ],
+          "stepIndexes": [
+            0
+          ]
+        }
+      ],
+      "gaps": [],
+      "walkingMeters": 180,
+      "steps": [
+        {
+          "instruction": "合成指令：右转沿合成步道前进180米",
+          "road": "合成步道",
+          "roadName": "合成步道",
+          "maneuver": "RIGHT",
+          "distanceMeters": 180,
+          "durationSeconds": 120
+        }
+      ],
+      "transitLines": [],
+      "alternatives": [],
+      "warnings": []
+    },
+    {
+      "seq": 2,
+      "from": {
+        "name": "合成站一",
+        "coord": {
+          "lat": 22.202,
+          "lng": 113.502
+        },
+        "attractionId": "SYN-1"
+      },
+      "to": {
+        "name": "合成站二",
+        "coord": {
+          "lat": 22.206,
+          "lng": 113.507
+        },
+        "attractionId": "SYN-2"
+      },
+      "mode": "BIKE",
+      "seconds": 240,
+      "meters": 800,
+      "source": "amap",
+      "routeId": "synthetic-bike",
+      "label": "推荐",
+      "roadSummary": "合成骑行路",
+      "plannedDepart": "2026-10-31T01:02:00.000Z",
+      "plannedArrive": "2026-10-31T01:06:00.000Z",
+      "geometryQuality": "PARTIAL",
+      "geometrySegments": [
+        {
+          "points": [
+            {
+              "lat": 22.202,
+              "lng": 113.502
+            },
+            {
+              "lat": 22.204,
+              "lng": 113.503
+            }
+          ],
+          "stepIndexes": [
+            0
+          ]
+        },
+        {
+          "points": [
+            {
+              "lat": 22.205,
+              "lng": 113.506
+            },
+            {
+              "lat": 22.206,
+              "lng": 113.507
+            }
+          ],
+          "stepIndexes": [
+            2
+          ]
+        }
+      ],
+      "gaps": [
+        {
+          "from": {
+            "lat": 22.204,
+            "lng": 113.503
+          },
+          "to": {
+            "lat": 22.205,
+            "lng": 113.506
+          },
+          "reason": "MISSING_POLYLINE",
+          "stepIndex": 1
+        }
+      ],
+      "degradationReason": "GEOMETRY_GAP",
+      "walkingMeters": 0,
+      "steps": [
+        {
+          "instruction": "合成指令：沿合成骑行路直行",
+          "road": "合成骑行路",
+          "roadName": "合成骑行路",
+          "maneuver": "STRAIGHT",
+          "distanceMeters": 300,
+          "durationSeconds": 90
+        },
+        {
+          "instruction": "合成指令：中段几何缺失",
+          "road": "合成骑行路",
+          "roadName": "合成骑行路",
+          "maneuver": "UNKNOWN",
+          "distanceMeters": 200,
+          "durationSeconds": 60
+        },
+        {
+          "instruction": "合成指令：左转抵达合成站二",
+          "road": "合成骑行路",
+          "roadName": "合成骑行路",
+          "maneuver": "LEFT",
+          "distanceMeters": 300,
+          "durationSeconds": 90
+        }
+      ],
+      "transitLines": [],
+      "alternatives": [],
+      "warnings": [
+        "合成缺口：路线待查询"
+      ]
+    },
+    {
+      "seq": 3,
+      "from": {
+        "name": "合成站二",
+        "coord": {
+          "lat": 22.206,
+          "lng": 113.507
+        },
+        "attractionId": "SYN-2"
+      },
+      "to": {
+        "name": "合成站三",
+        "coord": {
+          "lat": 22.212,
+          "lng": 113.512
+        },
+        "attractionId": "SYN-3"
+      },
+      "mode": "BUS",
+      "seconds": 780,
+      "meters": 3500,
+      "source": "estimate",
+      "plannedDepart": "2026-10-31T01:06:00.000Z",
+      "plannedArrive": "2026-10-31T01:19:00.000Z",
+      "geometryQuality": "NONE",
+      "geometrySegments": [],
+      "gaps": [
+        {
+          "from": {
+            "lat": 22.206,
+            "lng": 113.507
+          },
+          "to": {
+            "lat": 22.212,
+            "lng": 113.512
+          },
+          "reason": "MISSING_POLYLINE"
+        }
+      ],
+      "degradationReason": "UNCONFIGURED",
+      "fare": {
+        "amount": 20,
+        "state": "KNOWN",
+        "scope": "PER_PERSON",
+        "source": "estimate"
+      },
+      "steps": [],
+      "transitLines": [],
+      "alternatives": [],
+      "warnings": [
+        "合成未配置：路线待查询"
+      ]
+    },
+    {
+      "seq": 4,
+      "from": {
+        "name": "合成站三",
+        "coord": {
+          "lat": 22.212,
+          "lng": 113.512
+        },
+        "attractionId": "SYN-3"
+      },
+      "to": {
+        "name": "合成站四",
+        "coord": {
+          "lat": 22.216,
+          "lng": 113.516
+        },
+        "attractionId": "SYN-4"
+      },
+      "routeId": "synthetic-drive-recommended",
+      "label": "推荐",
+      "roadSummary": "合成主路",
+      "mode": "DRIVE",
+      "seconds": 360,
+      "meters": 2200,
+      "source": "amap",
+      "geometryQuality": "FULL",
+      "geometrySegments": [
+        {
+          "points": [
+            {
+              "lat": 22.212,
+              "lng": 113.512
+            },
+            {
+              "lat": 22.214,
+              "lng": 113.513
+            },
+            {
+              "lat": 22.216,
+              "lng": 113.516
+            }
+          ],
+          "stepIndexes": [
+            0
+          ]
+        }
+      ],
+      "gaps": [],
+      "fare": {
+        "state": "UNKNOWN",
+        "scope": "PER_GROUP",
+        "source": "amap"
+      },
+      "walkingMeters": 0,
+      "steps": [
+        {
+          "instruction": "合成指令：汇入合成主路",
+          "road": "合成主路",
+          "roadName": "合成主路",
+          "maneuver": "MERGE",
+          "distanceMeters": 2200,
+          "durationSeconds": 360
+        }
+      ],
+      "transitLines": [],
+      "queriedAt": "2026-10-31T01:00:00.000Z",
+      "plannedDepart": "2026-10-31T01:19:00.000Z",
+      "plannedArrive": "2026-10-31T01:25:00.000Z",
+      "alternatives": [
+        {
+          "routeId": "synthetic-drive-recommended",
+          "label": "推荐",
+          "roadSummary": "合成主路",
+          "mode": "DRIVE",
+          "seconds": 360,
+          "meters": 2200,
+          "source": "amap",
+          "geometryQuality": "FULL",
+          "geometrySegments": [
+            {
+              "points": [
+                {
+                  "lat": 22.212,
+                  "lng": 113.512
+                },
+                {
+                  "lat": 22.214,
+                  "lng": 113.513
+                },
+                {
+                  "lat": 22.216,
+                  "lng": 113.516
+                }
+              ],
+              "stepIndexes": [
+                0
+              ]
+            }
+          ],
+          "gaps": [],
+          "fare": {
+            "state": "UNKNOWN",
+            "scope": "PER_GROUP",
+            "source": "amap"
+          },
+          "walkingMeters": 0,
+          "steps": [
+            {
+              "instruction": "合成指令：汇入合成主路",
+              "road": "合成主路",
+              "roadName": "合成主路",
+              "maneuver": "MERGE",
+              "distanceMeters": 2200,
+              "durationSeconds": 360
+            }
+          ],
+          "transitLines": [],
+          "queriedAt": "2026-10-31T01:00:00.000Z"
+        },
+        {
+          "routeId": "synthetic-drive-second",
+          "label": "方案2",
+          "roadSummary": "合成辅路",
+          "mode": "DRIVE",
+          "seconds": 480,
+          "meters": 2700,
+          "source": "amap",
+          "geometryQuality": "FULL",
+          "geometrySegments": [
+            {
+              "points": [
+                {
+                  "lat": 22.212,
+                  "lng": 113.512
+                },
+                {
+                  "lat": 22.215,
+                  "lng": 113.512
+                },
+                {
+                  "lat": 22.216,
+                  "lng": 113.516
+                }
+              ],
+              "stepIndexes": [
+                0
+              ]
+            }
+          ],
+          "gaps": [],
+          "fare": {
+            "state": "UNKNOWN",
+            "scope": "PER_GROUP",
+            "source": "amap"
+          },
+          "walkingMeters": 0,
+          "steps": [
+            {
+              "instruction": "合成指令：进入合成辅路",
+              "road": "合成辅路",
+              "roadName": "合成辅路",
+              "maneuver": "ENTER_SIDE_ROAD",
+              "distanceMeters": 2700,
+              "durationSeconds": 480
+            }
+          ],
+          "transitLines": [],
+          "queriedAt": "2026-10-31T01:00:00.000Z"
+        }
+      ],
+      "warnings": [
+        "合成驾车费用未知"
+      ]
+    },
+    {
+      "seq": 5,
+      "from": {
+        "name": "合成站四",
+        "coord": {
+          "lat": 22.216,
+          "lng": 113.516
+        },
+        "attractionId": "SYN-4"
+      },
+      "to": {
+        "name": "合成终点",
+        "coord": {
+          "lat": 22.22,
+          "lng": 113.52
+        },
+        "attractionId": "SYN-5"
+      },
+      "mode": "TAXI",
+      "seconds": 420,
+      "meters": 1900,
+      "source": "amap",
+      "routeId": "synthetic-taxi",
+      "label": "推荐",
+      "roadSummary": "合成出租车道路",
+      "plannedDepart": "2026-10-31T01:25:00.000Z",
+      "plannedArrive": "2026-10-31T01:32:00.000Z",
+      "geometryQuality": "NONE",
+      "geometrySegments": [],
+      "gaps": [
+        {
+          "from": {
+            "lat": 22.216,
+            "lng": 113.516
+          },
+          "to": {
+            "lat": 22.22,
+            "lng": 113.52
+          },
+          "reason": "INVALID_COORDINATE",
+          "stepIndex": 0
+        }
+      ],
+      "degradationReason": "PARSE_FAILED",
+      "fare": {
+        "amount": 35,
+        "state": "KNOWN",
+        "scope": "PER_GROUP",
+        "source": "amap"
+      },
+      "walkingMeters": 0,
+      "steps": [
+        {
+          "instruction": "合成指令：到达合成终点",
+          "road": "合成出租车道路",
+          "roadName": "合成出租车道路",
+          "maneuver": "ARRIVE",
+          "distanceMeters": 1900,
+          "durationSeconds": 420
+        }
+      ],
+      "transitLines": [],
+      "alternatives": [],
+      "warnings": [
+        "合成坏点：路线待查询"
+      ]
+    }
+  ],
+  "edgeCases": [
+    {
+      "id": "no-movement-estimate",
+      "leg": {
+        "seq": 1,
+        "from": {
+          "name": "合成起点",
+          "coord": {
+            "lat": 22.2,
+            "lng": 113.5
+          },
+          "attractionId": "SYN-0"
+        },
+        "to": {
+          "name": "合成起点",
+          "coord": {
+            "lat": 22.2,
+            "lng": 113.5
+          },
+          "attractionId": "SYN-0"
+        },
+        "mode": "WALK",
+        "seconds": 0,
+        "meters": 0,
+        "source": "estimate",
+        "routeId": "synthetic-walk",
+        "label": "推荐",
+        "roadSummary": "合成步道",
+        "plannedDepart": "2026-10-31T01:00:00.000Z",
+        "plannedArrive": "2026-10-31T01:00:00.000Z",
+        "geometryQuality": "NONE",
+        "geometrySegments": [],
+        "gaps": [],
+        "walkingMeters": 180,
+        "steps": [],
+        "transitLines": [],
+        "alternatives": [],
+        "warnings": [],
+        "noMovement": true
+      },
+      "expected": {
+        "geometryQuality": "NONE",
+        "solidSegments": 0,
+        "dashedSegments": 0
+      }
+    },
+    {
+      "id": "full-only-legacy-polyline",
+      "leg": {
+        "seq": 1,
+        "from": {
+          "name": "合成起点",
+          "coord": {
+            "lat": 22.2,
+            "lng": 113.5
+          },
+          "attractionId": "SYN-0"
+        },
+        "to": {
+          "name": "合成站一",
+          "coord": {
+            "lat": 22.202,
+            "lng": 113.502
+          },
+          "attractionId": "SYN-1"
+        },
+        "mode": "WALK",
+        "seconds": 120,
+        "meters": 180,
+        "source": "amap",
+        "routeId": "synthetic-walk",
+        "label": "推荐",
+        "roadSummary": "合成步道",
+        "plannedDepart": "2026-10-31T01:00:00.000Z",
+        "plannedArrive": "2026-10-31T01:02:00.000Z",
+        "geometryQuality": "FULL",
+        "geometrySegments": [],
+        "gaps": [],
+        "walkingMeters": 180,
+        "steps": [
+          {
+            "instruction": "合成指令：右转沿合成步道前进180米",
+            "road": "合成步道",
+            "roadName": "合成步道",
+            "maneuver": "RIGHT",
+            "distanceMeters": 180,
+            "durationSeconds": 120
+          }
+        ],
+        "transitLines": [],
+        "alternatives": [],
+        "warnings": [],
+        "polyline": "113.5,22.2;113.502,22.202"
+      },
+      "expected": {
+        "geometryQuality": "NONE",
+        "solidSegments": 0,
+        "dashedSegments": 1
+      }
+    },
+    {
+      "id": "full-one-corrupt-segment",
+      "leg": {
+        "seq": 1,
+        "from": {
+          "name": "合成起点",
+          "coord": {
+            "lat": 22.2,
+            "lng": 113.5
+          },
+          "attractionId": "SYN-0"
+        },
+        "to": {
+          "name": "合成站一",
+          "coord": {
+            "lat": 22.202,
+            "lng": 113.502
+          },
+          "attractionId": "SYN-1"
+        },
+        "mode": "WALK",
+        "seconds": 120,
+        "meters": 180,
+        "source": "amap",
+        "routeId": "synthetic-walk",
+        "label": "推荐",
+        "roadSummary": "合成步道",
+        "plannedDepart": "2026-10-31T01:00:00.000Z",
+        "plannedArrive": "2026-10-31T01:02:00.000Z",
+        "geometryQuality": "FULL",
+        "geometrySegments": [
+          {
+            "points": [
+              {
+                "lat": 22.2,
+                "lng": 113.5
+              },
+              {
+                "lat": 22.201,
+                "lng": 113.501
+              }
+            ],
+            "stepIndexes": [
+              0
+            ]
+          },
+          {
+            "points": [
+              {
+                "lat": 22.201,
+                "lng": 113.501
+              },
+              {
+                "lat": 91,
+                "lng": 113.501
+              },
+              {
+                "lat": 22.202,
+                "lng": 113.502
+              }
+            ],
+            "stepIndexes": [
+              1
+            ]
+          }
+        ],
+        "gaps": [],
+        "walkingMeters": 180,
+        "steps": [
+          {
+            "instruction": "合成指令：右转沿合成步道前进180米",
+            "road": "合成步道",
+            "roadName": "合成步道",
+            "maneuver": "RIGHT",
+            "distanceMeters": 180,
+            "durationSeconds": 120
+          }
+        ],
+        "transitLines": [],
+        "alternatives": [],
+        "warnings": []
+      },
+      "expected": {
+        "geometryQuality": "NONE",
+        "solidSegments": 0,
+        "dashedSegments": 1
+      }
+    },
+    {
+      "id": "partial-one-corrupt-segment",
+      "leg": {
+        "seq": 1,
+        "from": {
+          "name": "合成起点",
+          "coord": {
+            "lat": 22.2,
+            "lng": 113.5
+          },
+          "attractionId": "SYN-0"
+        },
+        "to": {
+          "name": "合成站一",
+          "coord": {
+            "lat": 22.202,
+            "lng": 113.502
+          },
+          "attractionId": "SYN-1"
+        },
+        "mode": "WALK",
+        "seconds": 120,
+        "meters": 180,
+        "source": "amap",
+        "routeId": "synthetic-walk",
+        "label": "推荐",
+        "roadSummary": "合成步道",
+        "plannedDepart": "2026-10-31T01:00:00.000Z",
+        "plannedArrive": "2026-10-31T01:02:00.000Z",
+        "geometryQuality": "PARTIAL",
+        "geometrySegments": [
+          {
+            "points": [
+              {
+                "lat": 22.2,
+                "lng": 113.5
+              },
+              {
+                "lat": 22.201,
+                "lng": 113.501
+              }
+            ],
+            "stepIndexes": [
+              0
+            ]
+          },
+          {
+            "points": [
+              {
+                "lat": 22.201,
+                "lng": 113.501
+              },
+              {
+                "lat": 91,
+                "lng": 113.501
+              },
+              {
+                "lat": 22.202,
+                "lng": 113.502
+              }
+            ],
+            "stepIndexes": [
+              1
+            ]
+          }
+        ],
+        "gaps": [
+          {
+            "from": {
+              "lat": 22.201,
+              "lng": 113.501
+            },
+            "to": {
+              "lat": 22.202,
+              "lng": 113.502
+            },
+            "reason": "INVALID_COORDINATE",
+            "stepIndex": 1
+          }
+        ],
+        "walkingMeters": 180,
+        "steps": [
+          {
+            "instruction": "合成指令：右转沿合成步道前进180米",
+            "road": "合成步道",
+            "roadName": "合成步道",
+            "maneuver": "RIGHT",
+            "distanceMeters": 180,
+            "durationSeconds": 120
+          }
+        ],
+        "transitLines": [],
+        "alternatives": [],
+        "warnings": [],
+        "degradationReason": "PARSE_FAILED"
+      },
+      "expected": {
+        "geometryQuality": "PARTIAL",
+        "solidSegments": 1,
+        "dashedSegments": 1
+      }
+    },
+    {
+      "id": "full-degenerate-segment",
+      "leg": {
+        "seq": 1,
+        "from": {
+          "name": "合成起点",
+          "coord": {
+            "lat": 22.2,
+            "lng": 113.5
+          },
+          "attractionId": "SYN-0"
+        },
+        "to": {
+          "name": "合成站一",
+          "coord": {
+            "lat": 22.202,
+            "lng": 113.502
+          },
+          "attractionId": "SYN-1"
+        },
+        "mode": "WALK",
+        "seconds": 120,
+        "meters": 180,
+        "source": "amap",
+        "routeId": "synthetic-walk",
+        "label": "推荐",
+        "roadSummary": "合成步道",
+        "plannedDepart": "2026-10-31T01:00:00.000Z",
+        "plannedArrive": "2026-10-31T01:02:00.000Z",
+        "geometryQuality": "FULL",
+        "geometrySegments": [
+          {
+            "points": [
+              {
+                "lat": 22.2,
+                "lng": 113.5
+              },
+              {
+                "lat": 22.2,
+                "lng": 113.5
+              }
+            ],
+            "stepIndexes": [
+              0
+            ]
+          }
+        ],
+        "gaps": [],
+        "walkingMeters": 180,
+        "steps": [
+          {
+            "instruction": "合成指令：右转沿合成步道前进180米",
+            "road": "合成步道",
+            "roadName": "合成步道",
+            "maneuver": "RIGHT",
+            "distanceMeters": 180,
+            "durationSeconds": 120
+          }
+        ],
+        "transitLines": [],
+        "alternatives": [],
+        "warnings": []
+      },
+      "expected": {
+        "geometryQuality": "NONE",
+        "solidSegments": 0,
+        "dashedSegments": 1
+      }
+    },
+    {
+      "id": "full-contradictory-gap",
+      "leg": {
+        "seq": 1,
+        "from": {
+          "name": "合成起点",
+          "coord": {
+            "lat": 22.2,
+            "lng": 113.5
+          },
+          "attractionId": "SYN-0"
+        },
+        "to": {
+          "name": "合成站一",
+          "coord": {
+            "lat": 22.202,
+            "lng": 113.502
+          },
+          "attractionId": "SYN-1"
+        },
+        "mode": "WALK",
+        "seconds": 120,
+        "meters": 180,
+        "source": "amap",
+        "routeId": "synthetic-walk",
+        "label": "推荐",
+        "roadSummary": "合成步道",
+        "plannedDepart": "2026-10-31T01:00:00.000Z",
+        "plannedArrive": "2026-10-31T01:02:00.000Z",
+        "geometryQuality": "FULL",
+        "geometrySegments": [
+          {
+            "points": [
+              {
+                "lat": 22.2,
+                "lng": 113.5
+              },
+              {
+                "lat": 22.201,
+                "lng": 113.501
+              }
+            ],
+            "stepIndexes": [
+              0
+            ]
+          }
+        ],
+        "gaps": [
+          {
+            "from": {
+              "lat": 22.201,
+              "lng": 113.501
+            },
+            "to": {
+              "lat": 22.202,
+              "lng": 113.502
+            },
+            "reason": "MISSING_POLYLINE",
+            "stepIndex": 1
+          }
+        ],
+        "walkingMeters": 180,
+        "steps": [
+          {
+            "instruction": "合成指令：右转沿合成步道前进180米",
+            "road": "合成步道",
+            "roadName": "合成步道",
+            "maneuver": "RIGHT",
+            "distanceMeters": 180,
+            "durationSeconds": 120
+          }
+        ],
+        "transitLines": [],
+        "alternatives": [],
+        "warnings": []
+      },
+      "expected": {
+        "geometryQuality": "NONE",
+        "solidSegments": 0,
+        "dashedSegments": 1
+      }
+    }
+  ],
+  "expected": {
+    "legCount": 5,
+    "modes": [
+      "WALK",
+      "BIKE",
+      "BUS",
+      "DRIVE",
+      "TAXI"
+    ],
+    "seconds": [
+      120,
+      240,
+      780,
+      360,
+      420
+    ],
+    "geometryQualities": [
+      "FULL",
+      "PARTIAL",
+      "NONE",
+      "FULL",
+      "NONE"
+    ],
+    "sources": [
+      "amap",
+      "amap",
+      "estimate",
+      "amap",
+      "amap"
+    ],
+    "solidSegments": 4,
+    "dashedSegments": 3
+  }
+}

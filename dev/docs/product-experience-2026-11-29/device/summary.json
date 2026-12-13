@@ -1,0 +1,35 @@
+{
+  "status": "PARTIAL_REVIEW_NOT_FULL_ACCEPTANCE",
+  "captureCount": 66,
+  "currentCandidate": "003",
+  "installedSha256": "f563d8cfb12b2a23f10ecc499414f84f39d7187fd5d403b3a2f83f35b3076d66",
+  "identityCheckedAt": "2026-11-29T12:56:17.245Z",
+  "candidateRanges": {
+    "state-recovery-f491": "a01-a02",
+    "001": "a03-a08",
+    "002": "a09-a39",
+    "003": "a40-a66"
+  },
+  "old042UpgradePreservationVerified": false,
+  "loopbackAndLanSyntheticService": true,
+  "serverStillRunning": true,
+  "deviceControlPerformedByReviewer": false,
+  "newPrivateCredentialsPublished": false,
+  "keyResults": {
+    "audio": "002 a23 PNG proves displayed preset playback; XML earlier; no acoustic recording",
+    "rotation": "a31-a39 attempts only; a40/a60-a63 actual landscape; a56 portrait",
+    "crossEnd": "real Web UI V1 read/09:15 revision V2 save, Android003 explicit selection/confirmation then active V2",
+    "composer": "003 title/body visible before and after real landscape; not full process-death restoration"
+  },
+  "remaining": [
+    "003 dark outlined-button actual UI recheck",
+    "App discovery apply-generate-save complete chain",
+    "device image picker/upload/post/public review loop",
+    "device comment/reply/report restoration and account restriction checks",
+    "server restart and offline cached playback/reconnect",
+    "full large-font dark/light matrix",
+    "final settings/process restoration",
+    "old0.4.2 data-preserving upgrade is not evidenced"
+  ],
+  "stoppingCondition": "current-candidate record reports Windows GetCursorPos access denied; no later input assumed"
+}

@@ -107,8 +107,8 @@ test('known per-person admission multiplies by party size independently of clien
 
 test('two bus legs charge one day pass for the whole party', () => {
   const f = fixture({allowedModes:['BUS'],budgetAmount:40});
-  f.activities[0].legMode='BUS';
-  f.context.legs.forEach(l=>{l.mode='BUS';});
+  f.activities[0].legMode='BUS'; f.activities[0].legSource='estimate';
+  f.context.legs.forEach(l=>{l.mode='BUS';l.source='estimate';});
   const check = validate(f.activities,f.p,f.context);
   assert.equal(check.metrics.busFee,40);
   assert.equal(check.metrics.totalFee,40);
@@ -163,6 +163,7 @@ async function integration() {
   Object.assign(process.env,{DB_PATH:resolve(runDir,'test.db'),MAP_PROVIDER:'local',AMAP_WEB_KEY:'',
     LLM_API_KEY:'',LLM_BASE_URL:'',LLM_MODEL:'',JWT_SECRET:'synthetic-journey-test-secret-0123456789',NODE_ENV:'test',TEMP:runDir,TMP:runDir,NODE_DISABLE_COMPILE_CACHE:'1'});
   const dbModule=await import('../dist/db/index.js');
+  assert.equal(dbModule.resolveDbPath(),resolve(runDir,'test.db'),'Planner import must not initialize DB configuration before the harness');
   const db=dbModule.getDb();
   const condition=await import('../dist/modules/condition/service.js');
   const service=await import('../dist/modules/planner/service.js');
@@ -201,44 +202,48 @@ test('geocoding shares the same hard solve deadline',async()=>{
 
 test('replacing a mandatory stop atomically updates must and avoid and describes metric changes',async()=>{
   const h=await integration(),id=await h.user();
-  const result=await h.service.recomputeItinerary(id,{replace:{fromAttractionId:'A',toAttractionId:'B'}});
+  h.condition.updatePreference(id,{avoidVisit:['B']});h.condition.confirmPreference(id);
+  const {adoptSelectionEdit}=await import('./helpers/receipt-flow.mjs');
+  const result=await adoptSelectionEdit(id,{replace:{fromAttractionId:'A',toAttractionId:'B'}});
   const current=h.condition.getConfirmedPreference(id);
   assert.deepEqual(current.mustVisit,['B']);
   assert.ok(current.avoidVisit.includes('A'));
   assert.equal(result.after.activities.some(a=>a.attractionId==='A'),false);
   assert.ok(result.changes.some(s=>s.includes('总时长')));
-  assert.ok(result.changes.some(s=>s.includes('费用')));
+  assert.ok(result.changes.some(s=>s.includes('移除')));
   assert.ok(result.changes.some(s=>s.includes('步行')));
 });
 
 test('a replacement that cannot fit opening hours leaves the prior confirmed conditions intact',async()=>{
-  const h=await integration(),id=await h.user(),before=h.condition.getPreference(id);
+  const h=await integration(),id=await h.user({avoidVisit:['B']}),before=h.condition.getPreference(id);
+  const displayed=await h.service.generateItinerary(id);
   h.db.prepare('UPDATE ATTRACTION SET open_info=? WHERE attraction_id=?').run(JSON.stringify({state:'KNOWN',text:'合成闭馆',windows:[]}),'B');
   try {
-    await assert.rejects(()=>h.service.recomputeItinerary(id,{replace:{fromAttractionId:'A',toAttractionId:'B'}}),e=>e.code===3001);
+    await assert.rejects(()=>h.service.recomputeItinerary(id,{basePlanReceipt:displayed.planReceipt,replace:{fromAttractionId:'A',toAttractionId:'B'}}),e=>e.code===3001);
     assert.deepEqual(h.condition.getPreference(id),before);
   } finally {h.db.prepare('UPDATE ATTRACTION SET open_info=? WHERE attraction_id=?').run(JSON.stringify(spot().openInfo),'B');}
 });
 
 test('removing a mandatory requirement preserves the explicit relaxation',async()=>{
   const h=await integration(),id=await h.user();
-  await h.service.recomputeItinerary(id,{removeMust:['A']});
+  const {adoptSelectionEdit}=await import('./helpers/receipt-flow.mjs');
+  await adoptSelectionEdit(id,{removeMust:['A']});
   assert.deepEqual(h.condition.getConfirmedPreference(id).mustVisit,[]);
 });
 
 test('a destination outside the activities still restricts terminal bus availability',async()=>{
   const a=spot(),end=spot({attractionId:'D',name:'禁止巴士终点',lat:22.08,busReachable:false});
   const target={name:end.name,attractionId:'D',coord:{lat:end.lat,lng:end.lng}};
-  const result=await rebuildJourney(pref({allowedModes:['BIKE','BUS']}),[a],origin,target,provider,['BIKE'],Date.now()+5000,[a,end]);
+  const localProvider={...provider,async routeTime(...args){return {...await provider.routeTime(...args),source:'estimate'};}};
+  const result=await rebuildJourney(pref({allowedModes:['BIKE','BUS']}),[a],origin,target,localProvider,['BIKE'],Date.now()+5000,[a,end]);
   assert.equal(result.legs[1].mode,'BIKE');
 });
 
-test('an explicit exclusion remains visible even when it leaves no selectable activities',async()=>{
+test('an infeasible exclusion preview leaves the active confirmed selection intact',async()=>{
   const h=await integration(),id=await h.user();
-  const result=await h.service.recomputeItinerary(id,{addAvoid:['A','B','C']});
-  assert.equal(result.after.status,'NO_FEASIBLE');
-  assert.deepEqual(h.condition.getConfirmedPreference(id).avoidVisit,['A','B','C']);
-  assert.ok(result.after.adjustments.length>0);
+  const before=h.condition.getConfirmedPreference(id),displayed=await h.service.generateItinerary(id);
+  await assert.rejects(()=>h.service.recomputeItinerary(id,{basePlanReceipt:displayed.planReceipt,addAvoid:['A','B','C']}),e=>e.code===3001);
+  assert.deepEqual(h.condition.getConfirmedPreference(id),before);
 });
 
 test('timing out during optional expansion returns the previously complete validated candidate',async()=>{

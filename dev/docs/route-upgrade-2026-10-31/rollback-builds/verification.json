@@ -1,0 +1,35 @@
+{
+  "checkedAt": "2026-10-31T21:32:29.950Z",
+  "scope": "Compile independently restored server/Web production source copies against verified task-start before-images; other production modules remain untouched. Not a device test or all-regression rollback acceptance.",
+  "productionSourceMutated": false,
+  "checks": [
+    {
+      "name": "server-independent-rollback-build",
+      "exitCode": 0,
+      "elapsedMs": 1295,
+      "sourceRestoredCount": 18,
+      "newSourceRemovedCount": 4,
+      "temporaryRelativePath": "问途立项/dev/askway-server/.agent_tmp/rollback-compile-2026-10-31T21-32-20-067Z",
+      "productionSourceMutated": false
+    },
+    {
+      "name": "web-independent-rollback-typecheck",
+      "exitCode": 0,
+      "elapsedMs": 2070,
+      "sourceRestoredCount": 12,
+      "newSourceRemovedCount": 3,
+      "temporaryRelativePath": "问途立项/dev/askway-web/.agent_tmp/rollback-compile-2026-10-31T21-32-20-067Z",
+      "productionSourceMutated": false
+    },
+    {
+      "name": "web-independent-rollback-build",
+      "exitCode": 0,
+      "elapsedMs": 6417,
+      "sourceRestoredCount": 12,
+      "newSourceRemovedCount": 3,
+      "temporaryRelativePath": "问途立项/dev/askway-web/.agent_tmp/rollback-compile-2026-10-31T21-32-20-067Z",
+      "productionSourceMutated": false
+    }
+  ],
+  "passed": true
+}

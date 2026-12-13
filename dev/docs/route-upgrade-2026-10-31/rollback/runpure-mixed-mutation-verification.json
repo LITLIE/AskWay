@@ -1,0 +1,63 @@
+{
+  "path": "askway-android/scripts/run-pure-jvm-tests.ps1",
+  "scope": "Complete LF-normalized script reconstructed using four successful patches and two literal Replace/Set-Content writes in timestamp order; historical shell not executed.",
+  "beforeSha256": "28695f589a9ab3c18f40046b63a71697ce26bbab3f18ef81c28eca44e9b34531",
+  "currentSha256": "ddb37d082ff40645569c202ebbff945231c5e0a167beafb08efdc854a7788181",
+  "roundTrip": true,
+  "events": [
+    {
+      "kind": "Update",
+      "timestamp": "2026-10-31T15:41:52.425Z",
+      "callId": "call_hjFfxfwdFDxm8lPgvgbqmHhr"
+    },
+    {
+      "kind": "Update",
+      "timestamp": "2026-10-31T15:49:18.812Z",
+      "callId": "call_tc9zkQb5RjJ8dOMK3SDQLcRH"
+    },
+    {
+      "kind": "LiteralReplaceAndSetContent",
+      "timestamp": "2026-10-31T15:49:18.812Z",
+      "callId": "call_tc9zkQb5RjJ8dOMK3SDQLcRH",
+      "old": "com.askway.app.map.RouteQualityTest com.askway.app.map.MapLoadGateTest",
+      "next": "com.askway.app.map.RouteQualityTest com.askway.app.map.RouteGeometryRefresherTest com.askway.app.map.MapLoadGateTest",
+      "reverseMatchCount": 1,
+      "forwardMatchCount": 1,
+      "setContentAppendsNewline": true,
+      "processCompletion": {
+        "callId": "call_729cOAIfsHk7Drnj53C5mldM",
+        "timestamp": "2026-10-31T15:49:50.629Z",
+        "exitCodes": [
+          1
+        ]
+      }
+    },
+    {
+      "kind": "Update",
+      "timestamp": "2026-10-31T15:53:05.156Z",
+      "callId": "call_Kkg3gO3dVsqGZDIWQqVXrVFt"
+    },
+    {
+      "kind": "Update",
+      "timestamp": "2026-10-31T16:51:18.170Z",
+      "callId": "call_OWGSptFvPheTpAEdW4fhcdAX"
+    },
+    {
+      "kind": "LiteralReplaceAndSetContent",
+      "timestamp": "2026-10-31T16:51:18.170Z",
+      "callId": "call_OWGSptFvPheTpAEdW4fhcdAX",
+      "old": "com.askway.app.map.RouteGeometryRefresherTest com.askway.app.map.MapLoadGateTest",
+      "next": "com.askway.app.map.RouteGeometryRefresherTest com.askway.app.map.SharedRouteContractTest com.askway.app.map.MapLoadGateTest",
+      "reverseMatchCount": 1,
+      "forwardMatchCount": 1,
+      "setContentAppendsNewline": true,
+      "processCompletion": {
+        "callId": "call_r39kfFqjQ8mihZAbZ6TtDeo1",
+        "timestamp": "2026-10-31T16:52:57.726Z",
+        "exitCodes": [
+          0
+        ]
+      }
+    }
+  ]
+}

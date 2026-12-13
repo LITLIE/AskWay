@@ -1,0 +1,620 @@
+{
+  "checkedAt": "2026-10-25T13:24:32.321Z",
+  "node": "v22.22.2",
+  "checks": [
+    {
+      "name": "web-typecheck",
+      "exitCode": 0
+    },
+    {
+      "name": "web-state-regressions",
+      "exitCode": 0
+    },
+    {
+      "name": "web-ui-regressions",
+      "exitCode": 0
+    },
+    {
+      "name": "web-map-regressions",
+      "exitCode": 0
+    },
+    {
+      "name": "web-build",
+      "exitCode": 0
+    }
+  ],
+  "dateSemantics": [
+    {
+      "todayInZhuhai": "2026-10-19",
+      "thisSaturday": "2026-10-24",
+      "nextSaturday": "2026-10-31"
+    },
+    {
+      "todayInZhuhai": "2026-10-20",
+      "thisSaturday": "2026-10-24",
+      "nextSaturday": "2026-10-31"
+    },
+    {
+      "todayInZhuhai": "2026-10-21",
+      "thisSaturday": "2026-10-24",
+      "nextSaturday": "2026-10-31"
+    },
+    {
+      "todayInZhuhai": "2026-10-22",
+      "thisSaturday": "2026-10-24",
+      "nextSaturday": "2026-10-31"
+    },
+    {
+      "todayInZhuhai": "2026-10-23",
+      "thisSaturday": "2026-10-24",
+      "nextSaturday": "2026-10-31"
+    },
+    {
+      "todayInZhuhai": "2026-10-24",
+      "thisSaturday": "2026-10-24",
+      "nextSaturday": "2026-10-31"
+    },
+    {
+      "todayInZhuhai": "2026-10-25",
+      "thisSaturday": "2026-10-31",
+      "nextSaturday": "2026-10-31"
+    }
+  ],
+  "sourceMetrics": [
+    {
+      "file": "askway-web/src/state/AppContext.tsx",
+      "lines": 1038
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/trip/TripDetailFragment.kt",
+      "lines": 796
+    },
+    {
+      "file": "askway-server/src/modules/dialog/rules-engine.ts",
+      "lines": 635
+    },
+    {
+      "file": "askway-server/src/modules/tripplan/service.ts",
+      "lines": 574
+    },
+    {
+      "file": "askway-server/src/modules/condition/service.ts",
+      "lines": 446
+    },
+    {
+      "file": "askway-server/src/modules/planner/service.ts",
+      "lines": 405
+    },
+    {
+      "file": "askway-server/src/modules/model/adapter.ts",
+      "lines": 386
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/planning/PlanningFragment.kt",
+      "lines": 379
+    },
+    {
+      "file": "askway-web/src/features/itinerary/ItineraryPanel.tsx",
+      "lines": 362
+    },
+    {
+      "file": "askway-web/src/features/condition/ConditionCard.tsx",
+      "lines": 360
+    },
+    {
+      "file": "askway-web/src/api/types.ts",
+      "lines": 338
+    },
+    {
+      "file": "askway-server/src/modules/map/amap.ts",
+      "lines": 328
+    },
+    {
+      "file": "askway-server/src/shared/types.ts",
+      "lines": 318
+    },
+    {
+      "file": "askway-server/src/modules/planner/order.ts",
+      "lines": 303
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/planning/PlanningRepository.kt",
+      "lines": 288
+    },
+    {
+      "file": "askway-web/src/features/trips/TripsPage.tsx",
+      "lines": 249
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/guide/AudioPlayer.kt",
+      "lines": 241
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/trip/TripRepository.kt",
+      "lines": 237
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/trip/TripListFragment.kt",
+      "lines": 236
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/map/AmapViewWrapper.kt",
+      "lines": 224
+    },
+    {
+      "file": "askway-server/src/modules/dialog/service.ts",
+      "lines": 221
+    },
+    {
+      "file": "askway-web/src/features/dialog/DialogPanel.tsx",
+      "lines": 206
+    },
+    {
+      "file": "askway-web/src/features/map/AmapMap.tsx",
+      "lines": 184
+    },
+    {
+      "file": "askway-server/src/modules/auth/service.ts",
+      "lines": 179
+    },
+    {
+      "file": "askway-web/src/api/client.ts",
+      "lines": 171
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/location/LocationManager.kt",
+      "lines": 171
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/map/SimpleMapView.kt",
+      "lines": 169
+    },
+    {
+      "file": "askway-server/src/modules/planner/explain.ts",
+      "lines": 168
+    },
+    {
+      "file": "askway-server/src/modules/validator/service.ts",
+      "lines": 162
+    },
+    {
+      "file": "askway-server/src/shared/validation.ts",
+      "lines": 160
+    },
+    {
+      "file": "askway-web/src/features/map/CanvasMap.tsx",
+      "lines": 159
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/guide/TriggerEngine.kt",
+      "lines": 153
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/trip/TripModels.kt",
+      "lines": 153
+    },
+    {
+      "file": "askway-server/src/modules/content/service.ts",
+      "lines": 152
+    },
+    {
+      "file": "askway-web/src/api/endpoints.ts",
+      "lines": 148
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/account/AccountFragment.kt",
+      "lines": 148
+    },
+    {
+      "file": "askway-server/src/app.ts",
+      "lines": 139
+    },
+    {
+      "file": "askway-web/src/features/itinerary/WhyDrawer.tsx",
+      "lines": 137
+    },
+    {
+      "file": "askway-server/src/modules/map/local.ts",
+      "lines": 132
+    },
+    {
+      "file": "askway-server/src/modules/map/provider.ts",
+      "lines": 128
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/data/dto/TripDto.kt",
+      "lines": 127
+    },
+    {
+      "file": "askway-server/src/db/index.ts",
+      "lines": 125
+    },
+    {
+      "file": "askway-server/src/db/seed.ts",
+      "lines": 124
+    },
+    {
+      "file": "askway-server/src/modules/dialog/slot-filling.ts",
+      "lines": 124
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/trip/ActivityAdapter.kt",
+      "lines": 123
+    },
+    {
+      "file": "askway-web/src/components/MainLayout.tsx",
+      "lines": 115
+    },
+    {
+      "file": "askway-server/src/modules/condition/conflict.ts",
+      "lines": 114
+    },
+    {
+      "file": "askway-web/src/features/itinerary/Timeline.tsx",
+      "lines": 110
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/MainActivity.kt",
+      "lines": 107
+    },
+    {
+      "file": "askway-web/src/components/AuthDialog.tsx",
+      "lines": 100
+    },
+    {
+      "file": "askway-server/src/modules/planner/routes.ts",
+      "lines": 96
+    },
+    {
+      "file": "askway-server/src/config.ts",
+      "lines": 94
+    },
+    {
+      "file": "askway-server/src/modules/tripplan/routes.ts",
+      "lines": 94
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/location/PermissionHelper.kt",
+      "lines": 89
+    },
+    {
+      "file": "askway-server/src/modules/planner/receipt.ts",
+      "lines": 88
+    },
+    {
+      "file": "askway-server/src/shared/response.ts",
+      "lines": 88
+    },
+    {
+      "file": "askway-web/src/features/map/types.ts",
+      "lines": 85
+    },
+    {
+      "file": "askway-web/src/features/map/MapView.tsx",
+      "lines": 81
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/trip/OwnedSnapshotCodec.kt",
+      "lines": 81
+    },
+    {
+      "file": "askway-web/src/features/itinerary/SummaryBar.tsx",
+      "lines": 77
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/data/AppPrefs.kt",
+      "lines": 77
+    },
+    {
+      "file": "askway-server/src/modules/map/routes.ts",
+      "lines": 73
+    },
+    {
+      "file": "askway-server/src/shared/errors.ts",
+      "lines": 72
+    },
+    {
+      "file": "askway-web/src/utils/format.ts",
+      "lines": 72
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/trip/TimeFormat.kt",
+      "lines": 71
+    },
+    {
+      "file": "askway-server/src/modules/condition/routes.ts",
+      "lines": 70
+    },
+    {
+      "file": "askway-server/src/modules/dialog/extractor.ts",
+      "lines": 69
+    },
+    {
+      "file": "askway-server/src/modules/map/cache.ts",
+      "lines": 69
+    },
+    {
+      "file": "askway-web/src/components/GlobalFeedback.tsx",
+      "lines": 69
+    },
+    {
+      "file": "askway-web/src/utils/labels.ts",
+      "lines": 69
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/data/local/TripCacheRepository.kt",
+      "lines": 69
+    },
+    {
+      "file": "askway-server/src/modules/auth/middleware.ts",
+      "lines": 67
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/data/dto/ContentDto.kt",
+      "lines": 63
+    },
+    {
+      "file": "askway-server/src/modules/map/geo.ts",
+      "lines": 62
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/data/dto/PlanningDto.kt",
+      "lines": 61
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/trip/TripCardAdapter.kt",
+      "lines": 60
+    },
+    {
+      "file": "askway-server/src/modules/content/routes.ts",
+      "lines": 58
+    },
+    {
+      "file": "askway-server/src/modules/planning/store.ts",
+      "lines": 58
+    },
+    {
+      "file": "askway-server/src/modules/map/transit.ts",
+      "lines": 54
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/location/CoordinateTransform.kt",
+      "lines": 52
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/trip/JourneyGrouping.kt",
+      "lines": 52
+    },
+    {
+      "file": "askway-server/src/modules/planner/candidate.ts",
+      "lines": 51
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/location/GeoUtils.kt",
+      "lines": 50
+    },
+    {
+      "file": "askway-server/src/modules/auth/routes.ts",
+      "lines": 49
+    },
+    {
+      "file": "askway-server/src/modules/model/status.ts",
+      "lines": 49
+    },
+    {
+      "file": "askway-server/src/modules/dialog/routes.ts",
+      "lines": 47
+    },
+    {
+      "file": "askway-web/src/features/itinerary/PlanComparison.tsx",
+      "lines": 47
+    },
+    {
+      "file": "askway-server/src/modules/map/index.ts",
+      "lines": 45
+    },
+    {
+      "file": "askway-server/src/modules/dialog/intent-edits.ts",
+      "lines": 44
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/data/SessionScope.kt",
+      "lines": 44
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/trip/RouteDetails.kt",
+      "lines": 44
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/data/ApiResult.kt",
+      "lines": 42
+    },
+    {
+      "file": "askway-server/src/shared/resource-limits.ts",
+      "lines": 41
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/data/dto/AuthDto.kt",
+      "lines": 40
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/data/local/ProgressDao.kt",
+      "lines": 39
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/planning/PlanningState.kt",
+      "lines": 36
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/trip/TripSession.kt",
+      "lines": 36
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/trip/WarningsDialog.kt",
+      "lines": 36
+    },
+    {
+      "file": "askway-server/src/modules/planning/service.ts",
+      "lines": 35
+    },
+    {
+      "file": "askway-server/src/shared/logger.ts",
+      "lines": 35
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/data/local/ProgressRepository.kt",
+      "lines": 35
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/map/MapScene.kt",
+      "lines": 35
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/data/local/AppDatabase.kt",
+      "lines": 33
+    },
+    {
+      "file": "askway-web/src/components/PlaceholderPage.tsx",
+      "lines": 32
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/data/ApiClient.kt",
+      "lines": 32
+    },
+    {
+      "file": "askway-server/src/db/planning-migration.ts",
+      "lines": 31
+    },
+    {
+      "file": "askway-server/src/modules/planning/routes.ts",
+      "lines": 31
+    },
+    {
+      "file": "askway-web/src/styles/theme.ts",
+      "lines": 31
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/guide/PlaybackSequence.kt",
+      "lines": 31
+    },
+    {
+      "file": "askway-web/src/components/VersionConflictDialog.tsx",
+      "lines": 30
+    },
+    {
+      "file": "askway-web/src/features/plan/PlanPage.tsx",
+      "lines": 29
+    },
+    {
+      "file": "askway-web/src/main.tsx",
+      "lines": 27
+    },
+    {
+      "file": "askway-server/src/db/public-coordinates.ts",
+      "lines": 25
+    },
+    {
+      "file": "askway-web/src/App.tsx",
+      "lines": 25
+    },
+    {
+      "file": "askway-web/src/components/StatusBadge.tsx",
+      "lines": 25
+    },
+    {
+      "file": "askway-web/src/features/itinerary/ValidationNotice.tsx",
+      "lines": 24
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/AskWayApp.kt",
+      "lines": 24
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/data/PlanningApi.kt",
+      "lines": 24
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/location/LocationFixGate.kt",
+      "lines": 24
+    },
+    {
+      "file": "askway-server/src/modules/planner/deadline.ts",
+      "lines": 21
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/trip/NavigationLinks.kt",
+      "lines": 21
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/data/AskWayApi.kt",
+      "lines": 20
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/trip/ExecutionRefresh.kt",
+      "lines": 20
+    },
+    {
+      "file": "askway-web/src/utils/tripSave.ts",
+      "lines": 17
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/data/dto/ApiResponse.kt",
+      "lines": 17
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/data/local/LocalSchemaMigration.kt",
+      "lines": 17
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/data/dto/JourneyDto.kt",
+      "lines": 13
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/data/local/ProgressEntity.kt",
+      "lines": 13
+    },
+    {
+      "file": "askway-server/src/modules/map/place-names.ts",
+      "lines": 10
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/data/JourneyApi.kt",
+      "lines": 10
+    },
+    {
+      "file": "askway-android/app/src/main/java/com/askway/app/planning/PlanningSession.kt",
+      "lines": 9
+    },
+    {
+      "file": "askway-web/src/utils/walking.ts",
+      "lines": 7
+    }
+  ],
+  "content": {
+    "seedAttractions": 20,
+    "guideCharacters": [
+      58,
+      49,
+      50,
+      70,
+      27,
+      22,
+      16,
+      74,
+      36,
+      23,
+      21,
+      14,
+      18,
+      16,
+      14,
+      22,
+      24,
+      19,
+      15,
+      25
+    ],
+    "publicCoordinateRecords": 6,
+    "verifiedEntrancesInPublicReferences": 0
+  }
+}
