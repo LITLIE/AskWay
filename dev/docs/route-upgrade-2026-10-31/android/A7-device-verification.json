@@ -1,0 +1,20 @@
+{
+  "status": "PASS_USER_CONFIRMED",
+  "testDate": "2026-11-03",
+  "timezone": "Asia/Hong_Kong",
+  "deviceModel": "Redmi Note 10 Pro",
+  "androidVersion": "15",
+  "applicationVersion": "0.4.2",
+  "flow": ["生成", "看路线", "切方案", "进段详情", "返回"],
+  "verificationSource": "Direct user confirmation in this conversation",
+  "agentPerformedDeviceRun": false,
+  "agentStartedAdb": false,
+  "agentInstalledApk": false,
+  "localDeliveryArtifact": {
+    "versionCode": 7,
+    "file": "AskWay-0.4.2-route-upgrade-debug.apk",
+    "sha256": "9F78EF67C2ACDF3D6D18ADA19014A71F7541789A3127186AE61DA6CE86FB1025"
+  },
+  "deviceInstalledApkHashReported": false,
+  "gitCommitAuthorizedByUser": true
+}

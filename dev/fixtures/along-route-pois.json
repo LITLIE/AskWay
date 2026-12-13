@@ -1,0 +1,3079 @@
+{
+  "schema": 1,
+  "synthetic": true,
+  "supplierSentinel": "G3_SYNTHETIC_SUPPLIER_DO_NOT_PERSIST",
+  "sevenStop": {
+    "journey": {
+      "routeStops": [
+        {
+          "stopId": "synthetic-stop-0",
+          "role": "ORIGIN",
+          "name": "合成七站1",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.55
+          },
+          "system": "GCJ02",
+          "source": "USER_TEXT",
+          "verified": false,
+          "stayMinutes": 0
+        },
+        {
+          "stopId": "synthetic-stop-1",
+          "role": "WAYPOINT",
+          "name": "合成七站2",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.55583086383079
+          },
+          "system": "GCJ02",
+          "source": "USER_TEXT",
+          "verified": false,
+          "stayMinutes": 0
+        },
+        {
+          "stopId": "synthetic-stop-2",
+          "role": "WAYPOINT",
+          "name": "合成七站3",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.56166172766157
+          },
+          "system": "GCJ02",
+          "source": "USER_TEXT",
+          "verified": false,
+          "stayMinutes": 0
+        },
+        {
+          "stopId": "synthetic-stop-3",
+          "role": "WAYPOINT",
+          "name": "合成七站4",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.56749259149237
+          },
+          "system": "GCJ02",
+          "source": "USER_TEXT",
+          "verified": false,
+          "stayMinutes": 0
+        },
+        {
+          "stopId": "synthetic-stop-4",
+          "role": "WAYPOINT",
+          "name": "合成七站5",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.57332345532315
+          },
+          "system": "GCJ02",
+          "source": "USER_TEXT",
+          "verified": false,
+          "stayMinutes": 0
+        },
+        {
+          "stopId": "synthetic-stop-5",
+          "role": "WAYPOINT",
+          "name": "合成七站6",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.57915431915394
+          },
+          "system": "GCJ02",
+          "source": "USER_TEXT",
+          "verified": false,
+          "stayMinutes": 0
+        },
+        {
+          "stopId": "synthetic-stop-6",
+          "role": "DESTINATION",
+          "name": "合成七站7",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.58498518298474
+          },
+          "system": "GCJ02",
+          "source": "USER_TEXT",
+          "verified": false,
+          "stayMinutes": 0
+        }
+      ],
+      "origin": {
+        "stopId": "synthetic-stop-0",
+        "role": "ORIGIN",
+        "name": "合成七站1",
+        "coord": {
+          "lat": 22.27,
+          "lng": 113.55
+        },
+        "system": "GCJ02",
+        "source": "USER_TEXT",
+        "verified": false,
+        "stayMinutes": 0
+      },
+      "destination": {
+        "stopId": "synthetic-stop-6",
+        "role": "DESTINATION",
+        "name": "合成七站7",
+        "coord": {
+          "lat": 22.27,
+          "lng": 113.58498518298474
+        },
+        "system": "GCJ02",
+        "source": "USER_TEXT",
+        "verified": false,
+        "stayMinutes": 0
+      },
+      "activities": [],
+      "legs": [
+        {
+          "seq": 1,
+          "stageIndex": 0,
+          "from": {
+            "stopId": "synthetic-stop-0",
+            "role": "ORIGIN",
+            "name": "合成七站1",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.55
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          "to": {
+            "stopId": "synthetic-stop-1",
+            "role": "WAYPOINT",
+            "name": "合成七站2",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.55583086383079
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          "mode": "WALK",
+          "seconds": 480,
+          "meters": 600,
+          "walkingMeters": 600,
+          "source": "amap",
+          "geometryQuality": "FULL",
+          "geometrySegments": [
+            {
+              "points": [
+                {
+                  "lat": 22.27,
+                  "lng": 113.55
+                },
+                {
+                  "lat": 22.27,
+                  "lng": 113.55583086383079
+                }
+              ],
+              "stepIndexes": [
+                0
+              ]
+            }
+          ],
+          "gaps": [],
+          "routeId": "synthetic-route-1",
+          "plannedDepart": "2026-11-06T01:00:00.000Z",
+          "plannedArrive": "2026-11-06T01:08:00.000Z"
+        },
+        {
+          "seq": 2,
+          "stageIndex": 1,
+          "from": {
+            "stopId": "synthetic-stop-1",
+            "role": "WAYPOINT",
+            "name": "合成七站2",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.55583086383079
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          "to": {
+            "stopId": "synthetic-stop-2",
+            "role": "WAYPOINT",
+            "name": "合成七站3",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.56166172766157
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          "mode": "WALK",
+          "seconds": 480,
+          "meters": 600,
+          "walkingMeters": 600,
+          "source": "amap",
+          "geometryQuality": "FULL",
+          "geometrySegments": [
+            {
+              "points": [
+                {
+                  "lat": 22.27,
+                  "lng": 113.55583086383079
+                },
+                {
+                  "lat": 22.27,
+                  "lng": 113.56166172766157
+                }
+              ],
+              "stepIndexes": [
+                0
+              ]
+            }
+          ],
+          "gaps": [],
+          "routeId": "synthetic-route-2",
+          "plannedDepart": "2026-11-06T01:00:00.000Z",
+          "plannedArrive": "2026-11-06T01:08:00.000Z"
+        },
+        {
+          "seq": 3,
+          "stageIndex": 2,
+          "from": {
+            "stopId": "synthetic-stop-2",
+            "role": "WAYPOINT",
+            "name": "合成七站3",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.56166172766157
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          "to": {
+            "stopId": "synthetic-stop-3",
+            "role": "WAYPOINT",
+            "name": "合成七站4",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.56749259149237
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          "mode": "WALK",
+          "seconds": 480,
+          "meters": 600,
+          "walkingMeters": 600,
+          "source": "amap",
+          "geometryQuality": "FULL",
+          "geometrySegments": [
+            {
+              "points": [
+                {
+                  "lat": 22.27,
+                  "lng": 113.56166172766157
+                },
+                {
+                  "lat": 22.27,
+                  "lng": 113.56749259149237
+                }
+              ],
+              "stepIndexes": [
+                0
+              ]
+            }
+          ],
+          "gaps": [],
+          "routeId": "synthetic-route-3",
+          "plannedDepart": "2026-11-06T01:00:00.000Z",
+          "plannedArrive": "2026-11-06T01:08:00.000Z"
+        },
+        {
+          "seq": 4,
+          "stageIndex": 3,
+          "from": {
+            "stopId": "synthetic-stop-3",
+            "role": "WAYPOINT",
+            "name": "合成七站4",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.56749259149237
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          "to": {
+            "stopId": "synthetic-stop-4",
+            "role": "WAYPOINT",
+            "name": "合成七站5",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.57332345532315
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          "mode": "WALK",
+          "seconds": 480,
+          "meters": 600,
+          "walkingMeters": 600,
+          "source": "amap",
+          "geometryQuality": "FULL",
+          "geometrySegments": [
+            {
+              "points": [
+                {
+                  "lat": 22.27,
+                  "lng": 113.56749259149237
+                },
+                {
+                  "lat": 22.27,
+                  "lng": 113.57332345532315
+                }
+              ],
+              "stepIndexes": [
+                0
+              ]
+            }
+          ],
+          "gaps": [],
+          "routeId": "synthetic-route-4",
+          "plannedDepart": "2026-11-06T01:00:00.000Z",
+          "plannedArrive": "2026-11-06T01:08:00.000Z"
+        },
+        {
+          "seq": 5,
+          "stageIndex": 4,
+          "from": {
+            "stopId": "synthetic-stop-4",
+            "role": "WAYPOINT",
+            "name": "合成七站5",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.57332345532315
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          "to": {
+            "stopId": "synthetic-stop-5",
+            "role": "WAYPOINT",
+            "name": "合成七站6",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.57915431915394
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          "mode": "WALK",
+          "seconds": 480,
+          "meters": 600,
+          "walkingMeters": 600,
+          "source": "amap",
+          "geometryQuality": "FULL",
+          "geometrySegments": [
+            {
+              "points": [
+                {
+                  "lat": 22.27,
+                  "lng": 113.57332345532315
+                },
+                {
+                  "lat": 22.27,
+                  "lng": 113.57915431915394
+                }
+              ],
+              "stepIndexes": [
+                0
+              ]
+            }
+          ],
+          "gaps": [],
+          "routeId": "synthetic-route-5",
+          "plannedDepart": "2026-11-06T01:00:00.000Z",
+          "plannedArrive": "2026-11-06T01:08:00.000Z"
+        },
+        {
+          "seq": 6,
+          "stageIndex": 5,
+          "from": {
+            "stopId": "synthetic-stop-5",
+            "role": "WAYPOINT",
+            "name": "合成七站6",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.57915431915394
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          "to": {
+            "stopId": "synthetic-stop-6",
+            "role": "DESTINATION",
+            "name": "合成七站7",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.58498518298474
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          "mode": "WALK",
+          "seconds": 480,
+          "meters": 600,
+          "walkingMeters": 600,
+          "source": "amap",
+          "geometryQuality": "FULL",
+          "geometrySegments": [
+            {
+              "points": [
+                {
+                  "lat": 22.27,
+                  "lng": 113.57915431915394
+                },
+                {
+                  "lat": 22.27,
+                  "lng": 113.58498518298474
+                }
+              ],
+              "stepIndexes": [
+                0
+              ]
+            }
+          ],
+          "gaps": [],
+          "routeId": "synthetic-route-6",
+          "plannedDepart": "2026-11-06T01:00:00.000Z",
+          "plannedArrive": "2026-11-06T01:08:00.000Z"
+        }
+      ],
+      "routeComplete": true,
+      "timeZone": "Asia/Shanghai"
+    },
+    "candidates": [
+      {
+        "id": "seven-1",
+        "name": "合成沿途seven-1",
+        "typecode": "110000",
+        "coord": {
+          "lat": 22.27044966080296,
+          "lng": 113.55097181063846
+        },
+        "source": "amap"
+      },
+      {
+        "id": "seven-2",
+        "name": "合成沿途seven-2",
+        "typecode": "110101",
+        "coord": {
+          "lat": 22.27044966080296,
+          "lng": 113.55174925914923
+        },
+        "source": "amap"
+      },
+      {
+        "id": "seven-3",
+        "name": "合成沿途seven-3",
+        "typecode": "061000",
+        "coord": {
+          "lat": 22.27044966080296,
+          "lng": 113.55485905319232
+        },
+        "source": "amap"
+      },
+      {
+        "id": "seven-4",
+        "name": "合成沿途seven-4",
+        "typecode": "050000",
+        "coord": {
+          "lat": 22.27044966080296,
+          "lng": 113.55758012298003
+        },
+        "source": "amap"
+      },
+      {
+        "id": "seven-5",
+        "name": "合成沿途seven-5",
+        "typecode": "110000",
+        "coord": {
+          "lat": 22.27044966080296,
+          "lng": 113.56457715957697
+        },
+        "source": "amap"
+      },
+      {
+        "id": "seven-6",
+        "name": "合成沿途seven-6",
+        "typecode": "110101",
+        "coord": {
+          "lat": 22.27044966080296,
+          "lng": 113.5665207808539
+        },
+        "source": "amap"
+      },
+      {
+        "id": "seven-7",
+        "name": "合成沿途seven-7",
+        "typecode": "061000",
+        "coord": {
+          "lat": 22.27044966080296,
+          "lng": 113.57040802340777
+        },
+        "source": "amap"
+      },
+      {
+        "id": "seven-8",
+        "name": "合成沿途seven-8",
+        "typecode": "050000",
+        "coord": {
+          "lat": 22.27044966080296,
+          "lng": 113.57235164468469
+        },
+        "source": "amap"
+      },
+      {
+        "id": "seven-9",
+        "name": "合成沿途seven-9",
+        "typecode": "110000",
+        "coord": {
+          "lat": 22.27044966080296,
+          "lng": 113.57818250851548
+        },
+        "source": "amap"
+      },
+      {
+        "id": "seven-10",
+        "name": "合成沿途seven-10",
+        "typecode": "110101",
+        "coord": {
+          "lat": 22.27044966080296,
+          "lng": 113.5801261297924
+        },
+        "source": "amap"
+      },
+      {
+        "id": "seven-11",
+        "name": "合成沿途seven-11",
+        "typecode": "061000",
+        "coord": {
+          "lat": 22.27044966080296,
+          "lng": 113.58323592383549
+        },
+        "source": "amap"
+      },
+      {
+        "id": "seven-12",
+        "name": "合成沿途seven-12",
+        "typecode": "050000",
+        "coord": {
+          "lat": 22.27044966080296,
+          "lng": 113.58401337234626
+        },
+        "source": "amap"
+      }
+    ],
+    "items": [
+      {
+        "id": "synthetic-session-1",
+        "name": "合成沿途seven-1",
+        "typecode": "110000",
+        "coord": {
+          "lat": 22.27044966080296,
+          "lng": 113.55097181063846
+        },
+        "category": "SCENIC",
+        "distanceToRouteMeters": 50,
+        "positions": [
+          {
+            "legSeq": 1,
+            "segmentIndex": 0,
+            "offsetMeters": 100
+          }
+        ],
+        "source": "amap"
+      },
+      {
+        "id": "synthetic-session-2",
+        "name": "合成沿途seven-2",
+        "typecode": "110101",
+        "coord": {
+          "lat": 22.27044966080296,
+          "lng": 113.55174925914923
+        },
+        "category": "PARK",
+        "distanceToRouteMeters": 50,
+        "positions": [
+          {
+            "legSeq": 1,
+            "segmentIndex": 0,
+            "offsetMeters": 180
+          }
+        ],
+        "source": "amap"
+      },
+      {
+        "id": "synthetic-session-3",
+        "name": "合成沿途seven-3",
+        "typecode": "061000",
+        "coord": {
+          "lat": 22.27044966080296,
+          "lng": 113.55485905319232
+        },
+        "category": "SHOPPING",
+        "distanceToRouteMeters": 50,
+        "positions": [
+          {
+            "legSeq": 1,
+            "segmentIndex": 0,
+            "offsetMeters": 500
+          }
+        ],
+        "source": "amap"
+      },
+      {
+        "id": "synthetic-session-4",
+        "name": "合成沿途seven-4",
+        "typecode": "050000",
+        "coord": {
+          "lat": 22.27044966080296,
+          "lng": 113.55758012298003
+        },
+        "category": "FOOD",
+        "distanceToRouteMeters": 50,
+        "positions": [
+          {
+            "legSeq": 2,
+            "segmentIndex": 0,
+            "offsetMeters": 180
+          }
+        ],
+        "source": "amap"
+      },
+      {
+        "id": "synthetic-session-5",
+        "name": "合成沿途seven-5",
+        "typecode": "110000",
+        "coord": {
+          "lat": 22.27044966080296,
+          "lng": 113.56457715957697
+        },
+        "category": "SCENIC",
+        "distanceToRouteMeters": 50,
+        "positions": [
+          {
+            "legSeq": 3,
+            "segmentIndex": 0,
+            "offsetMeters": 300
+          }
+        ],
+        "source": "amap"
+      },
+      {
+        "id": "synthetic-session-6",
+        "name": "合成沿途seven-6",
+        "typecode": "110101",
+        "coord": {
+          "lat": 22.27044966080296,
+          "lng": 113.5665207808539
+        },
+        "category": "PARK",
+        "distanceToRouteMeters": 50,
+        "positions": [
+          {
+            "legSeq": 3,
+            "segmentIndex": 0,
+            "offsetMeters": 500
+          }
+        ],
+        "source": "amap"
+      },
+      {
+        "id": "synthetic-session-7",
+        "name": "合成沿途seven-7",
+        "typecode": "061000",
+        "coord": {
+          "lat": 22.27044966080296,
+          "lng": 113.57040802340777
+        },
+        "category": "SHOPPING",
+        "distanceToRouteMeters": 50,
+        "positions": [
+          {
+            "legSeq": 4,
+            "segmentIndex": 0,
+            "offsetMeters": 300
+          }
+        ],
+        "source": "amap"
+      },
+      {
+        "id": "synthetic-session-8",
+        "name": "合成沿途seven-8",
+        "typecode": "050000",
+        "coord": {
+          "lat": 22.27044966080296,
+          "lng": 113.57235164468469
+        },
+        "category": "FOOD",
+        "distanceToRouteMeters": 50,
+        "positions": [
+          {
+            "legSeq": 4,
+            "segmentIndex": 0,
+            "offsetMeters": 500
+          }
+        ],
+        "source": "amap"
+      },
+      {
+        "id": "synthetic-session-9",
+        "name": "合成沿途seven-9",
+        "typecode": "110000",
+        "coord": {
+          "lat": 22.27044966080296,
+          "lng": 113.57818250851548
+        },
+        "category": "SCENIC",
+        "distanceToRouteMeters": 50,
+        "positions": [
+          {
+            "legSeq": 5,
+            "segmentIndex": 0,
+            "offsetMeters": 500
+          }
+        ],
+        "source": "amap"
+      },
+      {
+        "id": "synthetic-session-10",
+        "name": "合成沿途seven-10",
+        "typecode": "110101",
+        "coord": {
+          "lat": 22.27044966080296,
+          "lng": 113.5801261297924
+        },
+        "category": "PARK",
+        "distanceToRouteMeters": 50,
+        "positions": [
+          {
+            "legSeq": 6,
+            "segmentIndex": 0,
+            "offsetMeters": 100
+          }
+        ],
+        "source": "amap"
+      },
+      {
+        "id": "synthetic-session-11",
+        "name": "合成沿途seven-11",
+        "typecode": "061000",
+        "coord": {
+          "lat": 22.27044966080296,
+          "lng": 113.58323592383549
+        },
+        "category": "SHOPPING",
+        "distanceToRouteMeters": 50,
+        "positions": [
+          {
+            "legSeq": 6,
+            "segmentIndex": 0,
+            "offsetMeters": 420
+          }
+        ],
+        "source": "amap"
+      },
+      {
+        "id": "synthetic-session-12",
+        "name": "合成沿途seven-12",
+        "typecode": "050000",
+        "coord": {
+          "lat": 22.27044966080296,
+          "lng": 113.58401337234626
+        },
+        "category": "FOOD",
+        "distanceToRouteMeters": 50,
+        "positions": [
+          {
+            "legSeq": 6,
+            "segmentIndex": 0,
+            "offsetMeters": 500
+          }
+        ],
+        "source": "amap"
+      }
+    ],
+    "expectedMinimum": 12
+  },
+  "cases": {
+    "gap": {
+      "journey": {
+        "routeStops": [
+          {
+            "stopId": "synthetic-stop-0",
+            "role": "ORIGIN",
+            "name": "合成七站1",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.55
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-1",
+            "role": "WAYPOINT",
+            "name": "合成七站2",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.55583086383079
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-2",
+            "role": "WAYPOINT",
+            "name": "合成七站3",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.56166172766157
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-3",
+            "role": "WAYPOINT",
+            "name": "合成七站4",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.56749259149237
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-4",
+            "role": "WAYPOINT",
+            "name": "合成七站5",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.57332345532315
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-5",
+            "role": "WAYPOINT",
+            "name": "合成七站6",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.57915431915394
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-6",
+            "role": "DESTINATION",
+            "name": "合成七站7",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.58498518298474
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          }
+        ],
+        "origin": {
+          "stopId": "synthetic-stop-0",
+          "role": "ORIGIN",
+          "name": "合成七站1",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.55
+          },
+          "system": "GCJ02",
+          "source": "USER_TEXT",
+          "verified": false,
+          "stayMinutes": 0
+        },
+        "destination": {
+          "stopId": "synthetic-stop-6",
+          "role": "DESTINATION",
+          "name": "合成七站7",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.58498518298474
+          },
+          "system": "GCJ02",
+          "source": "USER_TEXT",
+          "verified": false,
+          "stayMinutes": 0
+        },
+        "activities": [],
+        "legs": [
+          {
+            "seq": 1,
+            "stageIndex": 0,
+            "from": {
+              "stopId": "synthetic-stop-0",
+              "role": "ORIGIN",
+              "name": "合成七站1",
+              "coord": {
+                "lat": 22.27,
+                "lng": 113.55
+              },
+              "system": "GCJ02",
+              "source": "USER_TEXT",
+              "verified": false,
+              "stayMinutes": 0
+            },
+            "to": {
+              "stopId": "synthetic-stop-1",
+              "role": "WAYPOINT",
+              "name": "合成七站2",
+              "coord": {
+                "lat": 22.27,
+                "lng": 113.55583086383079
+              },
+              "system": "GCJ02",
+              "source": "USER_TEXT",
+              "verified": false,
+              "stayMinutes": 0
+            },
+            "mode": "WALK",
+            "seconds": 480,
+            "meters": 600,
+            "walkingMeters": 600,
+            "source": "amap",
+            "geometryQuality": "PARTIAL",
+            "geometrySegments": [
+              {
+                "points": [
+                  {
+                    "lat": 22.27,
+                    "lng": 113.55
+                  },
+                  {
+                    "lat": 22.27,
+                    "lng": 113.55485905319232
+                  }
+                ],
+                "stepIndexes": [
+                  0
+                ]
+              },
+              {
+                "points": [
+                  {
+                    "lat": 22.27,
+                    "lng": 113.56943621276929
+                  },
+                  {
+                    "lat": 22.27,
+                    "lng": 113.57429526596162
+                  }
+                ],
+                "stepIndexes": [
+                  2
+                ]
+              }
+            ],
+            "gaps": [
+              {
+                "from": {
+                  "lat": 22.27,
+                  "lng": 113.55485905319232
+                },
+                "to": {
+                  "lat": 22.27,
+                  "lng": 113.56943621276929
+                },
+                "reason": "MISSING_POLYLINE"
+              }
+            ],
+            "routeId": "synthetic-route-1",
+            "plannedDepart": "2026-11-06T01:00:00.000Z",
+            "plannedArrive": "2026-11-06T01:08:00.000Z"
+          }
+        ],
+        "routeComplete": true,
+        "timeZone": "Asia/Shanghai"
+      },
+      "candidates": [
+        {
+          "id": "gap-middle",
+          "name": "合成沿途gap-middle",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.56214763298081
+          },
+          "source": "amap"
+        },
+        {
+          "id": "gap-valid",
+          "name": "合成沿途gap-valid",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.55242952659616
+          },
+          "source": "amap"
+        }
+      ]
+    },
+    "noGeometry": {
+      "journey": {
+        "routeStops": [
+          {
+            "stopId": "synthetic-stop-0",
+            "role": "ORIGIN",
+            "name": "合成七站1",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.55
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-1",
+            "role": "WAYPOINT",
+            "name": "合成七站2",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.55583086383079
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-2",
+            "role": "WAYPOINT",
+            "name": "合成七站3",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.56166172766157
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-3",
+            "role": "WAYPOINT",
+            "name": "合成七站4",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.56749259149237
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-4",
+            "role": "WAYPOINT",
+            "name": "合成七站5",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.57332345532315
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-5",
+            "role": "WAYPOINT",
+            "name": "合成七站6",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.57915431915394
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-6",
+            "role": "DESTINATION",
+            "name": "合成七站7",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.58498518298474
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          }
+        ],
+        "origin": {
+          "stopId": "synthetic-stop-0",
+          "role": "ORIGIN",
+          "name": "合成七站1",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.55
+          },
+          "system": "GCJ02",
+          "source": "USER_TEXT",
+          "verified": false,
+          "stayMinutes": 0
+        },
+        "destination": {
+          "stopId": "synthetic-stop-6",
+          "role": "DESTINATION",
+          "name": "合成七站7",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.58498518298474
+          },
+          "system": "GCJ02",
+          "source": "USER_TEXT",
+          "verified": false,
+          "stayMinutes": 0
+        },
+        "activities": [],
+        "legs": [
+          {
+            "seq": 1,
+            "stageIndex": 0,
+            "from": {
+              "stopId": "synthetic-stop-0",
+              "role": "ORIGIN",
+              "name": "合成七站1",
+              "coord": {
+                "lat": 22.27,
+                "lng": 113.55
+              },
+              "system": "GCJ02",
+              "source": "USER_TEXT",
+              "verified": false,
+              "stayMinutes": 0
+            },
+            "to": {
+              "stopId": "synthetic-stop-1",
+              "role": "WAYPOINT",
+              "name": "合成七站2",
+              "coord": {
+                "lat": 22.27,
+                "lng": 113.55583086383079
+              },
+              "system": "GCJ02",
+              "source": "USER_TEXT",
+              "verified": false,
+              "stayMinutes": 0
+            },
+            "mode": "WALK",
+            "seconds": 480,
+            "meters": 600,
+            "walkingMeters": 600,
+            "source": "estimate",
+            "geometryQuality": "FULL",
+            "geometrySegments": [
+              {
+                "points": [
+                  {
+                    "lat": 22.27,
+                    "lng": 113.55
+                  },
+                  {
+                    "lat": 22.27,
+                    "lng": 113.55583086383079
+                  }
+                ],
+                "stepIndexes": [
+                  0
+                ]
+              }
+            ],
+            "gaps": [],
+            "routeId": "synthetic-route-1",
+            "plannedDepart": "2026-11-06T01:00:00.000Z",
+            "plannedArrive": "2026-11-06T01:08:00.000Z"
+          }
+        ],
+        "routeComplete": true,
+        "timeZone": "Asia/Shanghai"
+      },
+      "candidates": [
+        {
+          "id": "none",
+          "name": "合成沿途none",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.55242952659616
+          },
+          "source": "amap"
+        }
+      ]
+    },
+    "selfCross": {
+      "journey": {
+        "routeStops": [
+          {
+            "stopId": "synthetic-stop-0",
+            "role": "ORIGIN",
+            "name": "合成七站1",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.55
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-1",
+            "role": "WAYPOINT",
+            "name": "合成七站2",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.55583086383079
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-2",
+            "role": "WAYPOINT",
+            "name": "合成七站3",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.56166172766157
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-3",
+            "role": "WAYPOINT",
+            "name": "合成七站4",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.56749259149237
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-4",
+            "role": "WAYPOINT",
+            "name": "合成七站5",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.57332345532315
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-5",
+            "role": "WAYPOINT",
+            "name": "合成七站6",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.57915431915394
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-6",
+            "role": "DESTINATION",
+            "name": "合成七站7",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.58498518298474
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          }
+        ],
+        "origin": {
+          "stopId": "synthetic-stop-0",
+          "role": "ORIGIN",
+          "name": "合成七站1",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.55
+          },
+          "system": "GCJ02",
+          "source": "USER_TEXT",
+          "verified": false,
+          "stayMinutes": 0
+        },
+        "destination": {
+          "stopId": "synthetic-stop-6",
+          "role": "DESTINATION",
+          "name": "合成七站7",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.58498518298474
+          },
+          "system": "GCJ02",
+          "source": "USER_TEXT",
+          "verified": false,
+          "stayMinutes": 0
+        },
+        "activities": [],
+        "legs": [
+          {
+            "seq": 1,
+            "stageIndex": 0,
+            "from": {
+              "stopId": "synthetic-stop-0",
+              "role": "ORIGIN",
+              "name": "合成七站1",
+              "coord": {
+                "lat": 22.27,
+                "lng": 113.55
+              },
+              "system": "GCJ02",
+              "source": "USER_TEXT",
+              "verified": false,
+              "stayMinutes": 0
+            },
+            "to": {
+              "stopId": "synthetic-stop-1",
+              "role": "WAYPOINT",
+              "name": "合成七站2",
+              "coord": {
+                "lat": 22.27,
+                "lng": 113.55583086383079
+              },
+              "system": "GCJ02",
+              "source": "USER_TEXT",
+              "verified": false,
+              "stayMinutes": 0
+            },
+            "mode": "WALK",
+            "seconds": 480,
+            "meters": 600,
+            "walkingMeters": 600,
+            "source": "amap",
+            "geometryQuality": "FULL",
+            "geometrySegments": [
+              {
+                "points": [
+                  {
+                    "lat": 22.265503391970405,
+                    "lng": 113.55
+                  },
+                  {
+                    "lat": 22.274496608029594,
+                    "lng": 113.55971810638465
+                  },
+                  {
+                    "lat": 22.274496608029594,
+                    "lng": 113.55
+                  },
+                  {
+                    "lat": 22.265503391970405,
+                    "lng": 113.55971810638465
+                  }
+                ],
+                "stepIndexes": [
+                  0
+                ]
+              }
+            ],
+            "gaps": [],
+            "routeId": "synthetic-route-1",
+            "plannedDepart": "2026-11-06T01:00:00.000Z",
+            "plannedArrive": "2026-11-06T01:08:00.000Z"
+          }
+        ],
+        "routeComplete": true,
+        "timeZone": "Asia/Shanghai"
+      },
+      "candidates": [
+        {
+          "id": "cross",
+          "name": "合成沿途cross",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.55485905319232
+          },
+          "source": "amap"
+        }
+      ]
+    },
+    "boundary": {
+      "journey": {
+        "routeStops": [
+          {
+            "stopId": "synthetic-stop-0",
+            "role": "ORIGIN",
+            "name": "合成七站1",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.55
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-1",
+            "role": "WAYPOINT",
+            "name": "合成七站2",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.55583086383079
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-2",
+            "role": "WAYPOINT",
+            "name": "合成七站3",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.56166172766157
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-3",
+            "role": "WAYPOINT",
+            "name": "合成七站4",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.56749259149237
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-4",
+            "role": "WAYPOINT",
+            "name": "合成七站5",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.57332345532315
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-5",
+            "role": "WAYPOINT",
+            "name": "合成七站6",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.57915431915394
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-6",
+            "role": "DESTINATION",
+            "name": "合成七站7",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.58498518298474
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          }
+        ],
+        "origin": {
+          "stopId": "synthetic-stop-0",
+          "role": "ORIGIN",
+          "name": "合成七站1",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.55
+          },
+          "system": "GCJ02",
+          "source": "USER_TEXT",
+          "verified": false,
+          "stayMinutes": 0
+        },
+        "destination": {
+          "stopId": "synthetic-stop-6",
+          "role": "DESTINATION",
+          "name": "合成七站7",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.58498518298474
+          },
+          "system": "GCJ02",
+          "source": "USER_TEXT",
+          "verified": false,
+          "stayMinutes": 0
+        },
+        "activities": [],
+        "legs": [
+          {
+            "seq": 1,
+            "stageIndex": 0,
+            "from": {
+              "stopId": "synthetic-stop-0",
+              "role": "ORIGIN",
+              "name": "合成七站1",
+              "coord": {
+                "lat": 22.27,
+                "lng": 113.55
+              },
+              "system": "GCJ02",
+              "source": "USER_TEXT",
+              "verified": false,
+              "stayMinutes": 0
+            },
+            "to": {
+              "stopId": "synthetic-stop-1",
+              "role": "WAYPOINT",
+              "name": "合成七站2",
+              "coord": {
+                "lat": 22.27,
+                "lng": 113.55583086383079
+              },
+              "system": "GCJ02",
+              "source": "USER_TEXT",
+              "verified": false,
+              "stayMinutes": 0
+            },
+            "mode": "WALK",
+            "seconds": 480,
+            "meters": 600,
+            "walkingMeters": 600,
+            "source": "amap",
+            "geometryQuality": "FULL",
+            "geometrySegments": [
+              {
+                "points": [
+                  {
+                    "lat": 22.27,
+                    "lng": 113.55
+                  },
+                  {
+                    "lat": 22.27,
+                    "lng": 113.58498518298474
+                  }
+                ],
+                "stepIndexes": [
+                  0
+                ]
+              }
+            ],
+            "gaps": [],
+            "routeId": "synthetic-route-1",
+            "plannedDepart": "2026-11-06T01:00:00.000Z",
+            "plannedArrive": "2026-11-06T01:08:00.000Z"
+          }
+        ],
+        "routeComplete": true,
+        "timeZone": "Asia/Shanghai"
+      },
+      "candidates": [
+        {
+          "id": "inside",
+          "name": "合成沿途inside",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27089842228431,
+            "lng": 113.5514577159577
+          },
+          "source": "amap"
+        },
+        {
+          "id": "at",
+          "name": "合成沿途at",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.270899321605917,
+            "lng": 113.55340133723462
+          },
+          "source": "amap"
+        },
+        {
+          "id": "outside",
+          "name": "合成沿途outside",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.270900220927523,
+            "lng": 113.55534495851155
+          },
+          "source": "amap"
+        }
+      ]
+    },
+    "dedup": {
+      "journey": {
+        "routeStops": [
+          {
+            "stopId": "synthetic-stop-0",
+            "role": "ORIGIN",
+            "name": "合成七站1",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.55
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-1",
+            "role": "WAYPOINT",
+            "name": "合成七站2",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.55583086383079
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-2",
+            "role": "WAYPOINT",
+            "name": "合成七站3",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.56166172766157
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-3",
+            "role": "WAYPOINT",
+            "name": "合成七站4",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.56749259149237
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-4",
+            "role": "WAYPOINT",
+            "name": "合成七站5",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.57332345532315
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-5",
+            "role": "WAYPOINT",
+            "name": "合成七站6",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.57915431915394
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-6",
+            "role": "DESTINATION",
+            "name": "合成七站7",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.58498518298474
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          }
+        ],
+        "origin": {
+          "stopId": "synthetic-stop-0",
+          "role": "ORIGIN",
+          "name": "合成七站1",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.55
+          },
+          "system": "GCJ02",
+          "source": "USER_TEXT",
+          "verified": false,
+          "stayMinutes": 0
+        },
+        "destination": {
+          "stopId": "synthetic-stop-6",
+          "role": "DESTINATION",
+          "name": "合成七站7",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.58498518298474
+          },
+          "system": "GCJ02",
+          "source": "USER_TEXT",
+          "verified": false,
+          "stayMinutes": 0
+        },
+        "activities": [],
+        "legs": [
+          {
+            "seq": 1,
+            "stageIndex": 0,
+            "from": {
+              "stopId": "synthetic-stop-0",
+              "role": "ORIGIN",
+              "name": "合成七站1",
+              "coord": {
+                "lat": 22.27,
+                "lng": 113.55
+              },
+              "system": "GCJ02",
+              "source": "USER_TEXT",
+              "verified": false,
+              "stayMinutes": 0
+            },
+            "to": {
+              "stopId": "synthetic-stop-1",
+              "role": "WAYPOINT",
+              "name": "合成七站2",
+              "coord": {
+                "lat": 22.27,
+                "lng": 113.55583086383079
+              },
+              "system": "GCJ02",
+              "source": "USER_TEXT",
+              "verified": false,
+              "stayMinutes": 0
+            },
+            "mode": "WALK",
+            "seconds": 480,
+            "meters": 600,
+            "walkingMeters": 600,
+            "source": "amap",
+            "geometryQuality": "FULL",
+            "geometrySegments": [
+              {
+                "points": [
+                  {
+                    "lat": 22.27,
+                    "lng": 113.55
+                  },
+                  {
+                    "lat": 22.27,
+                    "lng": 113.58498518298474
+                  }
+                ],
+                "stepIndexes": [
+                  0
+                ]
+              }
+            ],
+            "gaps": [],
+            "routeId": "synthetic-route-1",
+            "plannedDepart": "2026-11-06T01:00:00.000Z",
+            "plannedArrive": "2026-11-06T01:08:00.000Z"
+          }
+        ],
+        "routeComplete": true,
+        "timeZone": "Asia/Shanghai"
+      },
+      "candidates": [
+        {
+          "id": "same-first",
+          "name": " 同名 合成店 ",
+          "typecode": "050000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.5514577159577
+          },
+          "source": "amap"
+        },
+        {
+          "id": "same-far",
+          "name": "同名 合成店",
+          "typecode": "050000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.56311944361927
+          },
+          "source": "amap"
+        },
+        {
+          "id": "close-first",
+          "name": "合成沿途close-first",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.56603487553467
+          },
+          "source": "amap"
+        },
+        {
+          "id": "close-29",
+          "name": "合成沿途close-29",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.56632544691557
+          },
+          "source": "amap"
+        },
+        {
+          "id": "apart-30",
+          "name": "合成沿途apart-30",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.56681329585608
+          },
+          "source": "amap"
+        }
+      ]
+    },
+    "anchors": {
+      "journey": {
+        "routeStops": [
+          {
+            "stopId": "synthetic-stop-0",
+            "role": "ORIGIN",
+            "name": "合成七站1",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.55
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-1",
+            "role": "WAYPOINT",
+            "name": "合成七站2",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.55583086383079
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-2",
+            "role": "WAYPOINT",
+            "name": "合成七站3",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.56166172766157
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-3",
+            "role": "WAYPOINT",
+            "name": "合成七站4",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.56749259149237
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-4",
+            "role": "WAYPOINT",
+            "name": "合成七站5",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.57332345532315
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-5",
+            "role": "WAYPOINT",
+            "name": "合成七站6",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.57915431915394
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-6",
+            "role": "DESTINATION",
+            "name": "合成七站7",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.58498518298474
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          }
+        ],
+        "origin": {
+          "stopId": "synthetic-stop-0",
+          "role": "ORIGIN",
+          "name": "合成七站1",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.55
+          },
+          "system": "GCJ02",
+          "source": "USER_TEXT",
+          "verified": false,
+          "stayMinutes": 0
+        },
+        "destination": {
+          "stopId": "synthetic-stop-6",
+          "role": "DESTINATION",
+          "name": "合成七站7",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.58498518298474
+          },
+          "system": "GCJ02",
+          "source": "USER_TEXT",
+          "verified": false,
+          "stayMinutes": 0
+        },
+        "activities": [],
+        "legs": [
+          {
+            "seq": 1,
+            "stageIndex": 0,
+            "from": {
+              "stopId": "synthetic-stop-0",
+              "role": "ORIGIN",
+              "name": "合成七站1",
+              "coord": {
+                "lat": 22.27,
+                "lng": 113.55
+              },
+              "system": "GCJ02",
+              "source": "USER_TEXT",
+              "verified": false,
+              "stayMinutes": 0
+            },
+            "to": {
+              "stopId": "synthetic-stop-1",
+              "role": "WAYPOINT",
+              "name": "合成七站2",
+              "coord": {
+                "lat": 22.27,
+                "lng": 113.55583086383079
+              },
+              "system": "GCJ02",
+              "source": "USER_TEXT",
+              "verified": false,
+              "stayMinutes": 0
+            },
+            "mode": "WALK",
+            "seconds": 480,
+            "meters": 600,
+            "walkingMeters": 600,
+            "source": "amap",
+            "geometryQuality": "FULL",
+            "geometrySegments": [
+              {
+                "points": [
+                  {
+                    "lat": 22.27,
+                    "lng": 113.55
+                  },
+                  {
+                    "lat": 22.27,
+                    "lng": 113.55583086383079
+                  }
+                ],
+                "stepIndexes": [
+                  0
+                ]
+              }
+            ],
+            "gaps": [],
+            "routeId": "synthetic-route-1",
+            "plannedDepart": "2026-11-06T01:00:00.000Z",
+            "plannedArrive": "2026-11-06T01:08:00.000Z"
+          },
+          {
+            "seq": 2,
+            "stageIndex": 1,
+            "from": {
+              "stopId": "synthetic-stop-1",
+              "role": "WAYPOINT",
+              "name": "合成七站2",
+              "coord": {
+                "lat": 22.27,
+                "lng": 113.55583086383079
+              },
+              "system": "GCJ02",
+              "source": "USER_TEXT",
+              "verified": false,
+              "stayMinutes": 0
+            },
+            "to": {
+              "stopId": "synthetic-stop-2",
+              "role": "WAYPOINT",
+              "name": "合成七站3",
+              "coord": {
+                "lat": 22.27,
+                "lng": 113.56166172766157
+              },
+              "system": "GCJ02",
+              "source": "USER_TEXT",
+              "verified": false,
+              "stayMinutes": 0
+            },
+            "mode": "WALK",
+            "seconds": 480,
+            "meters": 600,
+            "walkingMeters": 600,
+            "source": "amap",
+            "geometryQuality": "FULL",
+            "geometrySegments": [
+              {
+                "points": [
+                  {
+                    "lat": 22.27,
+                    "lng": 113.55583086383079
+                  },
+                  {
+                    "lat": 22.27,
+                    "lng": 113.56166172766157
+                  }
+                ],
+                "stepIndexes": [
+                  0
+                ]
+              }
+            ],
+            "gaps": [],
+            "routeId": "synthetic-route-2",
+            "plannedDepart": "2026-11-06T01:00:00.000Z",
+            "plannedArrive": "2026-11-06T01:08:00.000Z"
+          },
+          {
+            "seq": 3,
+            "stageIndex": 2,
+            "from": {
+              "stopId": "synthetic-stop-2",
+              "role": "WAYPOINT",
+              "name": "合成七站3",
+              "coord": {
+                "lat": 22.27,
+                "lng": 113.56166172766157
+              },
+              "system": "GCJ02",
+              "source": "USER_TEXT",
+              "verified": false,
+              "stayMinutes": 0
+            },
+            "to": {
+              "stopId": "synthetic-stop-3",
+              "role": "WAYPOINT",
+              "name": "合成七站4",
+              "coord": {
+                "lat": 22.27,
+                "lng": 113.56749259149237
+              },
+              "system": "GCJ02",
+              "source": "USER_TEXT",
+              "verified": false,
+              "stayMinutes": 0
+            },
+            "mode": "WALK",
+            "seconds": 480,
+            "meters": 600,
+            "walkingMeters": 600,
+            "source": "amap",
+            "geometryQuality": "FULL",
+            "geometrySegments": [
+              {
+                "points": [
+                  {
+                    "lat": 22.27,
+                    "lng": 113.56166172766157
+                  },
+                  {
+                    "lat": 22.27,
+                    "lng": 113.56749259149237
+                  }
+                ],
+                "stepIndexes": [
+                  0
+                ]
+              }
+            ],
+            "gaps": [],
+            "routeId": "synthetic-route-3",
+            "plannedDepart": "2026-11-06T01:00:00.000Z",
+            "plannedArrive": "2026-11-06T01:08:00.000Z"
+          },
+          {
+            "seq": 4,
+            "stageIndex": 3,
+            "from": {
+              "stopId": "synthetic-stop-3",
+              "role": "WAYPOINT",
+              "name": "合成七站4",
+              "coord": {
+                "lat": 22.27,
+                "lng": 113.56749259149237
+              },
+              "system": "GCJ02",
+              "source": "USER_TEXT",
+              "verified": false,
+              "stayMinutes": 0
+            },
+            "to": {
+              "stopId": "synthetic-stop-4",
+              "role": "WAYPOINT",
+              "name": "合成七站5",
+              "coord": {
+                "lat": 22.27,
+                "lng": 113.57332345532315
+              },
+              "system": "GCJ02",
+              "source": "USER_TEXT",
+              "verified": false,
+              "stayMinutes": 0
+            },
+            "mode": "WALK",
+            "seconds": 480,
+            "meters": 600,
+            "walkingMeters": 600,
+            "source": "amap",
+            "geometryQuality": "FULL",
+            "geometrySegments": [
+              {
+                "points": [
+                  {
+                    "lat": 22.27,
+                    "lng": 113.56749259149237
+                  },
+                  {
+                    "lat": 22.27,
+                    "lng": 113.57332345532315
+                  }
+                ],
+                "stepIndexes": [
+                  0
+                ]
+              }
+            ],
+            "gaps": [],
+            "routeId": "synthetic-route-4",
+            "plannedDepart": "2026-11-06T01:00:00.000Z",
+            "plannedArrive": "2026-11-06T01:08:00.000Z"
+          },
+          {
+            "seq": 5,
+            "stageIndex": 4,
+            "from": {
+              "stopId": "synthetic-stop-4",
+              "role": "WAYPOINT",
+              "name": "合成七站5",
+              "coord": {
+                "lat": 22.27,
+                "lng": 113.57332345532315
+              },
+              "system": "GCJ02",
+              "source": "USER_TEXT",
+              "verified": false,
+              "stayMinutes": 0
+            },
+            "to": {
+              "stopId": "synthetic-stop-5",
+              "role": "WAYPOINT",
+              "name": "合成七站6",
+              "coord": {
+                "lat": 22.27,
+                "lng": 113.57915431915394
+              },
+              "system": "GCJ02",
+              "source": "USER_TEXT",
+              "verified": false,
+              "stayMinutes": 0
+            },
+            "mode": "WALK",
+            "seconds": 480,
+            "meters": 600,
+            "walkingMeters": 600,
+            "source": "amap",
+            "geometryQuality": "FULL",
+            "geometrySegments": [
+              {
+                "points": [
+                  {
+                    "lat": 22.27,
+                    "lng": 113.57332345532315
+                  },
+                  {
+                    "lat": 22.27,
+                    "lng": 113.57915431915394
+                  }
+                ],
+                "stepIndexes": [
+                  0
+                ]
+              }
+            ],
+            "gaps": [],
+            "routeId": "synthetic-route-5",
+            "plannedDepart": "2026-11-06T01:00:00.000Z",
+            "plannedArrive": "2026-11-06T01:08:00.000Z"
+          },
+          {
+            "seq": 6,
+            "stageIndex": 5,
+            "from": {
+              "stopId": "synthetic-stop-5",
+              "role": "WAYPOINT",
+              "name": "合成七站6",
+              "coord": {
+                "lat": 22.27,
+                "lng": 113.57915431915394
+              },
+              "system": "GCJ02",
+              "source": "USER_TEXT",
+              "verified": false,
+              "stayMinutes": 0
+            },
+            "to": {
+              "stopId": "synthetic-stop-6",
+              "role": "DESTINATION",
+              "name": "合成七站7",
+              "coord": {
+                "lat": 22.27,
+                "lng": 113.58498518298474
+              },
+              "system": "GCJ02",
+              "source": "USER_TEXT",
+              "verified": false,
+              "stayMinutes": 0
+            },
+            "mode": "WALK",
+            "seconds": 480,
+            "meters": 600,
+            "walkingMeters": 600,
+            "source": "amap",
+            "geometryQuality": "FULL",
+            "geometrySegments": [
+              {
+                "points": [
+                  {
+                    "lat": 22.27,
+                    "lng": 113.57915431915394
+                  },
+                  {
+                    "lat": 22.27,
+                    "lng": 113.58498518298474
+                  }
+                ],
+                "stepIndexes": [
+                  0
+                ]
+              }
+            ],
+            "gaps": [],
+            "routeId": "synthetic-route-6",
+            "plannedDepart": "2026-11-06T01:00:00.000Z",
+            "plannedArrive": "2026-11-06T01:08:00.000Z"
+          }
+        ],
+        "routeComplete": true,
+        "timeZone": "Asia/Shanghai"
+      },
+      "candidates": [
+        {
+          "id": "anchor-0",
+          "name": "合成七站1",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.55
+          },
+          "source": "amap"
+        },
+        {
+          "id": "anchor-1",
+          "name": "合成七站2",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.55583086383079
+          },
+          "source": "amap"
+        },
+        {
+          "id": "anchor-2",
+          "name": "合成七站3",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.56166172766157
+          },
+          "source": "amap"
+        },
+        {
+          "id": "anchor-3",
+          "name": "合成七站4",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.56749259149237
+          },
+          "source": "amap"
+        },
+        {
+          "id": "anchor-4",
+          "name": "合成七站5",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.57332345532315
+          },
+          "source": "amap"
+        },
+        {
+          "id": "anchor-5",
+          "name": "合成七站6",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.57915431915394
+          },
+          "source": "amap"
+        },
+        {
+          "id": "anchor-6",
+          "name": "合成七站7",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.58498518298474
+          },
+          "source": "amap"
+        },
+        {
+          "id": "keep",
+          "name": "合成沿途keep",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.55174925914923
+          },
+          "source": "amap"
+        }
+      ]
+    },
+    "quotas": {
+      "journey": {
+        "routeStops": [
+          {
+            "stopId": "synthetic-stop-0",
+            "role": "ORIGIN",
+            "name": "合成七站1",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.55
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-1",
+            "role": "WAYPOINT",
+            "name": "合成七站2",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.55583086383079
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-2",
+            "role": "WAYPOINT",
+            "name": "合成七站3",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.56166172766157
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-3",
+            "role": "WAYPOINT",
+            "name": "合成七站4",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.56749259149237
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-4",
+            "role": "WAYPOINT",
+            "name": "合成七站5",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.57332345532315
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-5",
+            "role": "WAYPOINT",
+            "name": "合成七站6",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.57915431915394
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          },
+          {
+            "stopId": "synthetic-stop-6",
+            "role": "DESTINATION",
+            "name": "合成七站7",
+            "coord": {
+              "lat": 22.27,
+              "lng": 113.58498518298474
+            },
+            "system": "GCJ02",
+            "source": "USER_TEXT",
+            "verified": false,
+            "stayMinutes": 0
+          }
+        ],
+        "origin": {
+          "stopId": "synthetic-stop-0",
+          "role": "ORIGIN",
+          "name": "合成七站1",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.55
+          },
+          "system": "GCJ02",
+          "source": "USER_TEXT",
+          "verified": false,
+          "stayMinutes": 0
+        },
+        "destination": {
+          "stopId": "synthetic-stop-6",
+          "role": "DESTINATION",
+          "name": "合成七站7",
+          "coord": {
+            "lat": 22.27,
+            "lng": 113.58498518298474
+          },
+          "system": "GCJ02",
+          "source": "USER_TEXT",
+          "verified": false,
+          "stayMinutes": 0
+        },
+        "activities": [],
+        "legs": [
+          {
+            "seq": 1,
+            "stageIndex": 0,
+            "from": {
+              "stopId": "synthetic-stop-0",
+              "role": "ORIGIN",
+              "name": "合成七站1",
+              "coord": {
+                "lat": 22.27,
+                "lng": 113.55
+              },
+              "system": "GCJ02",
+              "source": "USER_TEXT",
+              "verified": false,
+              "stayMinutes": 0
+            },
+            "to": {
+              "stopId": "synthetic-stop-1",
+              "role": "WAYPOINT",
+              "name": "合成七站2",
+              "coord": {
+                "lat": 22.27,
+                "lng": 113.55583086383079
+              },
+              "system": "GCJ02",
+              "source": "USER_TEXT",
+              "verified": false,
+              "stayMinutes": 0
+            },
+            "mode": "WALK",
+            "seconds": 480,
+            "meters": 600,
+            "walkingMeters": 600,
+            "source": "amap",
+            "geometryQuality": "FULL",
+            "geometrySegments": [
+              {
+                "points": [
+                  {
+                    "lat": 22.27,
+                    "lng": 113.55
+                  },
+                  {
+                    "lat": 22.27,
+                    "lng": 113.58498518298474
+                  }
+                ],
+                "stepIndexes": [
+                  0
+                ]
+              }
+            ],
+            "gaps": [],
+            "routeId": "synthetic-route-1",
+            "plannedDepart": "2026-11-06T01:00:00.000Z",
+            "plannedArrive": "2026-11-06T01:08:00.000Z"
+          }
+        ],
+        "routeComplete": true,
+        "timeZone": "Asia/Shanghai"
+      },
+      "candidates": [
+        {
+          "id": "quota-0",
+          "name": "合成沿途quota-0",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.55077744851077
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-1",
+          "name": "合成沿途quota-1",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.55155489702155
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-2",
+          "name": "合成沿途quota-2",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.5523323455323
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-3",
+          "name": "合成沿途quota-3",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.55310979404308
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-4",
+          "name": "合成沿途quota-4",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.55388724255386
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-5",
+          "name": "合成沿途quota-5",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.55466469106463
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-6",
+          "name": "合成沿途quota-6",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.5554421395754
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-7",
+          "name": "合成沿途quota-7",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.55621958808617
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-8",
+          "name": "合成沿途quota-8",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.55699703659694
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-9",
+          "name": "合成沿途quota-9",
+          "typecode": "110000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.55777448510771
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-10",
+          "name": "合成沿途quota-10",
+          "typecode": "110101",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.55855193361849
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-11",
+          "name": "合成沿途quota-11",
+          "typecode": "110101",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.55932938212926
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-12",
+          "name": "合成沿途quota-12",
+          "typecode": "110101",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.56010683064004
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-13",
+          "name": "合成沿途quota-13",
+          "typecode": "110101",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.5608842791508
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-14",
+          "name": "合成沿途quota-14",
+          "typecode": "110101",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.56166172766157
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-15",
+          "name": "合成沿途quota-15",
+          "typecode": "110101",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.56243917617235
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-16",
+          "name": "合成沿途quota-16",
+          "typecode": "110101",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.56321662468312
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-17",
+          "name": "合成沿途quota-17",
+          "typecode": "110101",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.5639940731939
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-18",
+          "name": "合成沿途quota-18",
+          "typecode": "110101",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.56477152170466
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-19",
+          "name": "合成沿途quota-19",
+          "typecode": "110101",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.56554897021543
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-20",
+          "name": "合成沿途quota-20",
+          "typecode": "061000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.5663264187262
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-21",
+          "name": "合成沿途quota-21",
+          "typecode": "061000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.56710386723698
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-22",
+          "name": "合成沿途quota-22",
+          "typecode": "061000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.56788131574775
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-23",
+          "name": "合成沿途quota-23",
+          "typecode": "061000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.56865876425852
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-24",
+          "name": "合成沿途quota-24",
+          "typecode": "061000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.56943621276929
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-25",
+          "name": "合成沿途quota-25",
+          "typecode": "061000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.57021366128006
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-26",
+          "name": "合成沿途quota-26",
+          "typecode": "061000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.57099110979084
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-27",
+          "name": "合成沿途quota-27",
+          "typecode": "061000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.57176855830161
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-28",
+          "name": "合成沿途quota-28",
+          "typecode": "061000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.57254600681239
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-29",
+          "name": "合成沿途quota-29",
+          "typecode": "061000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.57332345532315
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-30",
+          "name": "合成沿途quota-30",
+          "typecode": "050000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.57410090383392
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-31",
+          "name": "合成沿途quota-31",
+          "typecode": "050000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.5748783523447
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-32",
+          "name": "合成沿途quota-32",
+          "typecode": "050000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.57565580085547
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-33",
+          "name": "合成沿途quota-33",
+          "typecode": "050000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.57643324936625
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-34",
+          "name": "合成沿途quota-34",
+          "typecode": "050000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.577210697877
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-35",
+          "name": "合成沿途quota-35",
+          "typecode": "050000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.57798814638778
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-36",
+          "name": "合成沿途quota-36",
+          "typecode": "050000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.57876559489856
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-37",
+          "name": "合成沿途quota-37",
+          "typecode": "050000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.57954304340933
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-38",
+          "name": "合成沿途quota-38",
+          "typecode": "050000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.5803204919201
+          },
+          "source": "amap"
+        },
+        {
+          "id": "quota-39",
+          "name": "合成沿途quota-39",
+          "typecode": "050000",
+          "coord": {
+            "lat": 22.27044966080296,
+            "lng": 113.58109794043087
+          },
+          "source": "amap"
+        }
+      ]
+    },
+    "malformed": {
+      "pois": [
+        {
+          "id": "optional-empty",
+          "name": "合成有效空字段",
+          "typecode": "110101",
+          "location": "113.55194362127693,22.27044966080296",
+          "business": {
+            "rating": [],
+            "tag": null,
+            "rectag": []
+          }
+        },
+        null,
+        {
+          "name": "",
+          "location": "invalid"
+        }
+      ]
+    }
+  }
+}

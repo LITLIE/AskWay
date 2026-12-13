@@ -1,0 +1,18 @@
+[
+  {
+    "variant": "debug",
+    "sameCertificateAs041": true,
+    "versionName": "0.4.2",
+    "versionCode": 7,
+    "fileSha256Verified": true,
+    "MiB": 44.92
+  },
+  {
+    "variant": "release",
+    "sameCertificateAs041": true,
+    "versionName": "0.4.2",
+    "versionCode": 7,
+    "fileSha256Verified": true,
+    "MiB": 43.42
+  }
+]

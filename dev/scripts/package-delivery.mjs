@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const project = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const workspace = resolve(project, '../..');
 const scratch = resolve(workspace, '.agent_tmp/askway-resume/package');
-const evidence = resolve(project, 'docs/upgrade-2026-10-08');
+const evidence = resolve(project, process.env.ASKWAY_EVIDENCE_DIR || 'docs/upgrade-2026-10-09');
 const java = 'C:/Program Files/Eclipse Adoptium/jdk-21.0.10.7-hotspot/bin/java.exe';
 const signer = 'D:/AndroidSdk/Sdk/build-tools/34.0.0/lib/apksigner.jar';
 const aapt = 'D:/AndroidSdk/Sdk/build-tools/34.0.0/aapt.exe';

@@ -46,6 +46,10 @@ _tools/.verify*.json
 # TypeScript 增量编译缓存
 *.tsbuildinfo
 
+# 本机审计探针与浏览器/构建验证产物（源码脚本和人工报告单独提交）
+docs/product-audit-2026-10-09/*-evidence.json
+docs/upgrade-2026-10-09/
+
 # ---- 调试残留（含测试账号口令，禁止进入任何共享渠道） ----
 _evidence/creds.env
 **/creds.env

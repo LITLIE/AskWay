@@ -3,7 +3,7 @@
  *
  * 依据系统设计 §3.1 / §5.6：
  *   - 使用「Web 服务」平台 Key（仅服务端持有，绝不下发客户端）
- *   - 端点：/v3/direction/walking、/v3/direction/bicycling、/v3/place/text、/v3/geocode/geo
+ *   - 步行v3、骑行v4、公共交通v5、地点搜索v3；不同版本使用各自响应结构。
  *
  * 🔴 优雅降级（R5 风险对策，团队硬要求）：
  *   调用超时 / 网络失败 / status≠1 / infocode 异常 / 未配置 Key / 无对应接口，
@@ -13,11 +13,15 @@
  * 合规红线：高德返回的数据**仅在线使用，不落库、不持久化缓存**。
  */
 
-import type { Coord, TravelMode } from '../../shared/types.js';
+import type { Coord, TravelMode, RouteDegradationReason } from '../../shared/types.js';
 import { logger } from '../../shared/logger.js';
+import { AppError, ErrorCode } from '../../shared/errors.js';
+import { parseTransit } from './transit.js';
 import { parseAmapLocation, toAmapLocation } from './geo.js';
+import { parseRoadRoute, withRouteChoices } from './route-parser.js';
 import { LruCache } from './cache.js';
-import type { GeocodeResult, MapProvider, MapRequestOptions, Poi, RouteEstimate, RouteStep } from './provider.js';
+import type { GeocodeResult, MapProvider, MapRequestOptions, Poi, PoiSearchReasonCode, PoiSearchResult, RouteEstimate } from './provider.js';
+import type { AlongRouteCandidate, AroundPoiResult, PoiReason } from './along-route-types.js';
 
 /** 进程内缓存容量上限（条）。 */
 const CACHE_MAX = 1000;
@@ -45,10 +49,23 @@ interface AmapBaseResponse {
   infocode?: string;
 }
 
-function validMetric(value: unknown): boolean {
-  if (typeof value !== 'number' && !(typeof value === 'string' && /^\d+(?:\.\d+)?$/.test(value.trim()))) return false;
-  return Number.isFinite(Number(value)) && Number(value) >= 0;
+class ProviderFailure extends Error {
+  constructor(readonly reasonCode:RouteDegradationReason, readonly poiReasonCode?: PoiSearchReasonCode){super('路线服务调用失败');}
 }
+function failureCode(error:unknown):RouteDegradationReason {
+  if(error instanceof ProviderFailure)return error.reasonCode;
+  if(error instanceof Error && ['AbortError','TimeoutError'].includes(error.name))return 'TIMEOUT';
+  if(error instanceof SyntaxError)return 'PARSE_FAILED';
+  if(error instanceof TypeError)return 'NETWORK_ERROR';
+  return 'PARSE_FAILED';
+}
+const REASON_TEXT:Record<RouteDegradationReason,string>={
+  UNCONFIGURED:'路线服务未配置',TIMEOUT:'路线查询超时',NO_RESULT:'路线服务未返回方案',GEOMETRY_GAP:'道路几何存在缺口',
+  PARSE_FAILED:'路线数据解析失败',NETWORK_ERROR:'网络连接失败',INVALID_KEY:'路线服务认证失败',OFFLINE_GEOMETRY:'离线无路线几何',
+};
+const MODE_ENDPOINTS:Partial<Record<TravelMode,string>>={WALK:'/v3/direction/walking',BIKE:'/v4/direction/bicycling',
+  BUS:'/v5/direction/transit/integrated',DRIVE:'/v5/direction/driving',TAXI:'/v5/direction/driving'};
+const poiText = (value: unknown): string => typeof value === 'string' ? value : typeof value === 'number' && Number.isFinite(value) ? String(value) : '';
 
 /**
  * AmapMapProvider —— 真实高德在线实现，带本地降级兜底。
@@ -118,11 +135,12 @@ export class AmapMapProvider implements MapProvider {
     const url = `${this.baseUrl}${path}?${search}`;
     const res = await fetch(url, { signal });
     if (!res.ok) {
-      throw new Error(`高德接口 HTTP ${res.status}`);
+      throw new ProviderFailure(res.status===401 || res.status===403 ? 'INVALID_KEY' : 'NETWORK_ERROR', res.status===429 ? 'RATE_LIMITED' : undefined);
     }
     const json = (await res.json()) as T;
     if (path.startsWith('/v4/') ? Number(json.errcode) !== 0 : json.status !== '1') {
-      throw new Error(`高德接口业务失败：status=${json.status ?? '?'} info=${json.info ?? '?'} infocode=${json.infocode ?? '?'}`);
+      const code=String(json.infocode ?? json.errcode ?? '');
+      throw new ProviderFailure(['10001','10002','10004','10005','10006','10007','10008','10009','10012','10013','10016','10017'].includes(code) ? 'INVALID_KEY' : 'NO_RESULT', ['10003','10004'].includes(code) ? 'RATE_LIMITED' : undefined);
     }
     return json;
   }
@@ -136,66 +154,66 @@ export class AmapMapProvider implements MapProvider {
    */
   public async routeTime(from: Coord, to: Coord, mode: TravelMode, options?: MapRequestOptions): Promise<RouteEstimate> {
     options?.signal?.throwIfAborted();
-    // 观光巴士无对应高德接口 → 直接走本地站点模型估算（明确标注）
-    if (mode === 'BUS') {
-      const est = await this.fallback.routeTime(from, to, mode);
-      return { ...est, fallbackReason: '高德无观光巴士路径接口，改用本地站点模型估算' };
-    }
-
     if (this.apiKey === '') {
-      return this.degrade(from, to, mode, '未配置高德 Web 服务 Key');
+      return this.degrade(from, to, mode, 'UNCONFIGURED');
     }
 
     // 进程内缓存命中直接返回（仅缓存高德成功结果）
-    const cacheKey = `${mode}:${toAmapLocation(from)}->${toAmapLocation(to)}`;
+    const calendar=mode==='BUS' ? `${options?.tripDate ?? ''}:${options?.departTime ?? ''}` : '';
+    const cacheKey = `${mode}:${toAmapLocation(from)}->${toAmapLocation(to)}:${calendar}:${options?.routePreference ?? 'normal'}:${options?.alternatives ?? 3}`;
     const cached = this.cacheEnabled ? this.routeCache.get(cacheKey) : undefined;
     if (cached) return cached;
 
-    const path = mode === 'WALK' ? '/v3/direction/walking' : '/v4/direction/bicycling';
+    const path=MODE_ENDPOINTS[mode];
+    if(!path)return this.degrade(from,to,mode,'UNCONFIGURED');
+    const alternatives=options?.alternatives ?? 3;
     try {
+      if (mode === 'BUS') {
+        const json = await this.getJson<AmapBaseResponse & { route?: { transits?: unknown[] } }>('/v5/direction/transit/integrated', {
+          origin: toAmapLocation(from), destination: toAmapLocation(to), city1: '0756', city2: '0756',
+          show_fields: 'cost,polyline,navi', AlternativeRoute: String(alternatives), strategy: '0',
+          ...(options?.tripDate ? { date: options.tripDate } : {}), ...(options?.departTime ? { time: options.departTime } : {}),
+        }, options);
+        if (!json.route?.transits?.length) throw new AppError(ErrorCode.NO_FEASIBLE_PLAN, '高德未找到本段可用的公共交通方案，请选择其他允许方式');
+        const routes = json.route.transits.map(value=>parseTransit(value,{from,to})).filter((r): r is RouteEstimate => r !== null);
+        routes.sort((a, b) => (options?.routePreference === 'cheap' ? (a.fare?.amount ?? Infinity) - (b.fare?.amount ?? Infinity) : 0)
+          || a.seconds - b.seconds || (a.walkingMeters ?? Infinity) - (b.walkingMeters ?? Infinity));
+        let route=withRouteChoices(routes,alternatives);
+        if (!route) throw new ProviderFailure('PARSE_FAILED');
+        if(options?.tripDate && options.departTime){
+          const queryDepart=new Date(`${options.tripDate}T${options.departTime}:00+08:00`).toISOString();
+          route={...route,queryDepart,alternatives:(route.alternatives ?? []).map(choice=>({...choice,queryDepart}))};
+        }
+        if(route.geometryQuality!=='FULL')logger.warn({event:'route-geometry-degraded',reasonCode:'GEOMETRY_GAP',mode});
+        if (this.cacheEnabled && route.geometryQuality==='FULL') this.routeCache.set(cacheKey, route);
+        return route;
+      }
       const json = await this.getJson<AmapBaseResponse & {
-        route?: { paths?: Array<{ distance?: string; duration?: string; steps?: Array<{ instruction?: string; road?: string; distance?: string; duration?: string; polyline?: string }> }> };
-        data?: { paths?: Array<{ distance?: string; duration?: string; steps?: Array<{ instruction?: string; road?: string; distance?: string; duration?: string; polyline?: string }> }> };
+        route?: { paths?: unknown[];taxi_cost?:unknown };
+        data?: { paths?: unknown[] };
       }>(path, {
         origin: toAmapLocation(from),
         destination: toAmapLocation(to),
+        ...(['DRIVE','TAXI'].includes(mode) ? {show_fields:'cost,polyline,navi,tmcs',strategy:options?.routePreference==='fast' ? '38' : options?.routePreference==='cheap' ? '36' : '32'} : {}),
       }, options);
 
-      const path0 = (mode === 'BIKE' ? json.data : json.route)?.paths?.[0];
-      if (!path0) {
-        throw new Error('高德返回无可用路径');
+      const paths=(mode==='BIKE' ? json.data : json.route)?.paths;
+      if (!Array.isArray(paths) || !paths.length) {
+        throw new AppError(ErrorCode.NO_FEASIBLE_PLAN, '高德未找到本段可用路径，请选择其他允许方式');
       }
-      if (!validMetric(path0.duration) || !validMetric(path0.distance)) {
-        throw new Error('高德返回路线缺少有效距离或耗时');
-      }
-      const steps: RouteStep[] = (path0.steps ?? []).map((s) => ({
-        instruction: s.instruction ?? '',
-        road: s.road ?? '',
-        distanceMeters: Number(s.distance ?? '0'),
-        durationSeconds: Number(s.duration ?? '0'),
-      }));
-      const polyline = (path0.steps ?? [])
-        .map((s) => s.polyline ?? '')
-        .filter((p) => p !== '')
-        .join(';');
-
-      const estimate: RouteEstimate = {
-        seconds: Number(path0.duration ?? '0'),
-        meters: Number(path0.distance ?? '0'),
-        mode,
-        source: 'amap',
-        polyline: polyline || undefined,
-        steps,
-      };
+      const routes=paths.map(value=>parseRoadRoute(value,mode,json.route?.taxi_cost,{from,to},options?.routePreference ?? 'normal'))
+        .filter((route):route is RouteEstimate=>route!==null);
+      const estimate=withRouteChoices(routes,alternatives);
+      if(!estimate)throw new ProviderFailure('PARSE_FAILED');
+      if(estimate.geometryQuality!=='FULL')logger.warn({event:'route-geometry-degraded',reasonCode:'GEOMETRY_GAP',mode});
       // 仅缓存高德成功结果；降级值不缓存，便于后续重试高德
-      if (this.cacheEnabled) this.routeCache.set(cacheKey, estimate);
+      if (this.cacheEnabled && estimate.geometryQuality==='FULL') this.routeCache.set(cacheKey, estimate);
       return estimate;
     } catch (err) {
       options?.signal?.throwIfAborted();
       if (options?.deadlineMs && Date.now() >= options.deadlineMs) throw err;
-      const reason = err instanceof Error ? err.message : String(err);
-      logger.warn(`AmapMapProvider.routeTime 降级：${reason}`);
-      return this.degrade(from, to, mode, `高德调用失败，已降级为本地估算（${reason}）`);
+      if (err instanceof AppError && err.code === ErrorCode.NO_FEASIBLE_PLAN) {logger.warn({event:'route-query-degraded',reasonCode:'NO_RESULT',mode});throw err;}
+      return this.degrade(from,to,mode,failureCode(err));
     }
   }
 
@@ -207,9 +225,12 @@ export class AmapMapProvider implements MapProvider {
    * @param reason 降级原因
    * @returns 估算结果（source=estimate）
    */
-  private async degrade(from: Coord, to: Coord, mode: TravelMode, reason: string): Promise<RouteEstimate> {
+  private async degrade(from: Coord, to: Coord, mode: TravelMode, reason: RouteDegradationReason): Promise<RouteEstimate> {
     const est = await this.fallback.routeTime(from, to, mode);
-    return { ...est, source: 'estimate', fallbackReason: reason };
+    logger.warn({event:'route-query-degraded',reasonCode:reason,mode});
+    return { ...est, source: 'estimate', fallbackReason:`${REASON_TEXT[reason]}，路线待查询；当前为本地估算`,degradationReason:reason,
+      geometryQuality:'NONE',geometrySegments:[],gaps:[],alternatives:[],polyline:undefined,steps:[],transitLines:[],
+      ...(['DRIVE','TAXI'].includes(mode) ? {fare:{state:'UNKNOWN',scope:'PER_GROUP',source:'estimate'}} : {})};
   }
 
   /**
@@ -246,11 +267,11 @@ export class AmapMapProvider implements MapProvider {
     } catch (err) {
       options?.signal?.throwIfAborted();
       if (options?.deadlineMs && Date.now() >= options.deadlineMs) throw err;
-      const reason = err instanceof Error ? err.message : String(err);
-      logger.warn(`AmapMapProvider.geocode 降级：${reason}`);
+      const reason = failureCode(err);
+      logger.warn({event:'geocode-degraded',reasonCode:reason});
       const local = await this.fallback.geocode(text);
       if (!local) return null;
-      return { ...local, fallbackReason: `高德调用失败，已降级为本地匹配（${reason}）` };
+      return { ...local, fallbackReason: `${REASON_TEXT[reason]}，已使用本地点匹配` };
     }
   }
 
@@ -261,16 +282,51 @@ export class AmapMapProvider implements MapProvider {
    * @returns POI 列表
    */
   public async poiSearch(keyword: string, region?: string, options?: MapRequestOptions): Promise<Poi[]> {
+    return (await this.poiSearchWithStatus(keyword, region, options)).items;
+  }
+
+  /** Fixed v5 request; no provider logging, paging, retry, details fetch or raw cache. */
+  public async poiAround(coord: Coord, options?: MapRequestOptions): Promise<AroundPoiResult> {
+    if (!this.apiKey) return {items:[],status:'DEGRADED',reasonCode:'UNCONFIGURED',pageLimited:false};
+    try {
+      const json=await this.getJson<AmapBaseResponse & {pois?:unknown;count?:unknown}>('/v5/place/around',{
+        location:toAmapLocation(coord),radius:'300',types:'110000|110100|060000|061000|050000',sortrule:'distance',page_size:'10',show_fields:'business',
+      },options);
+      if(!Array.isArray(json.pois))throw new ProviderFailure('PARSE_FAILED');
+      const text=(v:unknown)=>typeof v==='string'?v.trim():'';
+      const items:AlongRouteCandidate[]=json.pois.slice(0,10).flatMap(value=>{
+        if(!value||typeof value!=='object')return [];
+        const p=value as Record<string,unknown>,name=text(p.name),location=parseAmapLocation(p.location);
+        if(!name||!location)return [];
+        const business=p.business&&typeof p.business==='object'&&!Array.isArray(p.business)?p.business as Record<string,unknown>:{};
+        const rawRating=business.rating??(p.biz_ext as Record<string,unknown>|undefined)?.rating;
+        const rating=typeof rawRating==='number'?rawRating:typeof rawRating==='string'&&/^\d+(?:\.\d+)?$/.test(rawRating.trim())?Number(rawRating):undefined;
+        const summary=text(business.tag)||text(business.rectag)||text(business.keytag)||text(p.tag);
+        return [{id:text(p.id),name:name.slice(0,128),typecode:text(p.typecode).slice(0,128),coord:location,source:'amap' as const,
+          ...(rating!==undefined&&Number.isFinite(rating)&&rating>0&&rating<=5?{rating}:{}),...(summary?{summary:summary.slice(0,256)}:{})}];
+      });
+      return {items,status:'ONLINE',pageLimited:json.pois.length>=10||Number(json.count)>10};
+    } catch(error) {
+      const cancelled=options?.signal?.aborted&&options.signal.reason?.name!=='TimeoutError';
+      const code=error instanceof ProviderFailure?error.poiReasonCode??error.reasonCode:failureCode(error);
+      const reasonCode:PoiReason=cancelled?'CANCELLED':code==='NO_RESULT'?'PARSE_FAILED':code as PoiReason;
+      return {items:[],status:'DEGRADED',reasonCode,pageLimited:false};
+    }
+  }
+
+  public async poiSearchWithStatus(keyword: string, region?: string, options?: MapRequestOptions): Promise<PoiSearchResult> {
     options?.signal?.throwIfAborted();
     if (this.apiKey === '') {
-      return this.fallback.poiSearch(keyword);
+      const items = await this.fallback.poiSearch(keyword, region, options);
+      return { total: items.length, items, searchStatus: 'DEGRADED', reasonCode: 'UNCONFIGURED' };
     }
     const cacheKey = `${region ?? ''}|${keyword}`;
     const cached = this.cacheEnabled ? this.poiCache.get(cacheKey) : undefined;
-    if (cached) return cached;
+    if (cached) return { total: cached.length, items: cached, searchStatus: 'ONLINE' };
     try {
       const params: Record<string, string> = { keywords: keyword, offset: '20', page: '1' };
-      if (region) params.region = region;
+      // v3 text search uses city + citylimit; region belongs to other API versions.
+      if (region) { params.city = region; params.citylimit = 'true'; }
       const json = await this.getJson<AmapBaseResponse & {
         pois?: Array<{
           id?: string;
@@ -283,28 +339,32 @@ export class AmapMapProvider implements MapProvider {
         }>;
       }>('/v3/place/text', params, options);
 
-      const pois: Poi[] = (json.pois ?? []).map((p) => {
-        const coord = parseAmapLocation(p.location) ?? { lat: 0, lng: 0 };
-        return {
-          id: p.id ?? '',
-          name: p.name ?? '',
-          type: p.type ?? '',
+      if (!Array.isArray(json.pois)) throw new ProviderFailure('PARSE_FAILED');
+      const pois: Poi[] = json.pois.flatMap((p) => {
+        if (!p || typeof p.name !== 'string' || !p.name.trim()) return [];
+        const coord = parseAmapLocation(p.location);
+        if(!coord)return [];
+        return [{
+          id: poiText(p.id),
+          name: p.name,
+          type: poiText(p.type),
           coord,
-          address: p.address ?? '',
-          tel: p.tel ?? '',
-          rating: p.biz_ext?.rating ?? '',
-          openTime: p.biz_ext?.open_time ?? '',
+          address: poiText(p.address),
+          tel: poiText(p.tel),
+          rating: poiText(p.biz_ext?.rating),
+          openTime: poiText(p.biz_ext?.open_time),
           source: 'amap' as const,
-        };
+        }];
       });
       if (this.cacheEnabled) this.poiCache.set(cacheKey, pois);
-      return pois;
+      return { total: pois.length, items: pois, searchStatus: 'ONLINE' };
     } catch (err) {
       options?.signal?.throwIfAborted();
       if (options?.deadlineMs && Date.now() >= options.deadlineMs) throw err;
-      const reason = err instanceof Error ? err.message : String(err);
-      logger.warn(`AmapMapProvider.poiSearch 降级：${reason}`);
-      return this.fallback.poiSearch(keyword, region);
+      const reasonCode = err instanceof ProviderFailure ? err.poiReasonCode ?? err.reasonCode as PoiSearchReasonCode : failureCode(err) as PoiSearchReasonCode;
+      logger.warn({event:'poi-search-degraded',reasonCode});
+      const items = await this.fallback.poiSearch(keyword, region, options);
+      return { total: items.length, items, searchStatus: 'DEGRADED', reasonCode };
     }
   }
 }

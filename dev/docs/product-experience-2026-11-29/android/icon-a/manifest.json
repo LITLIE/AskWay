@@ -1,0 +1,78 @@
+{
+  "source": "D:\\AAA大三上\\软件工程\\Askway-11-29-产品改造\\设计审阅\\图标方向A.svg",
+  "sourceSha256": "d4f219fe1aff4608b86bf70f8ddd5671e92d51f04945cacf5afa8496f19d3c99",
+  "approvedDirection": "A",
+  "safeCircleDiameterDp": 66,
+  "foregroundViewBoxDp": 108,
+  "foregroundTransform": {
+    "scale": 0.155,
+    "translateX": 14.32,
+    "translateY": 16.18
+  },
+  "pixelCheck": {
+    "pixelsOutsideSafeCircle": 0,
+    "resolution": 864
+  },
+  "legacy": [
+    {
+      "file": "app/src/main/res/mipmap-mdpi/ic_launcher.png",
+      "width": 48,
+      "height": 48,
+      "sha256": "3517464f4f39ac8110beb53a442f9433f87d26f7cddf1a8bbce3a2fe5182691f"
+    },
+    {
+      "file": "app/src/main/res/mipmap-mdpi/ic_launcher_round.png",
+      "width": 48,
+      "height": 48,
+      "sha256": "e2389cad8a8796ee6fe410adbe75cacab8ab73fa5f0340c3a38feb227c091fcc"
+    },
+    {
+      "file": "app/src/main/res/mipmap-hdpi/ic_launcher.png",
+      "width": 72,
+      "height": 72,
+      "sha256": "7a0412955168b769696121dbe53ef67374e0bc7db23af1da0ea0c94900a222ca"
+    },
+    {
+      "file": "app/src/main/res/mipmap-hdpi/ic_launcher_round.png",
+      "width": 72,
+      "height": 72,
+      "sha256": "b45ba13fa653febbd4f784525be6bdce972efb03770bc91d2b3fc49a605128d7"
+    },
+    {
+      "file": "app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+      "width": 96,
+      "height": 96,
+      "sha256": "f4d80c842fef7e86373b06363249e553fb0eb58d492e7de61b981243000ba19b"
+    },
+    {
+      "file": "app/src/main/res/mipmap-xhdpi/ic_launcher_round.png",
+      "width": 96,
+      "height": 96,
+      "sha256": "6401e37b87ee49bfa12a4570684a2563a476d8940ad07580e11b98b07fc0ef80"
+    },
+    {
+      "file": "app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+      "width": 144,
+      "height": 144,
+      "sha256": "e884ec508c564ce6cc59536ac6904b3b3639988d5c6521f2c5d7040d4f9d52e6"
+    },
+    {
+      "file": "app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png",
+      "width": 144,
+      "height": 144,
+      "sha256": "942d714739acdd9c594427322f32f7507419928d9c830bc1b3d988eb9817ff21"
+    },
+    {
+      "file": "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "width": 192,
+      "height": 192,
+      "sha256": "128b81ced223497c4c438fd9b9c82fd514df6df43ed819598c867c3fd43a6524"
+    },
+    {
+      "file": "app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png",
+      "width": 192,
+      "height": 192,
+      "sha256": "ef2b86d202e56a73e7f70928b745bdc8583b96948c7a80f22a31f059d6296afc"
+    }
+  ]
+}

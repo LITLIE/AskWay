@@ -8,29 +8,24 @@
  * 便于上层明确区分「真实高德结果」与「本地估算」，并在界面标注。
  */
 
-import type { Coord, TravelMode } from '../../shared/types.js';
+import type { Coord, TravelMode, RouteInstruction, RouteOption, RouteAlternative } from '../../shared/types.js';
+import type { AroundPoiResult } from './along-route-types.js';
 
 /** 结果来源：真实高德 / 本地估算。 */
 export type ResultSource = 'amap' | 'estimate';
-export interface MapRequestOptions { signal?: AbortSignal; deadlineMs?: number }
+export interface MapRequestOptions { signal?: AbortSignal; deadlineMs?: number; tripDate?: string; departTime?: string; routePreference?: 'normal' | 'fast' | 'cheap'; alternatives?: number }
 
 /** 单段路径的引导步骤。 */
-export interface RouteStep {
-  /** 引导文字。 */
-  instruction: string;
-  /** 道路名。 */
-  road: string;
-  /** 距离（米）。 */
-  distanceMeters: number;
-  /** 耗时（秒）。 */
-  durationSeconds: number;
-}
+export type RouteStep = RouteInstruction;
 
 /**
  * 路线耗时结果。
  * 约定（§5.4）：耗时统一以「秒」为整数单位；距离以「米」。
  */
-export interface RouteEstimate {
+export interface RouteEstimate extends RouteOption {
+  /** Bounded alternatives for the same mode, consumed before joint journey constraints. */
+  alternatives?: RouteAlternative[];
+  noMovement?: boolean;
   /** 耗时（秒）。 */
   seconds: number;
   /** 距离（米）。 */
@@ -45,6 +40,8 @@ export interface RouteEstimate {
   polyline?: string;
   /** 分步引导。 */
   steps?: RouteStep[];
+  walkingMeters?: number;
+  queriedAt?: string;
 }
 
 /** 地理编码结果。 */
@@ -65,6 +62,8 @@ export interface GeocodeResult {
 export interface Poi {
   /** 高德 POI id / 本地景点 id。 */
   id: string;
+  /** Only a self-owned catalog search may supply this identity. Provider ids are never catalog ids. */
+  attractionId?: string;
   /** 名称。 */
   name: string;
   /** 类型。 */
@@ -81,6 +80,15 @@ export interface Poi {
   openTime: string;
   /** 数据来源标记。 */
   source: ResultSource;
+}
+
+export type PoiSearchStatus = 'ONLINE' | 'LOCAL' | 'DEGRADED';
+export type PoiSearchReasonCode = 'UNCONFIGURED' | 'LOCAL_MODE' | 'NETWORK_ERROR' | 'TIMEOUT' | 'RATE_LIMITED' | 'INVALID_KEY' | 'PARSE_FAILED' | 'NO_RESULT';
+export interface PoiSearchResult {
+  total: number;
+  items: Poi[];
+  searchStatus: PoiSearchStatus;
+  reasonCode?: PoiSearchReasonCode;
 }
 
 /**
@@ -115,6 +123,18 @@ export interface MapProvider {
    */
   poiSearch(keyword: string, region?: string, options?: MapRequestOptions): Promise<Poi[]>;
 
+  /** Status is carried alongside the list, including valid empty online results. Legacy providers stay compatible. */
+  poiSearchWithStatus?(keyword: string, region?: string, options?: MapRequestOptions): Promise<PoiSearchResult>;
+
+  /** One bounded, all-category around query. Results remain in session memory. */
+  poiAround?(coord: Coord, options?: MapRequestOptions): Promise<AroundPoiResult>;
+
   /** 是否处于在线可用状态（local 恒 false）。 */
   isOnline(): boolean;
+}
+
+export async function searchPoiWithStatus(provider: MapProvider, keyword: string, region?: string, options?: MapRequestOptions): Promise<PoiSearchResult> {
+  if (provider.poiSearchWithStatus) return provider.poiSearchWithStatus(keyword, region, options);
+  const items = await provider.poiSearch(keyword, region, options);
+  return { total: items.length, items, searchStatus: provider.kind === 'local' ? 'LOCAL' : 'ONLINE' };
 }

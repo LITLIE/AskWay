@@ -1,0 +1,74 @@
+{
+  "checkedAt": "2026-11-03T07:02:04.911Z",
+  "testCounts": {
+    "server": 273,
+    "rules": 72,
+    "web": {
+      "state": 50,
+      "ui": 35,
+      "map": 8,
+      "route": 27
+    },
+    "androidStandard": 149,
+    "androidJvm": 164
+  },
+  "webServerChecks": [
+    {
+      "name": "server-build",
+      "exitCode": 0
+    },
+    {
+      "name": "server-assets",
+      "exitCode": 0
+    },
+    {
+      "name": "server-regressions",
+      "exitCode": 0
+    },
+    {
+      "name": "rules-regressions",
+      "exitCode": 0
+    },
+    {
+      "name": "web-typecheck",
+      "exitCode": 0
+    },
+    {
+      "name": "web-state-regressions",
+      "exitCode": 0
+    },
+    {
+      "name": "web-ui-regressions",
+      "exitCode": 0
+    },
+    {
+      "name": "web-map-regressions",
+      "exitCode": 0
+    },
+    {
+      "name": "web-route-experience",
+      "exitCode": 0
+    },
+    {
+      "name": "web-build",
+      "exitCode": 0
+    }
+  ],
+  "androidStandard": {
+    "errors": 0,
+    "tests": 149,
+    "failures": 0,
+    "skipped": 0,
+    "suites": 15
+  },
+  "androidJvm": {
+    "tests": 164,
+    "failures": 0,
+    "exitCode": 0,
+    "runName": "precommit-20261103"
+  },
+  "passed": true,
+  "liveAmapRequestsPerformed": false,
+  "deviceVerificationSource": "User confirmation: Redmi Note 10 Pro / Android 15 / 0.4.2 / 2026-11-03",
+  "logsAreLocalIgnoredArtifacts": true
+}

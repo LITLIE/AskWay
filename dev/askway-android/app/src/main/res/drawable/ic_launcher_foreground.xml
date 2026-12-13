@@ -1,17 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 应用图标前景（矢量）：简洁的「途」意象 —— 圆形 + 路径点 -->
+<!-- Approved direction A. Artwork remains inside the adaptive icon's central 66dp safe circle. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,30 m-10,0 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M40,52 L68,52 L68,60 L40,60 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,68 m-8,0 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0" />
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.155" android:scaleY="0.155" android:translateX="14.32" android:translateY="16.18">
+        <path android:pathData="M125,367 L244,115 Q256,89 269,115 L387,367 M177,274 L335,274"
+            android:fillColor="@android:color/transparent" android:strokeColor="#FAF9F6" android:strokeWidth="32"
+            android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M96,367 a29,29 0,1 0,58 0 a29,29 0,1 0,-58 0 M358,367 a29,29 0,1 0,58 0 a29,29 0,1 0,-58 0"
+            android:fillColor="#E8A33D" />
+    </group>
 </vector>

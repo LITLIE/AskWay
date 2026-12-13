@@ -1,0 +1,68 @@
+{
+  "at": "2026-11-29T15:19:13.67Z",
+  "account": "synthetic userA",
+  "mode": "read only after Android save",
+  "checks": [
+    "actual Web UI reads exact version saved on Android",
+    "V3 keeps ordered three directory route points and 20/40/30 minute stays despite zero activity rows",
+    "original date, 09:15 departure, two travelers and 200 budget preserved",
+    "saved version number visible with execution baseline"
+  ],
+  "errors": [],
+  "passed": true,
+  "version": {
+    "id": "V-592b61e4-b11c-4ecc-ad02-e9693939c581",
+    "no": 3,
+    "status": "CONFIRMED"
+  },
+  "summary": {
+    "journeyId": "J-8656912d-739c-47c0-ac99-5191af7a6225",
+    "journeyTitle": "2026-12-02 珠海渔女至城市阳台旅行",
+    "totalMinutes": 107,
+    "totalFee": 0,
+    "walkMeters": 1385,
+    "walkComplete": true,
+    "spotCount": 0,
+    "travelModes": [
+      "WALK"
+    ],
+    "feeComplete": true,
+    "timeZone": "Asia/Shanghai",
+    "routeSnapshotKind": "LOCAL_ESTIMATE",
+    "onlineRefreshRequired": false
+  },
+  "routeStops": [
+    {
+      "attractionId": "ZS-001",
+      "name": "珠海渔女",
+      "role": "ORIGIN",
+      "stayMinutes": 20,
+      "source": "LIBRARY",
+      "verified": false
+    },
+    {
+      "attractionId": "ZS-002",
+      "name": "香炉湾沙滩",
+      "role": "WAYPOINT",
+      "stayMinutes": 40,
+      "source": "LIBRARY",
+      "verified": false
+    },
+    {
+      "attractionId": "ZS-003",
+      "name": "城市阳台",
+      "role": "DESTINATION",
+      "stayMinutes": 30,
+      "source": "LIBRARY",
+      "verified": false
+    }
+  ],
+  "currentConditions": {
+    "tripDate": "2026-12-02",
+    "departTime": "09:15",
+    "partySize": 2,
+    "budgetAmount": 200
+  },
+  "activityCount": 0,
+  "uiAssessment": "列表与详情摘要均显示3个路线点 · 0项额外游览；地图、三条路线点及执行时间轴保持完整，不再显示0个景点。"
+}

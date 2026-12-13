@@ -37,7 +37,7 @@ async function user() {
   updatePreference(session.user.userId, {
     tripDate: '2026-10-11', departTime: '09:00', durationLimit: 240,
     origin: 'A', destination: 'B', partySize: 1, budgetScope: 'PER_GROUP', budgetAmount: 200,
-    walkLimit: 20000, mustVisit: ['A'], avoidVisit: ['B'], allowedModes: ['WALK', 'BIKE', 'BUS'],
+    walkLimit: 20000, mustVisit: ['A'], avoidVisit: ['B'], allowedModes: ['WALK'],
   });
   confirmPreference(session.user.userId);
   return session;
@@ -57,6 +57,27 @@ async function call(path, { token, method = 'GET', body, auth } = {}) {
   return { status: response.status, body: await response.json() };
 }
 const save = (token, body) => call('/api/trips/save', { token, method: 'POST', body });
+const generate = async token => {
+  const response = await call('/api/plan/generate', { token, method: 'POST', body: {} });
+  assert.equal(response.body.code, 0, response.body.message);
+  return response.body.data;
+};
+const savePlan = async (token, plan, { expectedVersionNo } = {}) => {
+  const version = expectedVersionNo === undefined ? {} : { expectedVersionNo };
+  let response = await save(token, { planReceipt: plan.planReceipt, ...version });
+  if (response.body.code === 0 && response.body.data.status === 'REVIEW_REQUIRED') {
+    assert.equal(response.body.data.canSave, true);
+    response = await save(token, { reviewToken: response.body.data.reviewToken, ...version });
+  }
+  return response;
+};
+const replan = async (token, allowedModes) => {
+  const patched = await call('/api/condition', { token, method: 'PATCH', body: { allowedModes } });
+  assert.equal(patched.body.code, 0, patched.body.message);
+  const confirmed = await call('/api/condition/confirm', { token, method: 'POST', body: {} });
+  assert.equal(confirmed.body.code, 0, confirmed.body.message);
+  return generate(token);
+};
 const versionCount = id => db.prepare('SELECT COUNT(*) AS c FROM TRIP_VERSION WHERE user_id=?').get(id).c;
 after(async () => {
   await new Promise(r => server.close(r));
@@ -66,14 +87,16 @@ after(async () => {
 
 test('AC07 HTTP: repeating the same selection is idempotent and a terminal-mode change is a new version', async () => {
   const { token, user: { userId } } = await user();
-  const first = await save(token, selection('WALK'));
+  const walkPlan = await generate(token);
+  const first = await savePlan(token, walkPlan);
   assert.equal(first.body.code, 0, first.body.message);
   assert.equal(first.body.message, '已保存为新版本');
   assert.deepEqual([first.body.data.versionNo, first.body.data.created], [1, true]);
-  const again = await save(token, selection('WALK', { expectedVersionNo: 1 }));
+  const again = await savePlan(token, walkPlan, { expectedVersionNo: 1 });
   assert.equal(again.body.message, '内容无变化，返回既有版本');
   assert.deepEqual([again.body.data.versionId, again.body.data.created], [first.body.data.versionId, false]);
-  const bike = await save(token, selection('BIKE', { expectedVersionNo: 1 }));
+  const bikePlan = await replan(token, ['WALK', 'BIKE']);
+  const bike = await savePlan(token, bikePlan, { expectedVersionNo: 1 });
   assert.deepEqual([bike.body.data.versionNo, bike.body.data.created], [2, true]);
   const latest = await call('/api/trips/latest', { token });
   assert.equal(latest.body.data.version.versionId, bike.body.data.versionId);
@@ -84,25 +107,26 @@ test('AC07 HTTP: repeating the same selection is idempotent and a terminal-mode 
 
 test('AC07 HTTP: a stale expectedVersionNo is a 409/4001 conflict and writes nothing', async () => {
   const { token, user: { userId } } = await user();
-  await save(token, selection('WALK'));
-  const stale = await save(token, selection('BIKE', { expectedVersionNo: 0 }));
+  await savePlan(token, await generate(token));
+  const stale = await savePlan(token, await replan(token, ['WALK', 'BIKE']), { expectedVersionNo: 0 });
   assert.equal(stale.status, 409);
   assert.equal(stale.body.code, 4001);
-  assert.equal(stale.body.data, null);
+  assert.equal(stale.body.data.reason, 'VERSION_CONFLICT');
   assert.equal(versionCount(userId), 1);
 });
 
 test('AC07: a failed write rolls back completely and the previous version stays latest', async () => {
   const { token, user: { userId } } = await user();
-  const first = await save(token, selection('WALK'));
+  const first = await savePlan(token, await generate(token));
   const before = await call('/api/trips/latest', { token });
   const activityRows = () => db.prepare('SELECT COUNT(*) AS c FROM TRIP_ACTIVITY').get().c;
   const rowsBefore = activityRows();
+  const bikePlan = await replan(token, ['WALK', 'BIKE']);
   // Fail the second statement of the save transaction, after TRIP_VERSION was inserted.
   db.exec("CREATE TEMP TRIGGER fail_activity_insert BEFORE INSERT ON TRIP_ACTIVITY BEGIN SELECT RAISE(ABORT, 'synthetic write failure'); END");
   let failed;
   try {
-    failed = await save(token, selection('BIKE', { expectedVersionNo: 1 }));
+    failed = await savePlan(token, bikePlan, { expectedVersionNo: 1 });
   } finally {
     db.exec('DROP TRIGGER fail_activity_insert');
   }
@@ -113,13 +137,13 @@ test('AC07: a failed write rolls back completely and the previous version stays 
   assert.equal(activityRows(), rowsBefore);
   assert.deepEqual((await call('/api/trips/latest', { token })).body, before.body);
   // The retry after the failure produces the next version number without a gap.
-  const retry = await save(token, selection('BIKE', { expectedVersionNo: first.body.data.versionNo }));
+  const retry = await savePlan(token, bikePlan, { expectedVersionNo: first.body.data.versionNo });
   assert.deepEqual([retry.body.data.versionNo, retry.body.data.created], [2, true]);
 });
 
 test('AC08/AC11: the same account reads identical saved content from latest, by id and in the list', async () => {
   const { token } = await user();
-  const saved = (await save(token, selection('BUS'))).body.data;
+  const saved = (await savePlan(token, await replan(token, ['BUS']))).body.data;
   const latest = await call('/api/trips/latest', { token });
   const again = await call('/api/trips/latest', { token });
   const byId = await call(`/api/trips/${saved.versionId}`, { token });
@@ -142,7 +166,7 @@ test('AC08/AC11: the same account reads identical saved content from latest, by 
 
 test('AC08/AC11: another account cannot read the trip by id, latest or list', async () => {
   const owner = await user(), other = await user();
-  const saved = (await save(owner.token, selection('WALK'))).body.data;
+  const saved = (await savePlan(owner.token, await generate(owner.token))).body.data;
   const byId = await call(`/api/trips/${saved.versionId}`, { token: other.token });
   assert.equal(byId.status, 403);
   assert.equal(byId.body.code, 1003);
@@ -153,7 +177,7 @@ test('AC08/AC11: another account cannot read the trip by id, latest or list', as
   const list = await call('/api/trips', { token: other.token });
   assert.deepEqual(list.body.data, { total: 0, items: [] });
   // The other account's own save is a separate version line and never replaces the owner's.
-  const own = (await save(other.token, selection('WALK'))).body.data;
+  const own = (await savePlan(other.token, await generate(other.token))).body.data;
   assert.equal(own.versionNo, 1);
   assert.notEqual(own.versionId, saved.versionId);
   assert.equal((await call('/api/trips/latest', { token: owner.token })).body.data.version.versionId, saved.versionId);
@@ -172,7 +196,7 @@ test('AC11: no saved trip and an unknown version id return accurate not-found re
 
 test('AC08/AC11: missing, malformed, forged or foreign-secret tokens get a clear 401/1002', async () => {
   const { token } = await user();
-  await save(token, selection('WALK'));
+  await savePlan(token, await generate(token));
   const { default: jwt } = await import('jsonwebtoken');
   const foreign = jwt.sign({ userId: 'someone' }, 'another-backend-secret-0123456789abcdef', { algorithm: 'HS256' });
   for (const [auth, message] of [

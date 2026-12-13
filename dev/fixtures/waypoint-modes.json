@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {"id":"legacy-omitted","expected":"MANUAL"},
+    {"id":"manual","mode":"MANUAL","expected":"MANUAL"},
+    {"id":"auto","mode":"AUTO","expected":"AUTO"},
+    {"id":"mixed","mode":"MIXED","expected":"MIXED"}
+  ],
+  "invalidModes": ["UNKNOWN","","auto",null],
+  "selectionFixture": "route-stops.json",
+  "selectionCases": ["zero","one","five","web-two"],
+  "selectionExtra": {"threeLockedWaypoints":3,"stayMinutes":17,"sixRejected":6}
+}

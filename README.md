@@ -8,6 +8,7 @@
 |---|---|
 | 第一次拉代码、配 Key、在本机跑起来 | [dev/组员共创指南.md](dev/组员共创指南.md) |
 | 当前能力、构建与验证 | [dev/README.md](dev/README.md) |
+| 接手状态、验收范围与回退边界 | [HANDOFF.md](HANDOFF.md) |
 | 文档总览 | [docs/README.md](docs/README.md) |
 | 分工与协作 | [docs/立项/01_团队章程.md](docs/立项/01_团队章程.md) |
 | 怎么参与改动 | [CONTRIBUTING.md](CONTRIBUTING.md) |
@@ -26,7 +27,7 @@ dev/askway-android/     Gradle / Kotlin
 dev/scripts/            本地启动、构建、校验
 ```
 
-安装包不在 Git 里。取包和校验见 [dev/交付/AskWay-0.2.0/](dev/%E4%BA%A4%E4%BB%98/AskWay-0.2.0)。
+安装包以 Git LFS 指针入库，克隆后先执行 `git lfs pull`。当前 0.5.0 的取包、校验和使用说明见 [dev/交付/AskWay-0.5.0-product-experience/](dev/交付/AskWay-0.5.0-product-experience/README.md)，接手状态见 [HANDOFF.md](HANDOFF.md)。
 
 ## 环境
 

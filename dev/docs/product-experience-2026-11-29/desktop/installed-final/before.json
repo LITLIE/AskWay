@@ -1,0 +1,41 @@
+{
+  "checkedAt": "2026-11-30T01:45:04.4330341+00:00",
+  "processes": [],
+  "previousEvidence": [],
+  "paths": [
+    {
+      "path": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-install-validation\\AskWay\\问途 AskWay.exe",
+      "exists": false
+    },
+    {
+      "path": "C:\\Users\\wzc\\Desktop\\问途 AskWay.lnk",
+      "exists": false
+    },
+    {
+      "path": "C:\\Users\\wzc\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\问途 AskWay.lnk",
+      "exists": false
+    }
+  ],
+  "registry": [
+    {
+      "path": "HKCU:\\Software\\a8ab7ab2-a19b-5579-a5ad-f9e6d8b173b7",
+      "exists": false
+    },
+    {
+      "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\a8ab7ab2-a19b-5579-a5ad-f9e6d8b173b7",
+      "exists": false
+    }
+  ],
+  "approvedExistingResiduals": [
+    {
+      "path": "C:\\Users\\wzc\\AppData\\Local\\askway-desktop-updater\\installer.exe",
+      "bytes": 121753316,
+      "sha256": "83e9344eb134cdcf7e344e51654ff257ade1df2e70b0964c24730c9e1fa79d9e"
+    },
+    {
+      "path": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-install-validation\\AskWay\\Uninstall 问途 AskWay.exe",
+      "bytes": 139065,
+      "sha256": "c946812654c26d1473dba99ec5df52173761fa77a7851d3e7b121bfd630a741e"
+    }
+  ]
+}

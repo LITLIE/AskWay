@@ -3,14 +3,13 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="20dp">
+    android:padding="@dimen/space_16">
 
     <TextView
         android:id="@+id/tv_label"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textSize="13sp"
-        android:textColor="@color/ink_secondary" />
+        android:textColor="@color/ink_secondary"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></TextView>
 
     <EditText
         android:id="@+id/et_input"
@@ -18,6 +17,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:inputType="textUri"
-        android:maxLines="1" />
+        android:maxLines="1"  android:textAppearance="@style/TextAppearance.AskWay.Body"><tag android:id="@id/askway_text_role" android:value="BODY" /></EditText>
 
 </LinearLayout>

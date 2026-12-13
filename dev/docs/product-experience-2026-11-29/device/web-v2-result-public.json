@@ -1,0 +1,50 @@
+{
+  "at": "2026-11-29T10:49:35.763Z",
+  "account": "synthetic userA",
+  "backend": "http://127.0.0.1:50818",
+  "checks": [
+    "real Web UI reads same V1 already opened in Android",
+    "departure changed through condition editor to 09:15",
+    "explicit confirm and generate through UI",
+    "saved V2 through UI with phone handoff"
+  ],
+  "errors": [],
+  "passed": true,
+  "v1": {
+    "versionId": "V-50587dc9-a041-4c49-8490-4dd6112a9522",
+    "versionNo": 1
+  },
+  "saved": {
+    "status": "SAVED",
+    "versionId": "V-898b3af7-2359-456c-8f6a-a99eaa53e48d",
+    "versionNo": 2,
+    "created": true,
+    "warnings": [
+      "已保存自有数据估算安排，时间和距离可能与当次在线路线不同；导航请实时查询",
+      "「香炉湾沙滩」开放时间未核实，先按计划时段可进入估算",
+      "「香炉湾沙滩」费用未知，暂未计入费用，不代表免费",
+      "「香炉湾沙滩」收费人数口径未核实，暂按整组计入",
+      "「香炉湾沙滩」的现场信息尚未完成核验",
+      "「珠海渔女」使用公开参考点，入口未核实；© OpenStreetMap contributors（ODbL-1.0）：https://www.openstreetmap.org/node/776049315；许可 https://www.openstreetmap.org/copyright",
+      "「香炉湾沙滩」使用公开参考点，入口未核实；© OpenStreetMap contributors（ODbL-1.0）：https://www.openstreetmap.org/way/667979735；许可 https://www.openstreetmap.org/copyright",
+      "「城市阳台」使用公开参考点，入口未核实；© OpenStreetMap contributors（ODbL-1.0）：https://www.openstreetmap.org/relation/20629688；许可 https://www.openstreetmap.org/copyright",
+      "第 1 段为路线估算，非实时路况",
+      "第 2 段为路线估算，非实时路况"
+    ]
+  },
+  "conditions": {
+    "tripDate": "2026-12-02",
+    "departTime": "09:15",
+    "origin": "珠海渔女",
+    "destination": "城市阳台",
+    "budgetAmount": 200,
+    "partySize": 2,
+    "routeStops": null
+  },
+  "activities": [
+    {
+      "attractionId": "ZS-002",
+      "attractionName": "香炉湾沙滩"
+    }
+  ]
+}

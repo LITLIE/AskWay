@@ -11,6 +11,10 @@ class ProgressRepository(context: Context, private val scopeKey: String) {
     private val mutex = Mutex()
     private val state = MutableStateFlow<Map<String, ProgressEntity>>(emptyMap())
     val progress = state.asStateFlow()
+    suspend fun markCompleted(versionId: String, activityId: String, completed: Boolean) = mutex.withLock {
+        dao.markCompleted(scopeKey,versionId,activityId,completed,System.currentTimeMillis())
+        refresh(versionId)
+    }
     suspend fun load(versionId: String) = mutex.withLock { refresh(versionId) }
     suspend fun markArrived(versionId: String, activityId: String, arrived: Boolean) = mutex.withLock {
         dao.markArrived(scopeKey,versionId,activityId,arrived,System.currentTimeMillis())

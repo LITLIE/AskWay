@@ -10,6 +10,7 @@
 
 import { getDb } from '../../db/index.js';
 import type { Attraction, GuideContent, InfoState, VerifyStatus } from '../../shared/types.js';
+import {coordinateReference} from '../../db/public-coordinates.js';
 
 /** ATTRACTION 表行结构。 */
 interface AttractionRow {
@@ -48,6 +49,7 @@ interface GuideRow {
  * @returns Attraction
  */
 function toAttraction(row: AttractionRow): Attraction {
+  const sources=JSON.parse(row.source_refs) as string[];
   const feeInfo = JSON.parse(row.fee_info) as Attraction['feeInfo'];
   if (row.verify_status !== 'VERIFIED' && feeInfo.text === '免费（以现场为准）') {
     feeInfo.state = 'UNKNOWN';
@@ -55,6 +57,7 @@ function toAttraction(row: AttractionRow): Attraction {
   }
   return {
     attractionId: row.attraction_id,
+    coordinateReference:coordinateReference(row.attraction_id,row.lat,row.lng,sources),
     name: row.name,
     type: row.type,
     lat: row.lat,
@@ -70,7 +73,7 @@ function toAttraction(row: AttractionRow): Attraction {
     busReachable: row.bus_reachable === 1,
     busSchedule: JSON.parse(row.bus_schedule) as { known: boolean; text: string },
     verifyStatus: row.verify_status as VerifyStatus,
-    sourceRefs: JSON.parse(row.source_refs) as string[],
+    sourceRefs: sources,
   };
 }
 

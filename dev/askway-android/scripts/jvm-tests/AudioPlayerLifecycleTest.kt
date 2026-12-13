@@ -11,13 +11,15 @@ import org.junit.Test
 /** Runs the production AudioPlayer with controllable platform APIs, not a substitute player. */
 class AudioPlayerLifecycleTest {
     private lateinit var player: AudioPlayer
+    private lateinit var context: Context
     private val startedGuides = mutableListOf<String>()
     private val errors = mutableListOf<String>()
 
     @Before fun setUp() {
         Looper.reset()
         TextToSpeech.resetInstances()
-        player = AudioPlayer(Context())
+        context = Context()
+        player = AudioPlayer(context)
         player.listener = object : AudioPlayer.Listener {
             override fun onStateChanged(state: AudioPlayer.State) { }
             override fun onSourceResolved(source: AudioPlayer.Source, attractionId: String) { }
@@ -26,6 +28,31 @@ class AudioPlayerLifecycleTest {
             override fun onCompleted() { }
             override fun onError(message: String) { errors.add(message) }
         }
+    }
+
+    @Test fun editedGuideMustNotOpenOldBundledAudio() {
+        context.assets.files["audio/ZS-001.mp3"] = byteArrayOf(1,2,3)
+        player.play("ZS-001", "管理员刚刚更新的讲解。")
+        assertEquals("An ID match alone cannot authorize stale narration", 0, context.assets.descriptorAttempts)
+        val engine = TextToSpeech.instances().single()
+        engine.completeInit(TextToSpeech.SUCCESS)
+        Looper.idle()
+        assertEquals(listOf("管理员刚刚更新的讲解。"), engine.utterances.map { it.text() })
+    }
+
+    @Test fun bundledAudioRequiresBothOriginalTextAndOriginalBytes() {
+        val text = "原始讲解。"
+        val bytes = byteArrayOf(1,2,3)
+        fun hash(value: ByteArray) = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(value).joinToString("") { "%02x".format(it) }
+        context.assets.files["audio/ZS-001.mp3"] = bytes
+        context.assets.files["audio/ZS-001.sha256"] = "${hash(text.toByteArray())}\n${hash(bytes)}\n".toByteArray()
+        assertTrue(player.hasAsset("ZS-001", text))
+        assertFalse(player.hasAsset("ZS-001", "修改后的讲解。"))
+        assertFalse(player.hasAsset("ZS-001", ""))
+        assertFalse(player.hasAsset("../ZS-001", text))
+        context.assets.files["audio/ZS-001.mp3"] = byteArrayOf(4,5,6)
+        assertFalse(player.hasAsset("ZS-001", text))
     }
 
     @After fun tearDown() {
@@ -153,5 +180,25 @@ class AudioPlayerLifecycleTest {
         replacement.startLastUtterance()
         assertEquals(AudioPlayer.State.PLAYING, player.currentState)
         assertEquals(listOf("retry"), startedGuides)
+    }
+
+    @Test fun eachQueuedSentenceMustStartBeforeTimeoutAndLateCallbackCannotReplaceRetry() {
+        player.play("first", "第一句。第二句。")
+        val engine = TextToSpeech.instances().single()
+        engine.completeInit(TextToSpeech.SUCCESS); Looper.idle(); engine.startLastUtterance()
+        val listenerField = engine.javaClass.getDeclaredField("progressListener").apply { isAccessible = true }
+        val firstCallback = listenerField.get(engine) as android.speech.tts.UtteranceProgressListener
+        firstCallback.onDone(engine.utterances.last().id())
+        val lateCallback = listenerField.get(engine) as android.speech.tts.UtteranceProgressListener
+        val lateId = engine.utterances.last().id()
+        Looper.advanceBy(15_000)
+        assertEquals(AudioPlayer.State.ERROR,player.currentState)
+        assertFalse(player.isBusy)
+        assertTrue(errors.last().contains("超时"))
+        player.play("retry", "重新播放。")
+        engine.startLastUtterance()
+        lateCallback.onStart(lateId); lateCallback.onError(lateId); lateCallback.onDone(lateId)
+        assertEquals(AudioPlayer.State.PLAYING,player.currentState)
+        assertEquals(listOf("first","retry"),startedGuides)
     }
 }

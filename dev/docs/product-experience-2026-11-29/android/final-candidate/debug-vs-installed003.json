@@ -1,0 +1,6 @@
+{
+  "historicalOnly": true,
+  "supersededBy": "debug-vs-candidate004.json",
+  "originalEvidence": "previous-003/debug-vs-installed003.json",
+  "note": "Final aliases now use 004; old 003 byte comparison is not evidence for the current package."
+}

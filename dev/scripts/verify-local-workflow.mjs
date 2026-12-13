@@ -9,7 +9,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const project = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const workspace = resolve(project, '../..');
 const scratchRoot = resolve(workspace, '.agent_tmp/askway-resume/local-workflow');
-const evidence = resolve(project, 'docs/upgrade-2026-10-08');
+const evidence = resolve(project, process.env.ASKWAY_EVIDENCE_DIR || 'docs/upgrade-2026-10-09');
+if (!evidence.startsWith(project + sep)) throw new Error('Evidence must remain inside the project');
 const powershell = process.env.ASKWAY_PWSH ?? 'C:/Users/wzc/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/powershell/pwsh.exe';
 if (process.versions.node.split('.')[0] !== '22') throw new Error('Run this check with the installed Node 22 runtime.');
 mkdirSync(scratchRoot, { recursive: true });
@@ -48,12 +49,14 @@ function launch(service) {
   child.on('error', error => { entry.error = error.message; });
   children.push(entry);
 }
-async function waitUntilReady(url) {
+async function waitUntilReady(url, expectedStartupOutput) {
   const deadline = Date.now() + 25000;
   while (Date.now() < deadline) {
     for (const entry of children) {
       if (entry.error || entry.child.exitCode !== null) throw new Error(`${entry.service} exited during startup: ${entry.error ?? entry.child.exitCode}`);
     }
+    // An already-running server at this URL must not be mistaken for the process we launched.
+    if(expectedStartupOutput&&!children.some(entry=>entry.output.includes(expectedStartupOutput))){await sleep(200);continue;}
     try {
       const response = await fetch(url, { signal: AbortSignal.timeout(1000) });
       if (response.ok) { await response.arrayBuffer(); return; }
@@ -102,9 +105,9 @@ try {
   launch('server');
   launch('web');
   await waitUntilReady('http://127.0.0.1:3000/api/health');
-  await waitUntilReady('http://127.0.0.1:5173/');
+  await waitUntilReady('http://127.0.0.1:5173/', 'http://127.0.0.1:5173/');
   const directHealth = await request('/api/health', { base: 'http://127.0.0.1:3000' });
-  assert.equal(directHealth.version, '0.2.0');
+  assert.equal(directHealth.version, '0.4.0');
   assert.equal(directHealth.mapProvider, 'local');
   assert.equal((await request('/api/health')).version, directHealth.version);
   const html = await (await fetch('http://127.0.0.1:5173/')).text();
@@ -136,17 +139,26 @@ try {
   assert.equal(itinerary.routeComplete, true);
   assert.equal(itinerary.legs.length, itinerary.activities.length + 1);
   assert.equal(itinerary.destination.attractionId, 'ZS-005');
-  const payload = { activities: itinerary.activities, destinationLegMode: itinerary.legs.at(-1).mode };
-  const saved = await request('/api/trips/save', { method: 'POST', body: payload });
+  assert.equal(typeof itinerary.planReceipt, 'string');
+  const payload = { planReceipt: itinerary.planReceipt };
+  const initialSave = await request('/api/trips/save', { method: 'POST', body: payload });
+  const acceptedPayload = initialSave.status === 'REVIEW_REQUIRED' ? { reviewToken: initialSave.reviewToken } : payload;
+  if (initialSave.status === 'REVIEW_REQUIRED') {
+    assert.equal(initialSave.canSave, true);
+    assert.equal(typeof initialSave.reviewToken, 'string');
+    assert.equal((await request('/api/trips')).total, 0, 'No version may be created before quote acceptance');
+  }
+  const saved = initialSave.status === 'SAVED' ? initialSave : await request('/api/trips/save', { method: 'POST', body: acceptedPayload });
+  assert.equal(saved.status, 'SAVED');
   assert.equal(saved.created, true);
   const detail = await request(`/api/trips/${encodeURIComponent(saved.versionId)}`, { base: 'http://127.0.0.1:3000' });
   assert.equal(detail.version.userId, session.user.userId);
   assert.equal(detail.legs.length, detail.activities.length + 1);
-  assert.equal(detail.legs.at(-1).mode, payload.destinationLegMode);
+  assert.equal(detail.legs.at(-1).mode, itinerary.legs.at(-1).mode);
   assert.equal(detail.destination.attractionId, 'ZS-005');
   assert.equal(detail.validation.passed, true);
   assert.equal((await request('/api/trips/latest')).version.versionId, saved.versionId);
-  const repeated = await request('/api/trips/save', { method: 'POST', body: payload });
+  const repeated = await request('/api/trips/save', { method: 'POST', body: acceptedPayload });
   assert.equal(repeated.created, false);
   assert.equal(repeated.versionId, saved.versionId);
   passed('generate, save, direct phone-API read and repeat-save idempotency', {

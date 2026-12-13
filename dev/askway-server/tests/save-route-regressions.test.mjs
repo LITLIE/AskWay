@@ -20,9 +20,10 @@ const { register } = await import('../dist/modules/auth/service.js');
 const { updatePreference, confirmPreference, getConfirmedPreference } = await import('../dist/modules/condition/service.js');
 const { generateFromPreference } = await import('../dist/modules/planner/service.js');
 const { resolveRoutePoint } = await import('../dist/modules/planner/order.js');
-const { saveTrip, getTripById } = await import('../dist/modules/tripplan/service.js');
+const { saveTrip: rawSaveTrip, getTripById } = await import('../dist/modules/tripplan/service.js');
 const { tripSaveSchema } = await import('../dist/shared/validation.js');
 const { createApp } = await import('../dist/app.js');
+const {saveSelection:saveTrip,displayedSelection}=await import('./helpers/receipt-flow.mjs');
 const db = getDb();
 const insert = db.prepare(`INSERT INTO ATTRACTION
   (attraction_id,name,lat,lng,stay_duration_min,open_info,fee_info,bus_reachable,bus_schedule,verify_status,source_refs)
@@ -71,7 +72,7 @@ test('HTTP save preserves the cheap terminal walk at a zero budget and rebuilds 
   assert.equal(generated.validation.passed, true);
   assert.equal(generated.legs.at(-1).mode, 'WALK');
   const result = await postSave(session, {
-    activities: [selectedActivity()], destinationLegMode: 'WALK',
+    activities: [selectedActivity()], destinationLegMode: 'WALK',planReceipt:generated.planReceipt,
     legs: [{ mode: 'WALK', seconds: 0, meters: 0, source: 'amap', polyline: 'untrusted' }],
   });
   assert.equal(result.body.code, 0, result.body.message);
@@ -86,7 +87,7 @@ test('HTTP save preserves the cheap terminal walk at a zero budget and rebuilds 
   assert.equal(detail.version.summary.totalFee, 0);
 });
 
-test('saving without submitted activities preserves the generated terminal mode', async () => {
+test('saving with a receipt and no duplicate activities preserves the generated terminal mode', async () => {
   const { user: { userId: id } } = await user({ budgetAmount: 0 });
   const saved = await saveTrip(id);
   assert.equal(getTripById(id, saved.versionId).legs.at(-1).mode, 'WALK');
@@ -124,7 +125,7 @@ test('changing only the terminal mode creates a version and repeating it is idem
   assert.equal(repeatBike.versionId, bike.versionId);
 });
 
-test('legacy callers may omit the terminal mode and keep the default selection', async () => {
+test('receipts preserve the selected default terminal mode when the duplicate field is omitted', async () => {
   const { user: { userId: id } } = await user();
   const first = await saveTrip(id, { activities: [selectedActivity()] });
   assert.equal(getTripById(id, first.versionId).legs.at(-1).mode, 'BUS');
@@ -160,22 +161,23 @@ test('the save schema rejects unsupported terminal modes instead of silently str
 test('the service also rejects invalid terminal modes before generating or writing a version', async () => {
   const { user: { userId: id } } = await user();
   for (const destinationLegMode of ['CAR', null, 0]) {
-    await assert.rejects(() => saveTrip(id, { destinationLegMode }), error => error.code === 1001);
+    await assert.rejects(() => rawSaveTrip(id, { destinationLegMode }), error => error.code === 4001);
   }
   assert.equal(db.prepare('SELECT COUNT(*) AS count FROM TRIP_VERSION WHERE user_id=?').get(id).count, 0);
 });
 
 test('HTTP save rejects a valid terminal mode excluded by confirmed allowedModes', async () => {
   const session = await user({ allowedModes: ['WALK'] });
-  const result = await postSave(session, { activities: [selectedActivity()], destinationLegMode: 'BUS' });
-  assert.equal(result.body.code, 3001);
-  assert.match(result.body.message, /交通方式.*BUS.*允许/);
+  const displayed=await displayedSelection(session.user.userId);
+  const result = await postSave(session, {planReceipt:displayed.planReceipt, activities: [selectedActivity()], destinationLegMode: 'BUS' });
+  assert.equal(result.body.code,4001);
+  assert.equal(result.body.data.reason,'PLAN_REGENERATION_REQUIRED');
   assert.equal(db.prepare('SELECT COUNT(*) AS count FROM TRIP_VERSION WHERE user_id=?').get(session.user.userId).count, 0);
 });
 
 test('omitting activities cannot bypass the confirmed terminal-mode restriction', async () => {
   const { user: { userId: id } } = await user({ allowedModes: ['WALK'] });
-  await assert.rejects(() => saveTrip(id, { destinationLegMode: 'BIKE' }), error => error.code === 3001);
+  await assert.rejects(() => rawSaveTrip(id, { destinationLegMode: 'BIKE' }), error => error.code === 4001);
 });
 
 test('existing exact catalog aliases retain owned identity before online geocoding', async () => {

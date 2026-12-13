@@ -1,0 +1,22 @@
+      spec resource 0x7f050065 com.askway.app:color/launcher_background: flags=0x00000000
+        resource 0x7f050065 com.askway.app:color/launcher_background: t=0x1d d=0xff082d3d (s=0x0008 r=0x00)
+      spec resource 0x7f07009a com.askway.app:drawable/ic_launcher_foreground: flags=0x00000000
+      spec resource 0x7f07009b com.askway.app:drawable/ic_launcher_monochrome: flags=0x00000000
+        resource 0x7f07009a com.askway.app:drawable/ic_launcher_foreground: t=0x03 d=0x000000b1 (s=0x0008 r=0x00)
+        resource 0x7f07009b com.askway.app:drawable/ic_launcher_monochrome: t=0x03 d=0x000000d4 (s=0x0008 r=0x00)
+      spec resource 0x7f0e0000 com.askway.app:mipmap/ic_launcher: flags=0x00000500
+      spec resource 0x7f0e0001 com.askway.app:mipmap/ic_launcher_round: flags=0x00000500
+        resource 0x7f0e0000 com.askway.app:mipmap/ic_launcher: t=0x03 d=0x00000295 (s=0x0008 r=0x00)
+        resource 0x7f0e0001 com.askway.app:mipmap/ic_launcher_round: t=0x03 d=0x000002be (s=0x0008 r=0x00)
+        resource 0x7f0e0000 com.askway.app:mipmap/ic_launcher: t=0x03 d=0x000002ee (s=0x0008 r=0x00)
+        resource 0x7f0e0001 com.askway.app:mipmap/ic_launcher_round: t=0x03 d=0x000002c9 (s=0x0008 r=0x00)
+        resource 0x7f0e0000 com.askway.app:mipmap/ic_launcher: t=0x03 d=0x000002fc (s=0x0008 r=0x00)
+        resource 0x7f0e0001 com.askway.app:mipmap/ic_launcher_round: t=0x03 d=0x0000031a (s=0x0008 r=0x00)
+        resource 0x7f0e0000 com.askway.app:mipmap/ic_launcher: t=0x03 d=0x0000032e (s=0x0008 r=0x00)
+        resource 0x7f0e0001 com.askway.app:mipmap/ic_launcher_round: t=0x03 d=0x00000337 (s=0x0008 r=0x00)
+        resource 0x7f0e0000 com.askway.app:mipmap/ic_launcher: t=0x03 d=0x00000359 (s=0x0008 r=0x00)
+        resource 0x7f0e0001 com.askway.app:mipmap/ic_launcher_round: t=0x03 d=0x0000034f (s=0x0008 r=0x00)
+        resource 0x7f0e0000 com.askway.app:mipmap/ic_launcher: t=0x03 d=0x00000366 (s=0x0008 r=0x00)
+        resource 0x7f0e0001 com.askway.app:mipmap/ic_launcher_round: t=0x03 d=0x00000365 (s=0x0008 r=0x00)
+        resource 0x7f0e0000 com.askway.app:mipmap/ic_launcher: t=0x03 d=0x00000368 (s=0x0008 r=0x00)
+        resource 0x7f0e0001 com.askway.app:mipmap/ic_launcher_round: t=0x03 d=0x00000367 (s=0x0008 r=0x00)

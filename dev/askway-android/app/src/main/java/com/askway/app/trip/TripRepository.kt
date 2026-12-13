@@ -11,6 +11,7 @@ import com.askway.app.data.dto.RegisterRequest
 import com.askway.app.data.dto.SessionDto
 import com.askway.app.data.dto.TripActivityDto
 import com.askway.app.data.dto.TripVersionDto
+import com.askway.app.data.dto.TripLatestDto
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import retrofit2.HttpException
@@ -26,7 +27,11 @@ import com.google.gson.JsonParser
  *
  * 所有网络异常均被捕获并映射为 [ApiResult.Transport]，绝不向上抛异常。
  */
-class TripRepository(private val api: com.askway.app.data.AskWayApi, private val expectedUserId: String? = null) {
+class TripRepository(
+    private val api: com.askway.app.data.AskWayApi,
+    private val expectedUserId: String? = null,
+    private val cachedSnapshot: suspend (String) -> TripSnapshot? = { null }
+) {
 
     /** 登录。 */
     suspend fun login(account: String, password: String): ApiResult<SessionDto> =
@@ -45,8 +50,8 @@ class TripRepository(private val api: com.askway.app.data.AskWayApi, private val
      * 返回 [ApiResult.Success] 且 data 为 null 表示「后端无行程」；
      * 业务错误（未认证 1002 / 越权 1003 / 无 1004）以 [ApiResult.Business] 返回。
      */
-    suspend fun fetchLatest(): ApiResult<TripSnapshot?> = try {
-        val resp = api.latestTrip()
+    suspend fun fetchLatest(versionId: String? = null, readResponse: (suspend () -> ApiResponse<TripLatestDto>)? = null): ApiResult<TripSnapshot?> = try {
+        val resp = readResponse?.invoke() ?: if (versionId == null) api.latestTrip() else api.tripDetail(versionId)
         if (resp.code == ErrorCodes.OK) {
             val dto = resp.data
             val version = dto?.normalizedVersion()
@@ -57,20 +62,24 @@ class TripRepository(private val api: com.askway.app.data.AskWayApi, private val
             } else {
                 ApiResult.Success(buildSnapshot(version, dto.activities).copy(
                     origin = dto.origin, destination = dto.destination, legs = dto.legs,
-                    timeZone = dto.timeZone ?: version.summary.timeZone, warnings = dto.warnings
+                    timeZone = dto.timeZone ?: version.summary.timeZone, warnings = dto.warnings,
+                    onlineJourney = dto.onlineJourney, onlineStatus = dto.onlineStatus,
+                    routeStops = dto.routeStops, waypointMode = dto.waypointMode, stayEvents = dto.stayEvents,
+                    alongRouteContext = dto.alongRouteContext,
+                    tripDate = (version.confirmedPrefSnapshot?.get("tripDate") as? String)?.takeIf { it.isNotBlank() }
                 ))
             }
         } else {
-            ApiResult.Business(resp.code, resp.message.ifEmpty { "读取行程失败（code=${resp.code}）" })
+            ApiResult.Business(resp.code, if(readResponse!=null) "读取行程失败（code=${resp.code}）" else resp.message.ifEmpty { "读取行程失败（code=${resp.code}）" })
         }
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (http: HttpException) {
-        httpFailure(http)
+        if(readResponse==null)httpFailure(http)else ApiResult.Business(when(http.code()){401->ErrorCodes.UNAUTHORIZED;403->ErrorCodes.FORBIDDEN;404->ErrorCodes.NOT_FOUND;else->ErrorCodes.INTERNAL_ERROR},"读取行程失败（HTTP ${http.code()}）")
     } catch (io: IOException) {
-        ApiResult.Transport("网络不可用或后端未启动：${io.message ?: "连接失败"}", io)
+        if(readResponse==null)ApiResult.Transport("网络不可用或后端未启动：${io.message ?: "连接失败"}", io)else ApiResult.Transport("本次在线路线读取未完成，可重试本次操作")
     } catch (t: Throwable) {
-        ApiResult.Transport("读取行程异常：${t.message ?: t.javaClass.simpleName}", t)
+        if(readResponse==null)ApiResult.Transport("读取行程异常：${t.message ?: t.javaClass.simpleName}", t)else ApiResult.Transport("本次在线路线读取未完成，可重试本次操作")
     }
 
     /**
@@ -82,8 +91,18 @@ class TripRepository(private val api: com.askway.app.data.AskWayApi, private val
     ): TripSnapshot {
         val attractions = safeAttractions()
         val guides = safeGuides()
-        val spots = activities.sortedBy { it.seq }.map { activity ->
-            toSpot(activity, attractions[activity.attractionId], guides[activity.attractionId])
+        val ordered = activities.sortedBy { it.seq }
+        // The loader is bound by the UI to this exact server/user Room scope. Validate the
+        // returned identity again before using content; never borrow from another version.
+        val previous = if (attractions.failed || guides.failed) cachedSnapshot(version.versionId)?.takeIf {
+            it.userId == version.userId && it.versionId == version.versionId &&
+                it.spots.map { spot -> spot.activityId to spot.attractionId } ==
+                ordered.map { activity -> activity.activityId.ifEmpty { "ACT-${activity.seq}" } to activity.attractionId }
+        } else null
+        val priorSpots = previous?.spots.orEmpty().associateBy { it.activityId }
+        val spots = ordered.map { activity ->
+            toSpot(activity, attractions.items[activity.attractionId], guides.items[activity.attractionId],
+                priorSpots[activity.activityId.ifEmpty { "ACT-${activity.seq}" }],attractions.failed,guides.failed)
         }
         return TripSnapshot(
             versionId = version.versionId,
@@ -93,7 +112,12 @@ class TripRepository(private val api: com.askway.app.data.AskWayApi, private val
             spots = spots,
             createdAt = version.createdAt,
             fetchedAtMillis = System.currentTimeMillis(),
-            userId = version.userId
+            userId = version.userId,
+            contentWarnings = buildList {
+                val recovery = if (previous != null) "已保留本机已下载资料" else "部分资料尚未下载"
+                if (attractions.failed) add("景点资料更新失败，$recovery；请联网后重试刷新")
+                if (guides.failed) add("讲解内容更新失败，$recovery；请联网后重试刷新")
+            }
         )
     }
 
@@ -101,21 +125,27 @@ class TripRepository(private val api: com.askway.app.data.AskWayApi, private val
     private fun toSpot(
         activity: TripActivityDto,
         attraction: AttractionDto?,
-        guide: GuideDto?
+        guide: GuideDto?,
+        previous: Spot?,
+        attractionFailed: Boolean,
+        guideFailed: Boolean
     ): Spot {
-        val lat = activity.lat ?: attraction?.lat ?: 0.0
-        val lng = activity.lng ?: attraction?.lng ?: 0.0
-        val radius = activity.triggerRadius ?: guide?.triggerRadius ?: 300
+        val oldAttraction = previous?.takeIf { attractionFailed }
+        val oldGuide = previous?.takeIf { guideFailed }
+        val lat = activity.lat ?: attraction?.lat ?: oldAttraction?.lat ?: 0.0
+        val lng = activity.lng ?: attraction?.lng ?: oldAttraction?.lng ?: 0.0
+        val radius = activity.triggerRadius?.toDouble() ?: guide?.triggerRadius?.toDouble() ?: oldGuide?.triggerRadiusMeters ?: 300.0
         return Spot(
             activityId = activity.activityId.ifEmpty { "ACT-${activity.seq}" },
             seq = activity.seq,
             attractionId = activity.attractionId,
             name = activity.attractionName?.takeIf { it.isNotBlank() }
                 ?: attraction?.name
+                ?: oldAttraction?.name
                 ?: activity.attractionId,
             lat = lat,
             lng = lng,
-            triggerRadiusMeters = radius.toDouble(),
+            triggerRadiusMeters = radius,
             stayDurationMin = activity.stayDurationMin,
             plannedArrive = activity.plannedArrive,
             plannedLeave = activity.plannedLeave,
@@ -123,45 +153,48 @@ class TripRepository(private val api: com.askway.app.data.AskWayApi, private val
             legRouteTimeSec = activity.legRouteTime,
             legMode = activity.legMode,
             reason = activity.reason,
-            guideText = activity.guideText?.takeIf { it.isNotBlank() } ?: guide?.text ?: "",
-            openInfoText = attraction?.openInfo?.text ?: "",
-            openInfoUnknown = (attraction?.openInfo?.state ?: "UNKNOWN") == "UNKNOWN",
-            feeInfoText = attraction?.feeInfo?.text ?: "",
-            feeState = activity.feeState ?: attraction?.feeInfo?.state ?: "UNKNOWN",
+            // A successful empty response is authoritative. Only failed reads use old content.
+            guideText = activity.guideText ?: guide?.text ?: oldGuide?.guideText ?: "",
+            openInfoText = attraction?.openInfo?.text ?: oldAttraction?.openInfoText ?: "",
+            openInfoUnknown = attraction?.openInfo?.let { it.state == "UNKNOWN" } ?: oldAttraction?.openInfoUnknown ?: true,
+            feeInfoText = attraction?.feeInfo?.text ?: oldAttraction?.feeInfoText ?: "",
+            feeState = activity.feeState ?: attraction?.feeInfo?.state ?: oldAttraction?.feeState ?: "UNKNOWN",
             notices = activity.notices,
             waitMinutes = activity.waitMinutes,
-            safetyNote = attraction?.safetyNote ?: "",
-            busScheduleText = attraction?.busSchedule?.let { if (it.known) it.text else "班次待核实：${it.text}" } ?: "班次待核实",
-            verified = attraction?.verifyStatus == "VERIFIED"
+            safetyNote = attraction?.safetyNote ?: oldAttraction?.safetyNote ?: "",
+            busScheduleText = attraction?.busSchedule?.let { if (it.known) it.text else "班次待核实：${it.text}" } ?: oldAttraction?.busScheduleText ?: "班次待核实",
+            verified = attraction?.let { it.verifyStatus == "VERIFIED" } ?: oldAttraction?.verified ?: false,
+            stageIndex = activity.stageIndex
         )
     }
 
     /** 安全获取景点表（失败返回空表，不阻断行程读取）。 */
-    private suspend fun safeAttractions(): Map<String, AttractionDto> = try {
+    private data class ContentRead<T>(val items: Map<String,T>, val failed: Boolean = false)
+    private suspend fun safeAttractions(): ContentRead<AttractionDto> = try {
         val resp = api.attractions()
-        if (resp.code == ErrorCodes.OK) {
-            resp.data?.items.orEmpty().associateBy { it.attractionId }
+        if (resp.code == ErrorCodes.OK && resp.data != null) {
+            ContentRead(resp.data.items.associateBy { it.attractionId })
         } else {
-            emptyMap()
+            ContentRead(emptyMap(),true)
         }
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (t: Throwable) {
-        emptyMap()
+        ContentRead(emptyMap(),true)
     }
 
     /** 安全获取讲解表（失败返回空表）。 */
-    private suspend fun safeGuides(): Map<String, GuideDto> = try {
+    private suspend fun safeGuides(): ContentRead<GuideDto> = try {
         val resp = api.guides()
-        if (resp.code == ErrorCodes.OK) {
-            resp.data?.items.orEmpty().associateBy { it.attractionId }
+        if (resp.code == ErrorCodes.OK && resp.data != null) {
+            ContentRead(resp.data.items.associateBy { it.attractionId })
         } else {
-            emptyMap()
+            ContentRead(emptyMap(),true)
         }
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (t: Throwable) {
-        emptyMap()
+        ContentRead(emptyMap(),true)
     }
 
     /** 通用调用包装：统一异常与 code 处理。 */

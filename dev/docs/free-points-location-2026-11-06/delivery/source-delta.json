@@ -1,0 +1,634 @@
+{
+  "generatedAt": "2026-11-06T03:18:44.421Z",
+  "baseline": "actual T0 G1 before-image; not HEAD",
+  "branch": "feat/mobile-ui-0.4.1",
+  "head": "fa29d3f6969dee739b122a0e6f45a87a3f1dc061",
+  "files": [
+    {
+      "path": "dev/README.md",
+      "sha256": "0ddca6236e07187c8e20ef30e9f8dfc8a088e634c84e0c5fb13bb9af1173c890",
+      "bytes": 20354,
+      "beforeSha256": "745b619e7b75a90ea54d789648b0984ffd919fbed59d7972c0eb74fa48e1d5b4",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-android/app/src/androidTest/java/com/askway/app/trip/IsolatedRoomTestContext.kt",
+      "sha256": "7711e12ab8a66b9833c002422c17a2e1eedbc6908bec0cbb6d7ca23e3f91e84d",
+      "bytes": 2526,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/androidTest/java/com/askway/app/trip/RouteStopRoomRecoveryTest.kt",
+      "sha256": "31b9763c155e04c7901491f74bf93ada1761783c11d0b081d442df3fe63deca7",
+      "bytes": 4934,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/AskWayApi.kt",
+      "sha256": "50fd428d197ca387547cb3c427630d85c9c5c5fd706425a1aa7108a8fd95e93e",
+      "bytes": 1135,
+      "beforeSha256": "3e995dd87cb144c9766328bc42f13e34a13e64727a59d1452f9e83a257763563",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/dto/PlaceSearchDto.kt",
+      "sha256": "de381dfdb672fe4a7bccf96386907a63f0ceee48687a84b679e99b672c78661a",
+      "bytes": 740,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/guide/GuideLocationConsumer.kt",
+      "sha256": "3c55d70f479efeef322a408a253beba286a9930f0a882641e30497ccab0e51e8",
+      "bytes": 1114,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/location/ForegroundLocationController.kt",
+      "sha256": "4d438f11e968b7bf832cda467832aafa6afcda7b6aabd545432e1eab3fb82f31",
+      "bytes": 3487,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/location/LocationDisplayGate.kt",
+      "sha256": "162b70a7c80f88cb2bda9c99179c0ebd99f9457dee0cf5eb1cab05d6726ebe0b",
+      "bytes": 1492,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/location/LocationManager.kt",
+      "sha256": "9e8e6fffeb36cc78fa2c38aeaf14a405e677f078d49f5bad24595bb8b20271d0",
+      "bytes": 6518,
+      "beforeSha256": "febfe5df06193544fe8d508b9055cfe570ee816edd42bc9513e092f454b950a9",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/location/LocationStatusOwner.kt",
+      "sha256": "1cac971176d148c2c7c2967aa48979bb979530c1e7d3e8d515a906d824d2bde6",
+      "bytes": 469,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/location/PermissionHelper.kt",
+      "sha256": "6e64eaeff8d95085f50555e1d2889be89b5eff4d8d546824d6a4039cab803229",
+      "bytes": 3668,
+      "beforeSha256": "8f4bdaee72f4c466e00de8058ceba567c8dd8e596b3f53dc0d9c23df22243f78",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/map/AmapViewWrapper.kt",
+      "sha256": "c5d63beec3c16c4900aaf8c5136a5892cbe827cd445498cd1ace37f149280205",
+      "bytes": 15068,
+      "beforeSha256": "e68f6a2574792ee06d6a16520c481e333635fd20efe97b2634164b2d8b63f324",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/map/MapFollowState.kt",
+      "sha256": "0f1b767c3dd3dbe22c9b30e54ff0b13a9da8c1f1451390aab4e3ab986d1bfd92",
+      "bytes": 728,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/map/MapTouchGestures.kt",
+      "sha256": "a470544c190eeaa58a5a6eb907a2170ba3071ab65811e5bb54d16952e928d0eb",
+      "bytes": 2227,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/map/RouteMapHost.kt",
+      "sha256": "a479d79ac748bca5c27fda309a2309d782317d228c9803728336abb9dd6bc75b",
+      "bytes": 9495,
+      "beforeSha256": "db49267c47f88c95903f88eef90ed8226a69d315fa204f68666da64942ab003e",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/PlaceSearchRepository.kt",
+      "sha256": "b419d3fd2acbf906bb96594f8a76e880c7a2f0a56f0d6668653fc1d05a511e15",
+      "bytes": 3749,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/PlanningFragment.kt",
+      "sha256": "1627c3bc6d8face5267d339693782165e705db62e0f7680b57595398bfef3db5",
+      "bytes": 52128,
+      "beforeSha256": "ef70483b32aa8454ee8b3a96e8ff6a3e7bcc0dd9d035e9b41fca0eb33023e6d2",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/RouteStopAdapter.kt",
+      "sha256": "34d68ab481a4aafd44cb035e6a7a202ba49dd20b8561d096a39488ed1cc1d620",
+      "bytes": 2140,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/RouteStopEditState.kt",
+      "sha256": "2a101887ce97d2863ae5a53deec3857843b040920528d31b8355b216eb0caf5e",
+      "bytes": 5740,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/RouteStopEditorDialog.kt",
+      "sha256": "3883c5afdd52ee3c0c042dd036577dfc57c1043495e001ffd461199651dc9039",
+      "bytes": 15441,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/planning/RouteStopInputController.kt",
+      "sha256": "8de7affa3525ed6aee994e5806d3ad83b832e355d2f880cf5408c4ff8ad035d5",
+      "bytes": 1297,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/time/CallbackScheduler.kt",
+      "sha256": "dc1277981c518de98cd1e682c793d5d4c357f3f0d1a06d3287ef5b4ed0486077",
+      "bytes": 288,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/time/ViewCallbackScheduler.kt",
+      "sha256": "02cb107108e8e464ed2c8377ab071772ff4e0035a609998035d8e65c5a409c73",
+      "bytes": 399,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/trip/TripDetailFragment.kt",
+      "sha256": "cc031e056049de920cc1dbb198be4d48cd967b5f77eeed3e42f53dd941231316",
+      "bytes": 47891,
+      "beforeSha256": "7d772bfbb3803e99d0e29628ea687988467d2ae8944edfc3e2b7c2dde4e1bef2",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/layout/fragment_planning.xml",
+      "sha256": "4bae9400b8cabb7ab8a6a9981bc7c854ca53f01f7ea9e34f2f2327e343583532",
+      "bytes": 21015,
+      "beforeSha256": "bc0f9194295703c0279bde7fbd9f2ec7d657356e447c407debca1b6b74a8175a",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-android/app/src/main/res/layout/fragment_trip_detail.xml",
+      "sha256": "3271d0c629121ee525fe16f31201464537195dbd9e78e2942befe0eb18159f6d",
+      "bytes": 16946,
+      "beforeSha256": "4c57c2e1a60570987a5c6b0f4d89833987ef0bd72b5ce2bbddce3fe402dea176",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/guide/ForegroundGuideIntegrationTest.kt",
+      "sha256": "4491fd9f2bb0a785201c40ac6ee7c2e3fc6d535e2206fd5de18a5ac2a43f395b",
+      "bytes": 4645,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/location/ForegroundExpiryTest.kt",
+      "sha256": "fdbe610e9bb21306cbaf2d0af3c7dd7dc29430fa9ddd726937af7e866c363a4a",
+      "bytes": 2641,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/location/ForegroundLocationControllerTest.kt",
+      "sha256": "b9c40e534aee043c49e95975054ca615a950cd72b3ce16a8059bca5522a40dda",
+      "bytes": 2328,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/location/LocationDisplayGateTest.kt",
+      "sha256": "44fae0a9b37195853647a36072341362ac23bf81b65f68e0fe23308376f54c2e",
+      "bytes": 457,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/location/LocationStatusRecoveryTest.kt",
+      "sha256": "9413bd72e89e3c274062cf7d226649149c018e043552c238c33ff3ab3e650647",
+      "bytes": 3119,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/map/MapFollowStateTest.kt",
+      "sha256": "8813f8d95e8c26735ae197cef5f6e455c5273631b96faaa42af8bce60ede0080",
+      "bytes": 1335,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/map/MapTouchGesturesTest.kt",
+      "sha256": "a333a2fb4c19e838a1b11be56a577a54e1900037a066777cf2d5423dc0436810",
+      "bytes": 2644,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/planning/PlaceSearchRepositoryTest.kt",
+      "sha256": "5e38ab08aa51a94ea178cfc60320cb391cb513db1eb72e9c3d7bb6e39408a38c",
+      "bytes": 8063,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/planning/PlanningRepositoryTest.kt",
+      "sha256": "60b5bdc02b8366e99fdc6f252162c4ecf2a81dd2fc3dca6bcfc6ee2313879c3a",
+      "bytes": 39251,
+      "beforeSha256": "5dfda200303a05bb5261987ef2e54de56c81dd02768986cecd3e955ab3b3845f",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/planning/PointSelectionSharedContractTest.kt",
+      "sha256": "2d93725b93f7d6ac862d93726d6c00aa12d6035b11b3145e984939b810ef3e88",
+      "bytes": 3880,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/planning/RouteStopEditStateTest.kt",
+      "sha256": "473dd9a43b9150d3b6665d6f539a5d55927f26de9c38a916853f1ffa0a1ce0e0",
+      "bytes": 4417,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/planning/RouteStopInputControllerTest.kt",
+      "sha256": "639755ab1fded4096d473c3bbc6b04a95368f5d92767e0c631931c7b2d998df2",
+      "bytes": 3830,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/testing/ManualCallbackScheduler.kt",
+      "sha256": "2d8f4fc7f07060b4e7e841d629163215de6a9f5e00eec69bda7492e661020def",
+      "bytes": 965,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/trip/ContentRefreshTest.kt",
+      "sha256": "191f7ce91d89a35acd2f8573f47fb4ba20f991f875a4744656b184a9b9c0ae76",
+      "bytes": 6548,
+      "beforeSha256": "463f04a6ffe2edd790641670271351315ad1d7d45ef34322e5d9eda96083adff",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/trip/RouteStopCacheRoundtripTest.kt",
+      "sha256": "8057a7970af6ea6d9486f1d992c92ac20f9df3801a4b324033e47a3b65fe0f40",
+      "bytes": 12354,
+      "beforeSha256": "d6ff9f8463b9019bbdc6ef1089aa90e950f85d6bb20b4f9fc223f1a325a93913",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-android/app/src/test/java/com/askway/app/trip/TripRepositoryTest.kt",
+      "sha256": "bdc1c85e3decd686decfeb73000b044f866904245139c857cf71caccf44f9a90",
+      "bytes": 5001,
+      "beforeSha256": "51e1d37358362f233d89785033db5a47db59f65a01189c2d61f4fc43e232862f",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-android/scripts/jvm-tests/RoomTestContextRoutingTest.kt",
+      "sha256": "91d06e9864f5310d56293a1e7814721bb17542e60669924ae4ecea0a6af9488b",
+      "bytes": 3556,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/scripts/jvm-tests/stubs/android/content/Context.java",
+      "sha256": "0de09707b1d6865f9289ec0caed132b8cac04f38b048cf72ba7248e3a8336a9f",
+      "bytes": 1603,
+      "beforeSha256": "30f4f2381f09a7f98597f6ec03faaeeb46409fd9df59cdfe2b24c7049eeb812a",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-android/scripts/jvm-tests/stubs/android/content/ContextWrapper.java",
+      "sha256": "a708b2eca3ec9a7d62d0d3e7df93e335eb9af545b040ba425e226a9e34ec75d6",
+      "bytes": 1232,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/scripts/jvm-tests/stubs/android/database/DatabaseErrorHandler.java",
+      "sha256": "dcc4fb18a56173cb213445dca091c5b5db326d29c1681ccde15ae1ba79484fc8",
+      "bytes": 159,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/scripts/jvm-tests/stubs/android/database/sqlite/SQLiteDatabase.java",
+      "sha256": "7033c51d5b51c369bec64a72f8819dcc64f96e0a9905ba1e8625c9313fcf99e2",
+      "bytes": 914,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-android/scripts/run-pure-jvm-tests.ps1",
+      "sha256": "053fdffea16be344de38ca5058dba7eb96ce95f33ea50f3c178fa20d906dfcc7",
+      "bytes": 12423,
+      "beforeSha256": "906cde5a3fefb02be409a95321a3bb936faa6a1f21a40d6df916a185f82a4f1e",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-server/src/modules/map/amap.ts",
+      "sha256": "152b16706087dc6c8691fd85301d4c11d785a71e47b7454a002afa3c8b4e3519",
+      "bytes": 16694,
+      "beforeSha256": "f6cbfdc28d62cdfb2d05e8a11360891c5f587fa149ee0ba9722aa4ad9a531f46",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-server/src/modules/map/local.ts",
+      "sha256": "dda64aa792d6d116ef73a3e03a38b65144ef1c8d9c2373fbf04bd6ff117b3375",
+      "bytes": 3876,
+      "beforeSha256": "3ef2a32745182def97cc758493495904568cafd01f0076578f4bac52f7a5a485",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-server/src/modules/map/provider.ts",
+      "sha256": "58795b5572d876793b6610cd35a6be063702fadbcecbf3bb82a4f2b73cdc828c",
+      "bytes": 4931,
+      "beforeSha256": "570998a1237ae0b923c7980c7de6a413c7b8afa25673f8bd4a1255f854e624ee",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-server/src/modules/map/routes.ts",
+      "sha256": "9a4004f52556fffadd5571a68cd4b0e8b70e5192243fa8ee7134ab93295399f9",
+      "bytes": 3256,
+      "beforeSha256": "36101a13746de546cd835846fcca18476001fc3dc1b2997a6791a499dad016bb",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-server/tests/poi-search-status.test.mjs",
+      "sha256": "1b971b9bd9a06459fb3a04c3bf267596d7cb6f923ab531b19231327eaeef62a9",
+      "bytes": 8222,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-web/src/api/endpoints.ts",
+      "sha256": "251cc312d78e5c346518b7fe08f8e08bd29338b0dcab7625e21647c12a4bf30a",
+      "bytes": 5307,
+      "beforeSha256": "454912bcb3638884fdadbabd7cd50c4ec238fdfbb1d3f3fe51646d9a39e64b27",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-web/src/api/types.ts",
+      "sha256": "bdf024fef789eabeb652d4bfa0cd4d2bb61a4258eeab6fbe72fcd62e3f2a85bd",
+      "bytes": 12160,
+      "beforeSha256": "2f6fcf24b57055e99996d7e90be8bc825bba6824659f463475d1e9face18d19f",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-web/src/features/condition/ConditionCard.tsx",
+      "sha256": "b1209b1dbf33c2cec2e66a97de3cfe588066fecfdd27de22dc1d9f54a2ac4edd",
+      "bytes": 17261,
+      "beforeSha256": "11b2ef875a88e22224c797f26b17fe8f8f0e8bab2efad8321e2adf96e17ac00b",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-web/src/features/condition/PlaceSearch.tsx",
+      "sha256": "32c04643175382d9a0e88960ace9b38df2d01bde29f4128cb43ef187087806d5",
+      "bytes": 3358,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-web/src/features/condition/RouteStopEditor.tsx",
+      "sha256": "a40aee598798c381858acb63e56fdd7caaec39a63626ca7a78a6496d21eed8e5",
+      "bytes": 13065,
+      "beforeSha256": "91ac2243923b6320edbecb0af03143798d8744efd36f7fa34acc5bedc6710998",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-web/src/features/condition/place-search-state.ts",
+      "sha256": "308ef8ad1a0b25f2890754ca673aad8fa467d7b072e621dba47aa2c749dbf438",
+      "bytes": 5259,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-web/src/features/condition/route-stop-selection.ts",
+      "sha256": "aef126f0aa205fbb3a1a0e0a2e45720df1e4d4e9c88ddd055cbd3f01c3f3658a",
+      "bytes": 9120,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-web/src/features/itinerary/ItineraryPanel.tsx",
+      "sha256": "03eb76652f6d045c4a5d50006e8c584221df8468357e0cda24fe398ee3845105",
+      "bytes": 23992,
+      "beforeSha256": "d564c324f149c0ae352adbc3e605a1c2a41d8504ac2c44011cab0fc7867e5163",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-web/src/features/map/AmapMap.tsx",
+      "sha256": "f5a22ef567e031efacaa8e775fd0d8fb19705ad95f53f6e82ac5917580c18490",
+      "bytes": 17056,
+      "beforeSha256": "70f5bab040fc5f948595c481f9405bc380261bbad8cde71c7d48df5daa5998a8",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-web/src/features/map/MapView.tsx",
+      "sha256": "7e3d6a6feef27ec93134e80a42ff8647eed5d81e2f6b9ba06317ac785c9e7a84",
+      "bytes": 7306,
+      "beforeSha256": "ff4313bf0b2fd7db21e637caf82072f56f056fd54482fdb8092dc878db13fa62",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-web/src/features/map/location-state.ts",
+      "sha256": "827c80c09db47bff1e4cea434b5a691bdcf654b2ff9a37379c08d6b4b7c14c6d",
+      "bytes": 7687,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-web/src/features/map/useForegroundLocation.ts",
+      "sha256": "a69c9ed297b9684468eea257c5b96c8262430581bb42de6c3cf92681661193d2",
+      "bytes": 2229,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-web/src/features/plan/PlanPage.tsx",
+      "sha256": "dbada5d5f5e45cdf747211b795f44a9b227482d025a62ca8fdc0bf80b1ba36d6",
+      "bytes": 3585,
+      "beforeSha256": "bf2dfeb205abc52a991ae47914c0e1681a1e2ffa45d479fd9487b88428619868",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-web/src/state/AppContext.tsx",
+      "sha256": "18eb07fc2ee7384b542215049ef2a8dc77de57a054a92e195aec1819ca76c830",
+      "bytes": 46141,
+      "beforeSha256": "8193e22593b5225b2a6c98ae3c4ad17b60367585fc3e9435708d377b694cd4b7",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-web/src/utils/coordinates.ts",
+      "sha256": "075bdecd18ea18f3ebc78e7529885be619590777a4a94894c64ac19315b625ef",
+      "bytes": 1530,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-web/tests/location-state.cjs",
+      "sha256": "596559255d88ee36bd2dd465f4a1429cabd9d4e7740a8aeb71abb25e67df686f",
+      "bytes": 8950,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-web/tests/map-lifecycle.cjs",
+      "sha256": "b319ad4bf5de42ba0e7f8ad5bc1256f81715800106a33e7d360b088e295f3ef3",
+      "bytes": 12241,
+      "beforeSha256": "7edb85781b4bec8f695fdba87c01ce8f2e447a1144a2d22c71ab12bec9f99fcf",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/askway-web/tests/place-search.cjs",
+      "sha256": "a70f67a61d69983e3b7eaa08f5c8b203c39e0dceb3f4a305e3677ec68651ba25",
+      "bytes": 6765,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-web/tests/point-selection.cjs",
+      "sha256": "33050d19f59658bd2ede9637615a4717b78554aa1b80e5563f6e8c9739be657d",
+      "bytes": 11486,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/askway-web/tests/ui-regressions.cjs",
+      "sha256": "4d2060ea0519fdd102fffc9a857699a6056c8deea98e459e94a9a4d69d805baa",
+      "bytes": 35527,
+      "beforeSha256": "547943316ba7ce0e2ae1e39cd21533f7d50badcd62b79e7de0dd6d7079d969db",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/fixtures/point-selection-location.json",
+      "sha256": "f2c54b7abc5968b7f224a423853dda7ee52c9e8be0c969dce42366d16b72492f",
+      "bytes": 5252,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/scripts/finalize-free-points-evidence.mjs",
+      "sha256": "94f8fa08b21b5161849b02472a0d7e18217504c7e923e40090c39ee26fce3c8e",
+      "bytes": 14821,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/scripts/verify-browser-workflow.mjs",
+      "sha256": "b159317a856b68ec73a690f69f9d3e8b49bbf531527edfaaf620f00272844fc5",
+      "bytes": 15500,
+      "beforeSha256": "d7c5c57dffc82ba6aaace645459c6abdc70e13052610d0f46a7ee2706049e368",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/scripts/verify-free-points-apk.mjs",
+      "sha256": "b8780f8f3169c6fa30db133f796a862b0ef2ec9a19abc30cb96b459a44353e47",
+      "bytes": 4194,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/scripts/verify-free-points-browser.mjs",
+      "sha256": "6f277a062434d152f02c9f19ea2965ffd397b53c94336c94ca86ff0127ad1496",
+      "bytes": 62800,
+      "beforeSha256": null,
+      "existedBefore": false
+    },
+    {
+      "path": "dev/scripts/verify-route-stops-browser.mjs",
+      "sha256": "247a63afb6eca16932aa89db8effda7787d690817b3f69ad723cbe7e99d6515e",
+      "bytes": 19430,
+      "beforeSha256": "6353cf2a27636283a1162dadc09c98ecaa56741d99ac5fb35ee0927fa44eb64a",
+      "existedBefore": true
+    },
+    {
+      "path": "dev/scripts/verify-workspace.mjs",
+      "sha256": "dcf8005fcee55f3235e471e8f40c652e1b8d0ca75c51ef07ae99527ba335e0a7",
+      "bytes": 4612,
+      "beforeSha256": "3e7c9ed678e888716da6ea41ce567bd7877abe154390ec779a7cff89d81e19cc",
+      "existedBefore": true
+    }
+  ],
+  "protectedUnchanged": [
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/local/AppDatabase.kt",
+      "sha256": "a5ea2326e992ae9600ff71e1b6dba8b7e955d2972baf786038a832a07fb14516"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/local/LocalSchemaMigration.kt",
+      "sha256": "216823c951dc6c9ffe72f9343f0ebe389be46995c9056addf0c7daffd299b6a0"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/local/ProgressDao.kt",
+      "sha256": "c194c6d97f42719824788aefd8ac1adda120069bcb31ed3058ccbeda9094eaa9"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/local/ProgressEntity.kt",
+      "sha256": "425696d91afbdbf3126214ab2d6e2622b2606977c20fd8fc2c00b12a2b6e1329"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/local/ProgressRepository.kt",
+      "sha256": "7420076298ca2ee7c93abb031c0c56cdfab37d9ec4f21cd6b6b111351b1c98fb"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/local/RoomTripCacheStore.kt",
+      "sha256": "31c987304827f3dd658675296ad12007ebe06000089b0a02c5de7de77e1736bd"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/data/local/TripCacheRepository.kt",
+      "sha256": "8bf92a88f3780d09e3de2f60a679d4fb4f9caf2b709c7db487653ce7ac980497"
+    },
+    {
+      "path": "dev/askway-android/app/src/main/java/com/askway/app/location/LocationFixGate.kt",
+      "sha256": "67d0d47e1180c92c09a264b4bb7a444be26495bbb5e94069a8d4dc9eca23f9e6"
+    },
+    {
+      "path": "dev/askway-server/src/db/data/public-coordinates-2026-10.json",
+      "sha256": "d59bd554b4b40f01cc0335825a2411d038f3669a2f7809edce69547d525072d7"
+    },
+    {
+      "path": "dev/askway-server/src/db/index.ts",
+      "sha256": "422d3ae7d415ce513bd56e0ac4767300813c937a4b4d986da0d47ec540d84241"
+    },
+    {
+      "path": "dev/askway-server/src/db/planning-migration.ts",
+      "sha256": "928e9290abf691f8f6f1605c39da58979a4b9505d9b2a7e37c663abc4910fafe"
+    },
+    {
+      "path": "dev/askway-server/src/db/public-coordinates.ts",
+      "sha256": "3196c1bf16deac2f2d01dbdee903e4241fa03f8fa20b2813472289b5e0a24c66"
+    },
+    {
+      "path": "dev/askway-server/src/db/schema.sql",
+      "sha256": "c7a2865dfd13c97ebdb26637771f1e4e80950d2470814389df8493f2f4cca97e"
+    },
+    {
+      "path": "dev/askway-server/src/db/seed.ts",
+      "sha256": "3568692ebbfeaccf35050b5682887ab037373c7e5278a0694bbb42502a9891e5"
+    },
+    {
+      "path": "dev/askway-server/src/modules/planner/receipt.ts",
+      "sha256": "a35e9886e747d0b72536fdd9cc1c8b2c2a3870c773bada503c292a03cb7ec3d3"
+    },
+    {
+      "path": "dev/askway-server/src/modules/tripplan/service.ts",
+      "sha256": "6ecc82bd90e8fb4f4e44fb0d0afd1e6655eaa9e99dc46d21e89e743b3dd5a877"
+    }
+  ]
+}

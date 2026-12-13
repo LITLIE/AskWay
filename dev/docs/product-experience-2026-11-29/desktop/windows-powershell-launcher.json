@@ -1,0 +1,6 @@
+{
+  "passed": true,
+  "shell": "Windows PowerShell 5.1",
+  "port": 49899,
+  "isolatedDatabase": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-desktop\\windows-powershell-launcher\\test.db"
+}

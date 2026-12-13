@@ -1,0 +1,767 @@
+[
+  {
+    "path": "交付/AskWay-0.4.2-route-upgrade/说明.md",
+    "bytes": 1408,
+    "sha256": "90EEBFF7463219BC31E25F2DC98A921C8C180144F3A8B958FFBC46A06721023C"
+  },
+  {
+    "path": "交付/AskWay-0.4.2-route-upgrade/真机待验清单.md",
+    "bytes": 1767,
+    "sha256": "22FEB84926CF14F30CB3E81BA7ADE740E26D7F6389E094E9CDA3FC504CC3B309"
+  },
+  {
+    "path": "交付/AskWay-0.4.2-route-upgrade/真机验收记录.md",
+    "bytes": 1318,
+    "sha256": "2092D3F13EA7F748726D22DB8826E7A793D8DC553B444F01B6999866B3E3991F"
+  },
+  {
+    "path": "交付/AskWay-0.4.2-route-upgrade/artifacts.json",
+    "bytes": 394,
+    "sha256": "CF134CDE4B96F108712AEE7ED42906E92DEED0AC2A98C2DF99F211672424CE9E"
+  },
+  {
+    "path": "交付/AskWay-0.4.2-route-upgrade/AskWay-0.4.2-route-upgrade-debug.apk",
+    "bytes": 47295486,
+    "sha256": "9F78EF67C2ACDF3D6D18ADA19014A71F7541789A3127186AE61DA6CE86FB1025"
+  },
+  {
+    "path": "交付/AskWay-0.4.2-route-upgrade/debug-signature.json",
+    "bytes": 378,
+    "sha256": "534A2744966CC70446F42DAA5E673497125C0BC8B80D4BDC633D84D40A84CF83"
+  },
+  {
+    "path": "交付/AskWay-0.4.2-route-upgrade/SHA256SUMS.txt",
+    "bytes": 103,
+    "sha256": "8C6CE01F1B7A7B99FD34BF7499910D53D53A1E950F0785774A877AB10621C247"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/A7-device-checklist.md",
+    "bytes": 1767,
+    "sha256": "22FEB84926CF14F30CB3E81BA7ADE740E26D7F6389E094E9CDA3FC504CC3B309"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/A7-device-verification.json",
+    "bytes": 705,
+    "sha256": "6F2FC81252BA09723145F19C55DC6DF8466F1D4E3AAF4F6F1F1DF6052FAF0459"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/A7-device-verification.md",
+    "bytes": 1318,
+    "sha256": "2092D3F13EA7F748726D22DB8826E7A793D8DC553B444F01B6999866B3E3991F"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/android-apk.json",
+    "bytes": 394,
+    "sha256": "CF134CDE4B96F108712AEE7ED42906E92DEED0AC2A98C2DF99F211672424CE9E"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/android-debug-build.log",
+    "bytes": 2393,
+    "sha256": "DF4DD3154F2198F97A05B91C7C0CFC2AD8CAE2EE91A53BA3B0CF501863E810F5"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/android-jvm-tests.log",
+    "bytes": 444,
+    "sha256": "8DD9604240AD5EA2D89EC433D4222837DCF0EE40741418B67A5B01D45D66446B"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/android-report.md",
+    "bytes": 7729,
+    "sha256": "86579AA070A6A779C76605C434DD17955F937A144B7243D41D2145CE8C86566E"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/android-standard-tests.json",
+    "bytes": 90,
+    "sha256": "8F6B1BCA404C9A52336CF39E22CB83D62FBFBB08AA0AF921724E6DB24A6C8102"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/android-standard-tests.log",
+    "bytes": 2797,
+    "sha256": "4C62F0AEF14B40D247B4DF8A5C6BF4F838EBE88DE542065DA963856BCAFA2D64"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/automatic-receipt-fence-red.log",
+    "bytes": 5992,
+    "sha256": "43AFE673852FD43CFBDF9DE11A82C0A20A268ECEF1A223D9AF07E620402AFCAC"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/automatic-repair-red.log",
+    "bytes": 16496,
+    "sha256": "076136D13711FDCAEE7AF2867C08B7986DC4CF2C2DD526A476DCD22767B2BA51"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/car-link-red.log",
+    "bytes": 1240,
+    "sha256": "4D4CA9EF914EFCC2AAB79574B45CE7947DE46CFA3BC5173F0CB7187D090E42DA"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/debug-signature.json",
+    "bytes": 378,
+    "sha256": "534A2744966CC70446F42DAA5E673497125C0BC8B80D4BDC633D84D40A84CF83"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/debug-signature.log",
+    "bytes": 1047,
+    "sha256": "C2CAA4BC2568EAE4DA6064AE3DBFD11D7F8EF618814298DAF078114384059A94"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/history/before-manual-undo-146-161-037473/android-apk.json",
+    "bytes": 394,
+    "sha256": "69A041956DB9D765E2EC7B90B557CB05E82A821242116258AB4CEC149AAF8FDA"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/history/before-manual-undo-146-161-037473/android-debug-build.log",
+    "bytes": 2393,
+    "sha256": "A694CF35A38E9F731881B8BE0FCAEF47289C0E3473A2A350EE8765CAC5FA9CE7"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/history/before-manual-undo-146-161-037473/android-jvm-tests.log",
+    "bytes": 438,
+    "sha256": "AD8B0DC288FBC22098835E5A7E3CB1A4E551F33F27FB02E4D80E70575DB7B9CE"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/history/before-manual-undo-146-161-037473/android-report.md",
+    "bytes": 6505,
+    "sha256": "1AC17226A81E5441BE687B86E3CA5058F6739F25D7C303A16CA28A2F84977281"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/history/before-manual-undo-146-161-037473/android-standard-tests.json",
+    "bytes": 90,
+    "sha256": "15C001B974C684741FC7E4EF30A6C14A6081722E9B5C61C8D333F36F3CF263C5"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/history/before-manual-undo-146-161-037473/android-standard-tests.log",
+    "bytes": 2786,
+    "sha256": "D930BC201F066B45EC6387565B5F09AE60B764EF848DBF3FBD6D0A08F405FBC6"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/manual-adoption-fence-red.log",
+    "bytes": 12330,
+    "sha256": "1B3A0932BCA9BE27D025B1057FF6CC653AC4275CD42ED485ED607863F94881FC"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/manual-undo-intent-red.log",
+    "bytes": 9810,
+    "sha256": "A67AC026F3B03B34B961D0DBBC6E971D359918DD37EEE15293E2FDE69EE8EB34"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/quality-boundaries-red.log",
+    "bytes": 17290,
+    "sha256": "2BA77A20802F1B4D4A83E3723479F4F9A2EB202222D310A691246145D56C4C74"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/quality-red.log",
+    "bytes": 4994,
+    "sha256": "01E0E02C4013D2EF82B9FC5CB9F5A3ECD92BD2956DE1CDDF46B5689F8A5C769F"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/refresh-red.log",
+    "bytes": 12414,
+    "sha256": "6DD1ECAB4E9FCC69396A71B4C057A87B6C6FAA88FE940D9FD302B62AAFD4893E"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/turn-gap-red.log",
+    "bytes": 1260,
+    "sha256": "6B8C7B432C188C6779F69EAF2EC20BBAF7F0C56CD905E4EC642A68DFA5AC7E6F"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/android/user-selection-protection-red.log",
+    "bytes": 10206,
+    "sha256": "BD94DDAF09021498827E666E71883B9BA741EEC00F72791840C26042670966B4"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/baseline/rules-regressions.log",
+    "bytes": 4707,
+    "sha256": "5CBFE14686DF4646A946BD56585EC95350D19CCDF7979AE1AB30A442DD07910B"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/baseline/server-assets.log",
+    "bytes": 134,
+    "sha256": "BA1F2709F2736495AF440F8D990A6B77836F37EA6ACB449D061F02F03CE70D47"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/baseline/server-build.log",
+    "bytes": 0,
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/baseline/server-regressions.log",
+    "bytes": 80012,
+    "sha256": "E38B92DF774277A51E36AE1EEF3A71E2D5460111A9DF5EC83C39A586EC802F83"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/baseline/verification.json",
+    "bytes": 683,
+    "sha256": "55800E4F9F030165134597D9056ED885BC20B67BE0CD7CA4A11138B5D46223AD"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/baseline/web-build.log",
+    "bytes": 728,
+    "sha256": "D550293381D6B0D296A7DCCFB09C388B2F898B3745FA3CFA09592E8E989D093B"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/baseline/web-map-regressions.log",
+    "bytes": 354,
+    "sha256": "5A587A82B5E093667D2275BB1C51CC7D6B234856290295AB4ACD4B13AA383C6F"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/baseline/web-state-regressions.log",
+    "bytes": 3089,
+    "sha256": "B21EEB8CB3896F367FEF686AAC9362EFD49F51CD4CAEF5DD7944FEC6E6001B03"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/baseline/web-typecheck.log",
+    "bytes": 0,
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/baseline/web-ui-regressions.log",
+    "bytes": 2140,
+    "sha256": "492944AF5AA5D96DE87F2E6F688075462FDCECD30DD3F209097BC5076994761E"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/a2-bike-steps.png",
+    "bytes": 158119,
+    "sha256": "9986DC67A409E601B497CC52C4DBB1218D373F378AB9B09ED2D56437C8C6119B"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/a2-drive-steps.png",
+    "bytes": 178118,
+    "sha256": "79855F44B82A03953B8EF016ED8262004C78E9C33898D7ACC8330E819825CA2D"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/a2-walk-steps.png",
+    "bytes": 153442,
+    "sha256": "56E16BD0469AD22F5EE48426D7ECA1DF939558D675D61065F8466FC235FC0C61"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/a4-controlled-network-failure.png",
+    "bytes": 172323,
+    "sha256": "B72E0CDCFCE22EBE680DB51CEEF5CC5C84EC71759FBCE5ADF069FF225AB35532"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/attempt-1-failure.png",
+    "bytes": 255525,
+    "sha256": "3C73F140DB59C4BCD5AF7E0CE8706FF2046047AA5DFA41B394388D2A7CDC3C72"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/attempt-1-result.json",
+    "bytes": 4511,
+    "sha256": "17256BDE9754E5461A062F06C54013ECB317BE4FAC41E78EA6783CD64D5A0E74"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/attempt-2-failure.png",
+    "bytes": 275326,
+    "sha256": "44219653895C81E9E8FCE27E8DAD819F9EE30B4F0DBA212F2A19C188479C266B"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/attempt-2-result.json",
+    "bytes": 3564,
+    "sha256": "CD6373D85E58E1F86DB532EE8A5C70504AC4B09113F5779D8CA8BFDBAF1359D2"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/attempt-3-failure.png",
+    "bytes": 264914,
+    "sha256": "05FD7C2D481C02201A56AD6822BFFB2260A37E3F20D8ABA95990DFF508091BC8"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/attempt-3-result.json",
+    "bytes": 7013,
+    "sha256": "318BB4332CF06117D7FE912CCEFF4979B60F671F6EC59F8F85F77EBC123C7115"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/attempt-4-drive-adopted.png",
+    "bytes": 192439,
+    "sha256": "BA0AD37595BC149523E22360B4B954DA8246B89E476919278930040539EFAB7C"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/attempt-4-result.json",
+    "bytes": 9761,
+    "sha256": "82A1C48DB0C68C6D417D76C991E80D0234AEDB21D594A681F14DBF7546418F89"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/attempt-4-synthetic-none.png",
+    "bytes": 171846,
+    "sha256": "64768411616A0F2987619DC71B9E9F1829B68F123949DE45B392E151B0927A82"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/attempt-5-drive-adopted.png",
+    "bytes": 219460,
+    "sha256": "05782C0B94472D3A118C9CC7ADDF196D6FF8ABD899CB225021FAE00B3B85CDB1"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/attempt-5-result.json",
+    "bytes": 9657,
+    "sha256": "7F1FD26D1CBF5FC7AA1A5D69B2605AE45AC6B1B5C17366FE7EF6F908C44F4BA1"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/attempt-6-result.json",
+    "bytes": 8707,
+    "sha256": "1E815DC2EB94B55AE589B39F8FEF224DF14EFF3050F03473C255BA87B7ABF964"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/attempt-6-scheme-failure.png",
+    "bytes": 276873,
+    "sha256": "A19B8BFBD4C7DB0BFDE16DC8403CD12136B6F3DB5CAA7F5F56C513E8DB107113"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/attempt-7-result.json",
+    "bytes": 9120,
+    "sha256": "9D11A8060FF74E7018DBD6B4D6AF98EEB33A86C95159939F75731216F9175574"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/attempt-7-scheme-failure.png",
+    "bytes": 281339,
+    "sha256": "1B43CAF3628368B7615A663CF168586C62E9A356C1F4D8F29060712124116E08"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/attempt-8-result.json",
+    "bytes": 7751,
+    "sha256": "F99BCABEAFF3C57CD767E80F5F867075DA2B412FB9F5B73CEB051A161FCEBF8B"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/attempt-8-undone.png",
+    "bytes": 195758,
+    "sha256": "18FC6093DDF70DA345226A6436D206F5931D84928ADF6F9AC02362F9FB932410"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/drive-adoption-repair-start.png",
+    "bytes": 192812,
+    "sha256": "19881296C2C024E852B9134B25E36EE097C98B84FC7086B45C4E64A4D27F11EE"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/drive-scheme-2-adopted.png",
+    "bytes": 192538,
+    "sha256": "4B798F608B23389933CF4376A4E24EF94CB32ADFFC47CB95B068CD5B0BB5E77C"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/drive-scheme-2-steps.png",
+    "bytes": 184164,
+    "sha256": "A983696A8743C126409AD215E8330209E977CB1059E1B2990360B686DC5C16A1"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/drive-scheme-2-undone.png",
+    "bytes": 203573,
+    "sha256": "D0750C8BA66DBE31630FC384F7E89514DE8B1D9CB0D1FE83C997268E550AF20A"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/evidence-audit.json",
+    "bytes": 1023,
+    "sha256": "8224266BB9462AB2E7F424C2E8A4D6FB28F1715E0DBC5FC8DC111210036D85D4"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/failure.png",
+    "bytes": 264914,
+    "sha256": "05FD7C2D481C02201A56AD6822BFFB2260A37E3F20D8ABA95990DFF508091BC8"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/README.md",
+    "bytes": 6604,
+    "sha256": "6B801171CC29FAEFE1C57B634430F22443BBB2AB27201CD7EFAC7B3BD44578A8"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/result.json",
+    "bytes": 11511,
+    "sha256": "9217D1C3BE38E68844D45F835BC6884316FE74917E51BC40953BED816E074B15"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/scheme-failure.png",
+    "bytes": 281339,
+    "sha256": "1B43CAF3628368B7615A663CF168586C62E9A356C1F4D8F29060712124116E08"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/synthetic-invalid_full.png",
+    "bytes": 172345,
+    "sha256": "D04E171E726E67D7A4E78C8FC6BC57B075DCAB2CEC857B5624C6915C0A5D2E83"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/synthetic-none.png",
+    "bytes": 171559,
+    "sha256": "501ACE7C89A406B5A60B50BA98A383129809B60A921C0F04FEF1A858AFE9A166"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser-live/synthetic-partial.png",
+    "bytes": 174818,
+    "sha256": "DBDE95A95639F9A177EFBE00C3930D21B76EF46263A09649EFFC492A9038F39D"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser/current/desktop-plan.png",
+    "bytes": 206111,
+    "sha256": "66E792EAED0A4C6FB9F8909EBFACB70961CEC8318F38D5358938B2D4CADE0675"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser/current/history.png",
+    "bytes": 366923,
+    "sha256": "3832DCECAB0EA83A76FD77454D6AAA48E8745711A8C07F48A3A7D1DD38EDD630"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser/current/narrow-first-screen.png",
+    "bytes": 61391,
+    "sha256": "39EB35FC2BCFFFD93D8EE2A33F7253FAC74848E2F51247FCA476C13F429A8FF2"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser/current/narrow-plan.png",
+    "bytes": 350924,
+    "sha256": "FC00093F439D5482DEF0232911FBF1118D1ED121BAC02AF1EC8FA74295965982"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/browser/current/result.json",
+    "bytes": 2033,
+    "sha256": "E1708BCC78497ED27EDAF2A027C25BEDF5675A3074749FA8EF51C462D83B365C"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/CURRENT_STATE.md",
+    "bytes": 7413,
+    "sha256": "2A8A2FF0E5344BD7AE4E4B857A1C89EE7FA97D60E918DFCFD104E6BCADEFE4B5"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/final-verification/rules-regressions.log",
+    "bytes": 4742,
+    "sha256": "2A1ED5E411F52063D4C416F3D17987C77F3B1603F9FF6F92573323BAA50C008C"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/final-verification/server-assets.log",
+    "bytes": 134,
+    "sha256": "BA1F2709F2736495AF440F8D990A6B77836F37EA6ACB449D061F02F03CE70D47"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/final-verification/server-build.log",
+    "bytes": 0,
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/final-verification/server-regressions.log",
+    "bytes": 172,
+    "sha256": "C271CBAFE9F81E97758D08FF8397CEBAF5F47ED7828A82A35E16D97F0FE77BBF"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/final-verification/verification.json",
+    "bytes": 754,
+    "sha256": "5FB95AF01B388512779A6182099C648D94C6030AB36126274211AC53587D5C11"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/final-verification/web-build.log",
+    "bytes": 728,
+    "sha256": "352414FC28928B1CD2D1417031B5002338B35394227CAF5EF8000A0F42757823"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/final-verification/web-map-regressions.log",
+    "bytes": 602,
+    "sha256": "E0CF6D618EF4FE3CEE0A2769AC423FBB31A352A6A1E04FB5753FBF36F43B0D42"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/final-verification/web-route-experience.log",
+    "bytes": 2502,
+    "sha256": "D1DEEB16DB6424FC99848AB12096AA6FD1497DE2D578ECD52D6C56FE36995D90"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/final-verification/web-state-regressions.log",
+    "bytes": 3895,
+    "sha256": "C625D8A0AAAFAC128A739985AB8515775607FA9CB6E0187573568A1EA9F866F2"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/final-verification/web-typecheck.log",
+    "bytes": 0,
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/final-verification/web-ui-regressions.log",
+    "bytes": 2733,
+    "sha256": "DC7D516F512DCE5D83C87F52ECC1D85588797909665625F00B3C00AE50EBA590"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/integration/rules-regressions.log",
+    "bytes": 4742,
+    "sha256": "2A1ED5E411F52063D4C416F3D17987C77F3B1603F9FF6F92573323BAA50C008C"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/integration/server-assets.log",
+    "bytes": 134,
+    "sha256": "BA1F2709F2736495AF440F8D990A6B77836F37EA6ACB449D061F02F03CE70D47"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/integration/server-build.log",
+    "bytes": 0,
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/integration/server-regressions.log",
+    "bytes": 172,
+    "sha256": "EF78B716D337DEC6C08276DD74AF7EA194069546B3A287D7CB79BB88E5786CC5"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/integration/verification.json",
+    "bytes": 754,
+    "sha256": "8D3F5917DFDC1D0F22EF5DE13F5F499F8D60C22F771BA367DD8DBAE18CC01430"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/integration/web-build.log",
+    "bytes": 728,
+    "sha256": "485E17902925989DAEBEE4D665D6C51BC7A55221A549C08F698C737B9BDD9220"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/integration/web-map-regressions.log",
+    "bytes": 602,
+    "sha256": "E0CF6D618EF4FE3CEE0A2769AC423FBB31A352A6A1E04FB5753FBF36F43B0D42"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/integration/web-route-experience.log",
+    "bytes": 2502,
+    "sha256": "D1DEEB16DB6424FC99848AB12096AA6FD1497DE2D578ECD52D6C56FE36995D90"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/integration/web-state-regressions.log",
+    "bytes": 3788,
+    "sha256": "FF1B6DA7C62BCEE6BF92778085DF218B322CE4651A86C62D3E9F984B812FAFCA"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/integration/web-typecheck.log",
+    "bytes": 0,
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/integration/web-ui-regressions.log",
+    "bytes": 2635,
+    "sha256": "266B4EA5A60D9E3BD3B1100C6530A2B8E29CC81B93C4B66E05C0D0512633E85A"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/live/route-live-2026-10-31T19-24-53-763Z-7fa80f1c.json",
+    "bytes": 92651,
+    "sha256": "011A271786237DAA6C7E48E48E602C0809C166FA412947ADAFD62E1E624C876C"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/live/route-live-2026-10-31T20-08-06-203Z-d73ba2ff.json",
+    "bytes": 95983,
+    "sha256": "2E78F002384B17544133D58A10DF73A3C639975835C027069E8AAF1C41F530FE"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/pre-commit-2026-11-03/android-jvm-tests.json",
+    "bytes": 94,
+    "sha256": "F32098B7DAA82E2F7CB5C9DC38FEA15E645F65ABAF6CDF73335AC959FB873E6D"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/pre-commit-2026-11-03/android-jvm-tests.log",
+    "bytes": 315,
+    "sha256": "D938B2795A913E0A1BA999E967D19F83C13A09914BB20C1D42260BDE4A60476B"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/pre-commit-2026-11-03/android-standard-tests.json",
+    "bytes": 90,
+    "sha256": "8AD141AD51E5AB645E91F2DB13C607DE0E3E05A7172E8AC865CA00E42162555C"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/pre-commit-2026-11-03/android-standard-tests.log",
+    "bytes": 2943,
+    "sha256": "63EC6F9EB6C8D3F8A38B486F50A46338D8DD1E14B29C8D66973C4BB75BE22450"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/pre-commit-2026-11-03/README.md",
+    "bytes": 982,
+    "sha256": "47DF455E8E78453847D62230B5A5EDFADFFA817AFBA26831244A8BBDC00AC5D4"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/pre-commit-2026-11-03/rules-regressions.log",
+    "bytes": 4743,
+    "sha256": "55A9B70482253B3E9D265669486FDBEE8AF458824D6FF09F0EAC290AAA003719"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/pre-commit-2026-11-03/server-assets.log",
+    "bytes": 134,
+    "sha256": "BA1F2709F2736495AF440F8D990A6B77836F37EA6ACB449D061F02F03CE70D47"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/pre-commit-2026-11-03/server-build.log",
+    "bytes": 0,
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/pre-commit-2026-11-03/server-regressions.log",
+    "bytes": 172,
+    "sha256": "2C68AED490C0610F12C871EBCE3FB2D0459311CA9807B23DDA316981F5249F2E"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/pre-commit-2026-11-03/summary.json",
+    "bytes": 1373,
+    "sha256": "E2E18ED34E9E387B018C69877CF2D8B95CC365DE571AE50C044FBEB96E435315"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/pre-commit-2026-11-03/verification.json",
+    "bytes": 754,
+    "sha256": "6117867FEB7E4E1EC39100D7F4CD26F7EF90B17D1AFBB82895343434F1BA2BDA"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/pre-commit-2026-11-03/web-build.log",
+    "bytes": 728,
+    "sha256": "20EC4FCA9225C05B558110A82FBE4A70815CD53D450286FC57EEFD0BBC02A53B"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/pre-commit-2026-11-03/web-map-regressions.log",
+    "bytes": 602,
+    "sha256": "E0CF6D618EF4FE3CEE0A2769AC423FBB31A352A6A1E04FB5753FBF36F43B0D42"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/pre-commit-2026-11-03/web-route-experience.log",
+    "bytes": 2502,
+    "sha256": "D1DEEB16DB6424FC99848AB12096AA6FD1497DE2D578ECD52D6C56FE36995D90"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/pre-commit-2026-11-03/web-state-regressions.log",
+    "bytes": 3895,
+    "sha256": "C625D8A0AAAFAC128A739985AB8515775607FA9CB6E0187573568A1EA9F866F2"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/pre-commit-2026-11-03/web-typecheck.log",
+    "bytes": 0,
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/pre-commit-2026-11-03/web-ui-regressions.log",
+    "bytes": 2733,
+    "sha256": "DC7D516F512DCE5D83C87F52ECC1D85588797909665625F00B3C00AE50EBA590"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/REPORT.md",
+    "bytes": 12433,
+    "sha256": "33DC77854DCDCC7B22F222A5DBA0AC09F2C05EC41282E3483907BD0827FC1F33"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/requirement-audit.md",
+    "bytes": 17877,
+    "sha256": "D883BF9BC87CC402E3ADF4D049B9D0844C005805230982C5A29A76F5D5540335"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback-builds/android-independent-rollback-jvm.json",
+    "bytes": 11352,
+    "sha256": "E5B3ECCF451858C154B2CDA1EB942976AD0E3BA0CD24725E2FAAD59FFD2DF208"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback-builds/android-independent-rollback-jvm.log",
+    "bytes": 361,
+    "sha256": "D2CA6547446EC6AC27EF9CACF135105F14BD7D1D3514BFEC925F0D34378EE821"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback-builds/android-independent-rollback-tests.log",
+    "bytes": 364,
+    "sha256": "E55BCFED29EB48FF785E03BD818BA706089A4256F235FC80FC86816FE0451DD4"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback-builds/android-original-script-rollback-tests.log",
+    "bytes": 364,
+    "sha256": "FA28F8986CA58D3F75E275A37341D56A4A0EAFE14B5E46A5A4D73BBA1AA59A56"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback-builds/android-original-script-rollback.json",
+    "bytes": 11626,
+    "sha256": "3450F4F0D783ACF20A40ECA8334EBB058DDDEEF5A8ED945D143D45BA7C9AC3A8"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback-builds/android-original-script-rollback.log",
+    "bytes": 367,
+    "sha256": "0E1A3B2A340B2BD96E77D123526F03A0B04E129CB2CE682536F5311936D5A3CF"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback-builds/android-rollback-setup.json",
+    "bytes": 31325,
+    "sha256": "88672926EA686AAE4390EE286726AFC5BF5BDE09362FFCDAEB503711EB9D2BE3"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback-builds/android-withdrawn-before-script-prefix.log",
+    "bytes": 3552,
+    "sha256": "4EE89FCB3382BEBCC43A93D9F6D415738EC33E5D1105B136839D670CCE1672B7"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback-builds/server-independent-rollback-build.log",
+    "bytes": 0,
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback-builds/verification.json",
+    "bytes": 1336,
+    "sha256": "47EA3346469AFF1E98EAC5A8187B282BFAE4F48820A768A383B0B5634420E943"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback-builds/web-independent-rollback-build.log",
+    "bytes": 893,
+    "sha256": "4D03AF8C34037DF93295E0CDBB0D5523DA94F4E015CFBB6964AE4A709673C48A"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback-builds/web-independent-rollback-typecheck.log",
+    "bytes": 0,
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback/manifest.json",
+    "bytes": 49545,
+    "sha256": "4E4730CABB6DA0C7CE35E7CF0A76B347C51A9574FA79EDF774DE5A3A41418210"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback/patch-verification.json",
+    "bytes": 3448,
+    "sha256": "2D75421DAADA4ECD4F0EFDF2F86B0FF01503B3185C0FE01AAFD878106F350CC9"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback/README.md",
+    "bytes": 2117,
+    "sha256": "6048BD5461CAB369614877D739494E2B7369FC5FBDEE98D3205CDD2E35BE0D65"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback/runpure-mixed-mutation-verification.json",
+    "bytes": 2315,
+    "sha256": "C7BF18DB7D5311EE8AA4328CDFFB358DA1406C2C64E1EB66D0BD43155C59C2F7"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback/stage-1-server-shared.forward.patch",
+    "bytes": 141796,
+    "sha256": "1BEC2CA1A8FB4C7D9160FFD577C1CC3752358A6C9235EE67727DEA4B5CB809E9"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback/stage-1-server-shared.reverse.patch",
+    "bytes": 141881,
+    "sha256": "518E572526074DE78AC5663A9A47DF0BC6B493BB6EB85A19F255183186824CCC"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback/stage-2-android.forward.patch",
+    "bytes": 133667,
+    "sha256": "69951B09D7F44B6C75C98FCA74F654132BE70BCB1E5B8F85FD1B1DD3770A5A44"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback/stage-2-android.reverse.patch",
+    "bytes": 133691,
+    "sha256": "14931A6DD6DBF0A72FADC9B16D426AC7D49D32801C16E9C0731CD4B3AE33C660"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback/stage-3-web.forward.patch",
+    "bytes": 136749,
+    "sha256": "950E940BD0D384F42487A29766A9719C7FF1CF3A8427E018B97F35452F3C0AAC"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback/stage-3-web.reverse.patch",
+    "bytes": 136766,
+    "sha256": "A919C6014F0817E41B5C936F2076CE560C23F8617DA0FA70A349C8E658663B51"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback/stage-4-acceptance.forward.patch",
+    "bytes": 95584,
+    "sha256": "7AA3AB1772DC6B9C483B84207BCBDCBE5A02E836B9483CAB8548526A49AAE724"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback/stage-4-acceptance.reverse.patch",
+    "bytes": 95608,
+    "sha256": "A7D39D30A280A6CC8552C4240EA1BA5FC5F2252C5B5FF6FB7B2C8B8E76BC0601"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback/upgrade.forward.patch",
+    "bytes": 507796,
+    "sha256": "EFFD0DD43FB302DE7C479574CDFD6E348DE398C90E72D6D18B29755268CB6D54"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/rollback/upgrade.reverse.patch",
+    "bytes": 507946,
+    "sha256": "F431FE722F02305E682446591827FD87A76B9304659BBC866640DB589713549D"
+  },
+  {
+    "path": "docs/route-upgrade-2026-10-31/server-current.log",
+    "bytes": 112503,
+    "sha256": "1E63A639D63EB2B42A7FDAAB80CF11E2278B7F3921B9A961D9825076E5EF242C"
+  }
+]

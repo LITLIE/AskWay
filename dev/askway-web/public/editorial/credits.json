@@ -1,0 +1,11 @@
+{
+  "created": "2026-11-29",
+  "author": "AskWay product implementation",
+  "license": "Project-owned original vector illustration",
+  "notice": "示意插画，不是实景照片，不作为地点外观或入口事实依据",
+  "assets": [
+    "bay.svg",
+    "island.svg",
+    "city.svg"
+  ]
+}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="TextAppearance.AskWay.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">@dimen/text_body_standard</item>
+    </style>
+    <style name="TextAppearance.AskWay.Secondary" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">@dimen/text_secondary_standard</item>
+    </style>
+    <style name="TextAppearance.AskWay.Title" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">@dimen/text_title_standard</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.AskWay.Emphasis" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textSize">@dimen/text_emphasis_standard</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.AskWay.Body.Small"><item name="android:textSize">@dimen/text_body_small</item></style>
+    <style name="TextAppearance.AskWay.Body.Standard"><item name="android:textSize">@dimen/text_body_standard</item></style>
+    <style name="TextAppearance.AskWay.Body.Large"><item name="android:textSize">@dimen/text_body_large</item></style>
+    <style name="TextAppearance.AskWay.Secondary.Small"><item name="android:textSize">@dimen/text_secondary_small</item></style>
+    <style name="TextAppearance.AskWay.Secondary.Standard"><item name="android:textSize">@dimen/text_secondary_standard</item></style>
+    <style name="TextAppearance.AskWay.Secondary.Large"><item name="android:textSize">@dimen/text_secondary_large</item></style>
+    <style name="TextAppearance.AskWay.Title.Small"><item name="android:textSize">@dimen/text_title_small</item></style>
+    <style name="TextAppearance.AskWay.Title.Standard"><item name="android:textSize">@dimen/text_title_standard</item></style>
+    <style name="TextAppearance.AskWay.Title.Large"><item name="android:textSize">@dimen/text_title_large</item></style>
+    <style name="TextAppearance.AskWay.Emphasis.Small"><item name="android:textSize">@dimen/text_emphasis_small</item></style>
+    <style name="TextAppearance.AskWay.Emphasis.Standard"><item name="android:textSize">@dimen/text_emphasis_standard</item></style>
+    <style name="TextAppearance.AskWay.Emphasis.Large"><item name="android:textSize">@dimen/text_emphasis_large</item></style>
+</resources>

@@ -1,0 +1,60 @@
+{
+  "checkedAt": "2026-11-30T02:17:36.539Z",
+  "installerSHA256": "92f91e02c98bda5da2321eb778f847a31950caf97d07e78f0b5be5c36b93d87a",
+  "checks": [
+    "final installed executable starts and validates configured service",
+    "actual installed UI logs in and reads V3 with three route points",
+    "same synthetic backend stops through its graceful stop request",
+    "offline installed UI shows ordinary-user recovery copy without developer commands",
+    "explicit retry reconnects same running window and preserves login and exact V3"
+  ],
+  "passed": true,
+  "errors": [],
+  "captureWarnings": [
+    "v3 screenshot: page.screenshot: Timeout 3000ms exceeded.\nCall log:\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m    - disabled all CSS animations\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n",
+    "offline screenshot: page.screenshot: Timeout 3000ms exceeded.\nCall log:\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m    - disabled all CSS animations\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n",
+    "recovered screenshot: page.screenshot: Timeout 3000ms exceeded.\nCall log:\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m    - disabled all CSS animations\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n"
+  ],
+  "initialServicePid": 8976,
+  "before": {
+    "versionId": "V-592b61e4-b11c-4ecc-ad02-e9693939c581",
+    "versionNo": 3,
+    "routeStops": [
+      {
+        "id": "ZS-001",
+        "stay": 20
+      },
+      {
+        "id": "ZS-002",
+        "stay": 40
+      },
+      {
+        "id": "ZS-003",
+        "stay": 30
+      }
+    ],
+    "activityCount": 0
+  },
+  "restartedServicePid": 46572,
+  "after": {
+    "versionId": "V-592b61e4-b11c-4ecc-ad02-e9693939c581",
+    "versionNo": 3,
+    "routeStops": [
+      {
+        "id": "ZS-001",
+        "stay": 20
+      },
+      {
+        "id": "ZS-002",
+        "stay": 40
+      },
+      {
+        "id": "ZS-003",
+        "stay": 30
+      }
+    ],
+    "activityCount": 0
+  },
+  "serviceLeftRunning": true,
+  "finalHealth": true
+}

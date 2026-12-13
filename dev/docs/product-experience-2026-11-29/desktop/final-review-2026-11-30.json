@@ -1,0 +1,55 @@
+{
+  "reviewDate": "2026-11-30",
+  "timeZone": "Asia/Hong_Kong",
+  "checkedAt": "2026-11-29T23:57:51.9527233Z",
+  "scope": "Read-only package checks, Web test registration and full Web regression; no install, cleanup, backend or device operation",
+  "packages": [
+    {
+      "file": "AskWay-0.5.0-Windows-x64-Setup.exe",
+      "bytes": 121753792,
+      "sha256": "92f91e02c98bda5da2321eb778f847a31950caf97d07e78f0b5be5c36b93d87a"
+    },
+    {
+      "file": "AskWay-0.5.0-Web.zip",
+      "bytes": 260761,
+      "sha256": "c58a168bc4d56e1cd5e462ed72c724a47a686687c0da5b92f15033be731c9183"
+    }
+  ],
+  "testRegistration": [
+    {
+      "script": "verify-workspace.mjs",
+      "routeCountRegistered": true
+    },
+    {
+      "script": "verify-product-web.mjs",
+      "routeCountRegistered": true
+    }
+  ],
+  "webRegression": {
+    "suites": 14,
+    "tests": 372,
+    "passed": 372,
+    "failed": 0,
+    "failedSuites": 0
+  },
+  "installationEvidence": {
+    "testedInstallerSHA256": "83e9344eb134cdcf7e344e51654ff257ade1df2e70b0964c24730c9e1fa79d9e",
+    "installedPassed": true,
+    "sameVersionUpgradePassed": true,
+    "normalUninstallPassed": true,
+    "scope": "Historical approved-icon installer only; current installer includes later Web route-count behavior fix and user-facing connection copy, and has not been installed",
+    "currentInstallerExecuted": false,
+    "currentWebVerification": "Route count: actual Chromium read of Android V3 and 372 full Web regressions. Subsequent connection copy: 50 state + 35 UI regressions, TypeScript and production build.",
+    "cleanup": "blocked by policy; retained original tested installer cache and in-place uninstaller"
+  },
+  "currentWindowsInstalled": false,
+  "laterConnectionCopy": {
+    "checkedAt": "2026-11-30T01:37:52.6225582Z",
+    "stateRegressionPassed": 50,
+    "uiRegressionPassed": 35,
+    "typecheckPassed": true,
+    "buildPassed": true,
+    "bundle": "index-CNr1okV0.js",
+    "newInstallExecuted": false
+  }
+}

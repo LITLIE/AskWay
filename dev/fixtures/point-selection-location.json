@@ -1,0 +1,255 @@
+{
+  "schema": 1,
+  "synthetic": true,
+  "description": "G2 shared selected facts and monotonic location/camera semantics; no real user trajectory or supplier payload.",
+  "nowMillis": 100000,
+  "stops": [
+    {
+      "stopId": "g2-o",
+      "role": "ORIGIN",
+      "name": "合成起点",
+      "coord": {
+        "lat": 22.26,
+        "lng": 113.54
+      },
+      "system": "GCJ02",
+      "source": "MAP_PICK",
+      "verified": false,
+      "stayMinutes": 0
+    },
+    {
+      "stopId": "g2-w1",
+      "role": "WAYPOINT",
+      "name": "合成停留点",
+      "coord": {
+        "lat": 22.268,
+        "lng": 113.548
+      },
+      "system": "GCJ02",
+      "source": "POI_SEARCH",
+      "verified": false,
+      "stayMinutes": 15,
+      "note": "合成停留备注"
+    },
+    {
+      "stopId": "g2-w2",
+      "role": "WAYPOINT",
+      "name": "合成位置点",
+      "coord": {
+        "lat": 22.26699206607383,
+        "lng": 113.57504930997735
+      },
+      "system": "GCJ02",
+      "source": "MY_LOCATION",
+      "verified": false,
+      "stayMinutes": 0,
+      "note": "保留身份"
+    },
+    {
+      "stopId": "g2-d",
+      "role": "DESTINATION",
+      "name": "合成终点",
+      "coord": {
+        "lat": 22.286,
+        "lng": 113.582
+      },
+      "system": "GCJ02",
+      "source": "USER_TEXT",
+      "verified": false,
+      "stayMinutes": 0
+    }
+  ],
+  "coordinates": [
+    {
+      "id": "wgs-zhuhai",
+      "input": {
+        "lat": 22.27,
+        "lng": 113.57,
+        "system": "WGS84"
+      },
+      "expected": {
+        "lat": 22.26699206607383,
+        "lng": 113.57504930997735,
+        "system": "GCJ02"
+      }
+    },
+    {
+      "id": "gcj-no-double-conversion",
+      "input": {
+        "lat": 22.26699206607383,
+        "lng": 113.57504930997735,
+        "system": "GCJ02"
+      },
+      "expected": {
+        "lat": 22.26699206607383,
+        "lng": 113.57504930997735,
+        "system": "GCJ02"
+      }
+    },
+    {
+      "id": "explicit-zero",
+      "input": {
+        "lat": 0,
+        "lng": 0,
+        "system": "WGS84"
+      },
+      "expected": {
+        "lat": 0,
+        "lng": 0,
+        "system": "WGS84"
+      }
+    }
+  ],
+  "locations": [
+    {
+      "id": "fresh-exact",
+      "fix": {
+        "lat": 22.26,
+        "lng": 113.54,
+        "accuracyMeters": 20,
+        "elapsedMillis": 99999
+      },
+      "nowElapsedMillis": 100000,
+      "display": true,
+      "preciseWithFine": true
+    },
+    {
+      "id": "coarse-display",
+      "fix": {
+        "lat": 22.26,
+        "lng": 113.54,
+        "accuracyMeters": 300,
+        "elapsedMillis": 99999
+      },
+      "nowElapsedMillis": 100000,
+      "display": true,
+      "preciseWithFine": false
+    },
+    {
+      "id": "age-30s-accuracy-50m",
+      "fix": {
+        "lat": 22.26,
+        "lng": 113.54,
+        "accuracyMeters": 50,
+        "elapsedMillis": 70000
+      },
+      "nowElapsedMillis": 100000,
+      "display": true,
+      "preciseWithFine": true
+    },
+    {
+      "id": "stale",
+      "fix": {
+        "lat": 22.26,
+        "lng": 113.54,
+        "accuracyMeters": 20,
+        "elapsedMillis": 69999
+      },
+      "nowElapsedMillis": 100000,
+      "display": false,
+      "preciseWithFine": false
+    },
+    {
+      "id": "future",
+      "fix": {
+        "lat": 22.26,
+        "lng": 113.54,
+        "accuracyMeters": 20,
+        "elapsedMillis": 100001
+      },
+      "nowElapsedMillis": 100000,
+      "display": false,
+      "preciseWithFine": false
+    },
+    {
+      "id": "invalid-time",
+      "fix": {
+        "lat": 22.26,
+        "lng": 113.54,
+        "accuracyMeters": 20,
+        "elapsedMillis": 0
+      },
+      "nowElapsedMillis": 100000,
+      "display": false,
+      "preciseWithFine": false
+    },
+    {
+      "id": "invalid-accuracy",
+      "fix": {
+        "lat": 22.26,
+        "lng": 113.54,
+        "accuracyMeters": 0,
+        "elapsedMillis": 99999
+      },
+      "nowElapsedMillis": 100000,
+      "display": false,
+      "preciseWithFine": false
+    },
+    {
+      "id": "coarse-permission",
+      "fix": {
+        "lat": 22.26,
+        "lng": 113.54,
+        "accuracyMeters": 20,
+        "elapsedMillis": 99999
+      },
+      "nowElapsedMillis": 100000,
+      "display": true,
+      "preciseWithFine": true,
+      "preciseWithoutFine": false
+    }
+  ],
+  "selectionRoles": [
+    "ORIGIN",
+    "WAYPOINT",
+    "DESTINATION"
+  ],
+  "selectionSources": [
+    "MAP_PICK",
+    "POI_SEARCH",
+    "MY_LOCATION"
+  ],
+  "cameraEvents": [
+    {
+      "event": "OPEN",
+      "follow": false,
+      "cameraMoves": 0
+    },
+    {
+      "event": "RECENTER",
+      "follow": false,
+      "cameraMoves": 1
+    },
+    {
+      "event": "ENABLE_FOLLOW",
+      "follow": true,
+      "cameraMoves": 1
+    },
+    {
+      "event": "PROGRAM_CAMERA",
+      "follow": true,
+      "cameraMoves": 0
+    },
+    {
+      "event": "USER_GESTURE",
+      "follow": false,
+      "cameraMoves": 0
+    },
+    {
+      "event": "OVERVIEW",
+      "follow": false,
+      "cameraMoves": 1
+    },
+    {
+      "event": "PICK_MODE",
+      "follow": false,
+      "cameraMoves": 0
+    },
+    {
+      "event": "HIDDEN",
+      "follow": false,
+      "cameraMoves": 0
+    }
+  ],
+  "supplierSentinel": "SYNTHETIC_G2_SUPPLIER_FIELD_MUST_NOT_PERSIST"
+}

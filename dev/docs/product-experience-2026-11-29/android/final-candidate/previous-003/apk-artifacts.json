@@ -1,0 +1,42 @@
+[
+  {
+    "file": "AskWay-0.5.0-debug.apk",
+    "variant": "debug",
+    "bytes": 48122632,
+    "sha256": "f563d8cfb12b2a23f10ecc499414f84f39d7187fd5d403b3a2f83f35b3076d66",
+    "versionName": "0.5.0",
+    "versionCode": 8,
+    "package": "com.askway.app",
+    "icon": "approved A",
+    "sourceSha256": "0ccf03061991e86f8d1fb9bd79129a2b0089d25d56fd689dc713ca70a991aebc",
+    "inputCount": 312,
+    "abi": [
+      "arm64-v8a",
+      "armeabi-v7a"
+    ],
+    "audioFiles": 20,
+    "signatureVerified": true,
+    "signerSha1": "54ddad2497400709aa55f1ae7374c65638b5b86c",
+    "deviceEvidence": "Byte-identical to installed device-fix-003; only partial device checks recorded by root"
+  },
+  {
+    "file": "AskWay-0.5.0-release.apk",
+    "variant": "release",
+    "bytes": 45993375,
+    "sha256": "4512d070b5b3db71596a82e7b05820541d8f42f1875214708e60f8e038d57ee4",
+    "versionName": "0.5.0",
+    "versionCode": 8,
+    "package": "com.askway.app",
+    "icon": "approved A",
+    "sourceSha256": "0ccf03061991e86f8d1fb9bd79129a2b0089d25d56fd689dc713ca70a991aebc",
+    "inputCount": 312,
+    "abi": [
+      "arm64-v8a",
+      "armeabi-v7a"
+    ],
+    "audioFiles": 20,
+    "signatureVerified": true,
+    "signerSha1": "325b14be30346ef10e79251bc7a12cf985e4fe66",
+    "deviceEvidence": "Built and signature checked; not installed for device validation"
+  }
+]

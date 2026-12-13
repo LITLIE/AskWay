@@ -1,0 +1,61 @@
+[
+  {
+    "file": "AskWay-0.5.0-debug.apk",
+    "variant": "debug",
+    "candidate": "005",
+    "bytes": 48394090,
+    "sha256": "3d81a8dde56c791f3d4010bb7a7bc6551b1c9392e3f76c05cfc945ee077fcb23",
+    "package": "com.askway.app",
+    "versionName": "0.5.0",
+    "versionCode": 8,
+    "sourceSha256": "e9156185a4a192b1bbcf52d74012ec9ca339026268a4d743ea1afe9a91dfc883",
+    "inputCount": 314,
+    "signatureVerified": true,
+    "signerSha1": "54ddad2497400709aa55f1ae7374c65638b5b86c",
+    "abi": [
+      "arm64-v8a",
+      "armeabi-v7a"
+    ],
+    "audioFiles": 20,
+    "deviceEvidence": "Installed005 SHA verified; targeted system font2.0 + app LARGE + dark preview verified by root and independent original screenshot/XML review. Prior004 business-chain evidence retains its original scope.",
+    "inheritedTests": {
+      "candidate": "004",
+      "standard": 504,
+      "independentJvm": 524,
+      "rerunFor005": false,
+      "reason": "One presentation-only source change; no business logic or test changes"
+    },
+    "installationVerified": true,
+    "targetedDeviceVerified": true,
+    "targetedDeviceEvidence": "docs/product-experience-2026-11-29/device/stage-d/REPORT.md"
+  },
+  {
+    "file": "AskWay-0.5.0-release.apk",
+    "variant": "release",
+    "candidate": "005",
+    "bytes": 45993375,
+    "sha256": "28a31d21dce4afd67904b117974058235246f55d45dfbd853d48fc4f0e3d0f75",
+    "package": "com.askway.app",
+    "versionName": "0.5.0",
+    "versionCode": 8,
+    "sourceSha256": "e9156185a4a192b1bbcf52d74012ec9ca339026268a4d743ea1afe9a91dfc883",
+    "inputCount": 314,
+    "signatureVerified": true,
+    "signerSha1": "325b14be30346ef10e79251bc7a12cf985e4fe66",
+    "abi": [
+      "arm64-v8a",
+      "armeabi-v7a"
+    ],
+    "audioFiles": 20,
+    "deviceEvidence": "Built and original release signature verified; release APK not installed or device-tested.",
+    "inheritedTests": {
+      "candidate": "004",
+      "standard": 504,
+      "independentJvm": 524,
+      "rerunFor005": false,
+      "reason": "One presentation-only source change; no business logic or test changes"
+    },
+    "installationVerified": false,
+    "targetedDeviceVerified": false
+  }
+]

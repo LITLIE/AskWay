@@ -1,0 +1,32 @@
+{
+  "version": "0.5.0",
+  "date": "2026-11-30",
+  "status": "implementation-delivered-clean-windows-acceptance-pending",
+  "artifacts": [
+    {
+      "file": "AskWay-0.5.0-debug.apk",
+      "bytes": 48394090,
+      "sha256": "3d81a8dde56c791f3d4010bb7a7bc6551b1c9392e3f76c05cfc945ee077fcb23"
+    },
+    {
+      "file": "AskWay-0.5.0-release.apk",
+      "bytes": 45993375,
+      "sha256": "28a31d21dce4afd67904b117974058235246f55d45dfbd853d48fc4f0e3d0f75"
+    },
+    {
+      "file": "AskWay-0.5.0-source-changes.zip",
+      "bytes": 511042,
+      "sha256": "8892281672c475bdc42efe5e9ca93cfc98e68ee45d15f7fbb8706d9733713ce1"
+    },
+    {
+      "file": "AskWay-0.5.0-Web.zip",
+      "bytes": 257942,
+      "sha256": "ba50e2de76888f7a52713957f34a8dea8e64450a20d237ef29e60279421c1054"
+    },
+    {
+      "file": "AskWay-0.5.0-Windows-x64-Setup.exe",
+      "bytes": 121754127,
+      "sha256": "4be2c5c987becd4de332b5b7a19f6a468fa43f22b10f67e2864fadd8cb7f05e8"
+    }
+  ]
+}

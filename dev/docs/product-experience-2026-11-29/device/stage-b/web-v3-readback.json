@@ -1,0 +1,86 @@
+{
+  "at": "2026-11-29T15:19:13.670Z",
+  "account": "synthetic userA",
+  "mode": "read only after Android save",
+  "checks": [
+    "actual Web UI reads exact version saved on Android",
+    "V3 keeps ordered three directory route points and 20/40/30 minute stays despite zero activity rows",
+    "original date, 09:15 departure, two travelers and 200 budget preserved",
+    "saved version number visible with execution baseline"
+  ],
+  "errors": [],
+  "passed": true,
+  "version": {
+    "id": "V-592b61e4-b11c-4ecc-ad02-e9693939c581",
+    "no": 3,
+    "status": "CONFIRMED"
+  },
+  "summary": {
+    "journeyId": "J-8656912d-739c-47c0-ac99-5191af7a6225",
+    "journeyTitle": "2026-12-02 珠海渔女至城市阳台旅行",
+    "totalMinutes": 107,
+    "totalFee": 0,
+    "walkMeters": 1385,
+    "walkComplete": true,
+    "spotCount": 0,
+    "travelModes": [
+      "WALK"
+    ],
+    "feeComplete": true,
+    "timeZone": "Asia/Shanghai",
+    "routeSnapshotKind": "LOCAL_ESTIMATE",
+    "onlineRefreshRequired": false
+  },
+  "routeStops": [
+    {
+      "stopId": "DISC-4b5a6134-53b9-4a1e-93bb-50e0dc76af57",
+      "role": "ORIGIN",
+      "name": "珠海渔女",
+      "coord": {
+        "lat": 22.2620087,
+        "lng": 113.5880707
+      },
+      "system": "GCJ02",
+      "source": "LIBRARY",
+      "verified": false,
+      "attractionId": "ZS-001",
+      "stayMinutes": 20
+    },
+    {
+      "stopId": "DISC-0d059978-e2f7-4bb8-aecc-cbb27bce6df7",
+      "role": "WAYPOINT",
+      "name": "香炉湾沙滩",
+      "coord": {
+        "lat": 22.2653312,
+        "lng": 113.5824559
+      },
+      "system": "GCJ02",
+      "source": "LIBRARY",
+      "verified": false,
+      "attractionId": "ZS-002",
+      "stayMinutes": 40
+    },
+    {
+      "stopId": "DISC-262816c6-9219-47ae-a165-3fb1c80617d3",
+      "role": "DESTINATION",
+      "name": "城市阳台",
+      "coord": {
+        "lat": 22.2622556,
+        "lng": 113.5808638
+      },
+      "system": "GCJ02",
+      "source": "LIBRARY",
+      "verified": false,
+      "attractionId": "ZS-003",
+      "stayMinutes": 30
+    }
+  ],
+  "currentConditions": {
+    "tripDate": "2026-12-02",
+    "departTime": "09:15",
+    "partySize": 2,
+    "budgetAmount": 200
+  },
+  "activities": [],
+  "uiAssessment": "列表与详情摘要均显示3个路线点 · 0项额外游览；地图、三条路线点及执行时间轴保持完整，不再显示0个景点。"
+}

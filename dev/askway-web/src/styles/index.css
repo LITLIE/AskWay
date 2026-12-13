@@ -17,8 +17,29 @@ body,
 }
 
 body {
-  background-color: #f4f6f8;
-  color: #1a2027;
+  background-color: var(--app-background, #faf9f6);
+  color: var(--app-foreground, #173441);
+}
+
+*:focus-visible {
+  outline: 2px solid #074A68;
+  outline-offset: 2px;
+}
+
+/* Native disclosures keep their marker and keyboard behavior, with a full touch target. */
+summary {
+  box-sizing: border-box;
+  min-width: 48px;
+  min-height: 48px;
+  padding-block: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0ms !important;
+    transition-duration: 0ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* 自定义滚动条（可选美化） */

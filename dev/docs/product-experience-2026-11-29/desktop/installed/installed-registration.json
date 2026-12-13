@@ -1,0 +1,26 @@
+{
+  "links": [
+    {
+      "path": "C:\\Users\\wzc\\Desktop\\问途 AskWay.lnk",
+      "exists": true,
+      "target": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-install-validation\\AskWay\\问途 AskWay.exe",
+      "arguments": "",
+      "icon": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-install-validation\\AskWay\\问途 AskWay.exe,0"
+    },
+    {
+      "path": "C:\\Users\\wzc\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\问途 AskWay.lnk",
+      "exists": true,
+      "target": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-install-validation\\AskWay\\问途 AskWay.exe",
+      "arguments": "",
+      "icon": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-install-validation\\AskWay\\问途 AskWay.exe,0"
+    }
+  ],
+  "installLocation": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-install-validation\\AskWay",
+  "displayName": "问途 AskWay 0.5.0",
+  "displayVersion": "0.5.0",
+  "uninstallCommand": "\"D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-install-validation\\AskWay\\Uninstall 问途 AskWay.exe\" /currentuser",
+  "exeVersion": "0.5.0.0",
+  "exeProduct": "问途 AskWay",
+  "updaterExists": true,
+  "exeSHA": "7543b217dc62fd482d718c3d90c524b1b0bd7c4b04194d53ca2a2a5bc9e3cfa9"
+}

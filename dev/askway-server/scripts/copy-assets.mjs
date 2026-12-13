@@ -17,7 +17,7 @@ const srcDir = join(root, 'src');
 const outDir = join(root, 'dist');
 
 /** 需要复制的资源扩展名。 */
-const ASSET_EXTENSIONS = ['.sql'];
+const ASSET_EXTENSIONS = ['.sql', '.json'];
 
 /**
  * 递归收集匹配扩展名的文件。

@@ -1,0 +1,126 @@
+<div id="askway-proposal">
+  <style>
+    #askway-proposal{--aw-bg:light-dark(#f3f7f8,#101d24);--aw-surface:light-dark(#ffffff,#192a34);--aw-text:light-dark(#173342,#ecf3f7);--aw-muted:light-dark(#526b78,#b5c8d1);--aw-line:light-dark(#d5e1e7,#3a505d);--aw-blue:light-dark(#096c90,#83d4ed);--aw-blue-on:light-dark(#ffffff,#092a38);--aw-soft:light-dark(#e6f2f7,#203f50);--aw-amber:light-dark(#835004,#f4d08b);--aw-amber-bg:light-dark(#fff4df,#3e321e);font:14px/1.6 'Microsoft YaHei','PingFang SC',sans-serif;color:var(--aw-text)}
+    #askway-proposal *{box-sizing:border-box}#askway-proposal [hidden]{display:none!important}
+    #askway-proposal .aw-shell{background:var(--aw-bg);border:1px solid var(--aw-line);border-radius:18px;overflow:hidden}
+    #askway-proposal .aw-header{display:flex;gap:22px;align-items:center;flex-wrap:wrap;background:var(--aw-surface);padding:18px 24px;border-bottom:1px solid var(--aw-line);padding-right:104px}
+    #askway-proposal .aw-brand{font-size:20px;font-weight:600;letter-spacing:1px;color:var(--aw-blue)}
+    #askway-proposal button{font:inherit;color:inherit;background:var(--aw-surface);border:1px solid var(--aw-line);border-radius:9px;padding:8px 14px;min-height:42px;text-align:center}
+    #askway-proposal button[aria-pressed=true]{background:var(--aw-blue);border-color:var(--aw-blue);color:var(--aw-blue-on)}
+    #askway-proposal .aw-primary{background:var(--aw-blue);border-color:var(--aw-blue);color:var(--aw-blue-on)}
+    #askway-proposal .aw-tabs{display:flex;gap:6px;flex-wrap:wrap}#askway-proposal .aw-tabs button{border-color:transparent}
+    #askway-proposal .aw-caption{color:var(--aw-muted);font-size:12px}#askway-proposal .aw-intro{padding:20px 24px 12px}
+    #askway-proposal .aw-title{font-size:23px;font-weight:600;margin:0 0 6px}#askway-proposal .aw-flow{display:flex;gap:10px;flex-wrap:wrap;color:var(--aw-muted);margin:14px 0 4px}
+    #askway-proposal .aw-flow strong{color:var(--aw-blue)}#askway-proposal .aw-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    #askway-proposal .aw-pill{display:inline-block;padding:3px 9px;border-radius:20px;background:var(--aw-soft);color:var(--aw-blue);font-size:12px}
+    #askway-proposal .aw-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;padding:10px 24px 22px}
+    #askway-proposal .aw-panel{background:var(--aw-surface);border:1px solid var(--aw-line);border-radius:13px;padding:18px;min-width:0}
+    #askway-proposal .aw-section-title{font-size:16px;font-weight:600;margin:0 0 12px}
+    #askway-proposal .aw-stop{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;padding:11px 12px;text-align:left;background:var(--aw-surface);border:1px solid var(--aw-line)}
+    #askway-proposal .aw-stop[aria-pressed=true]{background:var(--aw-soft);color:var(--aw-text);border-color:var(--aw-blue)}
+    #askway-proposal .aw-stop-number{display:grid;place-items:center;flex:0 0 29px;height:29px;border-radius:50%;background:var(--aw-soft);color:var(--aw-blue)}
+    #askway-proposal .aw-stop-name{flex:1;min-width:0}#askway-proposal .aw-time{font-size:12px;color:var(--aw-muted)}
+    #askway-proposal .aw-warning{padding:10px 12px;border-radius:9px;background:var(--aw-amber-bg);color:var(--aw-amber);margin:14px 0}
+    #askway-proposal .aw-detail-name{font-size:24px;margin:7px 0 0;font-weight:600}
+    #askway-proposal .aw-facts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+    #askway-proposal .aw-fact{border-bottom:1px solid var(--aw-line);padding-bottom:10px}#askway-proposal .aw-fact span{display:block;color:var(--aw-muted);font-size:12px}
+    #askway-proposal details{padding:10px 0}#askway-proposal summary{color:var(--aw-blue)}
+    #askway-proposal .aw-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--aw-line);background:var(--aw-surface);padding:15px 24px}
+    #askway-proposal .aw-mobile-stage{padding:22px;background:var(--aw-bg)}#askway-proposal .aw-phone{max-width:410px;margin:0 auto;background:var(--aw-surface);border:1px solid var(--aw-line);border-radius:22px;overflow:hidden}
+    #askway-proposal .aw-phone-content{padding:22px}#askway-proposal .aw-next{border-left:3px solid var(--aw-blue);padding:8px 0 8px 16px;margin:20px 0}
+    #askway-proposal .aw-player{border-top:1px solid var(--aw-line);background:var(--aw-soft);padding:16px 20px}
+    #askway-proposal .aw-player button{margin-top:10px;width:100%}#askway-proposal .aw-action-feedback{min-height:24px;margin-top:12px;color:var(--aw-blue)}
+    @media(max-width:680px){#askway-proposal .aw-grid{grid-template-columns:1fr;padding:10px 14px 16px}#askway-proposal .aw-header{padding:16px 14px;padding-right:100px;gap:8px}#askway-proposal .aw-intro{padding:18px 14px 8px}#askway-proposal .aw-title{font-size:20px}#askway-proposal .aw-footer{padding:14px}#askway-proposal .aw-mobile-stage{padding:14px}}
+  </style>
+  <div class="aw-shell">
+    <div class="aw-header">
+      <div class="aw-brand">问途 AskWay</div>
+      <div class="aw-tabs" aria-label="查看设计页面">
+        <button type="button" class="cursor-interaction" data-view="plan" aria-pressed="true">规划工作台</button>
+        <button type="button" class="cursor-interaction" data-view="mobile" aria-pressed="false">手机执行页</button>
+      </div>
+      <span class="aw-caption">界面提案 · 非现有产品截图</span>
+    </div>
+    <div data-page="plan">
+      <div class="aw-intro">
+        <div class="aw-row"><div class="aw-title">珠海海滨一日游</div><span class="aw-pill">当前方案尚未保存</span></div>
+        <div class="aw-caption">10 月 11 日 · 2 人 · 海滨泳场出发，野狸岛结束</div>
+        <div class="aw-flow"><span>✓ 出行需求</span><span>→</span><strong>2 核对与调整</strong><span>→</span><span>3 保存并在手机继续</span></div>
+      </div>
+      <div class="aw-grid">
+        <div class="aw-panel">
+          <div class="aw-row"><h3 class="aw-section-title">行程与选择</h3><span class="aw-caption">点选景点查看详情</span></div>
+          <div id="aw-stops"></div>
+          <div class="aw-caption">展示审计中的前四站；完整测试方案共七站。</div>
+          <details><summary class="cursor-interaction">查看出行条件</summary><div>09:00 出发 · 最长 6 小时 · 允许步行、骑行<br>必去珠海渔女 · 预算 200 元／全组</div></details>
+        </div>
+        <div class="aw-panel" aria-live="polite">
+          <span class="aw-pill" id="aw-tag">必去景点</span>
+          <div class="aw-detail-name" id="aw-name">珠海渔女</div>
+          <div class="aw-caption" id="aw-reason">按照你的必去要求安排</div>
+          <div class="aw-facts">
+            <div class="aw-fact"><span>计划到达</span><strong id="aw-arrive">09:04</strong></div>
+            <div class="aw-fact"><span>计划停留</span><strong id="aw-stay">20 分钟</strong></div>
+            <div class="aw-fact"><span>前往方式</span><strong>骑行</strong></div>
+            <div class="aw-fact"><span>费用</span><strong>待核实</strong></div>
+          </div>
+          <div class="aw-warning">开放时间、收费和交通可用性仍需核实。</div>
+          <div class="aw-row"><button type="button" class="cursor-interaction" id="aw-swap">查看替换影响</button><button type="button" class="cursor-interaction" id="aw-keep">锁定此站</button></div>
+          <div id="aw-impact" hidden><div class="aw-warning">只调整选中景点及相邻路段；其余景点保留。新的距离、用时、费用经交通查询和校验后再确认。</div><button type="button" class="cursor-interaction" id="aw-back">保留原方案</button></div>
+          <div class="aw-action-feedback" id="aw-feedback" role="status"></div>
+        </div>
+      </div>
+      <div class="aw-footer"><div><strong>本地测试示例：338 分钟</strong><div class="aw-caption">数字来自隔离审计，不是高德查询或真实出行推荐。</div></div><button type="button" class="aw-primary cursor-interaction" id="aw-handoff">查看手机交接</button></div>
+      <div id="aw-receipt" hidden class="aw-panel" style="margin:0 24px 20px"><strong>保存后的交接卡</strong><div>行程日期 · 保存版本 · 同一账号与服务器 · 手机读取状态</div><div class="aw-caption">在实际产品中，仅在服务端保存成功后出现。</div></div>
+    </div>
+    <div data-page="mobile" hidden>
+      <div class="aw-mobile-stage viz-dotted-background">
+        <div class="aw-phone">
+          <div class="aw-phone-content">
+            <div class="aw-caption">手机执行页布局提案 · 进度为示意</div>
+            <div class="aw-title">现在去哪里</div>
+            <span class="aw-pill">正在执行你选定的版本</span>
+            <div class="aw-next"><div class="aw-caption">当前站</div><div class="aw-detail-name">珠海渔女</div><div>到达后可听讲解、查看内容或继续下一站。</div></div>
+            <div class="aw-row"><button type="button" class="aw-primary cursor-interaction" id="aw-arrived">标记已到达</button><button type="button" class="cursor-interaction" id="aw-nav">下一站信息</button></div>
+            <div id="aw-mobile-status" class="aw-action-feedback" role="status">尚未到达</div>
+            <details><summary class="cursor-interaction">完整行程与本机历史版本</summary><div>已完成、正在游览和待前往分开显示；可以选择其他已下载版本继续。</div></details>
+            <details><summary class="cursor-interaction">开放、费用与路线提示</summary><div>按景点集中展示来源和查询时间；无法取得的信息明确标为待核实。</div></details>
+          </div>
+          <div class="aw-player"><strong>珠海渔女 · 讲解</strong><div class="aw-caption">固定播放器的位置示意</div><button type="button" class="aw-primary cursor-interaction" id="aw-play">播放讲解</button><div id="aw-audio-status" class="aw-caption" role="status">仅演示播放状态，不播放音频</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (()=>{
+      const root=document.getElementById('askway-proposal');
+      const spots=[{name:'珠海渔女',arrive:'09:04',stay:20,must:true},{name:'爱情邮局（城市客厅）',arrive:'09:27',stay:20},{name:'海滨公园',arrive:'09:49',stay:50},{name:'海滨泳场',arrive:'10:40',stay:45}];
+      let selected=0,view='plan',arrived=false,playing=false;
+      const el=id=>root.querySelector('#'+id);
+      const remember=()=>{if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:{proposal:'问途规划与执行界面',page:view,selectedSpot:spots[selected].name},privateContent:{selected,view,arrived,playing}}).catch(()=>{});};
+      const render=()=>{
+        const s=spots[selected];
+        root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+        root.querySelectorAll('[data-page]').forEach(p=>p.hidden=p.dataset.page!==view);
+        root.querySelectorAll('[data-spot]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.spot)===selected)));
+        el('aw-name').textContent=s.name;el('aw-arrive').textContent=s.arrive;el('aw-stay').textContent=s.stay+' 分钟';
+        el('aw-tag').textContent=s.must?'必去景点':'推荐景点';el('aw-reason').textContent=s.must?'按照你的必去要求安排':'可替换，也可锁定并保留';
+        el('aw-arrived').textContent=arrived?'撤销到达':'标记已到达';el('aw-mobile-status').textContent=arrived?'已到达 · 游览中，还未完成本站':'尚未到达';
+        el('aw-play').textContent=playing?'暂停讲解':'播放讲解';el('aw-audio-status').textContent=playing?'播放中（状态示意，无音频）':'仅演示播放状态，不播放音频';
+      };
+      el('aw-stops').innerHTML=spots.map((s,i)=>'<button type="button" class="aw-stop cursor-interaction" data-spot="'+i+'" aria-pressed="'+(i===0)+'"><span class="aw-stop-number">'+(i+1)+'</span><span class="aw-stop-name">'+s.name+(s.must?' · 必去':'')+'</span><span class="aw-time">'+s.arrive+'</span></button>').join('');
+      root.querySelectorAll('[data-spot]').forEach(b=>b.addEventListener('click',()=>{selected=Number(b.dataset.spot);el('aw-impact').hidden=true;el('aw-feedback').textContent='';render();remember();}));
+      root.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;render();remember();}));
+      el('aw-swap').addEventListener('click',()=>el('aw-impact').hidden=false);
+      el('aw-back').addEventListener('click',()=>{el('aw-impact').hidden=true;el('aw-feedback').textContent='保留当前安排，没有应用替换。';});
+      el('aw-keep').addEventListener('click',()=>el('aw-feedback').textContent='已在提案中锁定「'+spots[selected].name+'」；不会自动替换此站。');
+      el('aw-handoff').addEventListener('click',()=>el('aw-receipt').hidden=!el('aw-receipt').hidden);
+      el('aw-arrived').addEventListener('click',()=>{arrived=!arrived;render();remember();});
+      el('aw-play').addEventListener('click',()=>{playing=!playing;render();remember();});
+      el('aw-nav').addEventListener('click',()=>el('aw-mobile-status').textContent='下一站：爱情邮局。实际执行时重新查询交通方案。');
+      const restore=state=>{const s=state?.privateContent;if(!s)return;if(Number.isInteger(s.selected)&&s.selected>=0&&s.selected<spots.length)selected=s.selected;if(['plan','mobile'].includes(s.view))view=s.view;arrived=s.arrived===true;playing=s.playing===true;render();};
+      render();restore(window.openai?.widgetState);
+      window.addEventListener('openai:set_globals',e=>restore(e.detail?.globals?.widgetState));
+    })();
+  </script>
+</div>

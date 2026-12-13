@@ -1,0 +1,7 @@
+# 当前精确包实际验证
+
+包SHA256：4be2c5c987becd4de332b5b7a19f6a468fa43f22b10f67e2864fadd8cb7f05e8。install.json记录对2142版本的同版覆盖安装exit0及ASAR匹配；feature-smoke.json记录5项实际安装程序UI通过（包含唯一region断言）；uninstall.json记录正常卸载与保留配置；service-final-stop.json记录46572正常停止和50818关闭。
+
+资料展开由role button真实点击、region唯一性、DOM事实文本及条件不变检查证明。attraction-facts.png实际捕捉到发现列表，不把文件名当作画面内容，也不把截图成功当作弹窗视觉验收。
+
+previous-2142a保留上一包安装与功能通过以及两次脚本定位失败。没有修改或删除这些旧证据。没有再尝试手工清理先前被拒残留。

@@ -46,7 +46,8 @@ object TimeFormat {
     }
 
     /**
-     * 将 ISO8601 字符串转为本地时区 yyyy-MM-dd HH:mm。
+     * 查询/创建时刻统一显示为上海时区 yyyy-MM-dd HH:mm，不依赖设备时区。
+     * 旧版计划的墙钟语义仍由 isoToLocalHm(iso, null) 保留。
      * @param iso ISO8601 时间串
      * @return 文本；无法解析返回原始串
      */
@@ -54,10 +55,11 @@ object TimeFormat {
         if (iso.isNullOrBlank()) return null
         for (pattern in isoPatterns) {
             try {
-                val parser = SimpleDateFormat(pattern, Locale.getDefault())
+                val parser = SimpleDateFormat(pattern, Locale.ROOT)
                 parser.timeZone = TimeZone.getTimeZone("UTC")
                 val parsed: Date = parser.parse(iso) ?: continue
-                val out = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+                val out = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT)
+                out.timeZone = TimeZone.getTimeZone("Asia/Shanghai")
                 return out.format(parsed)
             } catch (t: Throwable) {
                 // 尝试下一个格式

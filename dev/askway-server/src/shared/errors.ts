@@ -54,16 +54,18 @@ export class AppError extends Error {
   public readonly code: ErrorCode;
   /** HTTP 状态码（与 code 分离）。 */
   public readonly httpStatus: number;
+  public readonly reason?: 'VERSION_CONFLICT' | 'PLAN_REGENERATION_REQUIRED';
 
   /**
    * @param code 业务错误码
    * @param message 可读错误信息
    * @param httpStatus 可选 HTTP 状态码；缺省时按 code 映射，默认 200
    */
-  constructor(code: ErrorCode, message: string, httpStatus?: number) {
+  constructor(code: ErrorCode, message: string, httpStatus?: number, reason?: 'VERSION_CONFLICT' | 'PLAN_REGENERATION_REQUIRED') {
     super(message);
     this.name = 'AppError';
     this.code = code;
     this.httpStatus = httpStatus ?? HTTP_STATUS_MAP[code] ?? 200;
+    this.reason = reason ?? (code === ErrorCode.VERSION_CONFLICT ? 'PLAN_REGENERATION_REQUIRED' : undefined);
   }
 }

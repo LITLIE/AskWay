@@ -1,0 +1,8 @@
+# 设备候选002
+
+保留001的TextInputLayout父布局参数修复，并修复独立代码审阅指出的两个边界：
+
+1. 发帖请求失败后立即进入冻结payload核对界面；旧的可编辑预览另加状态守卫。待核对页显示实际提交payload原文，重试复用原内容/幂等编号。避免界面显示修改后的文字而实际重试旧内容。新增失败→修改editor→review gate→重建后原请求保留的测试。
+2. ContentFragment每次onCreateView重置渲染epoch，确保同Fragment实例的view重建后恢复内容，避免新容器空白。
+
+标准Gradle测试499项全部通过，设备回归交给主代理；不把JVM覆盖当作真实UI启动验证。当前先构建debug以便继续已获准MuMu验收，release待缺陷收敛后统一重建。

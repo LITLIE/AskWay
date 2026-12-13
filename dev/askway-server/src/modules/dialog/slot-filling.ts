@@ -22,6 +22,8 @@ export const FIELD_LABELS: Record<string, string> = {
   avoidVisit: '不去景点',
   petNeed: '是否携带宠物',
   allowedModes: '允许的交通方式',
+  routeStops: '路线点顺序',
+  waypointMode: '途经编排',
 };
 
 /** 缺失字段的追问话术。 */

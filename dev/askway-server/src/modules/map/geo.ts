@@ -40,13 +40,14 @@ export function haversineMeters(a: Coord, b: Coord): number {
  * @param location 形如 "113.587851,22.260232"
  * @returns Coord 或 null
  */
-export function parseAmapLocation(location: string | undefined): Coord | null {
-  if (!location) return null;
+export function parseAmapLocation(location: unknown): Coord | null {
+  if (typeof location!=='string' || !location) return null;
   const parts = location.split(',');
   if (parts.length !== 2) return null;
-  const lng = Number.parseFloat(parts[0] ?? '');
-  const lat = Number.parseFloat(parts[1] ?? '');
-  if (Number.isNaN(lng) || Number.isNaN(lat)) return null;
+  if(parts.some(p=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(p.trim())))return null;
+  const lng = Number(parts[0]);
+  const lat = Number(parts[1]);
+  if (!Number.isFinite(lng) || !Number.isFinite(lat) || Math.abs(lng)>180 || Math.abs(lat)>90) return null;
   return { lat, lng };
 }
 

@@ -1,0 +1,42 @@
+{
+  "checkedAt": "2026-10-31T15:36:43.188Z",
+  "node": "22.23.1",
+  "checks": [
+    {
+      "name": "server-build",
+      "exitCode": 0
+    },
+    {
+      "name": "server-assets",
+      "exitCode": 0
+    },
+    {
+      "name": "server-regressions",
+      "exitCode": 0
+    },
+    {
+      "name": "rules-regressions",
+      "exitCode": 0
+    },
+    {
+      "name": "web-typecheck",
+      "exitCode": 0
+    },
+    {
+      "name": "web-state-regressions",
+      "exitCode": 0
+    },
+    {
+      "name": "web-ui-regressions",
+      "exitCode": 0
+    },
+    {
+      "name": "web-map-regressions",
+      "exitCode": 0
+    },
+    {
+      "name": "web-build",
+      "exitCode": 0
+    }
+  ]
+}

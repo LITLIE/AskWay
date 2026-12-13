@@ -1,0 +1,15 @@
+{
+  "checkedAt": "2026-11-30T03:19:01.321Z",
+  "installerSHA256": "4be2c5c987becd4de332b5b7a19f6a468fa43f22b10f67e2864fadd8cb7f05e8",
+  "checks": [
+    "new installed executable starts with existing account and same service configuration",
+    "attraction facts open through actual installed UI with sources and unverified facts, preserving draft",
+    "reference stay permits 1440, rejects 1441 and blank without submitting",
+    "cancel preview leaves full server preference byte-equivalent in JSON",
+    "current installed bundle still reads V3 with corrected route-point counts"
+  ],
+  "captureWarnings": [],
+  "pageErrors": [],
+  "passed": true,
+  "screenshotAssessment": "capturePage returned a valid discovery listing frame; it does not depict expanded attraction details. Details evidence is actual UI interaction + unique region assertion + attraction-facts.txt."
+}

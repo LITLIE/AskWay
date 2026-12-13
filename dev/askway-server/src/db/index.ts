@@ -13,6 +13,9 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { appConfig } from '../config.js';
 import { logger } from '../shared/logger.js';
+import { migratePublicCoordinates } from './public-coordinates.js';
+import { migrateExperience } from './experience-migration.js';
+import { migratePlanningJourneys } from './planning-migration.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -43,30 +46,46 @@ export function initDatabase(): Database.Database {
     mkdirSync(dir, { recursive: true });
   }
 
-  db = new Database(dbFile);
-  db.pragma('journal_mode = WAL');
-  db.pragma('foreign_keys = ON');
-  db.pragma('synchronous = NORMAL');
+  const connection = new Database(dbFile);
+  try {
+    connection.pragma('journal_mode = WAL');
+    connection.pragma('foreign_keys = ON');
+    connection.pragma('synchronous = NORMAL');
 
-  // 执行建表 DDL（幂等）
-  const ddl = readFileSync(resolveSchemaPath(), 'utf8');
-  db.exec(ddl);
+    // 执行建表 DDL（幂等）
+    const ddl = readFileSync(resolveSchemaPath(), 'utf8');
+    connection.exec(ddl);
 
-  const connection = db;
-  connection.transaction(() => {
-    const addColumn = (table: string, name: string, definition: string) => {
-      const columns = connection.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
-      if (!columns.some((column) => column.name === name)) connection.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${definition}`);
-    };
-    addColumn('PREFERENCE', 'allowed_modes', `TEXT NOT NULL DEFAULT '["WALK","BIKE","BUS"]'`);
-    addColumn('PREFERENCE', 'field_notes', `TEXT NOT NULL DEFAULT '{}'`);
-    addColumn('ATTRACTION', 'pet_policy', `TEXT NOT NULL DEFAULT 'UNKNOWN'`);
-    addColumn('TRIP_VERSION', 'journey_snapshot', `TEXT NOT NULL DEFAULT '{}'`);
-    connection.pragma('user_version = 2');
-  })();
+    connection.transaction(() => {
+      const addColumn = (table: string, name: string, definition: string) => {
+        const columns = connection.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+        if (!columns.some((column) => column.name === name)) connection.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${definition}`);
+      };
+      addColumn('PREFERENCE', 'allowed_modes', `TEXT NOT NULL DEFAULT '["WALK","BIKE","BUS"]'`);
+      addColumn('PREFERENCE', 'field_notes', `TEXT NOT NULL DEFAULT '{}'`);
+      addColumn('PREFERENCE', 'unresolved_places', `TEXT NOT NULL DEFAULT '{"mustVisit":[],"avoidVisit":[]}'`);
+      addColumn('PREFERENCE', 'route_stops', 'TEXT');
+      addColumn('PREFERENCE', 'waypoint_mode', `TEXT NOT NULL DEFAULT 'MANUAL'`);
+      connection.prepare('INSERT OR IGNORE INTO DATA_MIGRATION(migration_id,applied_at) VALUES(?,?)')
+        .run('route-stops-2026-11-05-v1', new Date().toISOString());
+      addColumn('ATTRACTION', 'pet_policy', `TEXT NOT NULL DEFAULT 'UNKNOWN'`);
+      addColumn('TRIP_VERSION', 'journey_snapshot', `TEXT NOT NULL DEFAULT '{}'`);
+      addColumn('TRIP_VERSION', 'journey_id', 'TEXT REFERENCES JOURNEY_GROUP(journey_id)');
+      connection.exec('CREATE INDEX IF NOT EXISTS idx_tripversion_journey ON TRIP_VERSION(user_id,journey_id,version_no)');
+      migratePublicCoordinates(connection);
+      migratePlanningJourneys(connection);
+      migrateExperience(connection);
+      connection.pragma('user_version = 4');
+    })();
 
-  logger.info(`SQLite 已就绪 → ${dbFile}`);
-  return db;
+    logger.info(`SQLite 已就绪 → ${dbFile}`);
+    // Publish only a fully migrated connection; a failed attempt must retry initialization.
+    db = connection;
+    return connection;
+  } catch (error) {
+    connection.close();
+    throw error;
+  }
 }
 
 /**

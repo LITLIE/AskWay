@@ -1,0 +1,51 @@
+{
+  "checkedAt": "2026-10-30T14:52:55.748Z",
+  "rawProviderDataWritten": false,
+  "androidTilesTested": false,
+  "configured": true,
+  "checks": [
+    {
+      "mode": "WALK",
+      "liveProvider": true,
+      "durationValid": true,
+      "distanceValid": true,
+      "geometryAvailable": true,
+      "geometryPointCount": 143,
+      "alternativeGeometryPointCounts": [],
+      "stepCount": 11,
+      "transitLineCount": 0,
+      "fareAvailable": false,
+      "walkingComponentAvailable": true
+    },
+    {
+      "mode": "BIKE",
+      "liveProvider": true,
+      "durationValid": true,
+      "distanceValid": true,
+      "geometryAvailable": true,
+      "geometryPointCount": 163,
+      "alternativeGeometryPointCounts": [],
+      "stepCount": 15,
+      "transitLineCount": 0,
+      "fareAvailable": false,
+      "walkingComponentAvailable": true
+    },
+    {
+      "mode": "BUS",
+      "liveProvider": true,
+      "durationValid": true,
+      "distanceValid": true,
+      "geometryAvailable": false,
+      "geometryPointCount": 0,
+      "alternativeGeometryPointCounts": [
+        151,
+        145
+      ],
+      "stepCount": 13,
+      "transitLineCount": 1,
+      "fareAvailable": true,
+      "walkingComponentAvailable": true
+    }
+  ],
+  "passed": true
+}

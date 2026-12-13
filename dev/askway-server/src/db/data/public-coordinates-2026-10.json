@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "scope": "Open licensed reference coordinates only; not entrance or field certification; no AMap coordinates/payload included.",
+  "licence": "ODbL-1.0",
+  "records": [
+    {
+      "attractionId": "ZS-001",
+      "name": "珠海渔女",
+      "oldSeed": {
+        "lat": 22.2654,
+        "lng": 113.5747
+      },
+      "publicReference": {
+        "lat": 22.2650277,
+        "lng": 113.5830398,
+        "coordSystem": "WGS84",
+        "category": "tourism",
+        "type": "attraction",
+        "sourceUrl": "https://www.openstreetmap.org/node/776049315"
+      },
+      "convertedReference": {
+        "lat": 22.2620087,
+        "lng": 113.5880707,
+        "coordSystem": "GCJ02"
+      },
+      "checkedAt": "2026-10-10T03:26:45.249Z",
+      "licence": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors",
+      "licenceUrl": "https://www.openstreetmap.org/copyright",
+      "verification": "PUBLIC_REFERENCE_ONLY",
+      "entranceVerified": false,
+      "selectionReason": "Exact named non-transit entity in Zhuhai; area objects remain representative positions, never certified entrances."
+    },
+    {
+      "attractionId": "ZS-002",
+      "name": "香炉湾沙滩",
+      "oldSeed": {
+        "lat": 22.268,
+        "lng": 113.5712
+      },
+      "publicReference": {
+        "lat": 22.2683467,
+        "lng": 113.577418,
+        "coordSystem": "WGS84",
+        "category": "natural",
+        "type": "beach",
+        "sourceUrl": "https://www.openstreetmap.org/way/667979735"
+      },
+      "convertedReference": {
+        "lat": 22.2653312,
+        "lng": 113.5824559,
+        "coordSystem": "GCJ02"
+      },
+      "checkedAt": "2026-10-10T03:26:47.369Z",
+      "licence": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors",
+      "licenceUrl": "https://www.openstreetmap.org/copyright",
+      "verification": "PUBLIC_REFERENCE_ONLY",
+      "entranceVerified": false,
+      "selectionReason": "Exact named non-transit entity in Zhuhai; area objects remain representative positions, never certified entrances."
+    },
+    {
+      "attractionId": "ZS-003",
+      "name": "城市阳台",
+      "oldSeed": {
+        "lat": 22.2695,
+        "lng": 113.5698
+      },
+      "publicReference": {
+        "lat": 22.2652687,
+        "lng": 113.5758239,
+        "coordSystem": "WGS84",
+        "category": "landuse",
+        "type": "retail",
+        "sourceUrl": "https://www.openstreetmap.org/relation/20629688"
+      },
+      "convertedReference": {
+        "lat": 22.2622556,
+        "lng": 113.5808638,
+        "coordSystem": "GCJ02"
+      },
+      "checkedAt": "2026-10-10T03:26:49.999Z",
+      "licence": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors",
+      "licenceUrl": "https://www.openstreetmap.org/copyright",
+      "verification": "PUBLIC_REFERENCE_ONLY",
+      "entranceVerified": false,
+      "selectionReason": "Exact named non-transit entity in Zhuhai; area objects remain representative positions, never certified entrances."
+    },
+    {
+      "attractionId": "ZS-004",
+      "name": "珠海大剧院（日月贝）",
+      "oldSeed": {
+        "lat": 22.2748,
+        "lng": 113.572
+      },
+      "publicReference": {
+        "lat": 22.2858906,
+        "lng": 113.5842512,
+        "coordSystem": "WGS84",
+        "category": "amenity",
+        "type": "theatre",
+        "sourceUrl": "https://www.openstreetmap.org/node/1749730534"
+      },
+      "convertedReference": {
+        "lat": 22.2828652,
+        "lng": 113.5892821,
+        "coordSystem": "GCJ02"
+      },
+      "checkedAt": "2026-10-10T03:26:52.111Z",
+      "licence": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors",
+      "licenceUrl": "https://www.openstreetmap.org/copyright",
+      "verification": "PUBLIC_REFERENCE_ONLY",
+      "entranceVerified": false,
+      "selectionReason": "Exact named non-transit entity in Zhuhai; area objects remain representative positions, never certified entrances."
+    },
+    {
+      "attractionId": "ZS-005",
+      "name": "野狸岛",
+      "oldSeed": {
+        "lat": 22.2755,
+        "lng": 113.5733
+      },
+      "publicReference": {
+        "lat": 22.2833708,
+        "lng": 113.5871061,
+        "coordSystem": "WGS84",
+        "category": "leisure",
+        "type": "nature_reserve",
+        "sourceUrl": "https://www.openstreetmap.org/way/9762499"
+      },
+      "convertedReference": {
+        "lat": 22.2803445,
+        "lng": 113.5921341,
+        "coordSystem": "GCJ02"
+      },
+      "checkedAt": "2026-10-10T03:26:54.722Z",
+      "licence": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors",
+      "licenceUrl": "https://www.openstreetmap.org/copyright",
+      "verification": "PUBLIC_REFERENCE_ONLY",
+      "entranceVerified": false,
+      "selectionReason": "Exact named non-transit entity in Zhuhai; area objects remain representative positions, never certified entrances."
+    },
+    {
+      "attractionId": "ZS-006",
+      "name": "海滨泳场",
+      "oldSeed": {
+        "lat": 22.2608,
+        "lng": 113.5788
+      },
+      "publicReference": {
+        "lat": 22.2571703,
+        "lng": 113.5860359,
+        "coordSystem": "WGS84",
+        "category": "natural",
+        "type": "beach",
+        "sourceUrl": "https://www.openstreetmap.org/way/165087224"
+      },
+      "convertedReference": {
+        "lat": 22.2541518,
+        "lng": 113.5910632,
+        "coordSystem": "GCJ02"
+      },
+      "checkedAt": "2026-10-10T03:26:56.838Z",
+      "licence": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors",
+      "licenceUrl": "https://www.openstreetmap.org/copyright",
+      "verification": "PUBLIC_REFERENCE_ONLY",
+      "entranceVerified": false,
+      "selectionReason": "Exact named non-transit entity in Zhuhai; area objects remain representative positions, never certified entrances."
+    }
+  ],
+  "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "copyrightUrl": "https://www.openstreetmap.org/copyright",
+  "conversion": {
+    "from": "WGS84",
+    "to": "GCJ02",
+    "method": "Same deterministic conversion as AskWay Android CoordinateTransform.toGcj02; coordinates rounded to 7 decimal places",
+    "implementationReference": "askway-android/app/src/main/java/com/askway/app/location/CoordinateTransform.kt",
+    "fieldVerification": false
+  }
+}

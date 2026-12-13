@@ -1,0 +1,62 @@
+{
+  "checkedAt": "2026-11-29T05:51:36.023Z",
+  "mode": "actual Electron; isolated backend; local map estimates",
+  "passed": true,
+  "checks": [
+    {
+      "name": "sandboxed product window and bridge"
+    },
+    {
+      "name": "registration and authenticated session through actual desktop UI"
+    },
+    {
+      "name": "generate route with visible map and timeline",
+      "activities": 7,
+      "mapHosts": 2,
+      "mapProvider": "local"
+    },
+    {
+      "name": "window resize without horizontal overflow",
+      "width": 1450
+    },
+    {
+      "name": "window resize without horizontal overflow",
+      "width": 980
+    },
+    {
+      "name": "window resize without horizontal overflow",
+      "width": 860
+    },
+    {
+      "name": "save generated route with explicit phone handoff"
+    },
+    {
+      "name": "invalid service refused in connection UI"
+    },
+    {
+      "name": "confirmed service switch isolates previous login token"
+    },
+    {
+      "name": "returning to original service restores isolated session"
+    },
+    {
+      "name": "unsafe external window refused"
+    },
+    {
+      "name": "disconnected backend has explicit recoverable response"
+    },
+    {
+      "name": "runtime files confined to supplied workspace data directory",
+      "dataDirectory": "D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-desktop\\electron-verification-1795931495638\\runtime"
+    }
+  ],
+  "errors": [],
+  "screenshots": [
+    "planning.png"
+  ],
+  "notes": [
+    "使用隔离后端、合成测试账号；不是用户真实旅行数据。",
+    "未执行系统安装/卸载、物理设备定位；交通路线使用本地估算。",
+    "此前304代理缺陷已修复，旧失败原件留在工作区临时证据目录。"
+  ]
+}

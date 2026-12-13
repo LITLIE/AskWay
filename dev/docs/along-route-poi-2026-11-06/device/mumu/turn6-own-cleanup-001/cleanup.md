@@ -1,0 +1,13 @@
+# Explicitly authorized own old-scope cleanup
+
+Root explicitly authorized closure of this agent's own old backend42388/PTY31031/59980 and relay34756/PTY37276/52281, with only reverse52281→52281 and forward65072→jdwp13370 removal. New09a83/user-tab approvals remain absent and were not inferred from cleanup permission.
+
+Before closure, real supplier finally-written counters read activeAround0 twice, aroundCalls30 unchanged and no established connection to either old service; exact entry/run/existingNode path ownership checks passed. Current mapping pairs were read and matched exactly before removal. No requests, budget reset or application actions were introduced.
+
+To preserve the original DB/WAL/SHM and old ledger counters byte-for-byte, safe exact-PID Stop-Process was used rather than Node's SIGINT handler, which calls closeDatabase/checkpoint and overwrites counters. Relay34756 stopped19:44:00UTC, backend42388 stopped19:44:01UTC. Stop commands each exited0; actual PTY37276 and31031 each exited1. These are intentional process terminations, **not graceful0 and not AskWay crash evidence**. Own native PIDs are absent; stop markers are in this new cleanup folder, not fabricated worker graceful markers.
+
+At19:45:07UTC, exact pairs were reverified and `reverse --remove tcp:52281`, `forward --remove tcp:65072` each exited0. After target lists are reverse[] and forward[]. No other port/VM/tab/application data was operated. Shared ADB19344/65071 remains live for Root's separate dedicated-server closure; no global5037 or system-service command ran. This agent ended sole ADB operations after these receipts.
+
+Eight protected files remain present and SHA-identical: isolated.db/WAL/SHM, private credentials/seed, backend and old ledger counts, and olddist hash manifest. Source/backup/cache/profile/evidence directories were not deleted or changed. The first standard hash read could not share open SQLite handles; a later shared-read hash succeeded. An intermediate local boolean-literal mistake failed before mutation and was preserved; protected-file-hashes-before003 is the valid pre-stop baseline. No private contents were printed.
+
+Receipts: preflight.json, mappings-preflight.json, protected-file-hashes-before003.json, relay/backend-stop-marker.json, stop-command-records.json, mapping-removal.json, after-integrity-and-exits.json. Later restoration requires the preserved legacy source/data and its explicit plan; this cleanup did not restart the old worker using currentdist. Current app execution had last intentionally selectedV2; UI restore/V1 return and new-package SDK acceptance remain pending.

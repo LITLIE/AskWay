@@ -1,0 +1,1283 @@
+{
+  "generatedAt": "2026-11-06T13:11:10.488Z",
+  "runs": [
+    {
+      "path": "baseline/jvm/run.json",
+      "command": "pwsh -NoProfile -File askway-android/scripts/run-pure-jvm-tests.ps1 -ReadOnlyDependencyRoot workspace/.agent_cache/askway-gradle/caches/modules-2/files-2.1 -JavaExecutable existing-JDK21/java.exe -RunName g3-baseline-20261106",
+      "startedAt": "2026-11-06T08:10:10.5955708Z",
+      "endedAt": "2026-11-06T08:10:51.6745747Z",
+      "durationSeconds": 41.0790039,
+      "exitCode": 0,
+      "counts": {
+        "tests": 243,
+        "failures": 0,
+        "skipped": 0,
+        "overlapsStandard": true
+      }
+    },
+    {
+      "path": "baseline/node/run.json",
+      "command": "existing Node22 .agent_tmp/askway-g3/verify-workspace-g3.mjs (exact scripts/verify-workspace.mjs commands; project/temp roots adapted)",
+      "startedAt": "2026-11-06T08:06:39.9995595Z",
+      "endedAt": "2026-11-06T08:07:01.1223449Z",
+      "durationSeconds": 21.1227854,
+      "exitCode": 0,
+      "counts": {
+        "checks": 14,
+        "server": {
+          "tests": 353,
+          "passed": 353,
+          "failed": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "durationMs": 3361.4201
+        },
+        "rules": {
+          "tests": 72,
+          "passed": 72,
+          "failed": 0,
+          "skipped": 0
+        },
+        "web": {
+          "passed": 231,
+          "tests": 231,
+          "skipped": 0,
+          "failed": 0
+        }
+      }
+    },
+    {
+      "path": "baseline/standard/run.json",
+      "command": "pwsh -NoProfile -File scripts/build-android-workspace.ps1 -Task :app:testDebugUnitTest -RerunTasks",
+      "startedAt": "2026-11-06T08:07:46.5910399Z",
+      "endedAt": "2026-11-06T08:09:17.9875983Z",
+      "durationSeconds": 91.3965584,
+      "exitCode": 0,
+      "counts": {
+        "tests": 225,
+        "suites": 28,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "staleXml": 0
+      }
+    },
+    {
+      "path": "browser/controlled-1/run.json",
+      "command": "Node22 scripts/verify-along-route-poi-browser.mjs",
+      "startedAt": "2026-11-06T08:31:06.105Z",
+      "endedAt": "2026-11-06T08:31:27.824Z",
+      "durationSeconds": 21.718200799999998,
+      "exitCode": 1,
+      "counts": null
+    },
+    {
+      "path": "browser/controlled-2/run.json",
+      "command": "Node22 scripts/verify-along-route-poi-browser.mjs",
+      "startedAt": "2026-11-06T08:34:26.651Z",
+      "endedAt": "2026-11-06T08:34:36.923Z",
+      "durationSeconds": 10.2721645,
+      "exitCode": 0,
+      "counts": null
+    },
+    {
+      "path": "browser/controlled-3/run.json",
+      "command": "Node22 scripts/verify-along-route-poi-browser.mjs",
+      "startedAt": "2026-11-06T08:53:25.790Z",
+      "endedAt": "2026-11-06T08:53:49.887Z",
+      "durationSeconds": 24.096192499999997,
+      "exitCode": 1,
+      "counts": null
+    },
+    {
+      "path": "browser/controlled-4/run.json",
+      "command": "Node22 scripts/verify-along-route-poi-browser.mjs",
+      "startedAt": "2026-11-06T09:10:24.985Z",
+      "endedAt": "2026-11-06T09:10:50.070Z",
+      "durationSeconds": 25.084169400000004,
+      "exitCode": 1,
+      "counts": null
+    },
+    {
+      "path": "browser/controlled-5/run.json",
+      "command": "Node22 scripts/verify-along-route-poi-browser.mjs",
+      "startedAt": "2026-11-06T09:18:10.637Z",
+      "endedAt": "2026-11-06T09:18:33.573Z",
+      "durationSeconds": 22.935843699999996,
+      "exitCode": 1,
+      "counts": null
+    },
+    {
+      "path": "browser/controlled-6/run.json",
+      "command": "Node22 scripts/verify-along-route-poi-browser.mjs",
+      "startedAt": "2026-11-06T09:42:23.795Z",
+      "endedAt": "2026-11-06T09:42:35.665Z",
+      "durationSeconds": 11.8695364,
+      "exitCode": 0,
+      "counts": null
+    },
+    {
+      "path": "browser/controlled-7/run.json",
+      "command": "Node22 scripts/verify-along-route-poi-browser.mjs",
+      "startedAt": "2026-11-06T10:47:17.693Z",
+      "endedAt": "2026-11-06T10:47:29.545Z",
+      "durationSeconds": 11.851078300000001,
+      "exitCode": 0,
+      "counts": null
+    },
+    {
+      "path": "browser/controlled-8/run.json",
+      "command": "Node22 scripts/verify-along-route-poi-browser.mjs",
+      "startedAt": "2026-11-06T11:21:44.707Z",
+      "endedAt": "2026-11-06T11:22:05.596Z",
+      "durationSeconds": 20.889397699999996,
+      "exitCode": 1,
+      "counts": null
+    },
+    {
+      "path": "browser/controlled-9/run.json",
+      "command": "Node22 scripts/verify-along-route-poi-browser.mjs",
+      "startedAt": "2026-11-06T11:25:36.577Z",
+      "endedAt": "2026-11-06T11:25:48.812Z",
+      "durationSeconds": 12.2349043,
+      "exitCode": 0,
+      "counts": null
+    },
+    {
+      "path": "browser/g1-regression/command/run.json",
+      "command": "existing Node22 scripts/verify-route-stops-browser.mjs",
+      "startedAt": "2026-11-06T09:17:49.679Z",
+      "endedAt": "2026-11-06T09:18:01.744Z",
+      "durationSeconds": 12.065,
+      "exitCode": 0,
+      "counts": {
+        "tests": 13,
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0,
+        "expected": 13,
+        "pageErrors": 0
+      }
+    },
+    {
+      "path": "browser/g2-real-sdk-8/attempt1-command/run.json",
+      "command": "existing Node22 D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\browser-g2-real-sdk\\verify.mjs attempt1",
+      "startedAt": "2026-11-06T09:21:41.193Z",
+      "endedAt": "2026-11-06T09:22:05.327Z",
+      "durationSeconds": 24.134,
+      "exitCode": 0,
+      "counts": {
+        "tests": 8,
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "expected": 8,
+        "pageErrors": 0
+      }
+    },
+    {
+      "path": "browser/g2-regression/command/run.json",
+      "command": "existing Node22 scripts/verify-free-points-browser.mjs",
+      "startedAt": "2026-11-06T09:17:49.700Z",
+      "endedAt": "2026-11-06T09:18:27.729Z",
+      "durationSeconds": 38.029,
+      "exitCode": 0,
+      "counts": {
+        "tests": 23,
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "expected": 23,
+        "pageErrors": 0
+      }
+    },
+    {
+      "path": "browser/g2-regression/post-candidate-fix/command/run.json",
+      "command": "existing Node22 scripts/verify-free-points-browser.mjs",
+      "startedAt": "2026-11-06T10:14:55.586Z",
+      "endedAt": "2026-11-06T10:15:32.116Z",
+      "durationSeconds": 36.53,
+      "exitCode": 0,
+      "counts": {
+        "tests": 23,
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "expected": 23,
+        "pageErrors": 0
+      }
+    },
+    {
+      "path": "browser/legacy-regression/command/run.json",
+      "command": "existing Node22 scripts/verify-browser-workflow.mjs",
+      "startedAt": "2026-11-06T09:17:49.699Z",
+      "endedAt": "2026-11-06T09:18:00.085Z",
+      "durationSeconds": 10.386,
+      "exitCode": 0,
+      "counts": {
+        "tests": 19,
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "expected": 19,
+        "pageErrors": 0
+      }
+    },
+    {
+      "path": "browser/real-sdk-1/run.json",
+      "command": "Node22 scripts/verify-along-route-poi-browser.mjs --real-sdk",
+      "startedAt": "2026-11-06T08:41:07.865Z",
+      "endedAt": "2026-11-06T08:41:20.208Z",
+      "durationSeconds": 12.342642,
+      "exitCode": 0,
+      "counts": null
+    },
+    {
+      "path": "browser/real-sdk-2/run.json",
+      "command": "Node22 scripts/verify-along-route-poi-browser.mjs --real-sdk",
+      "startedAt": "2026-11-06T10:01:56.306Z",
+      "endedAt": "2026-11-06T10:02:09.974Z",
+      "durationSeconds": 13.668563999999998,
+      "exitCode": 0,
+      "counts": null
+    },
+    {
+      "path": "browser/real-sdk-3/run.json",
+      "command": "Node22 scripts/verify-along-route-poi-browser.mjs --real-sdk",
+      "startedAt": "2026-11-06T10:32:29.895Z",
+      "endedAt": "2026-11-06T10:32:47.962Z",
+      "durationSeconds": 18.0664301,
+      "exitCode": 0,
+      "counts": null
+    },
+    {
+      "path": "browser/real-sdk-4/run.json",
+      "command": "Node22 scripts/verify-along-route-poi-browser.mjs --real-sdk",
+      "startedAt": "2026-11-06T11:37:05.947Z",
+      "endedAt": "2026-11-06T11:37:25.694Z",
+      "durationSeconds": 19.7465751,
+      "exitCode": 0,
+      "counts": null
+    },
+    {
+      "path": "browser/real-sdk-5/run.json",
+      "command": "Node22 scripts/verify-along-route-poi-browser.mjs --real-sdk",
+      "startedAt": "2026-11-06T12:47:47.810Z",
+      "endedAt": "2026-11-06T12:48:07.191Z",
+      "durationSeconds": 19.38079,
+      "exitCode": 0,
+      "counts": null
+    },
+    {
+      "path": "live/probe-v5-1/run.json",
+      "command": "Node22 .agent_tmp/askway-g3/probe-around.mjs (existing credentials read privately)",
+      "startedAt": "2026-11-06T08:07:57.982Z",
+      "endedAt": "2026-11-06T08:07:57.984Z",
+      "durationSeconds": 0.00009660000000000224,
+      "exitCode": 1,
+      "counts": null
+    },
+    {
+      "path": "live/probe-v5-2/run.json",
+      "command": "Node22 .agent_tmp/askway-g3/probe-around.mjs (existing credentials read privately)",
+      "startedAt": "2026-11-06T08:08:46.835Z",
+      "endedAt": "2026-11-06T08:08:49.855Z",
+      "durationSeconds": 3.0189202999999996,
+      "exitCode": 1,
+      "counts": null
+    },
+    {
+      "path": "live/probe-v5-3/run.json",
+      "command": "Node22 .agent_tmp/askway-g3/probe-around.mjs (existing credentials read privately)",
+      "startedAt": "2026-11-06T08:09:43.634Z",
+      "endedAt": "2026-11-06T08:09:46.526Z",
+      "durationSeconds": 2.8904316999999997,
+      "exitCode": 0,
+      "counts": null
+    },
+    {
+      "path": "live/seven-stop-1/run.json",
+      "command": "Node22 scripts/verify-along-route-poi-live.mjs; credentials privately read from existing config",
+      "startedAt": "2026-11-06T08:31:05.882Z",
+      "endedAt": "2026-11-06T08:31:16.669Z",
+      "durationSeconds": 10.7853984,
+      "exitCode": 0,
+      "counts": {
+        "around": 6,
+        "route": 2,
+        "other": 0
+      }
+    },
+    {
+      "path": "live/seven-stop-2/run.json",
+      "command": "Node22 scripts/verify-along-route-poi-live.mjs; credentials privately read from existing config",
+      "startedAt": "2026-11-06T09:10:24.795Z",
+      "endedAt": "2026-11-06T09:10:29.813Z",
+      "durationSeconds": 5.0158171000000005,
+      "exitCode": 1,
+      "counts": {
+        "around": 0,
+        "route": 2,
+        "other": 0
+      }
+    },
+    {
+      "path": "live/seven-stop-3/run.json",
+      "command": "Node22 scripts/verify-along-route-poi-live.mjs; credentials privately read from existing config",
+      "startedAt": "2026-11-06T09:37:54.916Z",
+      "endedAt": "2026-11-06T09:37:59.942Z",
+      "durationSeconds": 5.024691,
+      "exitCode": 1,
+      "counts": {
+        "around": 0,
+        "route": 2,
+        "other": 0
+      }
+    },
+    {
+      "path": "live/seven-stop-4-bike/run.json",
+      "command": "Node22 scripts/verify-along-route-poi-live.mjs --mode=BIKE; credentials privately read from existing config",
+      "startedAt": "2026-11-06T10:30:26.707Z",
+      "endedAt": "2026-11-06T10:30:36.689Z",
+      "durationSeconds": 9.9795787,
+      "exitCode": 0,
+      "counts": {
+        "around": 6,
+        "route": 3,
+        "other": 0
+      }
+    },
+    {
+      "path": "verification/android-apk-final/run.json",
+      "command": "existing pwsh -NoProfile build-android-workspace.ps1 -Task :app:assembleDebug -RerunTasks",
+      "startedAt": "2026-11-06T10:28:14.0868554Z",
+      "endedAt": "2026-11-06T10:29:11.6792113Z",
+      "durationSeconds": 57.5923559,
+      "exitCode": 0,
+      "counts": null
+    },
+    {
+      "path": "verification/android-apk-location-clear-final/run.json",
+      "command": "existing pwsh -NoProfile build-android-workspace.ps1 -Task :app:assembleDebug -RerunTasks",
+      "startedAt": "2026-11-06T10:48:31.9124742Z",
+      "endedAt": "2026-11-06T10:49:27.7321170Z",
+      "durationSeconds": 55.8196428,
+      "exitCode": 0,
+      "counts": null
+    },
+    {
+      "path": "verification/android-cross-end-independent-standard-final/run.json",
+      "command": "existing pwsh -NoProfile build-android-workspace.ps1 -Task :app:testDebugUnitTest -RerunTasks",
+      "startedAt": "2026-11-06T10:54:42.2993053Z",
+      "endedAt": "2026-11-06T10:55:57.2277346Z",
+      "durationSeconds": 74.9284293,
+      "exitCode": 0,
+      "counts": {
+        "errors": 0,
+        "failures": 0,
+        "tests": 263,
+        "skipped": 0,
+        "suites": 34,
+        "staleXml": 0
+      }
+    },
+    {
+      "path": "verification/android-dto-green/run.json",
+      "command": "existing pwsh -NoProfile run-pure-jvm-tests.ps1; read-only workspace dependency cache; existing JDK21; RunName=g3-dto-green",
+      "startedAt": "2026-11-06T08:39:13.2309953Z",
+      "endedAt": "2026-11-06T08:40:11.5731289Z",
+      "durationSeconds": 58.3421336,
+      "exitCode": 0,
+      "counts": {
+        "overlapsStandard": true,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 247
+      }
+    },
+    {
+      "path": "verification/android-dto-red/run.json",
+      "command": "existing pwsh -NoProfile run-pure-jvm-tests.ps1; read-only workspace dependency cache; existing JDK21; RunName=g3-dto-red",
+      "startedAt": "2026-11-06T08:34:14.7511619Z",
+      "endedAt": "2026-11-06T08:34:59.8351150Z",
+      "durationSeconds": 45.0839531,
+      "exitCode": 1,
+      "counts": {
+        "tests": 247,
+        "failures": 4,
+        "overlapsStandard": true
+      }
+    },
+    {
+      "path": "verification/android-final-bound-cluster-apk/run.json",
+      "command": "existing pwsh -NoProfile build-android-workspace.ps1 -Task :app:assembleDebug -RerunTasks",
+      "startedAt": "2026-11-06T11:32:08.0959773Z",
+      "endedAt": "2026-11-06T11:33:03.8166123Z",
+      "durationSeconds": 55.720635,
+      "exitCode": 0,
+      "counts": null
+    },
+    {
+      "path": "verification/android-final-bound-cluster-green/run.json",
+      "command": "existing pwsh -NoProfile run-pure-jvm-tests.ps1; read-only workspace dependency cache; existing JDK21; RunName=g3-final-bound-cluster-green",
+      "startedAt": "2026-11-06T11:19:00.8898738Z",
+      "endedAt": "2026-11-06T11:19:25.0656724Z",
+      "durationSeconds": 24.1757986,
+      "exitCode": 0,
+      "counts": {
+        "tests": 283,
+        "skipped": 0,
+        "overlapsStandard": true,
+        "failures": 0
+      }
+    },
+    {
+      "path": "verification/android-final-bound-cluster-red/run.json",
+      "command": "existing pwsh -NoProfile run-pure-jvm-tests.ps1; read-only workspace dependency cache; existing JDK21; RunName=g3-final-bound-cluster-red",
+      "startedAt": "2026-11-06T11:15:18.3045903Z",
+      "endedAt": "2026-11-06T11:15:44.5116122Z",
+      "durationSeconds": 26.2070219,
+      "exitCode": 1,
+      "counts": {
+        "overlapsStandard": true,
+        "tests": 283,
+        "failures": 2
+      }
+    },
+    {
+      "path": "verification/android-final-bound-cluster-standard/run.json",
+      "command": "existing pwsh -NoProfile build-android-workspace.ps1 -Task :app:testDebugUnitTest -RerunTasks",
+      "startedAt": "2026-11-06T11:27:20.5146680Z",
+      "endedAt": "2026-11-06T11:28:36.8826655Z",
+      "durationSeconds": 76.3679975,
+      "exitCode": 0,
+      "counts": {
+        "failures": 0,
+        "staleXml": 0,
+        "tests": 265,
+        "errors": 0,
+        "suites": 34,
+        "skipped": 0
+      }
+    },
+    {
+      "path": "verification/android-geometry-bound-red/run.json",
+      "command": "existing pwsh -NoProfile run-pure-jvm-tests.ps1; read-only workspace dependency cache; existing JDK21; RunName=g3-geometry-bound-red",
+      "startedAt": "2026-11-06T11:02:39.9123448Z",
+      "endedAt": "2026-11-06T11:03:03.5978808Z",
+      "durationSeconds": 23.685536,
+      "exitCode": 0,
+      "counts": {
+        "overlapsStandard": true,
+        "failures": 0,
+        "tests": 282,
+        "skipped": 0
+      }
+    },
+    {
+      "path": "verification/android-geometry-bound-red-2/run.json",
+      "command": "existing pwsh -NoProfile run-pure-jvm-tests.ps1; read-only workspace dependency cache; existing JDK21; RunName=g3-geometry-bound-red-2",
+      "startedAt": "2026-11-06T11:06:10.3379682Z",
+      "endedAt": "2026-11-06T11:06:33.4644389Z",
+      "durationSeconds": 23.1264707,
+      "exitCode": 1,
+      "counts": {
+        "failures": 1,
+        "tests": 282,
+        "overlapsStandard": true
+      }
+    },
+    {
+      "path": "verification/android-isolation-green/run.json",
+      "command": "existing pwsh -NoProfile run-pure-jvm-tests.ps1; read-only workspace dependency cache; existing JDK21; RunName=g3-isolation-green",
+      "startedAt": "2026-11-06T09:42:57.4987977Z",
+      "endedAt": "2026-11-06T09:43:20.2773329Z",
+      "durationSeconds": 22.7785352,
+      "exitCode": 0,
+      "counts": {
+        "tests": 273,
+        "failures": 0,
+        "overlapsStandard": true,
+        "skipped": 0
+      }
+    },
+    {
+      "path": "verification/android-isolation-red/run.json",
+      "command": "existing pwsh -NoProfile run-pure-jvm-tests.ps1; read-only workspace dependency cache; existing JDK21; RunName=g3-isolation-red",
+      "startedAt": "2026-11-06T09:25:25.8353936Z",
+      "endedAt": "2026-11-06T09:25:49.0461008Z",
+      "durationSeconds": 23.2107072,
+      "exitCode": 1,
+      "counts": {
+        "overlapsStandard": true,
+        "failures": 1,
+        "tests": 270
+      }
+    },
+    {
+      "path": "verification/android-isolation-red-2/run.json",
+      "command": "existing pwsh -NoProfile run-pure-jvm-tests.ps1; read-only workspace dependency cache; existing JDK21; RunName=g3-isolation-red-2",
+      "startedAt": "2026-11-06T09:32:06.9996421Z",
+      "endedAt": "2026-11-06T09:32:30.3330149Z",
+      "durationSeconds": 23.3333728,
+      "exitCode": 1,
+      "counts": {
+        "overlapsStandard": true,
+        "tests": 271,
+        "failures": 2
+      }
+    },
+    {
+      "path": "verification/android-progress-previous-final-apk/run.json",
+      "command": "existing pwsh -NoProfile build-android-workspace.ps1 -Task :app:assembleDebug -RerunTasks",
+      "startedAt": "2026-11-06T12:31:10.5248157Z",
+      "endedAt": "2026-11-06T12:32:08.6046481Z",
+      "durationSeconds": 58.0798324,
+      "exitCode": 0,
+      "counts": null
+    },
+    {
+      "path": "verification/android-progress-previous-final-jvm/run.json",
+      "command": "existing pwsh -NoProfile run-pure-jvm-tests.ps1; read-only workspace dependency cache; existing JDK21; RunName=g3-progress-previous-final-jvm",
+      "startedAt": "2026-11-06T12:21:11.2185933Z",
+      "endedAt": "2026-11-06T12:21:35.0307058Z",
+      "durationSeconds": 23.8121125,
+      "exitCode": 0,
+      "counts": {
+        "tests": 290,
+        "overlapsStandard": true,
+        "failures": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "path": "verification/android-progress-previous-final-standard/run.json",
+      "command": "existing pwsh -NoProfile build-android-workspace.ps1 -Task :app:testDebugUnitTest -RerunTasks",
+      "startedAt": "2026-11-06T12:24:36.6614664Z",
+      "endedAt": "2026-11-06T12:25:55.7884564Z",
+      "durationSeconds": 79.12699,
+      "exitCode": 0,
+      "counts": {
+        "tests": 272,
+        "skipped": 0,
+        "staleXml": 0,
+        "errors": 0,
+        "failures": 0,
+        "suites": 34
+      }
+    },
+    {
+      "path": "verification/android-progress-previous-green/run.json",
+      "command": "existing pwsh -NoProfile run-pure-jvm-tests.ps1; read-only workspace dependency cache; existing JDK21; RunName=g3-progress-previous-green",
+      "startedAt": "2026-11-06T12:15:36.4170774Z",
+      "endedAt": "2026-11-06T12:16:00.3600407Z",
+      "durationSeconds": 23.9429633,
+      "exitCode": 0,
+      "counts": {
+        "skipped": 0,
+        "overlapsStandard": true,
+        "tests": 289,
+        "failures": 0
+      }
+    },
+    {
+      "path": "verification/android-progress-previous-red/run.json",
+      "command": "existing pwsh -NoProfile run-pure-jvm-tests.ps1; read-only workspace dependency cache; existing JDK21; RunName=g3-progress-previous-red",
+      "startedAt": "2026-11-06T12:10:56.9258064Z",
+      "endedAt": "2026-11-06T12:11:20.4081434Z",
+      "durationSeconds": 23.482337,
+      "exitCode": 1,
+      "counts": {
+        "overlapsStandard": true,
+        "failures": 5,
+        "tests": 289
+      }
+    },
+    {
+      "path": "verification/android-review-green/run.json",
+      "command": "existing pwsh -NoProfile run-pure-jvm-tests.ps1; read-only workspace dependency cache; existing JDK21; RunName=g3-review-green",
+      "startedAt": "2026-11-06T10:20:45.5805985Z",
+      "endedAt": "2026-11-06T10:21:08.8280356Z",
+      "durationSeconds": 23.2474371,
+      "exitCode": 0,
+      "counts": {
+        "failures": 0,
+        "tests": 281,
+        "skipped": 0,
+        "overlapsStandard": true
+      }
+    },
+    {
+      "path": "verification/android-review-red/run.json",
+      "command": "existing pwsh -NoProfile run-pure-jvm-tests.ps1; read-only workspace dependency cache; existing JDK21; RunName=g3-review-red",
+      "startedAt": "2026-11-06T10:00:56.6047315Z",
+      "endedAt": "2026-11-06T10:01:19.3299118Z",
+      "durationSeconds": 22.7251803,
+      "exitCode": 1,
+      "counts": {
+        "overlapsStandard": true,
+        "tests": 277,
+        "failures": 4
+      }
+    },
+    {
+      "path": "verification/android-review-red-2/run.json",
+      "command": "existing pwsh -NoProfile run-pure-jvm-tests.ps1; read-only workspace dependency cache; existing JDK21; RunName=g3-review-red-2",
+      "startedAt": "2026-11-06T10:08:07.5688202Z",
+      "endedAt": "2026-11-06T10:08:30.5922649Z",
+      "durationSeconds": 23.0234447,
+      "exitCode": 1,
+      "counts": {
+        "tests": 278,
+        "failures": 5,
+        "overlapsStandard": true
+      }
+    },
+    {
+      "path": "verification/android-standard-1/run.json",
+      "command": "existing pwsh -NoProfile build-android-workspace.ps1 -Task :app:testDebugUnitTest -RerunTasks",
+      "startedAt": "2026-11-06T09:16:38.3627507Z",
+      "endedAt": "2026-11-06T09:17:55.8090983Z",
+      "durationSeconds": 77.4463476,
+      "exitCode": 0,
+      "counts": {
+        "staleXml": 0,
+        "suites": 32,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "tests": 248
+      }
+    },
+    {
+      "path": "verification/android-standard-final/run.json",
+      "command": "existing pwsh -NoProfile build-android-workspace.ps1 -Task :app:testDebugUnitTest -RerunTasks",
+      "startedAt": "2026-11-06T10:25:04.6342543Z",
+      "endedAt": "2026-11-06T10:26:19.8899934Z",
+      "durationSeconds": 75.2557391,
+      "exitCode": 0,
+      "counts": {
+        "failures": 0,
+        "staleXml": 0,
+        "suites": 34,
+        "tests": 263,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "path": "verification/android-standard-location-clear-final/run.json",
+      "command": "existing pwsh -NoProfile build-android-workspace.ps1 -Task :app:testDebugUnitTest -RerunTasks",
+      "startedAt": "2026-11-06T10:38:07.6536855Z",
+      "endedAt": "2026-11-06T10:39:24.3580894Z",
+      "durationSeconds": 76.7044039,
+      "exitCode": 0,
+      "counts": {
+        "errors": 0,
+        "failures": 0,
+        "tests": 263,
+        "skipped": 0,
+        "suites": 34,
+        "staleXml": 0
+      }
+    },
+    {
+      "path": "verification/android-state-contract-red/run.json",
+      "command": "existing pwsh -NoProfile run-pure-jvm-tests.ps1; read-only workspace dependency cache; existing JDK21; RunName=g3-state-contract-red",
+      "startedAt": "2026-11-06T08:50:42.5937605Z",
+      "endedAt": "2026-11-06T08:50:55.0031507Z",
+      "durationSeconds": 12.4093902,
+      "exitCode": 1,
+      "counts": {
+        "compileFailed": true,
+        "tests": 0
+      }
+    },
+    {
+      "path": "verification/android-state-green-1/run.json",
+      "command": "existing pwsh -NoProfile run-pure-jvm-tests.ps1; read-only workspace dependency cache; existing JDK21; RunName=g3-state-green-1",
+      "startedAt": "2026-11-06T08:56:02.5866632Z",
+      "endedAt": "2026-11-06T08:56:25.4604044Z",
+      "durationSeconds": 22.8737412,
+      "exitCode": 1,
+      "counts": {
+        "overlapsStandard": true,
+        "failures": 4,
+        "tests": 266
+      }
+    },
+    {
+      "path": "verification/android-state-green-2/run.json",
+      "command": "existing pwsh -NoProfile run-pure-jvm-tests.ps1; read-only workspace dependency cache; existing JDK21; RunName=g3-state-green-2",
+      "startedAt": "2026-11-06T09:07:01.4906815Z",
+      "endedAt": "2026-11-06T09:07:24.1299019Z",
+      "durationSeconds": 22.6392204,
+      "exitCode": 0,
+      "counts": {
+        "tests": 266,
+        "skipped": 0,
+        "overlapsStandard": true,
+        "failures": 0
+      }
+    },
+    {
+      "path": "verification/node-1/run.json",
+      "command": "Node22 scripts/verify-workspace.mjs",
+      "startedAt": "2026-11-06T09:10:24.788Z",
+      "endedAt": "2026-11-06T09:10:52.381Z",
+      "durationSeconds": null,
+      "exitCode": 0,
+      "counts": {
+        "tests": 393,
+        "passed": 393,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 3410.4272
+      }
+    },
+    {
+      "path": "verification/node-2/run.json",
+      "command": "Node22 scripts/verify-workspace.mjs",
+      "startedAt": "2026-11-06T10:01:56.106Z",
+      "endedAt": "2026-11-06T10:02:23.979Z",
+      "durationSeconds": null,
+      "exitCode": 0,
+      "counts": {
+        "tests": 394,
+        "passed": 394,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 3380.0747
+      }
+    },
+    {
+      "path": "verification/node-5/run.json",
+      "command": "Node22 scripts/verify-workspace.mjs",
+      "startedAt": "2026-11-06T12:57:15.320Z",
+      "endedAt": "2026-11-06T12:57:43.217Z",
+      "durationSeconds": null,
+      "exitCode": 0,
+      "counts": {
+        "tests": 395,
+        "passed": 395,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 3429.4789
+      }
+    },
+    {
+      "path": "verification/server-api-bounds-red-1/run.json",
+      "command": "Node22 --test --test-reporter=../scripts/safe-test-reporter.mjs tests/along-route-pois.test.mjs",
+      "startedAt": "2026-11-06T08:33:39.634Z",
+      "endedAt": "2026-11-06T08:33:40.448Z",
+      "durationSeconds": 0.814,
+      "exitCode": 1,
+      "counts": {
+        "tests": 32,
+        "passed": 30,
+        "failed": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 768.8592
+      }
+    },
+    {
+      "path": "verification/server-api-diagnostic-1/run.json",
+      "command": "Node22 --test --test-reporter=D:\\AAA大三上\\软件工程\\.agent_tmp\\askway-g3\\server\\diagnostic-reporter.mjs tests/along-route-pois.test.mjs",
+      "startedAt": "2026-11-06T08:34:35.977Z",
+      "endedAt": "2026-11-06T08:34:36.032Z",
+      "durationSeconds": 0.055,
+      "exitCode": 7,
+      "counts": null
+    },
+    {
+      "path": "verification/server-api-diagnostic-2/run.json",
+      "command": "Node22 --test --test-reporter=file:///D:/AAA%E5%A4%A7%E4%B8%89%E4%B8%8A/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B/.agent_tmp/askway-g3/server/diagnostic-reporter.mjs tests/along-route-pois.test.mjs",
+      "startedAt": "2026-11-06T08:35:20.528Z",
+      "endedAt": "2026-11-06T08:35:21.341Z",
+      "durationSeconds": 0.813,
+      "exitCode": 1,
+      "counts": null
+    },
+    {
+      "path": "verification/server-api-diagnostic-3/run.json",
+      "command": "Node22 --test --test-reporter=file:///D:/AAA%E5%A4%A7%E4%B8%89%E4%B8%8A/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B/.agent_tmp/askway-g3/server/diagnostic-reporter.mjs tests/along-route-pois.test.mjs",
+      "startedAt": "2026-11-06T08:37:23.128Z",
+      "endedAt": "2026-11-06T08:37:23.922Z",
+      "durationSeconds": 0.794,
+      "exitCode": 1,
+      "counts": null
+    },
+    {
+      "path": "verification/server-cache-green-1/run.json",
+      "command": null,
+      "startedAt": "2026-11-06T09:23:51.7892876Z",
+      "endedAt": "2026-11-06T09:23:56.6062959Z",
+      "durationSeconds": null,
+      "exitCode": 1,
+      "counts": {
+        "tests": 394,
+        "passed": 393,
+        "failed": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 3390.7327
+      }
+    },
+    {
+      "path": "verification/server-cache-green-2/run.json",
+      "command": null,
+      "startedAt": "2026-11-06T09:31:31.2095542Z",
+      "endedAt": "2026-11-06T09:31:36.0430367Z",
+      "durationSeconds": null,
+      "exitCode": 0,
+      "counts": {
+        "tests": 394,
+        "passed": 394,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 3399.2108
+      }
+    },
+    {
+      "path": "verification/server-cache-red-1/run.json",
+      "command": null,
+      "startedAt": "2026-11-06T09:17:53.4717395Z",
+      "endedAt": "2026-11-06T09:17:53.7454845Z",
+      "durationSeconds": 0.2701424,
+      "exitCode": 1,
+      "counts": null
+    },
+    {
+      "path": "verification/server-coverage-green-1/run.json",
+      "command": null,
+      "startedAt": "2026-11-06T12:05:33.3002341Z",
+      "endedAt": "2026-11-06T12:05:38.1263937Z",
+      "durationSeconds": null,
+      "exitCode": 0,
+      "counts": {
+        "tests": 395,
+        "passed": 395,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 3388.0879
+      }
+    },
+    {
+      "path": "verification/server-coverage-red-1/run.json",
+      "command": null,
+      "startedAt": "2026-11-06T12:04:00.8059466Z",
+      "endedAt": "2026-11-06T12:04:00.9844576Z",
+      "durationSeconds": 0.1762453,
+      "exitCode": 1,
+      "counts": null
+    },
+    {
+      "path": "verification/server-dense-green-1/run.json",
+      "command": "Node22 --test --test-reporter=../scripts/safe-test-reporter.mjs tests/along-route-pois.test.mjs",
+      "startedAt": "2026-11-06T08:59:23.901Z",
+      "endedAt": "2026-11-06T08:59:24.643Z",
+      "durationSeconds": 0.742,
+      "exitCode": 0,
+      "counts": {
+        "tests": 40,
+        "passed": 40,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 697.5789
+      }
+    },
+    {
+      "path": "verification/server-dense-projection-red-1/run.json",
+      "command": "Node22 --test --test-reporter=../scripts/safe-test-reporter.mjs tests/along-route-pois.test.mjs",
+      "startedAt": "2026-11-06T08:59:21.222Z",
+      "endedAt": "2026-11-06T08:59:21.984Z",
+      "durationSeconds": 0.762,
+      "exitCode": 1,
+      "counts": {
+        "tests": 40,
+        "passed": 39,
+        "failed": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 717.164
+      }
+    },
+    {
+      "path": "verification/server-green-2/run.json",
+      "command": "Node22 --test --test-reporter=../scripts/safe-test-reporter.mjs tests/along-route-pois.test.mjs",
+      "startedAt": "2026-11-06T08:29:34.420Z",
+      "endedAt": "2026-11-06T08:29:34.738Z",
+      "durationSeconds": 0.318,
+      "exitCode": 0,
+      "counts": {
+        "tests": 28,
+        "passed": 28,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 269.5325
+      }
+    },
+    {
+      "path": "verification/server-green-3/run.json",
+      "command": "Node22 --test --test-reporter=../scripts/safe-test-reporter.mjs tests/along-route-pois.test.mjs",
+      "startedAt": "2026-11-06T08:36:23.831Z",
+      "endedAt": "2026-11-06T08:36:24.653Z",
+      "durationSeconds": 0.822,
+      "exitCode": 1,
+      "counts": {
+        "tests": 32,
+        "passed": 31,
+        "failed": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 775.5102
+      }
+    },
+    {
+      "path": "verification/server-green-4/run.json",
+      "command": "Node22 --test --test-reporter=../scripts/safe-test-reporter.mjs tests/along-route-pois.test.mjs",
+      "startedAt": "2026-11-06T08:45:57.083Z",
+      "endedAt": "2026-11-06T08:45:57.820Z",
+      "durationSeconds": 0.737,
+      "exitCode": 0,
+      "counts": {
+        "tests": 34,
+        "passed": 34,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 690.1108
+      }
+    },
+    {
+      "path": "verification/server-green-5/run.json",
+      "command": "Node22 --test --test-reporter=../scripts/safe-test-reporter.mjs tests/along-route-pois.test.mjs",
+      "startedAt": "2026-11-06T08:48:27.649Z",
+      "endedAt": "2026-11-06T08:48:28.387Z",
+      "durationSeconds": 0.738,
+      "exitCode": 0,
+      "counts": {
+        "tests": 36,
+        "passed": 36,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 689.2362
+      }
+    },
+    {
+      "path": "verification/server-green-attempt-1/run.json",
+      "command": "Node22 --test --test-reporter=../scripts/safe-test-reporter.mjs tests/along-route-pois.test.mjs",
+      "startedAt": "2026-11-06T08:22:47.255Z",
+      "endedAt": "2026-11-06T08:22:47.585Z",
+      "durationSeconds": 0.33,
+      "exitCode": 1,
+      "counts": {
+        "tests": 27,
+        "passed": 26,
+        "failed": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 279.6451
+      }
+    },
+    {
+      "path": "verification/server-green-delivery/run.json",
+      "command": "Node22 --test --test-reporter=../scripts/safe-test-reporter.mjs tests/along-route-pois.test.mjs",
+      "startedAt": "2026-11-06T09:01:24.228Z",
+      "endedAt": "2026-11-06T09:01:24.967Z",
+      "durationSeconds": 0.739,
+      "exitCode": 0,
+      "counts": {
+        "tests": 40,
+        "passed": 40,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 693.6411
+      }
+    },
+    {
+      "path": "verification/server-green-final/run.json",
+      "command": "Node22 --test --test-reporter=../scripts/safe-test-reporter.mjs tests/along-route-pois.test.mjs",
+      "startedAt": "2026-11-06T08:54:07.775Z",
+      "endedAt": "2026-11-06T08:54:08.551Z",
+      "durationSeconds": 0.776,
+      "exitCode": 0,
+      "counts": {
+        "tests": 39,
+        "passed": 39,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 731.9924
+      }
+    },
+    {
+      "path": "verification/server-partial-red-1/run.json",
+      "command": "Node22 --test --test-reporter=../scripts/safe-test-reporter.mjs tests/along-route-pois.test.mjs",
+      "startedAt": "2026-11-06T08:44:35.397Z",
+      "endedAt": "2026-11-06T08:44:36.117Z",
+      "durationSeconds": 0.72,
+      "exitCode": 1,
+      "counts": {
+        "tests": 33,
+        "passed": 32,
+        "failed": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 672.746
+      }
+    },
+    {
+      "path": "verification/server-red-1/run.json",
+      "command": "Node22 --test --test-reporter=../scripts/safe-test-reporter.mjs tests/along-route-pois.test.mjs",
+      "startedAt": "2026-11-06T08:14:29.155Z",
+      "endedAt": "2026-11-06T08:14:29.348Z",
+      "durationSeconds": 0.193,
+      "exitCode": 1,
+      "counts": {
+        "tests": 27,
+        "passed": 0,
+        "failed": 27,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 146.1606
+      }
+    },
+    {
+      "path": "verification/server-renderer-bound-red-1/run.json",
+      "command": "Node22 --test --test-reporter=../scripts/safe-test-reporter.mjs tests/along-route-pois.test.mjs",
+      "startedAt": "2026-11-06T08:48:24.930Z",
+      "endedAt": "2026-11-06T08:48:25.679Z",
+      "durationSeconds": 0.749,
+      "exitCode": 1,
+      "counts": {
+        "tests": 36,
+        "passed": 35,
+        "failed": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 702.875
+      }
+    },
+    {
+      "path": "verification/server-segment-limit-red-1/run.json",
+      "command": "Node22 --test --test-reporter=../scripts/safe-test-reporter.mjs tests/along-route-pois.test.mjs",
+      "startedAt": "2026-11-06T08:45:54.335Z",
+      "endedAt": "2026-11-06T08:45:55.083Z",
+      "durationSeconds": 0.748,
+      "exitCode": 1,
+      "counts": {
+        "tests": 34,
+        "passed": 32,
+        "failed": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 697.0455
+      }
+    },
+    {
+      "path": "verification/server-shared-sample-red-1/run.json",
+      "command": "Node22 --test --test-reporter=../scripts/safe-test-reporter.mjs tests/along-route-pois.test.mjs",
+      "startedAt": "2026-11-06T08:52:53.392Z",
+      "endedAt": "2026-11-06T08:52:54.167Z",
+      "durationSeconds": 0.775,
+      "exitCode": 1,
+      "counts": {
+        "tests": 39,
+        "passed": 38,
+        "failed": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 729.5075
+      }
+    },
+    {
+      "path": "verification/server-spatial-red-1/run.json",
+      "command": "Node22 --test --test-reporter=../scripts/safe-test-reporter.mjs tests/along-route-pois.test.mjs",
+      "startedAt": "2026-11-06T08:28:38.282Z",
+      "endedAt": "2026-11-06T08:28:38.606Z",
+      "durationSeconds": 0.324,
+      "exitCode": 1,
+      "counts": {
+        "tests": 28,
+        "passed": 26,
+        "failed": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 278.0824
+      }
+    },
+    {
+      "path": "verification/server-tsc-1/run.json",
+      "command": "Node22 node_modules/typescript/bin/tsc -p tsconfig.json",
+      "startedAt": "2026-11-06T08:22:31.900Z",
+      "endedAt": "2026-11-06T08:22:33.777Z",
+      "durationSeconds": 1.877,
+      "exitCode": 0,
+      "counts": null
+    },
+    {
+      "path": "verification/server-tsc-2/run.json",
+      "command": "Node22 node_modules/typescript/bin/tsc -p tsconfig.json",
+      "startedAt": "2026-11-06T08:29:32.837Z",
+      "endedAt": "2026-11-06T08:29:34.365Z",
+      "durationSeconds": 1.528,
+      "exitCode": 0,
+      "counts": null
+    },
+    {
+      "path": "verification/server-tsc-3/run.json",
+      "command": "Node22 node_modules/typescript/bin/tsc -p tsconfig.json",
+      "startedAt": "2026-11-06T08:36:21.978Z",
+      "endedAt": "2026-11-06T08:36:23.780Z",
+      "durationSeconds": 1.802,
+      "exitCode": 0,
+      "counts": null
+    },
+    {
+      "path": "verification/server-tsc-4/run.json",
+      "command": "Node22 node_modules/typescript/bin/tsc -p tsconfig.json",
+      "startedAt": "2026-11-06T08:45:55.504Z",
+      "endedAt": "2026-11-06T08:45:57.025Z",
+      "durationSeconds": 1.521,
+      "exitCode": 0,
+      "counts": null
+    },
+    {
+      "path": "verification/server-tsc-5/run.json",
+      "command": "Node22 node_modules/typescript/bin/tsc -p tsconfig.json",
+      "startedAt": "2026-11-06T08:48:26.110Z",
+      "endedAt": "2026-11-06T08:48:27.596Z",
+      "durationSeconds": 1.486,
+      "exitCode": 0,
+      "counts": null
+    },
+    {
+      "path": "verification/server-tsc-delivery/run.json",
+      "command": "Node22 node_modules/typescript/bin/tsc -p tsconfig.json",
+      "startedAt": "2026-11-06T09:01:22.676Z",
+      "endedAt": "2026-11-06T09:01:24.177Z",
+      "durationSeconds": 1.501,
+      "exitCode": 0,
+      "counts": null
+    },
+    {
+      "path": "verification/server-tsc-dense-1/run.json",
+      "command": "Node22 node_modules/typescript/bin/tsc -p tsconfig.json",
+      "startedAt": "2026-11-06T08:59:22.380Z",
+      "endedAt": "2026-11-06T08:59:23.852Z",
+      "durationSeconds": 1.472,
+      "exitCode": 0,
+      "counts": null
+    },
+    {
+      "path": "verification/server-tsc-final/run.json",
+      "command": "Node22 node_modules/typescript/bin/tsc -p tsconfig.json",
+      "startedAt": "2026-11-06T08:54:06.237Z",
+      "endedAt": "2026-11-06T08:54:07.723Z",
+      "durationSeconds": 1.486,
+      "exitCode": 0,
+      "counts": null
+    },
+    {
+      "path": "verification/web-cluster-red-1/run.json",
+      "command": null,
+      "startedAt": "2026-11-06T11:07:35.2293590Z",
+      "endedAt": "2026-11-06T11:07:36.8137379Z",
+      "durationSeconds": 1.5817812,
+      "exitCode": 1,
+      "counts": null
+    },
+    {
+      "path": "verification/web-cluster-red-2/run.json",
+      "command": null,
+      "startedAt": "2026-11-06T11:11:47.5027728Z",
+      "endedAt": "2026-11-06T11:11:49.1191931Z",
+      "durationSeconds": 1.6140276,
+      "exitCode": 1,
+      "counts": null
+    },
+    {
+      "path": "verification/web-final-1/run.json",
+      "command": null,
+      "startedAt": "2026-11-06T08:38:48.5194889Z",
+      "endedAt": "2026-11-06T08:39:04.7203361Z",
+      "durationSeconds": null,
+      "exitCode": null,
+      "counts": null
+    },
+    {
+      "path": "verification/web-final-2/run.json",
+      "command": null,
+      "startedAt": "2026-11-06T08:46:27.1196453Z",
+      "endedAt": "2026-11-06T08:46:42.8354044Z",
+      "durationSeconds": null,
+      "exitCode": null,
+      "counts": null
+    },
+    {
+      "path": "verification/web-final-3/run.json",
+      "command": null,
+      "startedAt": "2026-11-06T09:06:33.4727548Z",
+      "endedAt": "2026-11-06T09:06:48.5126295Z",
+      "durationSeconds": null,
+      "exitCode": null,
+      "counts": null
+    },
+    {
+      "path": "verification/web-final-4/run.json",
+      "command": null,
+      "startedAt": "2026-11-06T09:40:26.1634841Z",
+      "endedAt": "2026-11-06T09:40:41.5876702Z",
+      "durationSeconds": null,
+      "exitCode": null,
+      "counts": null
+    },
+    {
+      "path": "verification/web-final-5/run.json",
+      "command": null,
+      "startedAt": "2026-11-06T09:54:19.1612608Z",
+      "endedAt": "2026-11-06T09:54:34.2873778Z",
+      "durationSeconds": null,
+      "exitCode": null,
+      "counts": null
+    },
+    {
+      "path": "verification/web-final-6/run.json",
+      "command": null,
+      "startedAt": "2026-11-06T11:14:47.2250698Z",
+      "endedAt": "2026-11-06T11:15:02.7029236Z",
+      "durationSeconds": null,
+      "exitCode": null,
+      "counts": null
+    },
+    {
+      "path": "verification/web-final-7/run.json",
+      "command": null,
+      "startedAt": "2026-11-06T12:36:01.1184839Z",
+      "endedAt": "2026-11-06T12:36:17.0136470Z",
+      "durationSeconds": null,
+      "exitCode": null,
+      "counts": null
+    },
+    {
+      "path": "verification/web-progress-red-1/run.json",
+      "command": null,
+      "startedAt": "2026-11-06T12:24:19.8817503Z",
+      "endedAt": "2026-11-06T12:24:21.8340562Z",
+      "durationSeconds": 1.9499031,
+      "exitCode": 1,
+      "counts": null
+    }
+  ]
+}

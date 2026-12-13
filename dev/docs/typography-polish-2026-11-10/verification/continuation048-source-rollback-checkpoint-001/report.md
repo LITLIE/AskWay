@@ -1,0 +1,13 @@
+# G5 当前源码清单与只读恢复检查点
+
+2026-11-14T01:16:04.386Z。只允许source-delta.json和本新证据目录收到写入；两个授权入口依次执行：finalize退出0，verify-g5-rollback不带--apply退出0。没有恢复应用、reset/clean、修改产品/pre-G5原件/主文档或安装依赖。
+
+登记128，真实pre-G5原件53，原不存在75；当前清单127文件/124changed，unused 1（固定self-excluded source-delta）。独立SHA/字节核对原件与当前文件均0不符。全部128逐行完整预检见rollback-preflight-full.json。真实53份原件独立核对见pre-g5-originals-independent.json；没有补造原不存在状态。
+
+012实际归档APK47946022字节，SHA 3c95e6ed3235b367e0d30714dfafdfa5bd6d905c163ec3cfa4e8cf9e82e6df2d；191当前输入与原检查和构建前后binding逐项SHA/字节匹配，0差异。执行前后191输入及53原件结果完全一致。build-binding SHA 630af6827ec0b71054512face82a450697c055ae185d2bd845dc2c9bbf617742，原originals登记manifest SHA 95f2c668d56c88690e8b0f236c6e896f0cf570bf9feb56253d1b252731b19164。
+
+旧source-delta完整字节与SHA保存在source-delta.before.json，旧清单117条中本时点21条SHA/字节不同。刷新后新manifest SHA 02bb56887fbe27032ae4817df40f349d051895ed7004b7d4c8f44471221f7b11，完整副本source-delta.checkpoint.json；两个入口完整stdout/stderr和精确命令/退出码都封存。
+
+这里是当前文档同步之后的检查点，不称不可变最终清单。后续已登记文档/源码变化应再次刷新并取得新的最终预检；不要改本检查点原件或旧manifest副本。工具原字段hasFinalInventory仅表示文件存在，不表示整轮完成。设备原账号/G4执行Room/字号主题权限/端口进程的最终恢复等仍缺，fullUpgrade/fullGoalComplete/deviceOriginalStateRestored均false。
+
+verify-checkpoint.mjs只读重新核对分析文件封存、前后manifest副本、来源SHA、53真实原件、191构建输入和APK、128完整预检；若之后当前文档/manifest变化会拒绝，以保留本检查点的时点含义。

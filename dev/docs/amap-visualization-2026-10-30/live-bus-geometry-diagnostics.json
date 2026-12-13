@@ -1,0 +1,88 @@
+{
+  "checkedAt": "2026-10-30T13:55:33.879Z",
+  "rawProviderDataWritten": false,
+  "source": "amap",
+  "geometryAvailable": false,
+  "diagnostics": [
+    {
+      "segmentFields": [
+        [
+          "walking",
+          "bus"
+        ],
+        [
+          "walking"
+        ]
+      ],
+      "missing": [],
+      "gapsMeters": [
+        0.91,
+        0.67,
+        0.67,
+        0.54,
+        0,
+        0.82,
+        0,
+        0,
+        0.82
+      ],
+      "maxGapMeters": 0.91
+    },
+    {
+      "segmentFields": [
+        [
+          "walking",
+          "bus"
+        ],
+        [
+          "walking"
+        ]
+      ],
+      "missing": [],
+      "gapsMeters": [
+        0.91,
+        0.67,
+        0.46,
+        14.98,
+        1.11,
+        0,
+        0,
+        0,
+        0.82,
+        0,
+        0,
+        0.82
+      ],
+      "maxGapMeters": 14.98
+    },
+    {
+      "segmentFields": [
+        [
+          "walking",
+          "bus"
+        ],
+        [
+          "walking"
+        ]
+      ],
+      "missing": [],
+      "gapsMeters": [
+        0.91,
+        0.67,
+        0.67,
+        0.1,
+        0,
+        0,
+        1.06,
+        0.67,
+        0.85,
+        0.94,
+        0.44,
+        0.44,
+        0,
+        0.82
+      ],
+      "maxGapMeters": 1.06
+    }
+  ]
+}

@@ -16,6 +16,7 @@ import { appConfig } from '../../config.js';
 import { getDb } from '../../db/index.js';
 import { AppError, ErrorCode } from '../../shared/errors.js';
 import { logger } from '../../shared/logger.js';
+import { accountAccess, requireActiveAccount } from '../experience/access.js';
 import type { User } from '../../shared/types.js';
 
 /** 登录/注册成功返回的会话。 */
@@ -48,6 +49,7 @@ function toPublicUser(row: UserRow): User {
     account: row.account,
     nickname: row.nickname,
     createdAt: row.created_at,
+    role: accountAccess(row.user_id).role,
   };
 }
 
@@ -133,6 +135,7 @@ export async function login(account: string, password: string): Promise<Session>
   if (!row || !safeEqualHex(expected, row.pwd_hash)) {
     throw new AppError(ErrorCode.UNAUTHORIZED, '账号或口令错误');
   }
+  requireActiveAccount(row.user_id);
   return { token: signToken(row.user_id), user: toPublicUser(row) };
 }
 

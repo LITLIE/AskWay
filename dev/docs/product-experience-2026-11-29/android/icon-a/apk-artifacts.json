@@ -1,0 +1,28 @@
+[
+  {
+    "file": "AskWay-0.5.0-icon-A-debug.apk",
+    "variant": "debug",
+    "versionName": "0.5.0",
+    "versionCode": 8,
+    "package": "com.askway.app",
+    "bytes": 48944588,
+    "sha256": "c84d7623051e4178dd556cb30d122fce9a50caf594e4e5e1283b765e3969c55a",
+    "iconDirection": "approved A",
+    "iconResourcesChecked": "debug ZIP names; optimized release resource table",
+    "signatureVerified": true,
+    "signerSha1": "54ddad2497400709aa55f1ae7374c65638b5b86c"
+  },
+  {
+    "file": "AskWay-0.5.0-icon-A-release.apk",
+    "variant": "release",
+    "versionName": "0.5.0",
+    "versionCode": 8,
+    "package": "com.askway.app",
+    "bytes": 45992379,
+    "sha256": "7d32c638ce23aebf8539a746dee21dbd197ab49738fea58bd0abe819c15305e1",
+    "iconDirection": "approved A",
+    "iconResourcesChecked": "debug ZIP names; optimized release resource table",
+    "signatureVerified": true,
+    "signerSha1": "325b14be30346ef10e79251bc7a12cf985e4fe66"
+  }
+]

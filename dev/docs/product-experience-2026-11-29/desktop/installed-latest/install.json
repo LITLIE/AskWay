@@ -1,0 +1,9 @@
+{
+  "checkedAt": "2026-11-30T03:19:00.9207280Z",
+  "exitCode": 0,
+  "installerSHA256": "4be2c5c987becd4de332b5b7a19f6a468fa43f22b10f67e2864fadd8cb7f05e8",
+  "bytes": 121754127,
+  "kind": "same-version overwrite of prior 2142 build in authorized path",
+  "installedAsarSHA256": "6f1b491f6751d2e0007bcb33b4c162cdc54cc13ddde1f9739660834ac8730d5f",
+  "sourceAsarSHA256": "6f1b491f6751d2e0007bcb33b4c162cdc54cc13ddde1f9739660834ac8730d5f"
+}

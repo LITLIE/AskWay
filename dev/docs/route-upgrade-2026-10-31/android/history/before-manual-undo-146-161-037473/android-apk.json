@@ -1,0 +1,10 @@
+{
+  "versionName": "0.4.2",
+  "minSdk": 24,
+  "path": "D:\\AAA大三上\\软件工程\\问途立项\\dev\\askway-android\\app\\build\\outputs\\apk\\debug\\app-debug.apk",
+  "lastWriteTimeUtc": "2026-10-31T20:40:21.4853274Z",
+  "buildTask": ":app:assembleDebug",
+  "versionCode": 7,
+  "bytes": 47295486,
+  "sha256": "037473C1905091362D525E1D011E42E3728930C508D42D1E0F2DF8C7865CF9AF"
+}

@@ -53,6 +53,17 @@ async function call(path, { token, method = 'GET', body } = {}) {
   const response = await fetch(base + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   return { status: response.status, body: await response.json() };
 }
+async function savePlan(token, plan, selection) {
+  let response = await call('/api/trips/save', {
+    token, method: 'POST', body: { planReceipt: plan.planReceipt, ...selection },
+  });
+  if (response.body.code === 0 && response.body.data.status === 'REVIEW_REQUIRED' && response.body.data.canSave) {
+    response = await call('/api/trips/save', {
+      token, method: 'POST', body: { reviewToken: response.body.data.reviewToken },
+    });
+  }
+  return response;
+}
 const fullPrefs = (extra = {}) => ({
   tripDate: '2026-10-11', departTime: '09:00', durationLimit: 240,
   origin: 'A', destination: 'C', partySize: 2, budgetScope: 'PER_GROUP', budgetAmount: 200,
@@ -136,14 +147,11 @@ test('AC02 HTTP: generate returns a complete estimated route; known hard conflic
   assert.ok(data.legs.every(leg => leg.source === 'estimate'));
   assert.ok(data.activities.every(a => a.legSource === 'estimate'));
 
-  const saved = await call('/api/trips/save', {
-    token, method: 'POST',
-    body: {
+  const saved = await savePlan(token, data, {
       activities: data.activities.map(a => ({
         seq: a.seq, attractionId: a.attractionId, stayDurationMin: a.stayDurationMin, legMode: a.legMode,
       })),
       destinationLegMode: data.legs.at(-1).mode,
-    },
   });
   assert.equal(saved.body.code, 0, saved.body.message);
   const before = await call('/api/trips/latest', { token });
@@ -194,14 +202,11 @@ test('AC03 HTTP: three dialog/field rounds keep unrelated confirmed values; fail
   await call('/api/condition/confirm', { token, method: 'POST', body: {} });
   const plan = await call('/api/plan/generate', { token, method: 'POST', body: {} });
   assert.equal(plan.body.code, 0, plan.body.message);
-  const saved = await call('/api/trips/save', {
-    token, method: 'POST',
-    body: {
+  const saved = await savePlan(token, plan.body.data, {
       activities: plan.body.data.activities.map(a => ({
         seq: a.seq, attractionId: a.attractionId, stayDurationMin: a.stayDurationMin, legMode: a.legMode,
       })),
       destinationLegMode: plan.body.data.legs.at(-1).mode,
-    },
   });
   assert.equal(saved.body.code, 0);
   const before = await call('/api/trips/latest', { token });
@@ -212,7 +217,7 @@ test('AC03 HTTP: three dialog/field rounds keep unrelated confirmed values; fail
   try {
     const failed = await call('/api/plan/recompute', {
       token, method: 'POST',
-      body: { replace: { fromAttractionId: 'A', toAttractionId: 'B' } },
+      body: { basePlanReceipt: plan.body.data.planReceipt, replace: { fromAttractionId: 'A', toAttractionId: 'B' } },
     });
     assert.equal(failed.body.code, 3001);
     const pref = await call('/api/condition', { token });
@@ -226,14 +231,14 @@ test('AC03 HTTP: three dialog/field rounds keep unrelated confirmed values; fail
 });
 
 test('AC04 HTTP: replacing one attraction recomputes affected legs; an infeasible replace keeps the prior conditions', async () => {
-  const { token } = await readyUser({ mustVisit: ['A'], durationLimit: 300 });
+  const { token } = await readyUser({ mustVisit: ['A'], avoidVisit: ['B'], durationLimit: 300 });
   const beforePlan = await call('/api/plan/generate', { token, method: 'POST', body: {} });
   assert.equal(beforePlan.body.code, 0);
   assert.ok(beforePlan.body.data.activities.some(a => a.attractionId === 'A'));
 
   const replaced = await call('/api/plan/recompute', {
     token, method: 'POST',
-    body: { replace: { fromAttractionId: 'A', toAttractionId: 'B' } },
+    body: { basePlanReceipt: beforePlan.body.data.planReceipt, replace: { fromAttractionId: 'A', toAttractionId: 'B' } },
   });
   assert.equal(replaced.body.code, 0, replaced.body.message);
   assert.equal(replaced.body.data.after.activities.some(a => a.attractionId === 'A'), false);
@@ -242,6 +247,10 @@ test('AC04 HTTP: replacing one attraction recomputes affected legs; an infeasibl
   assert.equal(replaced.body.data.after.legs.length, replaced.body.data.after.activities.length + 1);
   assert.equal(replaced.body.data.after.legs.at(-1).to.attractionId, 'C');
   assert.ok(replaced.body.data.changes.length > 0);
+  const adopted = await call('/api/plan/adopt', {
+    token, method: 'POST', body: { proposalToken: replaced.body.data.proposalToken },
+  });
+  assert.equal(adopted.body.code, 0, adopted.body.message);
   const pref = await call('/api/condition', { token });
   assert.deepEqual(pref.body.data.preference.mustVisit, ['B']);
   assert.ok(pref.body.data.preference.avoidVisit.includes('A'));
@@ -255,7 +264,7 @@ test('AC04 HTTP: replacing one attraction recomputes affected legs; an infeasibl
   try {
     const failed = await call('/api/plan/recompute', {
       token, method: 'POST',
-      body: { replace: { fromAttractionId: 'B', toAttractionId: 'A' } },
+      body: { basePlanReceipt: adopted.body.data.planReceipt, replace: { fromAttractionId: 'B', toAttractionId: 'A' } },
     });
     assert.equal(failed.body.code, 3001);
     const still = await call('/api/condition', { token });
@@ -270,14 +279,11 @@ test('AC05 HTTP: attraction detail exposes location, intro and sources; missing 
   const { token } = await readyUser({ mustVisit: ['A'] });
   const plan = await call('/api/plan/generate', { token, method: 'POST', body: {} });
   assert.equal(plan.body.code, 0);
-  const saved = await call('/api/trips/save', {
-    token, method: 'POST',
-    body: {
+  const saved = await savePlan(token, plan.body.data, {
       activities: plan.body.data.activities.map(a => ({
         seq: a.seq, attractionId: a.attractionId, stayDurationMin: a.stayDurationMin, legMode: a.legMode,
       })),
       destinationLegMode: plan.body.data.legs.at(-1).mode,
-    },
   });
   assert.equal(saved.body.code, 0);
   const before = await call('/api/trips/latest', { token });
@@ -343,14 +349,11 @@ test('AC06/AC10 HTTP: ordered markers stay complete offline; walk-only never wid
   assert.ok(preview.body.data.fallbackReason);
 
   // Saving preserves the walk-only terminal leg.
-  const saved = await call('/api/trips/save', {
-    token, method: 'POST',
-    body: {
+  const saved = await savePlan(token, data, {
       activities: data.activities.map(a => ({
         seq: a.seq, attractionId: a.attractionId, stayDurationMin: a.stayDurationMin, legMode: 'WALK',
       })),
       destinationLegMode: 'WALK',
-    },
   });
   assert.equal(saved.body.code, 0, saved.body.message);
   const latest = await call('/api/trips/latest', { token });

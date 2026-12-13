@@ -4,8 +4,8 @@
 `<attraction_id>.mp3`，例如 `ZS-001.mp3`（珠海渔女）、`ZS-019.mp3`（唐家湾古镇）。
 
 ## 播放策略（双路径，AudioPlayer 实现）
-1. **命中预置音频**：若本目录存在 `<attraction_id>.mp3`，则用 MediaPlayer 播放该文件（离线可用）。
-2. **自动降级系统朗读**：若文件不存在或打开失败，自动使用 Android 系统 `TextToSpeech`
+1. **命中预置音频**：景点 ID、当前讲解文本的 SHA-256 与 MP3 的 SHA-256 必须同时匹配对应 `<attraction_id>.sha256`，才用 MediaPlayer 播放该文件（离线可用）。仅 ID 相同不能播放旧讲解。
+2. **自动降级系统朗读**：若讲解已编辑、指纹缺失/不符、文件不存在或打开失败，自动使用 Android 系统 `TextToSpeech`
    朗读后端返回的讲解文本（`GuideContent.text`）。→ 即使没有任何音频文件，到点讲解功能依然可演示。
 
 ## 当前状态
@@ -17,4 +17,5 @@
 
 ## 如何补齐真实音频
 1. 将后端 `askway-server/data/audio/*.mp3` 复制到本目录（文件名与景点 ID 一致）。
-2. 重新构建 APK（`assembleDebug` / `assembleRelease`）即可；无需改动代码。
+2. 为每份音频同时记录 `<attraction_id>.sha256`：第一行为实际合成讲解正文（UTF-8、保留原始空格标点）的 SHA-256，第二行为 MP3 字节的 SHA-256。不要仅因线上文本改变就更新旧音频的文本指纹。
+3. 重新构建 APK（`assembleDebug` / `assembleRelease`）。现有指纹根据仓库 `src/db/seed.ts` 讲解正文及既有 MP3 记录；生成流程见 `_tools/gen_audio.py`（音频还有“您已到达…”前缀）。这不替代逐条听音及资料核验。

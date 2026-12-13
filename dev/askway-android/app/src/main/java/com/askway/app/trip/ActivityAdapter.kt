@@ -1,9 +1,13 @@
 package com.askway.app.trip
 
+import com.askway.app.ui.typography.AppTypography
+import com.askway.app.ui.typography.TextRole
+
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.askway.app.databinding.ItemActivityBinding
+import com.askway.app.data.dto.TripLegDto
 
 /**
  * ActivityAdapter —— 行程执行步骤列表适配器。
@@ -23,11 +27,15 @@ class ActivityAdapter(
 
         /** 播放该景点讲解。 */
         fun onPlay(spot: Spot)
+        fun onComplete(spot: Spot) { }
+        fun onRoute(spot: Spot) { }
     }
 
     private var spots: List<Spot> = emptyList()
     private var arrivedIds: Set<String> = emptySet()
     private var playedIds: Set<String> = emptySet()
+    private var completedIds: Set<String> = emptySet()
+    var legs: List<TripLegDto> = emptyList()
     var timeZone: String? = null
     var routeEstimatesAvailable: Boolean = true
 
@@ -37,10 +45,11 @@ class ActivityAdapter(
      * @param arrived 已到达的 activityId 集合
      * @param played 已播的 activityId 集合
      */
-    fun submit(list: List<Spot>, arrived: Set<String>, played: Set<String>) {
+    fun submit(list: List<Spot>, arrived: Set<String>, played: Set<String>, completed: Set<String> = emptySet()) {
         spots = list
         arrivedIds = arrived
         playedIds = played
+        completedIds = completed
         notifyDataSetChanged()
     }
 
@@ -63,10 +72,11 @@ class ActivityAdapter(
 
         /** 绑定一个站点。 */
         fun bind(spot: Spot) {
+            AppTypography.applyTree(binding.root)
             binding.tvSeq.text = spot.seq.toString()
             binding.tvName.text = spot.name
 
-            val arriveText = TimeFormat.isoToLocalHm(spot.plannedArrive,timeZone)
+            val arriveText = if (routeEstimatesAvailable) TimeFormat.isoToLocalHm(spot.plannedArrive,timeZone) else null
             binding.tvTime.text = if (arriveText != null) {
                 "预计 $arriveText 到达 · 停留 ${spot.stayDurationMin} 分钟"
             } else {
@@ -81,7 +91,8 @@ class ActivityAdapter(
             } else {
                 legModeLabel(spot.legMode)
             }
-            binding.tvMeta.text = "费用 $feeText · 到达方式 $legText"
+            binding.tvMeta.text = "费用 $feeText · 到达方式 $legText · 点击查看此段"
+            binding.tvMeta.setOnClickListener { listener.onRoute(spot) }
 
             binding.tvReason.text = buildList {
                 if (spot.reason.isNotBlank()) add(spot.reason)
@@ -89,15 +100,18 @@ class ActivityAdapter(
                 if (spot.waitMinutes > 0 && routeEstimatesAvailable) add("预计等待 ${spot.waitMinutes} 分钟")
                 if (spot.feeInfoText.isNotBlank()) add(spot.feeInfoText)
                 if (spot.safetyNote.isNotBlank()) add("安全提示：${spot.safetyNote}")
-                if (spot.legMode == "BUS") add(spot.busScheduleText)
+                if (routeEstimatesAvailable) legs.firstOrNull { it.seq == spot.seq }?.let { add(RouteDetails.describe(it)) }
                 if (!spot.verified) add("景点资料尚未完成实地核验")
                 addAll(spot.notices)
             }.distinct().joinToString("\n")
 
             val isArrived = arrivedIds.contains(spot.activityId)
-            binding.btnArrived.text = if (isArrived) "已到达 ✓" else "标记到达"
-            binding.btnArrived.isEnabled = !isArrived
+            binding.btnArrived.text = if (isArrived) "撤销到达" else "标记到达"
+            binding.btnArrived.isEnabled = true
             binding.btnArrived.setOnClickListener { listener.onToggleArrived(spot) }
+            binding.btnCompleted.text = if (spot.activityId in completedIds) "撤销完成" else if (isArrived) "游览完成" else "尚未到达"
+            binding.btnCompleted.isEnabled = isArrived
+            binding.btnCompleted.setOnClickListener { listener.onComplete(spot) }
 
             val isPlayed = playedIds.contains(spot.activityId)
             binding.btnPlay.text = if (isPlayed) "重播讲解" else "播放讲解"
@@ -105,10 +119,5 @@ class ActivityAdapter(
         }
     }
 
-    private fun legModeLabel(mode: String): String = when (mode) {
-        "WALK" -> "步行"
-        "BIKE" -> "骑行"
-        "BUS" -> "巴士"
-        else -> mode
-    }
+    private fun legModeLabel(mode: String) = com.askway.app.data.dto.TravelModes.label(mode)
 }

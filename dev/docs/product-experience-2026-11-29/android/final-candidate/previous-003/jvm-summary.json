@@ -1,0 +1,6 @@
+{
+  "tests": 519,
+  "failures": 0,
+  "overlapWithStandard": true,
+  "scope": "Latest production-core JVM + audio/session harness. Earlier real HTTP contract remains separately recorded; not rerun against the active device service."
+}

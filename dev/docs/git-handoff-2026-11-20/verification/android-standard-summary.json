@@ -1,0 +1,517 @@
+{
+  "date": "2026-11-20",
+  "command": "dev/scripts/build-android-workspace.ps1 -Task :app:testDebugUnitTest -RerunTasks",
+  "buildExit": 0,
+  "freshRerun": true,
+  "suites": 56,
+  "tests": 483,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suiteRecords": [
+    {
+      "name": "TEST-com.askway.app.data.AlongRouteReminderPreferenceTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "3bfcd8000772cbe4a0852faea0de16100e9e416bde986dfdb02d8ac23084908a",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.guide.AlongRouteReminderEngineTest.xml",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "8c370f4bbad374528d7304ab84c6b19a9a71a314444781f219162ed476ac81d9",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.guide.AlongRouteReminderLifecycleTest.xml",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "d21c6fb93e04ecdbc9a5c58fcc1391d028344ec8c832b580f8655dd8eaac95fc",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.guide.AlongRouteReminderMotionTest.xml",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "b06bfd30d09ff48b41853247d437c2b933ead7c2fa6c11cde8384f79cfe53c18",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.guide.AlongRouteReminderSessionTest.xml",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "827004006cde8f011fcb99b3ccceab21b6387eb822f0224038eaffa5a8f8492d",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.guide.ForegroundGuideIntegrationTest.xml",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "4d9afaa802907441a4cec1c34d06e9a1329b6d3c4474da8b851ff33208c1cd74",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.guide.TriggerEngineTest.xml",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "3329d4676628fd0733343f231e169757aebd3720ecc239c81bcb4b26b34a0e9c",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.location.CoordinateTransformTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "ba30f64000a77407477c67bdf8d364f231fc23759dd1b215fb4b0955416b2e04",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.location.ForegroundExpiryTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "81a17a085b90f84b0d7544d343127558977fc977cb67bd19bec7681d9b78ad71",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.location.ForegroundLocationControllerTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "12b2c861549b63dd9ed394d78a2806b266024d710eb719121472f1e78e39de74",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.location.GeoUtilsTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "be5453df42863181a979b57463dda68a9b0bb72b49bf67d28711c0a6d944bb0a",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.location.LocationDisplayGateTest.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "54da093fffa12ba1660307ffe1d5a588a5ab1c38cf5e30444a117c4feaa2c682",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.location.LocationStatusRecoveryTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "b9b46b2a2399073d29d0fcc51589aeb7487db433165792960d3243300a627bbc",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.map.AlongRoutePoiContractTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "453678661ab333994328d07e2329bdb15752cb28a5c75d56603e6bc06c7c4174",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.map.AlongRoutePoiGeometryTest.xml",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "56e547ed7af4f64a7fed9cfdac115d6a2be1615e6257a11a08e42c0ef0e7aea6",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.map.AlongRoutePoiStateTest.xml",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "7b41fa8a5cfb2ad8e324f1c342f08dbcf932a825f55739fad8092bded5c0b991",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.map.MapDirectionMarkerTest.xml",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "f62c763015e0384768e6bb9a0cd8ae15b4a643ef44bc7bbc156d0236864e0c29",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.map.MapFollowStateTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "094bff05d536352e3ddb46c50d43a9d95b4b82ae5ee130c10a20a80efb954e93",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.map.MapLoadGateTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "b8b2c2408045adeb10b1ca39afd7a8de69f41c7d392898629c07eaa7263dd1af",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.map.MapRouteGeometryTest.xml",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "59c3835d853c33dc53ad653c5e08e4f4945b1256659bbdff74db0073a026845d",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.map.MapSceneGeometryTest.xml",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "5a43f456dfe5199344e52367468536582245e648b7548969af363a54101abc1b",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.map.MapTouchGesturesTest.xml",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "284094e051de0a61b53033122e5ce62d879ba10c9adcb4439122ed1212b1ba17",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.map.RootFirstFrameGateTest.xml",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "431a0365034af9900c9e83f2ed8d84a64d4f178276450ab067f24d4d7c2794a6",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.map.RouteGeometryRefresherTest.xml",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "fd9be672bee2b2494d6b9ecb95ee72be3dd78676901279cc1dda013c2fcfec60",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.map.RouteQualityTest.xml",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "ec642b49113957c04ce6f2f09862d53f2a22dd4cec49b29abe24d613cb69233e",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.map.SharedRouteContractTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "0fe99fbc9026ddfc76e1a0d2211e80044a40efe2c37754d79353d269557cf2ce",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.planning.AlongRouteColdHandoffTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "cb9713ecd707a3171704d9525d54215ce3ef094b3a8ee74b2af0e5a4fb864c03",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.planning.AlongRoutePlanningContextTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "57d760679d91dbab03b11404a21c0255aedde816185f96b9763f090941f35bf1",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.planning.AlongRouteSelectionTest.xml",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "51de574a16b26a6a1cd7c439228673685bb57737e4bb2b04debedc1675d25436",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.planning.PlaceSearchRepositoryTest.xml",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "dba679e0d9d24bdc5e43a2c2fe33c4796cdb95fb6bf7486ce3bfeabe3f7eac87",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.planning.PlanningRepositoryTest.xml",
+      "tests": 49,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "89a7860aacb15649931bf7aa08ed5c4aa04c4ecfff6fc4e6691142ad8dfd4cb1",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.planning.PointSelectionSharedContractTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "bea688e08fcbe7c0849a18600df599bf79cae9a7cf9212228156238c2370b7db",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.planning.RouteStopEditStateTest.xml",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "6ba437a8be26ed35aabda6c421810fa4bb9ddfb1a57a32fbf8158455426fcdaf",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.planning.RouteStopInputControllerTest.xml",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "08f4f64f423c97416a66cc3ed478d4f74d76294770c22b5079a67e66a4dee367",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.planning.WaypointSuggestionApiContractTest.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "f89716c456ba8a9b8b4fe4e571a6c6a34f82cf6f68ff8cf91bd178ce3b95d2c5",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.planning.WaypointSuggestionStateTest.xml",
+      "tests": 29,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "568577d9621af80745eddd6c62dcc5e1025585bde29bb17768c798c1496b0677",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.trip.AlongRouteCrossEndTest.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "6b110d50638965b5897af879c84e4664f0085cef3f5ece096c37378adb149f34",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.trip.ContentRefreshTest.xml",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "4467a6682032027a8c6fb0172b74dadc90dcc8d89fce686ebe9cb29fa3a2e005",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.trip.ExecutionRefreshTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "9b80fa4fc124e62a49b8b47c767bf67d1a932747460842c06c282df4cb4d3487",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.trip.JourneyGroupingTest.xml",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "99d1a508347d851afb4c48eefadf5fca4e4a6d48c87d7d1894470733df60e667",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.trip.ReliabilityTest.xml",
+      "tests": 29,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "db982ec96d7db3c405d651bb842d60331296e29d84c5fc4ccf6bd672165b1920",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.trip.RouteStepInstructionTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "85978184c9e0faa5cc3cc5e796f30ac440b97ca349e856df9d47f69a054d77c8",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.trip.RouteStopCacheRoundtripTest.xml",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "8f620bd1f899183c2e647c4fa58255620ee0ac017c3bcd6f13851ce33e06a352",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.trip.RouteStopContractTest.xml",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "b64ee23a2dde229177ba1a6355df48fb452b0dc502c237ad6b5b7a6640968743",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.trip.SavedTripCacheTest.xml",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "322989bd4c07f23f330af1bda09a5058531d133d935b31b3f6485500dbe59b9a",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.trip.TripRepositoryTest.xml",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "e2b2603538e1a55a22d0e7b75486fdc60f3b94e6a8cf28c3c897db924cb22a37",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.trip.VersionOnlineRefreshOperationTest.xml",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "e50a09a45adebb9041fa1a04598c069dc42ee77e1a2b426a9b43bab78df6d8ef",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.trip.WaypointModeContractTest.xml",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "4504d91f5164cd09422807cec8b6f904dd7d1c7c9064ae57a2f0701481b64f28",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.ui.typography.DateTimeInputTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "ca6e38e627e55b0d7375a43f9638e1d43e7f739e921b92c402d67081e5325c07",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.ui.typography.GlyphFrameTest.xml",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "2bd423c65f237566a2dbc478e804d0e9320d917ee9ec3cb546e3ffc980f832e9",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.ui.typography.MapLabelLayoutTest.xml",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "4fbd77cf95cd696e63287d95ca63dcca6700b4cae499974d7f1e0e7c3dc327f6",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.ui.typography.TextScalePreferenceTest.xml",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "9b976d56370abcfb1cb79d7b3dbc5904beadab949d8dbd14ebaddd2940164ed7",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.ui.typography.TypographyBindingTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "6437825aefe265407ab6a3ed3e7aa0e04c1489c86845f1736ee528a24351338c",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.ui.typography.TypographyRefreshGateTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "689e1015e3bb5bc0deb28621c3a01296a007b0b651a9cc8343882b816e89ddb9",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.ui.typography.TypographyResourcesTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "d0f416d0b1c69b74c7b544eb7f8a4f60c1ffc300ff4afa7fe5a418d84b4785c8",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    },
+    {
+      "name": "TEST-com.askway.app.ui.typography.TypographyTreeTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "0b24e4fa4bf4c43b61008bf8c9fb8f784898dee1316a470d7561d6abd52632ef",
+      "modifiedAt": "2026-11-20T12:15:14.100Z"
+    }
+  ]
+}

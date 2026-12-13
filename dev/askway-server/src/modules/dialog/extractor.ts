@@ -51,6 +51,12 @@ export async function extract(text: string, attractions: Attraction[]): Promise<
     try {
       const { fields: modelFields, modelUsed } = await modelService.extractWithMeta(text);
       const merged = mergeFields(modelFields, ruleFields);
+      // Negative evidence also belongs to the common contract: a model cannot
+      // reintroduce facts which the scoped rules deliberately excluded.
+      if(ruleFields.walkLimit===undefined&&/距离|路程|骑行|骑车|开车|打车|海拔|半径/.test(text)) delete merged.walkLimit;
+      if(ruleFields.budgetAmount===undefined&&/票价|门票|车费|打车|出租|收费|价格|租赁/.test(text)){delete merged.budgetAmount;delete merged.budgetScope;}
+      if(ruleFields.departTime===undefined&&/关门|闭馆|开门|开放|营业|演出|到达|抵达|结束|末班|首班/.test(text)) delete merged.departTime;
+      if(ruleFields.partySize===undefined&&attractions.some(a=>text.includes(a.name))) delete merged.partySize;
       return { fields: merged, source: 'hybrid', modelUsed };
     } catch (err) {
       const reason = err instanceof Error ? err.message : String(err);

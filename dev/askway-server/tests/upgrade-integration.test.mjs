@@ -24,7 +24,7 @@ const {getAttraction} = await import('../dist/modules/content/service.js');
 const {handleMessage} = await import('../dist/modules/dialog/service.js');
 const {parseTripDate} = await import('../dist/modules/dialog/rules-engine.js');
 const {modelService} = await import('../dist/modules/model/adapter.js');
-const {saveTrip,getTripById} = await import('../dist/modules/tripplan/service.js');
+const {saveTrip:rawSaveTrip,getTripById} = await import('../dist/modules/tripplan/service.js');
 const {runSeed} = await import('../dist/db/seed.js');
 const {LocalMapProvider} = await import('../dist/modules/map/local.js');
 const {resolveRoutePoint,rebuildJourney} = await import('../dist/modules/planner/order.js');
@@ -98,7 +98,8 @@ test('saved versions contain a complete local journey and preserve historical co
   const id=await user();
   updatePreference(id,{tripDate:'2026-10-11',departTime:'09:00',durationLimit:180,origin:'legacy-spot',destination:'legacy-spot',partySize:1,allowedModes:['WALK']});
   confirmPreference(id);
-  const saved=await saveTrip(id);
+  const {saveSelection}=await import('./helpers/receipt-flow.mjs');
+  const saved=await saveSelection(id,{activities:[{seq:1,attractionId:'legacy-spot',legMode:'WALK'}]});
   const detail=getTripById(id,saved.versionId);
   assert.equal(detail.timeZone,'Asia/Shanghai');
   assert.equal(detail.legs.length,detail.activities.length+1);
@@ -164,7 +165,9 @@ test('saved fee completeness includes unknown bicycle rental costs',async()=>{
   db.prepare('UPDATE ATTRACTION SET fee_info=? WHERE attraction_id=?').run(JSON.stringify({state:'KNOWN',amount:0,scope:'PER_PERSON',text:'合成免费'}),'legacy-spot');
   updatePreference(id,{tripDate:'2026-10-11',departTime:'09:00',durationLimit:180,origin:'legacy-spot',destination:'legacy-spot',partySize:1,allowedModes:['BIKE'],budgetAmount:100,budgetScope:'PER_GROUP'});
   confirmPreference(id);
-  const saved=await saveTrip(id,{activities:[{seq:1,attractionId:'legacy-spot',legMode:'BIKE'}]});
+  updatePreference(id,{destination:'ZS-001'});confirmPreference(id);
+  const {saveSelection}=await import('./helpers/receipt-flow.mjs');
+  const saved=await saveSelection(id,{activities:[{seq:1,attractionId:'legacy-spot',legMode:'BIKE'}],destinationLegMode:'BIKE'});
   assert.equal(getTripById(id,saved.versionId).version.summary.feeComplete,false);
 });
 

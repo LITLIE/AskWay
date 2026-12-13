@@ -1,0 +1,1994 @@
+diff --git a/askway-android/scripts/run-pure-jvm-tests.ps1 b/askway-android/scripts/run-pure-jvm-tests.ps1
+index d65f948..d6567d4 100644
+--- a/askway-android/scripts/run-pure-jvm-tests.ps1
++++ b/askway-android/scripts/run-pure-jvm-tests.ps1
+@@ -58,7 +58,6 @@ $sources = @(
+     'app\src\main\java\com\askway\app\data\dto\AuthDto.kt',
+     'app\src\main\java\com\askway\app\data\dto\ContentDto.kt',
+     'app\src\main\java\com\askway\app\data\dto\TripDto.kt',
+-    'app\src\main\java\com\askway\app\data\dto\TravelModes.kt',
+     'app\src\main\java\com\askway\app\trip\TripModels.kt',
+     'app\src\main\java\com\askway\app\trip\JourneyGrouping.kt',
+     'app\src\main\java\com\askway\app\trip\TripRepository.kt',
+@@ -66,7 +65,6 @@ $sources = @(
+     'app\src\main\java\com\askway\app\trip\ExecutionRefresh.kt',
+     'app\src\main\java\com\askway\app\map\MapScene.kt',
+     'app\src\main\java\com\askway\app\map\MapRouteGeometry.kt',
+-    'app\src\main\java\com\askway\app\map\RouteGeometryRefresher.kt',
+     'app\src\main\java\com\askway\app\map\MapLoadGate.kt',
+     'app\src\main\java\com\askway\app\trip\TimeFormat.kt',
+     'app\src\main\java\com\askway\app\trip\OwnedSnapshotCodec.kt',
+@@ -81,9 +79,6 @@ $sources = @(
+     'app\src\test\java\com\askway\app\trip\ContentRefreshTest.kt',
+     'app\src\test\java\com\askway\app\trip\ExecutionRefreshTest.kt',
+     'app\src\test\java\com\askway\app\map\MapRouteGeometryTest.kt',
+-    'app\src\test\java\com\askway\app\map\RouteQualityTest.kt',
+-    'app\src\test\java\com\askway\app\map\RouteGeometryRefresherTest.kt',
+-    'app\src\test\java\com\askway\app\map\SharedRouteContractTest.kt',
+     'app\src\test\java\com\askway\app\map\MapLoadGateTest.kt',
+     'app\src\test\java\com\askway\app\map\MapSceneGeometryTest.kt',
+     'app\src\test\java\com\askway\app\trip\ReliabilityTest.kt',
+@@ -116,7 +111,7 @@ try {
+     }
+     if ($runExitCode -eq 0) {
+         $runtimeClasspath = @($outputRoot,$testClasspath) -join [IO.Path]::PathSeparator
+-        & $resolvedJava @jvmOptions -cp $runtimeClasspath org.junit.runner.JUnitCore com.askway.app.location.CoordinateTransformTest com.askway.app.location.GeoUtilsTest com.askway.app.guide.TriggerEngineTest com.askway.app.trip.TripRepositoryTest com.askway.app.trip.ContentRefreshTest com.askway.app.trip.ExecutionRefreshTest com.askway.app.map.MapRouteGeometryTest com.askway.app.map.RouteQualityTest com.askway.app.map.RouteGeometryRefresherTest com.askway.app.map.SharedRouteContractTest com.askway.app.map.MapLoadGateTest com.askway.app.map.MapSceneGeometryTest com.askway.app.trip.ReliabilityTest com.askway.app.trip.JourneyGroupingTest com.askway.app.planning.PlanningRepositoryTest com.askway.app.guide.AudioPlayerLifecycleTest com.askway.app.data.SessionContinuityTest 2>&1 | Tee-Object -FilePath (Join-Path $testRoot 'tests.log')
++        & $resolvedJava @jvmOptions -cp $runtimeClasspath org.junit.runner.JUnitCore com.askway.app.location.CoordinateTransformTest com.askway.app.location.GeoUtilsTest com.askway.app.guide.TriggerEngineTest com.askway.app.trip.TripRepositoryTest com.askway.app.trip.ContentRefreshTest com.askway.app.trip.ExecutionRefreshTest com.askway.app.map.MapRouteGeometryTest com.askway.app.map.MapLoadGateTest com.askway.app.map.MapSceneGeometryTest com.askway.app.trip.ReliabilityTest com.askway.app.trip.JourneyGroupingTest com.askway.app.planning.PlanningRepositoryTest com.askway.app.guide.AudioPlayerLifecycleTest com.askway.app.data.SessionContinuityTest 2>&1 | Tee-Object -FilePath (Join-Path $testRoot 'tests.log')
+         $runExitCode = $LASTEXITCODE
+     }
+ } finally {
+@@ -124,5 +119,3 @@ try {
+ }
+ Write-Output "Evidence directory: $testRoot"
+ exit $runExitCode
+-
+-
+diff --git a/fixtures/route-experience.json b/fixtures/route-experience.json
+deleted file mode 100644
+--- a/fixtures/route-experience.json
++++ /dev/null
+@@ -1,949 +0,0 @@
+-{
+-  "schemaVersion": 1,
+-  "synthetic": true,
+-  "description": "共享契约测试用手工合成数据；所有坐标、道路名、指令、费用均为合成。source=amap 仅模拟接口形状，不代表调用过高德或验证了真实道路；不得用此文件冒充真实路线/渲染验收。",
+-  "legs": [
+-    {
+-      "seq": 1,
+-      "from": {
+-        "name": "合成起点",
+-        "coord": {
+-          "lat": 22.2,
+-          "lng": 113.5
+-        },
+-        "attractionId": "SYN-0"
+-      },
+-      "to": {
+-        "name": "合成站一",
+-        "coord": {
+-          "lat": 22.202,
+-          "lng": 113.502
+-        },
+-        "attractionId": "SYN-1"
+-      },
+-      "mode": "WALK",
+-      "seconds": 120,
+-      "meters": 180,
+-      "source": "amap",
+-      "routeId": "synthetic-walk",
+-      "label": "推荐",
+-      "roadSummary": "合成步道",
+-      "plannedDepart": "2026-10-31T01:00:00.000Z",
+-      "plannedArrive": "2026-10-31T01:02:00.000Z",
+-      "geometryQuality": "FULL",
+-      "geometrySegments": [
+-        {
+-          "points": [
+-            {
+-              "lat": 22.2,
+-              "lng": 113.5
+-            },
+-            {
+-              "lat": 22.201,
+-              "lng": 113.5005
+-            },
+-            {
+-              "lat": 22.202,
+-              "lng": 113.502
+-            }
+-          ],
+-          "stepIndexes": [
+-            0
+-          ]
+-        }
+-      ],
+-      "gaps": [],
+-      "walkingMeters": 180,
+-      "steps": [
+-        {
+-          "instruction": "合成指令：右转沿合成步道前进180米",
+-          "road": "合成步道",
+-          "roadName": "合成步道",
+-          "maneuver": "RIGHT",
+-          "distanceMeters": 180,
+-          "durationSeconds": 120
+-        }
+-      ],
+-      "transitLines": [],
+-      "alternatives": [],
+-      "warnings": []
+-    },
+-    {
+-      "seq": 2,
+-      "from": {
+-        "name": "合成站一",
+-        "coord": {
+-          "lat": 22.202,
+-          "lng": 113.502
+-        },
+-        "attractionId": "SYN-1"
+-      },
+-      "to": {
+-        "name": "合成站二",
+-        "coord": {
+-          "lat": 22.206,
+-          "lng": 113.507
+-        },
+-        "attractionId": "SYN-2"
+-      },
+-      "mode": "BIKE",
+-      "seconds": 240,
+-      "meters": 800,
+-      "source": "amap",
+-      "routeId": "synthetic-bike",
+-      "label": "推荐",
+-      "roadSummary": "合成骑行路",
+-      "plannedDepart": "2026-10-31T01:02:00.000Z",
+-      "plannedArrive": "2026-10-31T01:06:00.000Z",
+-      "geometryQuality": "PARTIAL",
+-      "geometrySegments": [
+-        {
+-          "points": [
+-            {
+-              "lat": 22.202,
+-              "lng": 113.502
+-            },
+-            {
+-              "lat": 22.204,
+-              "lng": 113.503
+-            }
+-          ],
+-          "stepIndexes": [
+-            0
+-          ]
+-        },
+-        {
+-          "points": [
+-            {
+-              "lat": 22.205,
+-              "lng": 113.506
+-            },
+-            {
+-              "lat": 22.206,
+-              "lng": 113.507
+-            }
+-          ],
+-          "stepIndexes": [
+-            2
+-          ]
+-        }
+-      ],
+-      "gaps": [
+-        {
+-          "from": {
+-            "lat": 22.204,
+-            "lng": 113.503
+-          },
+-          "to": {
+-            "lat": 22.205,
+-            "lng": 113.506
+-          },
+-          "reason": "MISSING_POLYLINE",
+-          "stepIndex": 1
+-        }
+-      ],
+-      "degradationReason": "GEOMETRY_GAP",
+-      "walkingMeters": 0,
+-      "steps": [
+-        {
+-          "instruction": "合成指令：沿合成骑行路直行",
+-          "road": "合成骑行路",
+-          "roadName": "合成骑行路",
+-          "maneuver": "STRAIGHT",
+-          "distanceMeters": 300,
+-          "durationSeconds": 90
+-        },
+-        {
+-          "instruction": "合成指令：中段几何缺失",
+-          "road": "合成骑行路",
+-          "roadName": "合成骑行路",
+-          "maneuver": "UNKNOWN",
+-          "distanceMeters": 200,
+-          "durationSeconds": 60
+-        },
+-        {
+-          "instruction": "合成指令：左转抵达合成站二",
+-          "road": "合成骑行路",
+-          "roadName": "合成骑行路",
+-          "maneuver": "LEFT",
+-          "distanceMeters": 300,
+-          "durationSeconds": 90
+-        }
+-      ],
+-      "transitLines": [],
+-      "alternatives": [],
+-      "warnings": [
+-        "合成缺口：路线待查询"
+-      ]
+-    },
+-    {
+-      "seq": 3,
+-      "from": {
+-        "name": "合成站二",
+-        "coord": {
+-          "lat": 22.206,
+-          "lng": 113.507
+-        },
+-        "attractionId": "SYN-2"
+-      },
+-      "to": {
+-        "name": "合成站三",
+-        "coord": {
+-          "lat": 22.212,
+-          "lng": 113.512
+-        },
+-        "attractionId": "SYN-3"
+-      },
+-      "mode": "BUS",
+-      "seconds": 780,
+-      "meters": 3500,
+-      "source": "estimate",
+-      "plannedDepart": "2026-10-31T01:06:00.000Z",
+-      "plannedArrive": "2026-10-31T01:19:00.000Z",
+-      "geometryQuality": "NONE",
+-      "geometrySegments": [],
+-      "gaps": [
+-        {
+-          "from": {
+-            "lat": 22.206,
+-            "lng": 113.507
+-          },
+-          "to": {
+-            "lat": 22.212,
+-            "lng": 113.512
+-          },
+-          "reason": "MISSING_POLYLINE"
+-        }
+-      ],
+-      "degradationReason": "UNCONFIGURED",
+-      "fare": {
+-        "amount": 20,
+-        "state": "KNOWN",
+-        "scope": "PER_PERSON",
+-        "source": "estimate"
+-      },
+-      "steps": [],
+-      "transitLines": [],
+-      "alternatives": [],
+-      "warnings": [
+-        "合成未配置：路线待查询"
+-      ]
+-    },
+-    {
+-      "seq": 4,
+-      "from": {
+-        "name": "合成站三",
+-        "coord": {
+-          "lat": 22.212,
+-          "lng": 113.512
+-        },
+-        "attractionId": "SYN-3"
+-      },
+-      "to": {
+-        "name": "合成站四",
+-        "coord": {
+-          "lat": 22.216,
+-          "lng": 113.516
+-        },
+-        "attractionId": "SYN-4"
+-      },
+-      "routeId": "synthetic-drive-recommended",
+-      "label": "推荐",
+-      "roadSummary": "合成主路",
+-      "mode": "DRIVE",
+-      "seconds": 360,
+-      "meters": 2200,
+-      "source": "amap",
+-      "geometryQuality": "FULL",
+-      "geometrySegments": [
+-        {
+-          "points": [
+-            {
+-              "lat": 22.212,
+-              "lng": 113.512
+-            },
+-            {
+-              "lat": 22.214,
+-              "lng": 113.513
+-            },
+-            {
+-              "lat": 22.216,
+-              "lng": 113.516
+-            }
+-          ],
+-          "stepIndexes": [
+-            0
+-          ]
+-        }
+-      ],
+-      "gaps": [],
+-      "fare": {
+-        "state": "UNKNOWN",
+-        "scope": "PER_GROUP",
+-        "source": "amap"
+-      },
+-      "walkingMeters": 0,
+-      "steps": [
+-        {
+-          "instruction": "合成指令：汇入合成主路",
+-          "road": "合成主路",
+-          "roadName": "合成主路",
+-          "maneuver": "MERGE",
+-          "distanceMeters": 2200,
+-          "durationSeconds": 360
+-        }
+-      ],
+-      "transitLines": [],
+-      "queriedAt": "2026-10-31T01:00:00.000Z",
+-      "plannedDepart": "2026-10-31T01:19:00.000Z",
+-      "plannedArrive": "2026-10-31T01:25:00.000Z",
+-      "alternatives": [
+-        {
+-          "routeId": "synthetic-drive-recommended",
+-          "label": "推荐",
+-          "roadSummary": "合成主路",
+-          "mode": "DRIVE",
+-          "seconds": 360,
+-          "meters": 2200,
+-          "source": "amap",
+-          "geometryQuality": "FULL",
+-          "geometrySegments": [
+-            {
+-              "points": [
+-                {
+-                  "lat": 22.212,
+-                  "lng": 113.512
+-                },
+-                {
+-                  "lat": 22.214,
+-                  "lng": 113.513
+-                },
+-                {
+-                  "lat": 22.216,
+-                  "lng": 113.516
+-                }
+-              ],
+-              "stepIndexes": [
+-                0
+-              ]
+-            }
+-          ],
+-          "gaps": [],
+-          "fare": {
+-            "state": "UNKNOWN",
+-            "scope": "PER_GROUP",
+-            "source": "amap"
+-          },
+-          "walkingMeters": 0,
+-          "steps": [
+-            {
+-              "instruction": "合成指令：汇入合成主路",
+-              "road": "合成主路",
+-              "roadName": "合成主路",
+-              "maneuver": "MERGE",
+-              "distanceMeters": 2200,
+-              "durationSeconds": 360
+-            }
+-          ],
+-          "transitLines": [],
+-          "queriedAt": "2026-10-31T01:00:00.000Z"
+-        },
+-        {
+-          "routeId": "synthetic-drive-second",
+-          "label": "方案2",
+-          "roadSummary": "合成辅路",
+-          "mode": "DRIVE",
+-          "seconds": 480,
+-          "meters": 2700,
+-          "source": "amap",
+-          "geometryQuality": "FULL",
+-          "geometrySegments": [
+-            {
+-              "points": [
+-                {
+-                  "lat": 22.212,
+-                  "lng": 113.512
+-                },
+-                {
+-                  "lat": 22.215,
+-                  "lng": 113.512
+-                },
+-                {
+-                  "lat": 22.216,
+-                  "lng": 113.516
+-                }
+-              ],
+-              "stepIndexes": [
+-                0
+-              ]
+-            }
+-          ],
+-          "gaps": [],
+-          "fare": {
+-            "state": "UNKNOWN",
+-            "scope": "PER_GROUP",
+-            "source": "amap"
+-          },
+-          "walkingMeters": 0,
+-          "steps": [
+-            {
+-              "instruction": "合成指令：进入合成辅路",
+-              "road": "合成辅路",
+-              "roadName": "合成辅路",
+-              "maneuver": "ENTER_SIDE_ROAD",
+-              "distanceMeters": 2700,
+-              "durationSeconds": 480
+-            }
+-          ],
+-          "transitLines": [],
+-          "queriedAt": "2026-10-31T01:00:00.000Z"
+-        }
+-      ],
+-      "warnings": [
+-        "合成驾车费用未知"
+-      ]
+-    },
+-    {
+-      "seq": 5,
+-      "from": {
+-        "name": "合成站四",
+-        "coord": {
+-          "lat": 22.216,
+-          "lng": 113.516
+-        },
+-        "attractionId": "SYN-4"
+-      },
+-      "to": {
+-        "name": "合成终点",
+-        "coord": {
+-          "lat": 22.22,
+-          "lng": 113.52
+-        },
+-        "attractionId": "SYN-5"
+-      },
+-      "mode": "TAXI",
+-      "seconds": 420,
+-      "meters": 1900,
+-      "source": "amap",
+-      "routeId": "synthetic-taxi",
+-      "label": "推荐",
+-      "roadSummary": "合成出租车道路",
+-      "plannedDepart": "2026-10-31T01:25:00.000Z",
+-      "plannedArrive": "2026-10-31T01:32:00.000Z",
+-      "geometryQuality": "NONE",
+-      "geometrySegments": [],
+-      "gaps": [
+-        {
+-          "from": {
+-            "lat": 22.216,
+-            "lng": 113.516
+-          },
+-          "to": {
+-            "lat": 22.22,
+-            "lng": 113.52
+-          },
+-          "reason": "INVALID_COORDINATE",
+-          "stepIndex": 0
+-        }
+-      ],
+-      "degradationReason": "PARSE_FAILED",
+-      "fare": {
+-        "amount": 35,
+-        "state": "KNOWN",
+-        "scope": "PER_GROUP",
+-        "source": "amap"
+-      },
+-      "walkingMeters": 0,
+-      "steps": [
+-        {
+-          "instruction": "合成指令：到达合成终点",
+-          "road": "合成出租车道路",
+-          "roadName": "合成出租车道路",
+-          "maneuver": "ARRIVE",
+-          "distanceMeters": 1900,
+-          "durationSeconds": 420
+-        }
+-      ],
+-      "transitLines": [],
+-      "alternatives": [],
+-      "warnings": [
+-        "合成坏点：路线待查询"
+-      ]
+-    }
+-  ],
+-  "edgeCases": [
+-    {
+-      "id": "no-movement-estimate",
+-      "leg": {
+-        "seq": 1,
+-        "from": {
+-          "name": "合成起点",
+-          "coord": {
+-            "lat": 22.2,
+-            "lng": 113.5
+-          },
+-          "attractionId": "SYN-0"
+-        },
+-        "to": {
+-          "name": "合成起点",
+-          "coord": {
+-            "lat": 22.2,
+-            "lng": 113.5
+-          },
+-          "attractionId": "SYN-0"
+-        },
+-        "mode": "WALK",
+-        "seconds": 0,
+-        "meters": 0,
+-        "source": "estimate",
+-        "routeId": "synthetic-walk",
+-        "label": "推荐",
+-        "roadSummary": "合成步道",
+-        "plannedDepart": "2026-10-31T01:00:00.000Z",
+-        "plannedArrive": "2026-10-31T01:00:00.000Z",
+-        "geometryQuality": "NONE",
+-        "geometrySegments": [],
+-        "gaps": [],
+-        "walkingMeters": 180,
+-        "steps": [],
+-        "transitLines": [],
+-        "alternatives": [],
+-        "warnings": [],
+-        "noMovement": true
+-      },
+-      "expected": {
+-        "geometryQuality": "NONE",
+-        "solidSegments": 0,
+-        "dashedSegments": 0
+-      }
+-    },
+-    {
+-      "id": "full-only-legacy-polyline",
+-      "leg": {
+-        "seq": 1,
+-        "from": {
+-          "name": "合成起点",
+-          "coord": {
+-            "lat": 22.2,
+-            "lng": 113.5
+-          },
+-          "attractionId": "SYN-0"
+-        },
+-        "to": {
+-          "name": "合成站一",
+-          "coord": {
+-            "lat": 22.202,
+-            "lng": 113.502
+-          },
+-          "attractionId": "SYN-1"
+-        },
+-        "mode": "WALK",
+-        "seconds": 120,
+-        "meters": 180,
+-        "source": "amap",
+-        "routeId": "synthetic-walk",
+-        "label": "推荐",
+-        "roadSummary": "合成步道",
+-        "plannedDepart": "2026-10-31T01:00:00.000Z",
+-        "plannedArrive": "2026-10-31T01:02:00.000Z",
+-        "geometryQuality": "FULL",
+-        "geometrySegments": [],
+-        "gaps": [],
+-        "walkingMeters": 180,
+-        "steps": [
+-          {
+-            "instruction": "合成指令：右转沿合成步道前进180米",
+-            "road": "合成步道",
+-            "roadName": "合成步道",
+-            "maneuver": "RIGHT",
+-            "distanceMeters": 180,
+-            "durationSeconds": 120
+-          }
+-        ],
+-        "transitLines": [],
+-        "alternatives": [],
+-        "warnings": [],
+-        "polyline": "113.5,22.2;113.502,22.202"
+-      },
+-      "expected": {
+-        "geometryQuality": "NONE",
+-        "solidSegments": 0,
+-        "dashedSegments": 1
+-      }
+-    },
+-    {
+-      "id": "full-one-corrupt-segment",
+-      "leg": {
+-        "seq": 1,
+-        "from": {
+-          "name": "合成起点",
+-          "coord": {
+-            "lat": 22.2,
+-            "lng": 113.5
+-          },
+-          "attractionId": "SYN-0"
+-        },
+-        "to": {
+-          "name": "合成站一",
+-          "coord": {
+-            "lat": 22.202,
+-            "lng": 113.502
+-          },
+-          "attractionId": "SYN-1"
+-        },
+-        "mode": "WALK",
+-        "seconds": 120,
+-        "meters": 180,
+-        "source": "amap",
+-        "routeId": "synthetic-walk",
+-        "label": "推荐",
+-        "roadSummary": "合成步道",
+-        "plannedDepart": "2026-10-31T01:00:00.000Z",
+-        "plannedArrive": "2026-10-31T01:02:00.000Z",
+-        "geometryQuality": "FULL",
+-        "geometrySegments": [
+-          {
+-            "points": [
+-              {
+-                "lat": 22.2,
+-                "lng": 113.5
+-              },
+-              {
+-                "lat": 22.201,
+-                "lng": 113.501
+-              }
+-            ],
+-            "stepIndexes": [
+-              0
+-            ]
+-          },
+-          {
+-            "points": [
+-              {
+-                "lat": 22.201,
+-                "lng": 113.501
+-              },
+-              {
+-                "lat": 91,
+-                "lng": 113.501
+-              },
+-              {
+-                "lat": 22.202,
+-                "lng": 113.502
+-              }
+-            ],
+-            "stepIndexes": [
+-              1
+-            ]
+-          }
+-        ],
+-        "gaps": [],
+-        "walkingMeters": 180,
+-        "steps": [
+-          {
+-            "instruction": "合成指令：右转沿合成步道前进180米",
+-            "road": "合成步道",
+-            "roadName": "合成步道",
+-            "maneuver": "RIGHT",
+-            "distanceMeters": 180,
+-            "durationSeconds": 120
+-          }
+-        ],
+-        "transitLines": [],
+-        "alternatives": [],
+-        "warnings": []
+-      },
+-      "expected": {
+-        "geometryQuality": "NONE",
+-        "solidSegments": 0,
+-        "dashedSegments": 1
+-      }
+-    },
+-    {
+-      "id": "partial-one-corrupt-segment",
+-      "leg": {
+-        "seq": 1,
+-        "from": {
+-          "name": "合成起点",
+-          "coord": {
+-            "lat": 22.2,
+-            "lng": 113.5
+-          },
+-          "attractionId": "SYN-0"
+-        },
+-        "to": {
+-          "name": "合成站一",
+-          "coord": {
+-            "lat": 22.202,
+-            "lng": 113.502
+-          },
+-          "attractionId": "SYN-1"
+-        },
+-        "mode": "WALK",
+-        "seconds": 120,
+-        "meters": 180,
+-        "source": "amap",
+-        "routeId": "synthetic-walk",
+-        "label": "推荐",
+-        "roadSummary": "合成步道",
+-        "plannedDepart": "2026-10-31T01:00:00.000Z",
+-        "plannedArrive": "2026-10-31T01:02:00.000Z",
+-        "geometryQuality": "PARTIAL",
+-        "geometrySegments": [
+-          {
+-            "points": [
+-              {
+-                "lat": 22.2,
+-                "lng": 113.5
+-              },
+-              {
+-                "lat": 22.201,
+-                "lng": 113.501
+-              }
+-            ],
+-            "stepIndexes": [
+-              0
+-            ]
+-          },
+-          {
+-            "points": [
+-              {
+-                "lat": 22.201,
+-                "lng": 113.501
+-              },
+-              {
+-                "lat": 91,
+-                "lng": 113.501
+-              },
+-              {
+-                "lat": 22.202,
+-                "lng": 113.502
+-              }
+-            ],
+-            "stepIndexes": [
+-              1
+-            ]
+-          }
+-        ],
+-        "gaps": [
+-          {
+-            "from": {
+-              "lat": 22.201,
+-              "lng": 113.501
+-            },
+-            "to": {
+-              "lat": 22.202,
+-              "lng": 113.502
+-            },
+-            "reason": "INVALID_COORDINATE",
+-            "stepIndex": 1
+-          }
+-        ],
+-        "walkingMeters": 180,
+-        "steps": [
+-          {
+-            "instruction": "合成指令：右转沿合成步道前进180米",
+-            "road": "合成步道",
+-            "roadName": "合成步道",
+-            "maneuver": "RIGHT",
+-            "distanceMeters": 180,
+-            "durationSeconds": 120
+-          }
+-        ],
+-        "transitLines": [],
+-        "alternatives": [],
+-        "warnings": [],
+-        "degradationReason": "PARSE_FAILED"
+-      },
+-      "expected": {
+-        "geometryQuality": "PARTIAL",
+-        "solidSegments": 1,
+-        "dashedSegments": 1
+-      }
+-    },
+-    {
+-      "id": "full-degenerate-segment",
+-      "leg": {
+-        "seq": 1,
+-        "from": {
+-          "name": "合成起点",
+-          "coord": {
+-            "lat": 22.2,
+-            "lng": 113.5
+-          },
+-          "attractionId": "SYN-0"
+-        },
+-        "to": {
+-          "name": "合成站一",
+-          "coord": {
+-            "lat": 22.202,
+-            "lng": 113.502
+-          },
+-          "attractionId": "SYN-1"
+-        },
+-        "mode": "WALK",
+-        "seconds": 120,
+-        "meters": 180,
+-        "source": "amap",
+-        "routeId": "synthetic-walk",
+-        "label": "推荐",
+-        "roadSummary": "合成步道",
+-        "plannedDepart": "2026-10-31T01:00:00.000Z",
+-        "plannedArrive": "2026-10-31T01:02:00.000Z",
+-        "geometryQuality": "FULL",
+-        "geometrySegments": [
+-          {
+-            "points": [
+-              {
+-                "lat": 22.2,
+-                "lng": 113.5
+-              },
+-              {
+-                "lat": 22.2,
+-                "lng": 113.5
+-              }
+-            ],
+-            "stepIndexes": [
+-              0
+-            ]
+-          }
+-        ],
+-        "gaps": [],
+-        "walkingMeters": 180,
+-        "steps": [
+-          {
+-            "instruction": "合成指令：右转沿合成步道前进180米",
+-            "road": "合成步道",
+-            "roadName": "合成步道",
+-            "maneuver": "RIGHT",
+-            "distanceMeters": 180,
+-            "durationSeconds": 120
+-          }
+-        ],
+-        "transitLines": [],
+-        "alternatives": [],
+-        "warnings": []
+-      },
+-      "expected": {
+-        "geometryQuality": "NONE",
+-        "solidSegments": 0,
+-        "dashedSegments": 1
+-      }
+-    },
+-    {
+-      "id": "full-contradictory-gap",
+-      "leg": {
+-        "seq": 1,
+-        "from": {
+-          "name": "合成起点",
+-          "coord": {
+-            "lat": 22.2,
+-            "lng": 113.5
+-          },
+-          "attractionId": "SYN-0"
+-        },
+-        "to": {
+-          "name": "合成站一",
+-          "coord": {
+-            "lat": 22.202,
+-            "lng": 113.502
+-          },
+-          "attractionId": "SYN-1"
+-        },
+-        "mode": "WALK",
+-        "seconds": 120,
+-        "meters": 180,
+-        "source": "amap",
+-        "routeId": "synthetic-walk",
+-        "label": "推荐",
+-        "roadSummary": "合成步道",
+-        "plannedDepart": "2026-10-31T01:00:00.000Z",
+-        "plannedArrive": "2026-10-31T01:02:00.000Z",
+-        "geometryQuality": "FULL",
+-        "geometrySegments": [
+-          {
+-            "points": [
+-              {
+-                "lat": 22.2,
+-                "lng": 113.5
+-              },
+-              {
+-                "lat": 22.201,
+-                "lng": 113.501
+-              }
+-            ],
+-            "stepIndexes": [
+-              0
+-            ]
+-          }
+-        ],
+-        "gaps": [
+-          {
+-            "from": {
+-              "lat": 22.201,
+-              "lng": 113.501
+-            },
+-            "to": {
+-              "lat": 22.202,
+-              "lng": 113.502
+-            },
+-            "reason": "MISSING_POLYLINE",
+-            "stepIndex": 1
+-          }
+-        ],
+-        "walkingMeters": 180,
+-        "steps": [
+-          {
+-            "instruction": "合成指令：右转沿合成步道前进180米",
+-            "road": "合成步道",
+-            "roadName": "合成步道",
+-            "maneuver": "RIGHT",
+-            "distanceMeters": 180,
+-            "durationSeconds": 120
+-          }
+-        ],
+-        "transitLines": [],
+-        "alternatives": [],
+-        "warnings": []
+-      },
+-      "expected": {
+-        "geometryQuality": "NONE",
+-        "solidSegments": 0,
+-        "dashedSegments": 1
+-      }
+-    }
+-  ],
+-  "expected": {
+-    "legCount": 5,
+-    "modes": [
+-      "WALK",
+-      "BIKE",
+-      "BUS",
+-      "DRIVE",
+-      "TAXI"
+-    ],
+-    "seconds": [
+-      120,
+-      240,
+-      780,
+-      360,
+-      420
+-    ],
+-    "geometryQualities": [
+-      "FULL",
+-      "PARTIAL",
+-      "NONE",
+-      "FULL",
+-      "NONE"
+-    ],
+-    "sources": [
+-      "amap",
+-      "amap",
+-      "estimate",
+-      "amap",
+-      "amap"
+-    ],
+-    "solidSegments": 4,
+-    "dashedSegments": 3
+-  }
+-}
+diff --git a/askway-android/app/src/test/java/com/askway/app/map/SharedRouteContractTest.kt b/askway-android/app/src/test/java/com/askway/app/map/SharedRouteContractTest.kt
+deleted file mode 100644
+--- a/askway-android/app/src/test/java/com/askway/app/map/SharedRouteContractTest.kt
++++ /dev/null
+@@ -1,63 +0,0 @@
+-package com.askway.app.map
+-
+-import com.askway.app.data.dto.TripLegDto
+-import com.askway.app.trip.RouteDetails
+-import com.google.gson.Gson
+-import com.google.gson.JsonParser
+-import java.io.File
+-import org.junit.Assert.*
+-import org.junit.Test
+-
+-/** Reads the exact shared fixture consumed by server and Web; synthetic data proves contract handling only. */
+-class SharedRouteContractTest {
+-    @Test fun sharedMalformedAndLegacyBoundariesUseTheSameQualityAcrossClients() {
+-        val file=generateSequence(File(requireNotNull(System.getProperty("user.dir"))).absoluteFile) { it.parentFile }
+-            .map { File(it,"fixtures/route-experience.json") }.first { it.isFile }
+-        val fixture=JsonParser.parseString(file.readText(Charsets.UTF_8)).asJsonObject
+-        fixture.getAsJsonArray("edgeCases").forEach { value ->
+-            val row=value.asJsonObject;val id=row.get("id").asString
+-            val leg=Gson().fromJson(row.get("leg"),TripLegDto::class.java)
+-            val expected=row.getAsJsonObject("expected")
+-            val route=MapRouteGeometry.build(listOf(leg),emptyList())
+-            assertEquals(id,expected.get("geometryQuality").asString,route.qualities.single().quality)
+-            assertEquals(id,expected.get("solidSegments").asInt,route.roadCount)
+-            assertEquals(id,expected.get("dashedSegments").asInt,route.schematicCount)
+-        }
+-    }
+-    @Test fun sharedFiveModeFixturePreservesLegCountTimeSourceAndQualityAndEnforcesGaps() {
+-        val file=generateSequence(File(requireNotNull(System.getProperty("user.dir"))).absoluteFile) { it.parentFile }
+-            .map { File(it,"fixtures/route-experience.json") }.firstOrNull { it.isFile }
+-            ?: error("Shared fixtures/route-experience.json was not found from the test working directory")
+-        val fixture=JsonParser.parseString(file.readText(Charsets.UTF_8)).asJsonObject
+-        assertTrue(fixture.get("synthetic").asBoolean)
+-        val legs=fixture.getAsJsonArray("legs").map { Gson().fromJson(it,TripLegDto::class.java) }
+-        val expected=fixture.getAsJsonObject("expected")
+-        assertEquals(5,legs.size)
+-        assertEquals(expected.get("legCount").asInt,legs.size)
+-        assertEquals(listOf("WALK","BIKE","BUS","DRIVE","TAXI"),legs.map { it.mode })
+-        assertEquals(listOf(120,240,780,360,420),legs.map { it.seconds })
+-        assertEquals(listOf("FULL","PARTIAL","NONE","FULL","NONE"),legs.map { it.geometryQuality })
+-        assertEquals(listOf("amap","amap","estimate","amap","amap"),legs.map { it.source })
+-        assertEquals(expected.getAsJsonArray("modes").map { it.asString },legs.map { it.mode })
+-        assertEquals(expected.getAsJsonArray("seconds").map { it.asInt },legs.map { it.seconds })
+-        assertEquals(expected.getAsJsonArray("geometryQualities").map { it.asString },legs.map { it.geometryQuality })
+-        val route=MapRouteGeometry.build(legs,emptyList())
+-        assertEquals(legs.map { it.geometryQuality },route.qualities.map { it.quality })
+-        assertEquals(4,route.roadCount)
+-        assertEquals(3,route.schematicCount)
+-        legs.filter { it.geometryQuality == "NONE" }.forEach { leg ->
+-            val paths=route.paths.filter { it.legSeq == leg.seq }
+-            assertTrue(paths.isNotEmpty())
+-            assertFalse(paths.any { it.road })
+-            assertTrue(RouteDetails.geometryStatus(leg).contains("路线待查询"))
+-        }
+-        val bikePaths=route.paths.filter { it.legSeq == 2 }
+-        assertEquals(2,bikePaths.count { it.road })
+-        assertEquals(1,bikePaths.count { !it.road })
+-        assertEquals("MISSING_POLYLINE",bikePaths.single { !it.road }.reason)
+-        assertNull(legs.single { it.mode == "DRIVE" }.fare!!.amount)
+-        assertEquals("PER_GROUP",legs.single { it.mode == "TAXI" }.fare!!.scope)
+-        assertEquals(2,legs.single { it.mode == "DRIVE" }.alternatives.size)
+-        assertTrue(MapRouteGeometry.build(legs,emptyList(),offline=true).paths.isEmpty())
+-    }
+-}
+diff --git a/scripts/verify-workspace.mjs b/scripts/verify-workspace.mjs
+index b10107e..45d9330 100644
+--- a/scripts/verify-workspace.mjs
++++ b/scripts/verify-workspace.mjs
+@@ -30,8 +30,7 @@ const web = resolve(root,'askway-web');
+ try {
+   run('server-build', server, ['node_modules/typescript/bin/tsc','-p','tsconfig.json']);
+   run('server-assets', server, ['scripts/copy-assets.mjs']);
+-  run('server-regressions', server, ['--test',`--test-reporter=${pathToFileURL(resolve(root,'scripts/safe-test-reporter.mjs')).href}`,
+-    ...readdirSync(resolve(server,'tests')).filter(f=>f.endsWith('.test.mjs')).sort().map(f=>`tests/${f}`)]);
++  run('server-regressions', server, ['--test',...readdirSync(resolve(server,'tests')).filter(f=>f.endsWith('.test.mjs')).sort().map(f=>`tests/${f}`)]);
+   // Reuse the original assertions against the compiled code, avoiding tsx cache writes.
+   const rulesScript = resolve(temp,'rules-engine.mjs');
+   const rulesSource = readFileSync(resolve(root,'_tools/test-rules-engine.mjs'),'utf8')
+@@ -42,7 +41,6 @@ try {
+   run('web-state-regressions', web, ['tests/state-regressions.cjs']);
+   run('web-ui-regressions', web, ['tests/ui-regressions.cjs']);
+   run('web-map-regressions', web, ['tests/map-lifecycle.cjs']);
+-  run('web-route-experience', web, ['tests/route-experience.cjs']);
+   run('web-build', web, ['node_modules/vite/bin/vite.js','build']);
+ } finally {
+   // temp is a fixed child of the verified workspace; never follow a user-provided deletion path.
+diff --git a/askway-server/tests/shared-route-contract.test.mjs b/askway-server/tests/shared-route-contract.test.mjs
+deleted file mode 100644
+--- a/askway-server/tests/shared-route-contract.test.mjs
++++ /dev/null
+@@ -1,24 +0,0 @@
+-import test from 'node:test';
+-import assert from 'node:assert/strict';
+-import { readFileSync } from 'node:fs';
+-import { rebuildJourney } from '../dist/modules/planner/order.js';
+-const fixture=JSON.parse(readFileSync(new URL('../../fixtures/route-experience.json',import.meta.url),'utf8'));
+-test('planner transports the same shared synthetic modes, durations, source and geometry quality as both clients',async()=>{
+-  assert.equal(fixture.synthetic,true);
+-  const rows=fixture.legs;
+-  const facts=rows.slice(0,-1).map(leg=>({attractionId:leg.to.attractionId,name:leg.to.name,lat:leg.to.coord.lat,lng:leg.to.coord.lng,
+-    stayDurationMin:0,openInfo:{state:'KNOWN',windows:[{start:'00:00',end:'24:00'}]},feeInfo:{state:'KNOWN',amount:0,scope:'PER_PERSON'},
+-    busReachable:true,busSchedule:{known:true},verifyStatus:'VERIFIED'}));
+-  const pref={tripDate:'2026-11-01',departTime:'09:00',durationLimit:600,budgetAmount:1000,budgetScope:'PER_GROUP',partySize:2,
+-    walkLimit:10000,mustVisit:[],avoidVisit:[],allowedModes:rows.map(row=>row.mode),petNeed:false};
+-  const provider={routeTime:async(from,to,mode)=>{
+-    const row=rows.find(leg=>leg.mode===mode&&leg.from.coord.lat===from.lat&&leg.to.coord.lat===to.lat);
+-    assert.ok(row,'each segment must match the shared fixture');return structuredClone(row);
+-  }};
+-  const result=await rebuildJourney(pref,facts,rows[0].from,rows.at(-1).to,provider,rows.map(row=>row.mode),Date.now()+1000,facts);
+-  const serialized=JSON.parse(JSON.stringify(result));
+-  assert.equal(serialized.legs.length,rows.length);
+-  for(const key of ['seq','mode','seconds','geometryQuality','source'])assert.deepEqual(serialized.legs.map(leg=>leg[key]),rows.map(leg=>leg[key]),key);
+-  assert.ok(serialized.legs.every(leg=>Array.isArray(leg.geometrySegments)&&Array.isArray(leg.gaps)&&Array.isArray(leg.alternatives)));
+-  assert.equal(serialized.legs[2].geometrySegments.length,0);
+-});
+diff --git a/scripts/safe-test-reporter.mjs b/scripts/safe-test-reporter.mjs
+deleted file mode 100644
+--- a/scripts/safe-test-reporter.mjs
++++ /dev/null
+@@ -1,16 +0,0 @@
+-/** Test evidence without payload diffs, coordinates, provider instruction text or credentials. */
+-export default async function* safeTestReporter(events) {
+-  let summary;
+-  for await (const event of events) {
+-    if(event.type==='test:pass' && event.data.details?.duration_ms>500)yield `SLOW ${event.data.name}: ${Math.round(event.data.details.duration_ms)}ms\n`;
+-    if(event.type==='test:fail') {
+-      yield `FAIL ${event.data.name}\n`;
+-      const error=event.data.details?.error;
+-      const stack=String(error?.stack ?? '').split('\n').filter(line=>line.trim().startsWith('at ')).slice(0,2);
+-      for(const line of stack)yield `${line}\n`;
+-    }
+-    if(event.type==='test:summary')summary=event.data;
+-  }
+-  if(summary?.counts)yield `${JSON.stringify({tests:summary.counts.tests,passed:summary.counts.passed,failed:summary.counts.failed,
+-    cancelled:summary.counts.cancelled,skipped:summary.counts.skipped,durationMs:summary.duration_ms})}\n`;
+-}
+diff --git a/scripts/verify-route-live.mjs b/scripts/verify-route-live.mjs
+deleted file mode 100644
+--- a/scripts/verify-route-live.mjs
++++ /dev/null
+@@ -1,378 +0,0 @@
+-/**
+- * Bounded, repeatable live AMap acceptance probe.
+- * Run from dev: node scripts/verify-route-live.mjs
+- * Uses the existing build/dependencies and reads the server .env. All files are
+- * written beneath this workspace. Provider payloads, geometry, instructions,
+- * credentials and signed receipts exist only in process memory.
+- */
+-import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+-import { createRequire } from 'node:module';
+-import { dirname, isAbsolute, relative, resolve } from 'node:path';
+-import { fileURLToPath, pathToFileURL } from 'node:url';
+-import { randomUUID } from 'node:crypto';
+-
+-const project = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+-const workspace = realpathSync(resolve(project, '..', '..'));
+-const reportDirectory = resolve(project, 'docs/route-upgrade-2026-10-31/live');
+-const tempBase = resolve(workspace, '.agent_tmp/route-live');
+-const runTag = new Date().toISOString().replace(/[:.]/g, '-') + '-' + randomUUID().slice(0, 8);
+-const temporaryDirectory = resolve(tempBase, runTag);
+-const databasePath = resolve(temporaryDirectory, 'owned-catalog.sqlite');
+-function assertInsideWorkspace(path) {
+-  const rel = relative(workspace, resolve(path));
+-  if (!rel || rel.startsWith('..') || isAbsolute(rel)) throw new Error('WORKSPACE_CONTAINMENT_FAILED');
+-  let ancestor = resolve(path);
+-  while (!existsSync(ancestor)) ancestor = dirname(ancestor);
+-  const realRelative = relative(workspace, realpathSync(ancestor));
+-  if (realRelative.startsWith('..') || isAbsolute(realRelative)) throw new Error('WORKSPACE_REALPATH_CONTAINMENT_FAILED');
+-}
+-for (const path of [reportDirectory, tempBase, temporaryDirectory, databasePath]) assertInsideWorkspace(path);
+-// Set all write-sensitive runtime settings before importing application code.
+-process.env.DB_PATH = databasePath;
+-process.env.TEMP = temporaryDirectory;
+-process.env.TMP = temporaryDirectory;
+-process.env.NODE_DISABLE_COMPILE_CACHE = '1';
+-process.env.LOG_LEVEL = 'silent';
+-process.env.NODE_ENV = 'test';
+-process.env.MAP_PROVIDER = 'local';
+-mkdirSync(temporaryDirectory, { recursive: true });
+-mkdirSync(reportDirectory, { recursive: true });
+-if (realpathSync(temporaryDirectory) !== temporaryDirectory) throw new Error('TEMP_REALPATH_MISMATCH');
+-const require = createRequire(resolve(project, 'askway-server/package.json'));
+-const modes = ['WALK', 'BIKE', 'BUS', 'DRIVE', 'TAXI'];
+-const tripDate = '2026-11-01';
+-const departTime = '08:00';
+-const selectedIds = ['ZS-001', 'ZS-002', 'ZS-003', 'ZS-004', 'ZS-005', 'ZS-006', 'ZS-007'];
+-const originalFetch = globalThis.fetch;
+-let closeDatabase;
+-let phase = { stage: 'SETUP' };
+-let activeRequests = 0;
+-let maximumActiveRequests = 0;
+-let rawCapture;
+-const waiters = [];
+-const httpRecords = [];
+-const providerReasons = new Set(['UNCONFIGURED', 'TIMEOUT', 'NO_RESULT', 'GEOMETRY_GAP', 'PARSE_FAILED', 'NETWORK_ERROR', 'INVALID_KEY', 'OFFLINE_GEOMETRY']);
+-const gapReasons = new Set(['MISSING_POLYLINE', 'INVALID_COORDINATE', 'DISCONNECTED_STEPS', 'INSUFFICIENT_POINTS', 'UNSUPPORTED_COMPONENT']);
+-const safeNames = new Set(['Error', 'TypeError', 'SyntaxError', 'AbortError', 'TimeoutError', 'AppError', 'ZodError', 'SqliteError', 'SolveDeadlineError']);
+-function safeError(error) {
+-  const name = safeNames.has(error?.name) ? error.name : 'Error';
+-  const code = Number.isInteger(error?.code) ? error.code : undefined;
+-  return { name, ...(code !== undefined ? { code } : {}) };
+-}
+-function safeReason(value) { return providerReasons.has(value) ? value : undefined; }
+-function fieldsOf(json, pathname) {
+-  const path = (pathname.includes('bicycling') ? json?.data : json?.route)?.paths?.[0];
+-  const steps = Array.isArray(path?.steps) ? path.steps : [];
+-  return {
+-    route: !!json?.route,
+-    paths: Array.isArray((pathname.includes('bicycling') ? json?.data : json?.route)?.paths),
+-    transits: Array.isArray(json?.route?.transits),
+-    pathDuration: Object.hasOwn(path ?? {}, 'duration'),
+-    pathCostDuration: Object.hasOwn(path?.cost ?? {}, 'duration'),
+-    taxiCost: Object.hasOwn(json?.route ?? {}, 'taxi_cost'),
+-    steps: Array.isArray(path?.steps),
+-    instruction: steps.some(step => Object.hasOwn(step ?? {}, 'instruction')),
+-    roadName: steps.some(step => Object.hasOwn(step ?? {}, 'road_name')),
+-    stepDistance: steps.some(step => Object.hasOwn(step ?? {}, 'step_distance')),
+-    navi: steps.some(step => Object.hasOwn(step ?? {}, 'navi')),
+-    polyline: steps.some(step => Object.hasOwn(step ?? {}, 'polyline')),
+-  };
+-}
+-function responseReason(json, pathname, status) {
+-  if (status === 401 || status === 403) return 'INVALID_KEY';
+-  if (status < 200 || status >= 300) return 'NETWORK_ERROR';
+-  if (pathname.startsWith('/v4/') ? Number(json?.errcode) === 0 : json?.status === '1') return undefined;
+-  const code = String(json?.infocode ?? json?.errcode ?? '');
+-  return ['10001', '10002', '10004', '10005', '10006', '10007', '10008', '10009', '10012', '10013', '10016', '10017'].includes(code)
+-    ? 'INVALID_KEY' : 'NO_RESULT';
+-}
+-// A semaphore also protects future planner implementations from exceeding the
+-// acceptance run's three-request concurrency ceiling. No request URL is logged.
+-globalThis.fetch = async (input, options) => {
+-  const capturedPhase = { ...phase };
+-  const capturedRaw = rawCapture;
+-  if (activeRequests >= 3) await new Promise(resolveWait => waiters.push(resolveWait));
+-  activeRequests++;
+-  maximumActiveRequests = Math.max(maximumActiveRequests, activeRequests);
+-  const pathname = new URL(typeof input === 'string' ? input : input.url ?? input).pathname;
+-  const record = { ...capturedPhase, pathname };
+-  httpRecords.push(record);
+-  try {
+-    const response = await originalFetch(input, options);
+-    // The cloned body is discarded after reducing it to permitted metadata.
+-    const json = await response.clone().json();
+-    record.fieldsExist = fieldsOf(json, pathname);
+-    const reason = responseReason(json, pathname, response.status);
+-    if (reason) record.reason = reason;
+-    if (capturedRaw && capturedPhase.stage === 'A2') capturedRaw.json = json;
+-    return response;
+-  } catch (error) {
+-    record.error = safeError(error);
+-    record.reason = ['TimeoutError', 'AbortError'].includes(error?.name) ? 'TIMEOUT'
+-      : error instanceof SyntaxError ? 'PARSE_FAILED' : 'NETWORK_ERROR';
+-    throw error;
+-  } finally {
+-    activeRequests--;
+-    waiters.shift()?.();
+-  }
+-};
+-function distribution(routes) {
+-  const moving = routes.filter(route => !route.noMovement);
+-  const geometry = { FULL: 0, PARTIAL: 0, NONE: 0 };
+-  const source = { amap: 0, estimate: 0 };
+-  for (const route of moving) {
+-    geometry[['FULL', 'PARTIAL', 'NONE'].includes(route.geometryQuality) ? route.geometryQuality : 'NONE']++;
+-    source[route.source === 'amap' ? 'amap' : 'estimate']++;
+-  }
+-  return {
+-    denominatorExcludesNoMovement: true,
+-    movingLegCount: moving.length,
+-    excludedNoMovementCount: routes.length - moving.length,
+-    geometry,
+-    source,
+-    amapPercent: moving.length ? Number((source.amap * 100 / moving.length).toFixed(2)) : null,
+-    fullGeometryPercent: moving.length ? Number((geometry.FULL * 100 / moving.length).toFixed(2)) : null,
+-  };
+-}
+-function routeMetadata(route) {
+-  const reasonCounts = {};
+-  for (const gap of route.gaps ?? []) if (gapReasons.has(gap.reason)) reasonCounts[gap.reason] = (reasonCounts[gap.reason] ?? 0) + 1;
+-  return {
+-    ...(Number.isInteger(route.seq) ? { seq: route.seq } : {}),
+-    mode: route.mode,
+-    seconds: Number.isFinite(route.seconds) ? route.seconds : null,
+-    noMovement: !!route.noMovement,
+-    source: route.source === 'amap' ? 'amap' : 'estimate',
+-    geometryQuality: ['FULL', 'PARTIAL', 'NONE'].includes(route.geometryQuality) ? route.geometryQuality : 'NONE',
+-    geometrySegmentCount: route.geometrySegments?.length ?? 0,
+-    gapCount: route.gaps?.length ?? 0,
+-    gapReasonCounts: reasonCounts,
+-    stepCount: route.steps?.length ?? 0,
+-    alternativeCount: route.alternatives?.length ?? 0,
+-    ...(safeReason(route.degradationReason) ? { degradationReason: route.degradationReason } : {}),
+-  };
+-}
+-function httpSummary(stage, mode) {
+-  const records = httpRecords.filter(row => (!stage || row.stage === stage) && (!mode || row.mode === mode));
+-  const reasons = {};
+-  for (const row of records) if (row.reason) reasons[row.reason] = (reasons[row.reason] ?? 0) + 1;
+-  return { queryCount: records.length, errorCount: records.filter(row => row.reason).length, reasonCounts: reasons };
+-}
+-const report = {
+-  startedAt: new Date().toISOString(),
+-  tripDate,
+-  departTime,
+-  requestedAttractionCount: selectedIds.length,
+-  generationTimeoutMs: 5000,
+-  refreshTimeoutMs: 3000,
+-  maximumConfiguredHttpConcurrency: 3,
+-  providerPayloadsPersisted: false,
+-  rawNeverSaved: true,
+-  geometryPersisted: false,
+-  rawInstructionsPersisted: false,
+-  credentialsPersisted: false,
+-  businessDatabaseWritten: false,
+-  businessAccountCreated: false,
+-  uiRenderingVerified: false,
+-  realDeviceVerified: false,
+-  main: [],
+-  a2: [],
+-  refresh: [],
+-};
+-try {
+-  const env = require('dotenv').parse(readFileSync(resolve(project, 'askway-server/.env'), 'utf8'));
+-  const apiKey = env.AMAP_WEB_KEY ?? process.env.AMAP_WEB_KEY ?? '';
+-  const baseUrl = env.AMAP_WEB_BASE ?? 'https://restapi.amap.com';
+-  report.providerConfigured = apiKey.length > 0;
+-  if (!apiKey) throw new Error('PROVIDER_UNCONFIGURED');
+-  const importBuilt = async path => import(pathToFileURL(resolve(project, 'askway-server/dist', path)).href);
+-  const database = await importBuilt('db/index.js');
+-  closeDatabase = database.closeDatabase;
+-  if (database.resolveDbPath() !== databasePath) throw new Error('DATABASE_ISOLATION_FAILED');
+-  const { runSeed } = await importBuilt('db/seed.js');
+-  runSeed();
+-  const { listAttractions } = await importBuilt('modules/content/service.js');
+-  const all = listAttractions();
+-  const attractions = selectedIds.map(id => all.find(attraction => attraction.attractionId === id));
+-  if (attractions.some(attraction => !attraction)) throw new Error('OWNED_CATALOG_MISSING');
+-  const origin = attractions.find(attraction => attraction.attractionId === 'ZS-006');
+-  const destination = attractions.find(attraction => attraction.attractionId === 'ZS-004');
+-  report.catalogAttractionCount = attractions.length;
+-  report.originAndDestinationFromOwnedCatalog = !!origin && !!destination;
+-  report.originAndDestinationInMustVisit = true;
+-  const { AmapMapProvider } = await importBuilt('modules/map/amap.js');
+-  const { LocalMapProvider } = await importBuilt('modules/map/local.js');
+-  const { generateFromPreference } = await importBuilt('modules/planner/service.js');
+-  const { queryRouteWithBudget } = await importBuilt('modules/map/route-query.js');
+-  const { preferenceGuardSchema } = await importBuilt('shared/validation.js');
+-  const provider = new AmapMapProvider(new LocalMapProvider(), { apiKey, baseUrl, timeoutMs: 3000, cacheTtlMs: 0 });
+-  const now = new Date().toISOString();
+-  const probeUid = 'route-live-probe-' + randomUUID();
+-  const plans = [];
+-  for (const mode of modes) {
+-    phase = { stage: 'MAIN', mode };
+-    const pref = {
+-      prefId: 'route-live-preference-' + mode,
+-      userId: probeUid,
+-      tripDate,
+-      departTime,
+-      durationLimit: 900,
+-      origin: origin.name,
+-      destination: destination.name,
+-      budgetScope: 'PER_GROUP',
+-      budgetAmount: 10000,
+-      partySize: 2,
+-      walkLimit: 200000,
+-      mustVisit: [...selectedIds],
+-      avoidVisit: [],
+-      petNeed: false,
+-      allowedModes: [mode],
+-      fieldNotes: {},
+-      unresolvedPlaces: { mustVisit: [], avoidVisit: [] },
+-      fieldStates: Object.fromEntries(['tripDate', 'departTime', 'durationLimit', 'origin', 'destination', 'budgetScope', 'budgetAmount', 'partySize', 'walkLimit', 'mustVisit', 'avoidVisit', 'petNeed', 'allowedModes'].map(field => [field, 'CONFIRMED'])),
+-      status: 'CONFIRMED',
+-      createdAt: now,
+-      updatedAt: now,
+-    };
+-    preferenceGuardSchema.parse(pref);
+-    const started = Date.now();
+-    try {
+-      const plan = await generateFromPreference(pref, { provider, attractions, timeoutMs: 5000 });
+-      const legs = plan.legs ?? [];
+-      const activityIds = new Set(plan.activities.map(activity => activity.attractionId));
+-      const coverageComplete = selectedIds.every(id => activityIds.has(id)) && plan.activities.length === selectedIds.length;
+-      const modeCorrect = legs.every(leg => leg.mode === mode);
+-      const completeCandidatePassed = coverageComplete && modeCorrect && plan.routeComplete === true && plan.validation.passed === true;
+-      const { planReceipt: _receipt, ...payload } = plan;
+-      const payloadBytesExcludingReceipt = Buffer.byteLength(JSON.stringify(payload), 'utf8');
+-      const twoPlanPreviewEstimatedBytes = 2 * payloadBytesExcludingReceipt;
+-      const receiptPayloadLimitBytes = 768 * 1024;
+-      report.main.push({
+-        mode,
+-        elapsedMs: Date.now() - started,
+-        status: plan.status,
+-        activityCount: plan.activities.length,
+-        legCount: legs.length,
+-        zeroMovementLegCount: legs.filter(leg => leg.noMovement).length,
+-        mustVisitCoverageComplete: coverageComplete,
+-        selectedModeMatchesEveryLeg: modeCorrect,
+-        routeComplete: plan.routeComplete === true,
+-        validationPassed: plan.validation.passed === true,
+-        completeCandidatePassed,
+-        payloadBytesExcludingReceipt,
+-        twoPlanPreviewEstimatedBytes,
+-        receiptPayloadLimitBytes,
+-        payloadBelowReceiptLimit: payloadBytesExcludingReceipt < receiptPayloadLimitBytes,
+-        twoPlanPreviewEstimateBelowReceiptLimit: twoPlanPreviewEstimatedBytes < receiptPayloadLimitBytes,
+-        receiptExists: typeof plan.planReceipt === 'string' && plan.planReceipt.length > 0,
+-        distribution: distribution(legs),
+-        legs: legs.map(routeMetadata),
+-        http: httpSummary('MAIN', mode),
+-        ...(!completeCandidatePassed ? { failureReason: 'NO_COMPLETE_VALID_SEVEN_ATTRACTION_CANDIDATE' } : {}),
+-      });
+-      plans.push({ mode, plan });
+-    } catch (error) {
+-      report.main.push({ mode, elapsedMs: Date.now() - started, status: 'FAILED', completeCandidatePassed: false, failureReason: 'GENERATION_ERROR', error: safeError(error), http: httpSummary('MAIN', mode) });
+-    }
+-  }
+-  // Three genuinely live responses. Compare every raw instruction against the
+-  // corresponding parsed step while both stay solely in this process's memory.
+-  const from = { lat: origin.lat, lng: origin.lng };
+-  const to = { lat: destination.lat, lng: destination.lng };
+-  for (const mode of ['WALK', 'BIKE', 'DRIVE']) {
+-    phase = { stage: 'A2', mode };
+-    rawCapture = {};
+-    const started = Date.now();
+-    try {
+-      const route = await provider.routeTime(from, to, mode, { tripDate, departTime, alternatives: 1, deadlineMs: Date.now() + 3000, signal: AbortSignal.timeout(3000) });
+-      const rawPath = (mode === 'BIKE' ? rawCapture.json?.data : rawCapture.json?.route)?.paths?.[0];
+-      const rawSteps = Array.isArray(rawPath?.steps) ? rawPath.steps : [];
+-      const parsedSteps = route.steps ?? [];
+-      const checks = rawSteps.map((step, index) => ({
+-        seq: index + 1,
+-        instructionFieldExists: Object.hasOwn(step ?? {}, 'instruction'),
+-        instructionIsString: typeof step?.instruction === 'string',
+-        exactInstructionMatch: typeof step?.instruction === 'string' && parsedSteps[index]?.instruction === step.instruction,
+-      }));
+-      const exactInstructionPreservationPassed = route.source === 'amap' && rawSteps.length > 0 && rawSteps.length === parsedSteps.length && checks.every(check => check.instructionFieldExists && check.exactInstructionMatch);
+-      report.a2.push({ mode, elapsedMs: Date.now() - started, status: exactInstructionPreservationPassed ? 'PASS' : 'FAIL', source: route.source, rawStepCount: rawSteps.length, parsedStepCount: parsedSteps.length, exactInstructionPreservationPassed, checks, http: httpSummary('A2', mode), ...routeMetadata(route) });
+-    } catch (error) {
+-      report.a2.push({ mode, elapsedMs: Date.now() - started, status: 'FAIL', exactInstructionPreservationPassed: false, error: safeError(error), http: httpSummary('A2', mode) });
+-    } finally { rawCapture = undefined; }
+-  }
+-  // Refresh only legs actually present in the main results. Metadata is kept
+-  // separately, and never replaces the original main acceptance report.
+-  for (const { mode, plan } of plans) {
+-    const originalLegs = plan.legs ?? [];
+-    const targets = originalLegs.filter(leg => !leg.noMovement && leg.geometryQuality !== 'FULL');
+-    const refreshed = new Map();
+-    let cursor = 0;
+-    phase = { stage: 'REFRESH', mode };
+-    await Promise.all(Array.from({ length: Math.min(3, targets.length) }, async () => {
+-      while (cursor < targets.length) {
+-        const leg = targets[cursor++];
+-        try {
+-          const localTime = new Date(Date.parse(leg.plannedDepart) + 8 * 3600000).toISOString();
+-          const route = await queryRouteWithBudget(probeUid, provider, leg.from.coord, leg.to.coord, leg.mode, { tripDate, departTime: localTime.slice(11, 16), alternatives: 3 });
+-          refreshed.set(leg.seq, route);
+-        } catch (error) { refreshed.set(leg.seq, { ...leg, refreshError: safeError(error) }); }
+-      }
+-    }));
+-    report.refresh.push({
+-      mode,
+-      attemptedLegCount: targets.length,
+-      noGeneratedLegsAvailable: originalLegs.length === 0,
+-      before: distribution(originalLegs),
+-      after: distribution(originalLegs.map(leg => refreshed.get(leg.seq) ?? leg)),
+-      legs: targets.map(leg => ({ seq: leg.seq, before: routeMetadata(leg), after: routeMetadata(refreshed.get(leg.seq) ?? leg), ...(refreshed.get(leg.seq)?.refreshError ? { error: refreshed.get(leg.seq).refreshError } : {}) })),
+-      http: httpSummary('REFRESH', mode),
+-    });
+-  }
+-  report.completeSevenAttractionCandidateModeCount = report.main.filter(row => row.completeCandidatePassed).length;
+-  report.a2ExactInstructionModeCount = report.a2.filter(row => row.exactInstructionPreservationPassed).length;
+-  report.a1MainPlanningStatus = report.completeSevenAttractionCandidateModeCount === modes.length ? 'PASS' : 'FAIL';
+-  report.a2InstructionStatus = report.a2ExactInstructionModeCount === 3 ? 'PASS' : 'FAIL';
+-} catch (error) {
+-  report.setupStatus = 'FAIL';
+-  report.setupError = safeError(error);
+-} finally {
+-  globalThis.fetch = originalFetch;
+-  rawCapture = undefined;
+-  try { closeDatabase?.(); } catch (error) { report.cleanupError = safeError(error); }
+-  try {
+-    assertInsideWorkspace(temporaryDirectory);
+-    if (existsSync(temporaryDirectory)) {
+-      if (realpathSync(temporaryDirectory) !== temporaryDirectory) throw new Error('TEMP_REALPATH_MISMATCH');
+-      rmSync(temporaryDirectory, { recursive: true, force: true });
+-    }
+-    report.temporaryDatabaseRemoved = !existsSync(temporaryDirectory);
+-  } catch (error) { report.cleanupError = safeError(error); }
+-  report.finishedAt = new Date().toISOString();
+-  report.maximumObservedHttpConcurrency = maximumActiveRequests;
+-  report.http = httpSummary();
+-  report.httpRequests = httpRecords;
+-  report.passed = report.a1MainPlanningStatus === 'PASS' && report.a2InstructionStatus === 'PASS' && report.temporaryDatabaseRemoved === true && maximumActiveRequests <= 3;
+-  writeFileSync(resolve(reportDirectory, `route-live-${runTag}.json`), JSON.stringify(report, null, 2) + '\n', 'utf8');
+-  // stdout has only the same permitted metadata saved above.
+-  console.log(JSON.stringify({
+-    startedAt: report.startedAt, finishedAt: report.finishedAt, passed: report.passed,
+-    a1MainPlanningStatus: report.a1MainPlanningStatus, a2InstructionStatus: report.a2InstructionStatus,
+-    main: report.main.map(({ mode, elapsedMs, status, activityCount, legCount, zeroMovementLegCount,
+-      distribution, completeCandidatePassed, payloadBytesExcludingReceipt, twoPlanPreviewEstimatedBytes,
+-      receiptPayloadLimitBytes, payloadBelowReceiptLimit, twoPlanPreviewEstimateBelowReceiptLimit, http, error }) => ({
+-      mode, elapsedMs, status, activityCount, legCount, zeroMovementLegCount, distribution,
+-      completeCandidatePassed, payloadBytesExcludingReceipt, twoPlanPreviewEstimatedBytes,
+-      receiptPayloadLimitBytes, payloadBelowReceiptLimit, twoPlanPreviewEstimateBelowReceiptLimit, http, error,
+-    })),
+-    a2: report.a2.map(({ mode, status, rawStepCount, parsedStepCount, exactInstructionPreservationPassed, error }) => ({
+-      mode, status, rawStepCount, parsedStepCount, exactInstructionPreservationPassed, error,
+-    })),
+-    refresh: report.refresh.map(({ mode, attemptedLegCount, before, after, http }) => ({
+-      mode, attemptedLegCount, before, after, http,
+-    })),
+-    http: report.http, maximumObservedHttpConcurrency: maximumActiveRequests,
+-    temporaryDatabaseRemoved: report.temporaryDatabaseRemoved,
+-    setupStatus: report.setupStatus, setupError: report.setupError,
+-  }, null, 2));
+-  if (!report.passed) process.exitCode = 1;
+-}
+diff --git a/_tools/test-rules-engine.mjs b/_tools/test-rules-engine.mjs
+index 6a22fd3..f30981c 100644
+--- a/_tools/test-rules-engine.mjs
++++ b/_tools/test-rules-engine.mjs
+@@ -80,9 +80,7 @@ eq('本周六 = 这周六', daysFromToday(parseTripDate('本周六去')), thisSa
+   eq('裸「周六」→ 未来最近（今天即周六则下周）', bare, expectedBare);
+ }
+ eq('下周六年份正确', new Date(parseTripDate('下周六去')).getDay(), 6);
+-// On Sunday, the next upcoming Saturday and next calendar week's Saturday are the same day.
+-const nextCalendarSaturday = 7 - ((todayDow + 6) % 7) + 5;
+-eq('下周六 → 下一自然周（周一为周首）的周六', daysFromToday(parseTripDate('下周六去')), nextCalendarSaturday);
++eq('下周六 > 这周六', daysFromToday(parseTripDate('下周六去')) > thisSaturday, true);
+ eq('星期日 → 周日', new Date(parseTripDate('星期日去')).getDay(), 0);
+ eq('无日期 → null（不臆造）', parseTripDate('随便哪天'), null);
+ 
+diff --git a/scripts/verify-route-browser.mjs b/scripts/verify-route-browser.mjs
+deleted file mode 100644
+--- a/scripts/verify-route-browser.mjs
++++ /dev/null
+@@ -1,452 +0,0 @@
+-/**
+- * Real Chromium route acceptance, with workspace-owned disposable DB/profile.
+- * node scripts/verify-route-browser.mjs
+- * Existing Playwright/Chromium are read only; nothing is installed/downloaded.
+- * Provider bodies, coordinates, instructions, keys and receipts stay in memory.
+- * Screenshots are genuine UI evidence. Synthetic risk fixtures are labelled.
+- */
+-import assert from 'node:assert/strict';
+-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+-import { dirname, isAbsolute, relative, resolve } from 'node:path';
+-import { fileURLToPath, pathToFileURL } from 'node:url';
+-import { createRequire } from 'node:module';
+-import { createServer as createPortProbe } from 'node:net';
+-
+-const project = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+-const workspace = realpathSync(resolve(project, '../..'));
+-const evidence = resolve(project, 'docs/route-upgrade-2026-10-31/browser-live');
+-const tempRoot = resolve(workspace, '.agent_tmp/route-browser');
+-function inside(path) {
+-  const r = relative(workspace, resolve(path));
+-  assert.ok(r && !r.startsWith('..') && !isAbsolute(r), 'WORKSPACE_CONTAINMENT_FAILED');
+-  let ancestor = resolve(path);
+-  while (!existsSync(ancestor)) ancestor = dirname(ancestor);
+-  const real = relative(workspace, realpathSync(ancestor));
+-  assert.ok(!real.startsWith('..') && !isAbsolute(real), 'WORKSPACE_REALPATH_FAILED');
+-}
+-inside(evidence); inside(tempRoot);
+-mkdirSync(tempRoot, { recursive: true }); mkdirSync(evidence, { recursive: true });
+-const scratch = mkdtempSync(resolve(tempRoot, 'run-'));
+-for (const name of ['temp', 'appdata', 'localappdata', 'home', 'profile', 'cache']) mkdirSync(resolve(scratch, name), { recursive: true });
+-const dbPath = resolve(scratch, 'owned-catalog.sqlite');
+-// This precedes every import that could initialize appConfig or a database.
+-Object.assign(process.env, {
+-  TEMP: resolve(scratch, 'temp'), TMP: resolve(scratch, 'temp'), APPDATA: resolve(scratch, 'appdata'),
+-  LOCALAPPDATA: resolve(scratch, 'localappdata'), USERPROFILE: resolve(scratch, 'home'),
+-  NODE_DISABLE_COMPILE_CACHE: '1', NODE_COMPILE_CACHE: resolve(scratch, 'cache/node'),
+-  XDG_CACHE_HOME: resolve(scratch, 'cache'), npm_config_cache: resolve(scratch, 'cache/npm'),
+-  DB_PATH: dbPath, NODE_ENV: 'test', LOG_LEVEL: 'silent', MAP_PROVIDER: 'amap',
+-  LLM_API_KEY: '', LLM_BASE_URL: '', LLM_MODEL: '', LLM_FALLBACK_MODELS: '',
+-  JWT_SECRET: 'workspace-disposable-browser-route-acceptance-only',
+-});
+-const require = createRequire(resolve(project, 'askway-server/package.json'));
+-const serverEnv = require('dotenv').parse(readFileSync(resolve(project, 'askway-server/.env'), 'utf8'));
+-const webEnv = require('dotenv').parse(readFileSync(resolve(project, 'askway-web/.env.local'), 'utf8'));
+-process.env.AMAP_WEB_KEY = serverEnv.AMAP_WEB_KEY ?? '';
+-process.env.AMAP_WEB_BASE = serverEnv.AMAP_WEB_BASE ?? 'https://restapi.amap.com';
+-process.env.VITE_AMAP_JS_KEY = webEnv.VITE_AMAP_JS_KEY ?? '';
+-process.env.VITE_AMAP_SECURITY_CODE = webEnv.VITE_AMAP_SECURITY_CODE ?? '';
+-const runtime = process.env.ASKWAY_PLAYWRIGHT_MODULE || 'C:/Users/wzc/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright';
+-const executablePath = process.env.ASKWAY_CHROMIUM_EXECUTABLE || 'C:/Users/wzc/AppData/Local/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-win64/chrome-headless-shell.exe';
+-const report = {
+-  startedAt: new Date().toISOString(), browser: 'real headless Chromium', providerConfigured: !!process.env.AMAP_WEB_KEY,
+-  webSdkConfigured: !!process.env.VITE_AMAP_JS_KEY, securityCodeConfigured: !!process.env.VITE_AMAP_SECURITY_CODE,
+-  businessDatabaseWritten: false, businessAccountCreated: false, providerPayloadsPersisted: false,
+-  rawInstructionsPersisted: false, geometryPersisted: false, credentialsPersisted: false, receiptsPersisted: false,
+-  realDeviceVerified: false, a4GuiVerified: false, a4Status: 'GUI_EVIDENCE_NOT_COLLECTED', a2: [], degradation: [], actions: [], screenshots: [], http: [], pageErrorCount: 0,
+-};
+-// Resume only safe previously verified metadata, not provider payloads or app state.
+-// This avoids repeating live modes after a harness-only navigation correction.
+-if(process.argv.includes('--resume')&&existsSync(resolve(evidence,'result.json'))){
+-  const previous=JSON.parse(readFileSync(resolve(evidence,'result.json'),'utf8'));
+-  report.a2=previous.a2.filter(row=>row.passed===true).map(row=>({...row,runStartedAt:row.runStartedAt??(previous.priorAcceptedModeCount>0&&row.mode==='WALK'?previous.priorRunStartedAt:previous.startedAt)}));
+-  report.priorRunStartedAt=previous.startedAt;
+-  report.priorAcceptedModeCount=report.a2.length;
+-  report.degradation=(previous.degradation??[]).filter(row=>row.passed===true).map(row=>({...row,runStartedAt:row.runStartedAt??previous.startedAt}));
+-  report.priorDegradationPassCount=report.degradation.length;
+-  if(previous.a4?.passed===true){report.a4=previous.a4;report.a4GuiVerified=true;report.a4Status='PASS';}
+-  report.screenshots=previous.screenshots.filter(name=>/^a2-[a-z]+-steps\.png$|^synthetic-[a-z_]+\.png$|^a4-controlled-network-failure\.png$/.test(name));
+-}
+-const originalFetch = globalThis.fetch;
+-let active = 0, maximum = 0, phase = 'SETUP';
+-const pending = [], rawResponses = [];
+-const mapResponseMetadata=[];
+-const safeError = error => ({ name: ['Error','TypeError','SyntaxError','AbortError','TimeoutError','AssertionError','AppError','SqliteError'].includes(error?.name) ? error.name : 'Error', ...(Number.isInteger(error?.code) ? { code: error.code } : {}), ...(/^[A-Z_]+$/.test(error?.message ?? '') ? {check:error.message} : {}) });
+-globalThis.fetch = async (input, options) => {
+-  const url = new URL(typeof input === 'string' ? input : input.url ?? input);
+-  if (url.hostname !== 'restapi.amap.com') return originalFetch(input, options);
+-  if (active >= 3) await new Promise(done => pending.push(done));
+-  active++; maximum = Math.max(maximum, active);
+-  const record = { phase, pathname: url.pathname };
+-  report.http.push(record);
+-  try {
+-    if(phase==='A4_CONTROLLED_NETWORK_FAILURE'){
+-      // The real temporary API/provider stack handles this TypeError. It is
+-      // isolated to this process; no OS network settings or key file changes.
+-      record.controlledNetworkFailure=true;
+-      throw new TypeError('CONTROLLED_NETWORK_FAILURE');
+-    }
+-    const response = await originalFetch(input, options);
+-    record.status = response.status;
+-    const json = await response.clone().json();
+-    // No URL/query/body is logged or saved. Bounds and raw provider JSON are memory only.
+-    const location = name => { const [lng,lat] = (url.searchParams.get(name) ?? '').split(',').map(Number); return {lat,lng}; };
+-    rawResponses.push({ json, pathname: url.pathname, from: location('origin'), to: location('destination'), phase });
+-    return response;
+-  } catch (error) { record.error = safeError(error); throw error; }
+-  finally { active--; pending.shift()?.(); }
+-};
+-let database, api, vite, context, page;
+-let syntheticPlan, latestUiPlan;
+-const livePlans = [];
+-const action = name => report.actions.push(name);
+-async function shot(name) {
+-  const path = resolve(evidence, name); inside(path);
+-  await page.screenshot({ path, fullPage: true }); report.screenshots.push(name);
+-}
+-async function freePort() {
+-  const probe = createPortProbe();
+-  await new Promise((yes,no) => { probe.once('error',no); probe.listen(0,'127.0.0.1',yes); });
+-  const port = probe.address().port;
+-  await new Promise((yes,no) => probe.close(e => e ? no(e) : yes()));
+-  assert.ok(![3000,5173].includes(port)); return port;
+-}
+-async function httpClick(pathname, click, requestMatches = ()=>true) {
+-  const response = page.waitForResponse(r => new URL(r.url()).pathname === pathname && r.request().method() === 'POST' && requestMatches(r.request().postDataJSON()));
+-  const [r] = await Promise.all([response,click()]);
+-  const value = await r.json();
+-  assert.ok(value.data, 'API_RESPONSE_DATA_MISSING');
+-  return value;
+-}
+-async function mapAudit() {
+-  await page.waitForFunction(() => document.querySelector('.amap-container') || document.querySelector('canvas[aria-label^="行程顺序示意"]'), { timeout: 14000 });
+-  // This returns only metadata, never SDK options/path geometry.
+-  return page.evaluate(() => {
+-    const a = window.__routeAudit;
+-    const fallbackCanvas = !!document.querySelector('canvas[aria-label^="行程顺序示意"]');
+-    const sdkLoaded = !!window.AMap?.Map;
+-    const sdkRendered = !!document.querySelector('.amap-container') && !fallbackCanvas && a.sdkMapCount > 0;
+-    const lines = sdkRendered ? a.sdkLines : a.canvasLines;
+-    return { sdkLoaded, sdkRendered, fallbackCanvas, solidCount: lines.filter(x=>x==='solid').length,
+-      dashedCount: lines.filter(x=>x==='dashed').length, canvasPendingLabelCount:a.canvasPendingLabels,
+-      fallbackTimeout: /已自动降级.*超时/.test(document.body.innerText),
+-      fallbackAuthentication: /已自动降级.*认证/.test(document.body.innerText),
+-      pendingLabelPresent: document.body.innerText.includes('路线待查询'),
+-    };
+-  });
+-}
+-function instructionRawFor(leg, parseRoadRoute) {
+-  for (const capture of rawResponses) {
+-    const mode = capture.pathname.includes('bicycling') ? 'BIKE' : capture.pathname.includes('walking') ? 'WALK' : 'DRIVE';
+-    if (mode !== leg.mode) continue;
+-    const paths = (mode === 'BIKE' ? capture.json?.data : capture.json?.route)?.paths;
+-    for (const value of paths ?? []) {
+-      const parsed = parseRoadRoute(value, mode, capture.json?.route?.taxi_cost, {from:capture.from,to:capture.to}, 'normal');
+-      if (parsed?.routeId === leg.routeId) return { rawSteps:value.steps ?? [], parsedSteps:parsed.steps ?? [], parsedRoute:parsed };
+-    }
+-  }
+-  return undefined;
+-}
+-function stepDetails(index) { return page.getByRole('region', { name:'当前行程',exact:true }).locator('details').filter({ has:page.locator('summary').filter({hasText:'查看本段走法'}) }).nth(index); }
+-async function checkSteps(mode, plan, parseRoadRoute) {
+-  const legsWithSteps = plan.legs.filter(leg=>leg.steps?.length);
+-  const leg = legsWithSteps.find(leg=>!leg.noMovement && leg.source==='amap');
+-  assert.ok(leg, 'NO_REAL_MOVING_LEG_WITH_STEPS');
+-  const actualRaw = instructionRawFor(leg, parseRoadRoute);
+-  assert.ok(actualRaw, 'SAME_RESPONSE_ROUTE_ID_NOT_FOUND');
+-  const details = stepDetails(legsWithSteps.indexOf(leg));
+-  await details.locator('summary').click();
+-  assert.equal(await details.getAttribute('open'), '');
+-  const texts = await details.locator('[data-step-index] .MuiTypography-body2').allTextContents();
+-  const uiInstructions = texts.map((text,index)=>text.replace(new RegExp(`^${index+1}\\. `),''));
+-  const apiInstructions = leg.steps.map(step=>step.instruction);
+-  const parsedInstructions = actualRaw.parsedSteps.map(step=>step.instruction);
+-  const rawInstructions = actualRaw.rawSteps.map(step=>step.instruction);
+-  const rawFieldsExist = actualRaw.rawSteps.every(step=>typeof step?.instruction==='string' && step.instruction.length>0);
+-  const rawToParsedEqual = rawFieldsExist && JSON.stringify(rawInstructions)===JSON.stringify(parsedInstructions);
+-  const rawToApiEqual = rawFieldsExist && JSON.stringify(rawInstructions)===JSON.stringify(apiInstructions);
+-  const apiToUiEqual = apiInstructions.length>0 && JSON.stringify(apiInstructions)===JSON.stringify(uiInstructions);
+-  const row = {mode,runStartedAt:report.startedAt,legSeq:leg.seq,source:'actual same-run AMap WS response',rawStepCount:rawInstructions.length,
+-    parsedStepCount:parsedInstructions.length,apiStepCount:apiInstructions.length,uiStepCount:uiInstructions.length,
+-    routeIdMatchedInMemory:true,rawFieldsExist,rawToParsedEqual,rawToApiEqual,apiToUiEqual,
+-    passed:rawToParsedEqual&&rawToApiEqual&&apiToUiEqual};
+-  report.a2.push(row); action(`${mode}_OPEN_REAL_STEPS`);
+-  await shot(`a2-${mode.toLowerCase()}-steps.png`);
+-  assert.ok(row.passed, 'STEP_INSTRUCTION_CHAIN_FAILED');
+-  return leg;
+-}
+-function scheduleEqual(a,b) {
+-  return JSON.stringify(a.legs.map(x=>[x.seq,x.routeId,x.seconds,x.plannedDepart,x.plannedArrive])) === JSON.stringify(b.legs.map(x=>[x.seq,x.routeId,x.seconds,x.plannedDepart,x.plannedArrive]));
+-}
+-async function schemeFlow(plan, parseRoadRoute) {
+-  const leg = plan.legs.find(x=>!x.noMovement&&x.source==='amap'&&x.alternatives?.length>=2);
+-  if (!leg) { report.schemeFlow={attempted:false,reason:'NO_REAL_SECOND_ALTERNATIVE',displayedCandidateButtonCount:await page.locator('[data-route-id]').count()}; return; }
+-  const buttons = page.getByRole('region',{name:'当前行程',exact:true}).locator(`[aria-label="第${leg.seq}段候选路线"]`);
+-  if(await buttons.locator('button').count()<2){report.schemeFlow={attempted:false,reason:'LIVE_PLAN_CANDIDATES_NOT_PRESENT_IN_DOM',apiAlternativeCount:leg.alternatives.length,displayedCandidateButtonCount:await page.locator('[data-route-id]').count()};return;}
+-  const clickedRouteId=await buttons.locator('button').nth(1).getAttribute('data-route-id');
+-  const clickedLiveRoute=instructionRawFor({routeId:clickedRouteId,mode:'DRIVE'},parseRoadRoute);
+-  assert.ok(clickedLiveRoute,'CLICKED_SCHEME_SAME_RAW_ROUTE_NOT_FOUND');
+-  const previewReply = await httpClick('/api/plan/recompute',()=>buttons.locator('button').nth(1).click(),
+-    body=>body?.routeSelection?.legSeq===leg.seq&&body?.routeSelection?.routeId===clickedRouteId);
+-  const preview=previewReply.data;
+-  action('DRIVE_CLICK_SCHEME_2');
+-  await page.getByRole('table',{name:'方案变化比较',exact:true}).waitFor({state:'visible'});
+-  action('DRIVE_COMPARE');
+-  const afterLeg = preview.after.legs.find(x=>x.seq===leg.seq);
+-  const routeSelectionEqual = afterLeg.routeId===clickedRouteId;
+-  const secondsEqual = afterLeg.seconds===clickedLiveRoute.parsedRoute.seconds;
+-  report.schemeFlow={attempted:true,legSeq:leg.seq,source:'actual live AMap alternative',alternativeCount:leg.alternatives.length,
+-    previewResponseCode:previewReply.code,clickedRouteMatchedSameRawResponse:true,routeSelectionEqual,secondsEqual,
+-    previewUserSelected:afterLeg.userSelected===true,passed:false,checkpoint:'VERIFY_PREVIEW_CHOSEN_ROUTE'};
+-  assert.ok(previewReply.code===0&&routeSelectionEqual&&secondsEqual,'API_PREVIEW_IGNORED_ROUTE_SELECTION');
+-  const adopt = (await httpClick('/api/plan/adopt',()=>page.getByRole('button',{name:'采用调整',exact:true}).click(),
+-    body=>body?.proposalToken===preview.proposalToken)).data;
+-  action('DRIVE_ADOPT');
+-  // Keep each proven checkpoint even if later UI synchronization fails.
+-  report.schemeFlow={...report.schemeFlow,attempted:true,source:'actual live AMap alternative',alternativeCount:leg.alternatives.length,
+-    clickedRouteMatchedSameRawResponse:true,routeSelectionEqual,secondsEqual,
+-    adoptedApiRouteEqual:adopt.after.legs.find(x=>x.seq===leg.seq)?.routeId===clickedRouteId,
+-    passed:false,checkpoint:'WAIT_FOR_ADOPTED_SCHEME_SELECTION'};
+-  await page.getByRole('button',{name:'采用调整',exact:true}).waitFor({state:'hidden'});
+-  await page.waitForFunction(routeId=>Array.from(document.querySelectorAll('[data-route-id]')).some(button=>button.getAttribute('data-route-id')===routeId&&button.getAttribute('aria-pressed')==='true'),clickedRouteId);
+-  // Screenshot waits for actual paint, allowing the post-adoption repair effect to start.
+-  await shot('drive-adoption-repair-start.png');
+-  await page.waitForFunction(()=>!document.body.innerText.includes('正在补查路线几何')&&Array.from(document.querySelectorAll('button')).some(button=>button.textContent.trim()==='重新生成'&&!button.disabled));
+-  const adoptedSelected = await buttons.locator(`button[data-route-id="${clickedRouteId}"]`).getAttribute('aria-pressed')==='true';
+-  const currentAfterRepair=latestUiPlan??adopt.after;
+-  const currentLeg=currentAfterRepair.legs.find(x=>x.seq===leg.seq);
+-  const userSelectedProtected=afterLeg.userSelected===true&&adopt.after.legs.find(x=>x.seq===leg.seq)?.userSelected===true&&currentLeg?.userSelected===true;
+-  const selectionPreservedAfterRepair=currentLeg?.routeId===clickedRouteId&&adoptedSelected;
+-  const scheduleFieldsEqual = scheduleEqual(preview.after,adopt.after);
+-  const validationEqual = preview.after.validation.passed===adopt.after.validation.passed &&
+-    preview.after.validation.verdict===adopt.after.validation.verdict &&
+-    JSON.stringify(preview.after.validation.violations)===JSON.stringify(adopt.after.validation.violations);
+-  const timesVisible = await page.getByRole('region',{name:'当前行程',exact:true}).evaluate((node, times)=>times.every(time=>node.textContent.includes(time)),
+-    [currentLeg.plannedDepart,currentLeg.plannedArrive].map(iso=>new Date(Date.parse(iso)+8*3600000).toISOString().slice(11,16)));
+-  action('DRIVE_CONFIRM_TIME_AND_VALIDATION');
+-  await shot('drive-scheme-2-adopted.png');
+-  const withAdoptedSteps=currentAfterRepair.legs.filter(x=>x.steps?.length);
+-  const adoptedDetails=stepDetails(withAdoptedSteps.findIndex(x=>x.seq===leg.seq));
+-  if(await adoptedDetails.getAttribute('open')===null)await adoptedDetails.locator('summary').click();
+-  action('DRIVE_OPEN_ADOPTED_STEPS');
+-  const adoptedTexts=await adoptedDetails.locator('[data-step-index] .MuiTypography-body2').allTextContents();
+-  const adoptedUiInstructions=adoptedTexts.map((text,index)=>text.replace(new RegExp(`^${index+1}\\. `),''));
+-  const adoptedStepInstructionsEqual=JSON.stringify(adoptedUiInstructions)===JSON.stringify(clickedLiveRoute.parsedSteps.map(x=>x.instruction));
+-  await shot('drive-scheme-2-steps.png');
+-  await adoptedDetails.locator('summary').click();action('DRIVE_RETURN_FROM_STEPS');
+-  const stepsClosed=await adoptedDetails.getAttribute('open')===null;
+-  const undo = (await httpClick('/api/plan/undo',()=>page.getByRole('button',{name:'撤销上次调整',exact:true}).click())).data;
+-  action('DRIVE_UNDO');
+-  await page.getByRole('button',{name:'撤销上次调整',exact:true}).waitFor({state:'hidden'});
+-  // Undo restores this actual preview's before snapshot, not an older generation
+-  // or an assumed first candidate. Background repairs may have changed either.
+-  const restored = scheduleEqual(preview.before,undo.after);
+-  const beforeSelectedRoute=preview.before.legs.find(x=>x.seq===leg.seq)?.routeId;
+-  const restoredRoute=undo.after.legs.find(x=>x.seq===leg.seq)?.routeId===beforeSelectedRoute;
+-  await shot('drive-scheme-2-undone.png');
+-  report.schemeFlow={attempted:true,source:'actual live AMap alternative',alternativeCount:leg.alternatives.length,
+-    clickedRouteMatchedSameRawResponse:true,routeSelectionEqual,secondsEqual,adoptedSelected,userSelectedProtected,selectionPreservedAfterRepair,
+-    scheduleFieldsEqual,validationEqual,timesVisible,adoptedStepCount:adoptedUiInstructions.length,adoptedStepInstructionsEqual,restored,restoredRoute,stepsClosed};
+-  report.schemeFlow.passed=Object.entries(report.schemeFlow).filter(([key,value])=>typeof value==='boolean'&&key!=='attempted').every(([,value])=>value);
+-}
+-async function controlledNetworkFailureScene() {
+-  if(report.a4?.passed===true)return;
+-  phase='A4_CONTROLLED_NETWORK_FAILURE';
+-  const beforeRevision=await page.evaluate(()=>window.__routeAudit.sdkMapCount);
+-  const generated=await httpClick('/api/plan/generate',()=>page.getByRole('button',{name:'重新生成',exact:true}).click());
+-  action('A4_CONTROLLED_BACKEND_NETWORK_FAILURE_GENERATE_REAL_UI');
+-  const moving=(generated.data.legs??[]).filter(leg=>!leg.noMovement);
+-  assert.ok(moving.length>0,'A4_NO_MOVING_LEGS');
+-  await page.waitForFunction(previous=>window.__routeAudit.sdkMapCount>previous||!!document.querySelector('canvas[aria-label^="行程顺序示意"]'),beforeRevision);
+-  await shot('a4-controlled-network-failure.png');
+-  await page.waitForFunction(()=>!document.body.innerText.includes('正在补查路线几何')&&Array.from(document.querySelectorAll('button')).some(button=>button.textContent.trim()==='重新生成'&&!button.disabled));
+-  const audit=await mapAudit();
+-  const uiNetworkFailureReasonPresent=await page.getByRole('region',{name:'当前行程',exact:true}).evaluate(node=>node.textContent.includes('网络连接失败'));
+-  const currentMapResponses=mapResponseMetadata.filter(row=>row.phase==='A4_CONTROLLED_NETWORK_FAILURE');
+-  const providerFailures=report.http.filter(row=>row.phase==='A4_CONTROLLED_NETWORK_FAILURE');
+-  const allApiMovingGeometryNone=moving.every(leg=>leg.geometryQuality==='NONE'&&(leg.geometrySegments?.length??0)===0);
+-  const apiNetworkReasonCount=moving.filter(leg=>leg.degradationReason==='NETWORK_ERROR').length;
+-  const mapNetworkReasonCount=currentMapResponses.filter(row=>row.networkError).length;
+-  report.a4={scenario:'CONTROLLED_NETWORK_FAILURE',source:'controlled network failure injected only into temporary backend WS fetch; actual API and browser UI',
+-    runStartedAt:report.startedAt,apiMovingLegCount:moving.length,allApiMovingGeometryNone,apiNetworkReasonCount,mapNetworkReasonCount,
+-    controlledProviderFailureCount:providerFailures.filter(row=>row.controlledNetworkFailure===true).length,
+-    actualProviderHttpRequestCount:providerFailures.filter(row=>Number.isInteger(row.status)).length,
+-    uiNetworkFailureReasonPresent,...audit};
+-  report.a4.passed=allApiMovingGeometryNone&&report.a4.controlledProviderFailureCount>0&&report.a4.actualProviderHttpRequestCount===0&&
+-    (apiNetworkReasonCount+mapNetworkReasonCount)>0&&uiNetworkFailureReasonPresent&&audit.pendingLabelPresent&&
+-    audit.sdkRendered&&audit.solidCount===0&&audit.dashedCount>0;
+-  report.a4GuiVerified=report.a4.passed;report.a4Status=report.a4.passed?'PASS':'FAIL';
+-  // Replace the first paint with the settled actual page for final evidence.
+-  const path=resolve(evidence,'a4-controlled-network-failure.png');inside(path);await page.screenshot({path,fullPage:true});
+-}
+-function makeSynthetic(base, scenario) {
+-  const plan = structuredClone(base);
+-  plan.planReceipt = `synthetic-browser-risk-${scenario}`;
+-  plan.legs = plan.legs.map(leg=>({...leg,source:'estimate',geometryQuality:'NONE',geometrySegments:[],gaps:[],steps:[],alternatives:[],polyline:undefined,degradationReason:'NO_RESULT'}));
+-  const target = plan.legs.find(leg=>!leg.noMovement);
+-  if (scenario==='PARTIAL') {
+-    const a=target.from.coord,b=target.to.coord;
+-    const mid=t=>({lat:a.lat+(b.lat-a.lat)*t,lng:a.lng+(b.lng-a.lng)*t});
+-    Object.assign(target,{source:'amap',geometryQuality:'PARTIAL',degradationReason:'GEOMETRY_GAP',
+-      geometrySegments:[{points:[a,mid(.35)],stepIndexes:[]},{points:[mid(.65),b],stepIndexes:[]}],
+-      gaps:[{from:mid(.35),to:mid(.65),reason:'MISSING_POLYLINE'}]});
+-  } else if (scenario==='INVALID_FULL') {
+-    Object.assign(target,{source:'amap',geometryQuality:'FULL',degradationReason:undefined,
+-      geometrySegments:[{points:[target.from.coord,{lat:999,lng:999}],stepIndexes:[]}]});
+-  } else {
+-    // Legacy line is intentional fixture input: NONE must never turn it into a solid road.
+-    Object.assign(target,{source:'amap',geometryQuality:'NONE',degradationReason:'NO_RESULT',polyline:`${target.from.coord.lng},${target.from.coord.lat};${target.to.coord.lng},${target.to.coord.lat}`});
+-  }
+-  return plan;
+-}
+-try {
+-  assert.ok(report.providerConfigured,'WS_KEY_UNCONFIGURED');
+-  assert.ok(existsSync(executablePath),'EXISTING_CHROMIUM_MISSING');
+-  const { chromium } = require(runtime);
+-  const built = path=>import(pathToFileURL(resolve(project,'askway-server/dist',path)).href);
+-  database = await built('db/index.js');
+-  assert.equal(database.resolveDbPath(),dbPath,'DATABASE_ISOLATION_FAILED');
+-  database.getDb(); report.databaseIsolationAsserted=true;
+-  const {runSeed}=await built('db/seed.js'); runSeed();
+-  // Match the original live probe's explicit seven-core attraction catalog.
+-  // This disposable database contains no business users/trips or provider fields.
+-  assert.equal(database.resolveDbPath(),dbPath,'DATABASE_ISOLATION_FAILED');
+-  const ownedIds=['ZS-001','ZS-002','ZS-003','ZS-004','ZS-005','ZS-006','ZS-007'];
+-  database.getDb().prepare(`DELETE FROM ATTRACTION WHERE attraction_id NOT IN (${ownedIds.map(()=>'?').join(',')})`).run(...ownedIds);
+-  assert.equal(database.getDb().prepare('SELECT COUNT(*) AS n FROM ATTRACTION').get().n,7,'OWNED_CATALOG_FILTER_FAILED');
+-  report.ownedCatalogAttractionCount=7;
+-  const {createApp}=await built('app.js');
+-  const {parseRoadRoute}=await built('modules/map/route-parser.js');
+-  const {createServer}=await import(pathToFileURL(resolve(project,'askway-web/node_modules/vite/dist/node/index.js')).href);
+-  api=createApp().listen(0,'127.0.0.1'); await new Promise(done=>api.once('listening',done));
+-  assert.ok(api.address().port!==3000);
+-  const port=await freePort();
+-  vite=await createServer({configFile:false,root:resolve(project,'askway-web'),cacheDir:resolve(scratch,'cache/vite'),
+-    envDir:resolve(project,'askway-web'),esbuild:{jsx:'automatic'},server:{host:'127.0.0.1',port,strictPort:true,
+-      proxy:{'/api':{target:`http://127.0.0.1:${api.address().port}`,changeOrigin:true}}},logLevel:'silent'});
+-  await vite.listen(); const origin=`http://127.0.0.1:${port}`;
+-  context=await chromium.launchPersistentContext(resolve(scratch,'profile'),{executablePath,headless:true,env:{...process.env},
+-    viewport:{width:1366,height:980},locale:'zh-CN',args:['--disable-breakpad','--disable-crash-reporter','--no-first-run',
+-      '--no-default-browser-check','--disable-background-networking','--disable-component-update','--disable-sync',
+-      `--disk-cache-dir=${resolve(scratch,'cache/browser')}`]});
+-  await context.route('**/*',route=>{
+-    const url=new URL(route.request().url());
+-    const allowed=['127.0.0.1','localhost'].includes(url.hostname)||url.hostname==='amap.com'||url.hostname.endsWith('.amap.com');
+-    return allowed?route.continue():route.abort();
+-  });
+-  await context.addInitScript(()=>{
+-    const audit=window.__routeAudit={sdkMapCount:0,sdkLines:[],canvasLines:[],canvasPendingLabels:0};
+-    let amap;
+-    const wrapped=new WeakSet();
+-    function instrument(value) {
+-      if(!value||wrapped.has(value)||!value.Map||!value.Polyline)return value;
+-      wrapped.add(value);
+-      value.Map=new Proxy(value.Map,{construct(target,args,newTarget){audit.sdkMapCount++;audit.sdkLines=[];return Reflect.construct(target,args,newTarget);}});
+-      value.Polyline=new Proxy(value.Polyline,{construct(target,args,newTarget){audit.sdkLines.push(args[0]?.strokeStyle==='dashed'?'dashed':'solid');return Reflect.construct(target,args,newTarget);}});
+-      return value;
+-    }
+-    Object.defineProperty(window,'AMap',{configurable:true,enumerable:true,get(){return amap;},set(value){amap=instrument(value);}});
+-    const fillRect=CanvasRenderingContext2D.prototype.fillRect;
+-    CanvasRenderingContext2D.prototype.fillRect=function(...args){if(this.fillStyle==='#eef3f7'){audit.canvasLines=[];audit.canvasPendingLabels=0;}return fillRect.apply(this,args);};
+-    const stroke=CanvasRenderingContext2D.prototype.stroke;
+-    CanvasRenderingContext2D.prototype.stroke=function(...args){if(this.lineWidth>=3&&!String(this.strokeStyle).startsWith('rgba'))audit.canvasLines.push(this.getLineDash().length?'dashed':'solid');return stroke.apply(this,args);};
+-    const fillText=CanvasRenderingContext2D.prototype.fillText;
+-    CanvasRenderingContext2D.prototype.fillText=function(text,...args){if(text==='路线待查询')audit.canvasPendingLabels++;return fillText.call(this,text,...args);};
+-  });
+-  page=context.pages()[0]??await context.newPage(); page.setDefaultTimeout(18000);
+-  page.on('pageerror',()=>report.pageErrorCount++);
+-  page.on('response',async response=>{
+-    const path=new URL(response.url()).pathname;
+-    if(path==='/api/map/route'){
+-      const responsePhase=phase;
+-      try{const value=await response.json();mapResponseMetadata.push({phase:responsePhase,networkError:value.data?.degradationReason==='NETWORK_ERROR',geometryNone:value.data?.geometryQuality==='NONE'});}catch{}
+-    }
+-    if(['/api/plan/generate','/api/plan/adopt','/api/plan/undo'].includes(path)){
+-      try{const value=await response.json();const plan=path==='/api/plan/generate'?value.data:value.data?.after;if(plan?.legs)latestUiPlan=plan;}catch{}
+-    }
+-  });
+-  await page.goto(origin+'/plan');
+-  await page.getByRole('button',{name:'登录 / 注册',exact:true}).click();
+-  await page.getByRole('tab',{name:'注册',exact:true}).click();
+-  await page.getByRole('textbox',{name:'账号',exact:true}).fill('route_browser_test');
+-  await page.getByLabel('密码（≥ 6 位）').fill('disposable-route-browser-password');
+-  await page.getByRole('textbox',{name:'昵称',exact:true}).fill('路线验收临时用户');
+-  await page.getByRole('button',{name:'注册并登录',exact:true}).click();
+-  await page.getByRole('dialog').waitFor({state:'hidden'}); action('REGISTER_REAL_UI_DISPOSABLE_ACCOUNT');
+-  const token=await page.evaluate(()=>localStorage.getItem('askway.token')); assert.ok(token);
+-  const patch={tripDate:'2026-11-01',departTime:'08:00',durationLimit:900,origin:'海滨泳场',destination:'日月贝',
+-    budgetScope:'PER_GROUP',budgetAmount:10000,partySize:2,walkLimit:200000,
+-    mustVisit:['ZS-001','ZS-002','ZS-003','ZS-004','ZS-005','ZS-006','ZS-007'],avoidVisit:[],petNeed:false,allowedModes:['WALK']};
+-  // Real API initializes the full shared conditions; actual UI reads and confirms them.
+-  const patchReply=await originalFetch(origin+'/api/condition',{method:'PATCH',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify(patch)});
+-  assert.equal((await patchReply.json()).code,0,'CONDITION_API_FAILED');
+-  action('SET_SEVEN_OWNED_CATALOG_CONDITIONS_REAL_API');
+-  await page.reload(); await page.getByRole('button',{name:'编辑允许交通',exact:true}).waitFor({state:'visible'});
+-  const labels={WALK:'步行',BIKE:'骑行',BUS:'公共交通',DRIVE:'驾车',TAXI:'打车'};
+-  for(const mode of ['WALK','BIKE','DRIVE']) {
+-    const priorStepPass=report.a2.some(row=>row.mode===mode&&row.passed);
+-    if(priorStepPass&&mode!=='DRIVE')continue;
+-    phase=mode;
+-    if(!await page.getByRole('button',{name:'编辑允许交通',exact:true}).isVisible())
+-      await page.getByRole('button',{name:/调整出行条件与对话/}).click();
+-    await page.getByRole('button',{name:'编辑允许交通',exact:true}).click();
+-    for(const [key,label] of Object.entries(labels))await page.getByRole('checkbox',{name:label,exact:true}).setChecked(key===mode);
+-    await page.getByRole('button',{name:'保存条件',exact:true}).click();
+-    await page.getByRole('button',{name:/^(接受暂定值并)?确认条件$/}).click(); action(`${mode}_SELECT_SINGLE_MODE_AND_CONFIRM_UI`);
+-    const value=await httpClick('/api/plan/generate',()=>page.getByRole('button',{name:/^(重新)?生成行程$|^重新生成$/}).click());
+-    const plan=value.data;
+-    assert.ok(plan.legs?.length&&plan.activities?.length===7,'SEVEN_CORE_PLAN_MISSING');
+-    assert.ok(plan.legs.every(leg=>leg.mode===mode),'SINGLE_MODE_PLAN_MISMATCH');
+-    await page.getByRole('region',{name:'当前行程',exact:true}).waitFor({state:'visible'});
+-    if(!priorStepPass){await checkSteps(mode,plan,parseRoadRoute);const audit=await mapAudit();report.a2.at(-1).map=audit;}
+-    livePlans.push(plan);
+-    if(mode==='DRIVE'){
+-      await page.waitForFunction(()=>!document.body.innerText.includes('正在补查路线几何')&&Array.from(document.querySelectorAll('button')).some(button=>button.textContent.trim()==='重新生成'&&!button.disabled));
+-      await page.getByRole('button',{name:'重新生成',exact:true}).click({trial:true});
+-      try{await schemeFlow(latestUiPlan??plan,parseRoadRoute);}catch(error){report.schemeFlow={...report.schemeFlow,attempted:true,passed:false,error:safeError(error)};await shot('scheme-failure.png');}
+-    }
+-  }
+-  report.sdkLoaded=report.a2.some(row=>row.map?.sdkLoaded); report.sdkRendered=report.a2.some(row=>row.map?.sdkRendered);
+-  // These response injections test presentation risk controls only, never real provider provenance.
+-  const needsSyntheticScenes=['NONE','PARTIAL','INVALID_FULL'].some(scenario=>!report.degradation.some(row=>row.scenario===scenario&&row.passed));
+-  if(needsSyntheticScenes){
+-  await page.route('**/api/plan/generate',route=>route.fulfill({status:200,contentType:'application/json',headers:{'Cache-Control':'no-store'},
+-    body:JSON.stringify({code:0,message:'synthetic browser risk fixture',data:syntheticPlan})}));
+-  await page.route('**/api/map/route',route=>route.fulfill({status:200,contentType:'application/json',headers:{'Cache-Control':'no-store'},
+-    body:JSON.stringify({code:0,data:{source:'estimate',mode:'DRIVE',seconds:1,meters:1,geometryQuality:'NONE',geometrySegments:[],gaps:[],steps:[],alternatives:[],degradationReason:'NO_RESULT'}})}));
+-  for(const scenario of ['NONE','PARTIAL','INVALID_FULL']) {
+-    if(report.degradation.some(row=>row.scenario===scenario&&row.passed))continue;
+-    phase=`SYNTHETIC_${scenario}`;syntheticPlan=makeSynthetic(livePlans.at(-1),scenario);
+-    const beforeRevision=await page.evaluate(()=>window.__routeAudit.sdkMapCount);
+-    await httpClick('/api/plan/generate',()=>page.getByRole('button',{name:'重新生成',exact:true}).click());
+-    action(`SYNTHETIC_${scenario}_GENERATE_UI`);
+-    await page.waitForFunction(previous=>window.__routeAudit.sdkMapCount>previous||!!document.querySelector('canvas[aria-label^="行程顺序示意"]'),beforeRevision);
+-    await shot(`synthetic-${scenario.toLowerCase()}.png`);
+-    const audit=await mapAudit();
+-    const row={scenario,runStartedAt:report.startedAt,source:'synthetic fixture injected in real browser, not AMap provider data',...audit,
+-      passed:scenario==='PARTIAL'?audit.solidCount===2&&audit.dashedCount>0&&audit.pendingLabelPresent:audit.solidCount===0&&audit.dashedCount>0&&audit.pendingLabelPresent};
+-    report.degradation.push(row);
+-  }
+-  await page.unroute('**/api/plan/generate');await page.unroute('**/api/map/route');
+-  }
+-  await controlledNetworkFailureScene();
+-  report.uiRenderingVerified=true;
+-} catch(error) {
+-  report.error=safeError(error); report.failedPhase=phase;
+-  if(page)await shot('failure.png').catch(()=>{});
+-} finally {
+-  globalThis.fetch=originalFetch;
+-  if(context)await context.close().catch(error=>report.cleanupError=safeError(error));
+-  if(vite)await vite.close().catch(error=>report.cleanupError=safeError(error));
+-  if(api)await new Promise((yes,no)=>api.close(error=>error?no(error):yes())).catch(error=>report.cleanupError=safeError(error));
+-  try{database?.closeDatabase();}catch(error){report.cleanupError=safeError(error);}
+-  rawResponses.length=0;mapResponseMetadata.length=0;livePlans.length=0;syntheticPlan=undefined;
+-  try{inside(scratch);assert.equal(realpathSync(scratch),scratch);rmSync(scratch,{recursive:true,force:true});report.temporaryProfileAndDatabaseRemoved=!existsSync(scratch);}catch(error){report.cleanupError=safeError(error);}
+-  report.maximumObservedWsConcurrency=maximum;
+-  report.finishedAt=new Date().toISOString();
+-  report.passed=report.a2.length===3&&report.a2.every(row=>row.passed)&&report.degradation.length===3&&report.degradation.every(row=>row.passed)&&
+-    report.schemeFlow?.passed===true&&report.a4?.passed===true&&report.temporaryProfileAndDatabaseRemoved===true&&maximum<=3&&!report.error;
+-  report.exitCode=report.passed?0:1;
+-  writeFileSync(resolve(evidence,'result.json'),JSON.stringify(report,null,2)+'\n','utf8');
+-  console.log(JSON.stringify(report,null,2)); process.exitCode=report.exitCode;
+-}

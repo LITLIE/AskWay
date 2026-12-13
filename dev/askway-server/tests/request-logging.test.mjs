@@ -85,27 +85,40 @@ test('NFR12: unexpected 500 keeps {code,message,data} and never returns stack', 
   });
   confirmPreference(session.user.userId);
 
-  const selection = (destinationLegMode, extra = {}) => ({
-    activities: [{ seq: 1, attractionId: 'A', stayDurationMin: 20, legMode: 'WALK' }],
-    destinationLegMode, ...extra,
-  });
   const clientId = 'nfr12-write-fail-1';
-  const first = await call('/api/trips/save', {
-    token: session.token, method: 'POST', body: selection('WALK'),
-    headers: { 'X-Request-Id': clientId },
-  });
+  const generate = async () => {
+    const response = await call('/api/plan/generate', { token: session.token, method: 'POST', body: {} });
+    assert.equal(response.body.code, 0, response.body.message);
+    return response.body.data;
+  };
+  const savePlan = async (plan, expectedVersionNo) => {
+    const version = expectedVersionNo === undefined ? {} : { expectedVersionNo };
+    let response = await call('/api/trips/save', {
+      token: session.token, method: 'POST', body: { planReceipt: plan.planReceipt, ...version },
+      headers: { 'X-Request-Id': clientId },
+    });
+    if (response.body.code === 0 && response.body.data.status === 'REVIEW_REQUIRED' && response.body.data.canSave) {
+      response = await call('/api/trips/save', {
+        token: session.token, method: 'POST', body: { reviewToken: response.body.data.reviewToken, ...version },
+        headers: { 'X-Request-Id': clientId },
+      });
+    }
+    return response;
+  };
+
+  const first = await savePlan(await generate());
   assert.equal(first.body.code, 0, first.body.message);
   assert.equal(first.requestId, clientId);
+
+  updatePreference(session.user.userId, { allowedModes: ['BIKE'] });
+  confirmPreference(session.user.userId);
+  const secondPlan = await generate();
 
   // Same write-failure pattern as trip-acceptance: abort mid-transaction.
   db.exec("CREATE TEMP TRIGGER fail_activity_insert BEFORE INSERT ON TRIP_ACTIVITY BEGIN SELECT RAISE(ABORT, 'synthetic write failure'); END");
   let failed;
   try {
-    failed = await call('/api/trips/save', {
-      token: session.token, method: 'POST',
-      body: selection('BIKE', { expectedVersionNo: 1 }),
-      headers: { 'X-Request-Id': clientId },
-    });
+    failed = await savePlan(secondPlan, 1);
   } finally {
     db.exec('DROP TRIGGER fail_activity_insert');
   }

@@ -6,8 +6,10 @@
  *   本模块是「商讨偏好」阶段的状态机入口。
  */
 
-import type { Preference, FieldState } from '../../shared/types.js';
+import type { Preference, FieldState, TravelMode } from '../../shared/types.js';
+import { DEFAULT_TRAVEL_MODES, TRAVEL_MODES, TRAVEL_MODE_DETAILS } from '../../shared/types.js';
 import { AppError, ErrorCode } from '../../shared/errors.js';
+import { getDb } from '../../db/index.js';
 import { listAttractions } from '../content/service.js';
 import {
   buildView,
@@ -21,6 +23,9 @@ import type { Conflict } from '../condition/conflict.js';
 import { extract, type ExtractSource } from './extractor.js';
 import { buildExtractedEcho, buildQuestions, buildUnmatchedQuestions, FIELD_LABELS } from './slot-filling.js';
 import type { PartialPreferenceFields } from '../model/adapter.js';
+import { applyPlaceIntent } from './intent-edits.js';
+import { extractByRules } from './rules-engine.js';
+import { appendDialogMessages } from '../planning/store.js';
 
 /** 对话回复。 */
 export interface DialogReply {
@@ -56,18 +61,44 @@ export async function handleMessage(userId: string, text: string): Promise<Dialo
   const attractions = listAttractions();
   const { fields, source, modelUsed } = await extract(text, attractions);
 
+  return getDb().transaction(() => {
   const current = getPreference(userId);
-  if (JSON.stringify(current) !== JSON.stringify(base)) {
+  if (current.prefId !== base.prefId || JSON.stringify(current) !== JSON.stringify(base)) {
     throw new AppError(ErrorCode.VERSION_CONFLICT, '理解消息期间条件已更新，请核对当前条件后重试');
   }
-  const patch = buildPatch(fields, current);
+  const edit = applyPlaceIntent(text, current, buildPatch(fields, current), attractions);
+  const patch = edit.patch;
+  const rules = extractByRules(text, attractions);
+  // A model must not turn a place-list edit into an unrelated endpoint/scalar change.
+  if (edit.handled) {
+    for (const key of Object.keys(patch)) {
+      if (key !== 'mustVisit' && key !== 'avoidVisit' && !(key in rules)) delete (patch as Record<string, unknown>)[key];
+    }
+  }
+  const unresolved = edit.unresolved;
+  // Scoped edits already applied both known and unresolved places in sentence
+  // order. Re-adding the aggregate extraction would resurrect cancelled intent.
+  if (!edit.handled) {
+    unresolved.mustVisit = unique([...unresolved.mustVisit, ...(fields.unmatchedMustVisit ?? [])]);
+    unresolved.avoidVisit = unique([...unresolved.avoidVisit, ...(fields.unmatchedAvoidVisit ?? [])]);
+  }
   if (/全程步行|只(?:想|能|允许)?步行|只走路/.test(text)) patch.allowedModes = ['WALK'];
   else if (/全程骑行|只(?:想|能|允许)?骑[行车]/.test(text)) patch.allowedModes = ['BIKE'];
   else if (/全程(?:坐)?巴士|只坐(?:公交|巴士)/.test(text)) patch.allowedModes = ['BUS'];
-  else if (/不(?:想)?骑[行车]/.test(text)) patch.allowedModes = (current.allowedModes ?? ['WALK','BIKE','BUS']).filter(m => m !== 'BIKE');
+  else if (/全程(?:自驾|驾车|开车)|只(?:想|能|允许)?(?:自驾|驾车|开车)/.test(text)) patch.allowedModes = ['DRIVE'];
+  else if (/全程(?:坐)?(?:打车|出租车|网约车)|只(?:想|能|允许)?(?:打车|(?:坐)?(?:出租车|网约车))/.test(text)) patch.allowedModes = ['TAXI'];
+  else {
+    const aliases: Record<TravelMode, RegExp> = {WALK:/步行|走路/,BIKE:/骑行|骑车/,BUS:/公交|巴士|公共交通/,DRIVE:/自驾|驾车|开车/,TAXI:/打车|出租车|网约车/};
+    const positive = text.split(/[，,;；。]/).filter(clause=>/允许|可以|接受|都行|均可/.test(clause) && !/不允许|不可以|不接受/.test(clause));
+    const modes = TRAVEL_MODES.filter(mode=>positive.some(clause=>aliases[mode].test(clause)));
+    if (modes.length) patch.allowedModes = /也允许|还(?:可以|接受|允许)/.test(text) ? [...new Set([...(current.allowedModes ?? DEFAULT_TRAVEL_MODES),...modes])] : [...modes];
+  }
+  const refused: Record<TravelMode, RegExp> = {WALK:/不(?:想|要|允许|接受)?(?:步行|走路)/,BIKE:/不(?:想|要|允许|接受)?骑[行车]/,BUS:/不(?:想|要|允许|接受)?(?:坐)?(?:公交|巴士|公共交通)/,DRIVE:/不(?:想|要|允许|接受)?(?:自驾|驾车|开车)/,TAXI:/不(?:想|要|允许|接受)?(?:打车|(?:坐)?(?:出租车|网约车))/};
+  const removed = TRAVEL_MODES.filter(mode=>refused[mode].test(text));
+  if (removed.length) patch.allowedModes = (patch.allowedModes ?? current.allowedModes ?? DEFAULT_TRAVEL_MODES).filter(mode=>!removed.includes(mode));
 
   let view: ConditionView;
-  if (Object.keys(patch).length > 0) {
+  if (Object.keys(patch).length > 0 || JSON.stringify(unresolved) !== JSON.stringify(current.unresolvedPlaces)) {
     const notes: Record<string, string> = {};
     if (patch.budgetScope && !/人均|每人|总共|一共|合计|总预算|预算总额/.test(text)) {
       notes.budgetScope = '未明确预算口径，暂按全组总额估算，请确认';
@@ -78,17 +109,24 @@ export async function handleMessage(userId: string, text: string): Promise<Dialo
     if (source !== 'rules') {
       for (const key of Object.keys(patch)) notes[key] ??= '从本次表述自动识别，请核对后确认';
     }
-    view = updatePreference(userId, patch, notes);
+    view = updatePreference(userId, patch, notes, unresolved);
   } else {
     view = buildView(current);
   }
 
   const unmatched = {
-    mustVisit: fields.unmatchedMustVisit ?? [],
-    avoidVisit: fields.unmatchedAvoidVisit ?? [],
+    mustVisit: unresolved.mustVisit,
+    avoidVisit: unresolved.avoidVisit,
   };
-  const messages = composeMessages(fields, view, unmatched);
-  if (patch.allowedModes) messages.unshift(`允许交通方式：${patch.allowedModes.map(m => ({WALK:'步行',BIKE:'骑行',BUS:'巴士'}[m])).join('、') || '无，请至少选择一种'}`);
+  // Echo validated owned conditions rather than retaining model/provider response fields.
+  const ownedFields = Object.fromEntries(Object.keys(patch).map(key => [key, view.preference[key as keyof Preference]])) as PartialPreferenceFields;
+  const messages = composeMessages(ownedFields, view, unmatched);
+  messages.unshift(...edit.changes);
+  if (patch.allowedModes) {
+    messages.unshift(`允许交通方式：${patch.allowedModes.map(mode=>TRAVEL_MODE_DETAILS[mode].label).join('、') || '无，请至少选择一种'}`);
+    for (const mode of patch.allowedModes.filter(mode=>mode==='DRIVE'||mode==='TAXI')) messages.push(TRAVEL_MODE_DETAILS[mode].scenario);
+  }
+  appendDialogMessages(userId, base.prefId, text, messages);
 
   return {
     preference: view.preference,
@@ -100,6 +138,7 @@ export async function handleMessage(userId: string, text: string): Promise<Dialo
     modelUsed,
     unmatched,
   };
+  }).immediate();
 }
 
 /**
@@ -173,12 +212,13 @@ export function applyFieldEdit(userId: string, field: string, value: unknown): D
   const pref = mergeField(userId, field, value);
   const view = buildView(pref);
   const label = FIELD_LABELS[field] ?? field;
+  const shown=field==='routeStops'?(pref.routeStops?.map(s=>s.name).join(' → ')??'待解析草稿'):field==='waypointMode'?'手动顺序':formatValue(value);
   return {
     preference: view.preference,
     fieldStates: view.preference.fieldStates,
     missing: view.missing,
     conflicts: view.conflicts,
-    messages: [`已将「${label}」更新为：${formatValue(value)}`],
+    messages: [`已将「${label}」更新为：${shown}`],
     source: 'rules',
   };
 }

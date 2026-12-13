@@ -1,0 +1,30 @@
+{
+  "status": "PARTIAL_DEVICE_ACCEPTANCE_CONTINUED",
+  "scope": "b01-b68",
+  "candidateRanges": {
+    "003": "b01-b46",
+    "004": "b47-b68"
+  },
+  "artifact004DebugSHA256": "05d62b16964ba79e963be52388b9178672fe5b236cb6ceb38877044fcb00219f",
+  "deviceHashPerCapture": false,
+  "accepted": [
+    "App picker image preview post upload, pending/public visibility with concrete API review",
+    "comment and report draft retained after root-controlled fontScale1.3 reconstruction",
+    "real like/favorite and restricted old session rejected without increment",
+    "App applies directory order and 20/40/30 stays, confirms generates saves V3, real Web reads same version",
+    "account-scoped cached trips A3 B0 A3",
+    "004 per-version route-point/activity counts",
+    "server stopped; cached V3 and V2 readable; offline arrival progress changes; community honest failure"
+  ],
+  "notYetAccepted": [
+    "offline ASSET playback in stopped-server session",
+    "same port/database restart with media hashes and App reconnection",
+    "final selected theme/text/rotation/process restoration",
+    "current004 final delivery refresh and hash ledger"
+  ],
+  "serviceState": "stopped per root request; reviewer did not restart",
+  "notes": [
+    "This stage adds to a01-a66; does not rewrite earlier failed attempts as passes",
+    "Physical GPS and clean Windows host are documented limitations, not unlimited completion blockers"
+  ]
+}

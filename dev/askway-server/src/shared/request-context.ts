@@ -42,8 +42,9 @@ export function requestContextMiddleware(req: Request, res: Response, next: Next
   res.setHeader(REQUEST_ID_HEADER, requestId);
 
   const startedAt = Date.now();
+  const path = req.path;
   logger.info(
-    { requestId, method: req.method, path: req.originalUrl },
+    { requestId, method: req.method, path },
     'request start'
   );
 
@@ -52,7 +53,7 @@ export function requestContextMiddleware(req: Request, res: Response, next: Next
       {
         requestId,
         method: req.method,
-        path: req.originalUrl,
+        path,
         status: res.statusCode,
         durationMs: Date.now() - startedAt,
       },

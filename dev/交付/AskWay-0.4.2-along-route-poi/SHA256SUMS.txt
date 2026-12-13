@@ -1,0 +1,3 @@
+f05fe3a8a18f216e7d8c35cc06808eee654af2b99db60edc0c8af6ef08624ec6  AskWay-0.4.2-G3-debug.apk
+1c4b66bd44d63a5734a362f2b88272fd49a6b1b4c6bfa2403290ccd3c49785aa  AskWay-0.4.2-along-route-poi-debug.apk (superseded)
+2bfd355cc9c4fd4969c7172ebca2c7321358c8272dfd7d4a948e16629f9c30c0  AskWay-0.4.2-debug.apk (superseded)

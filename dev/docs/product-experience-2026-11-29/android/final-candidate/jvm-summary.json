@@ -1,0 +1,9 @@
+{
+  "tests": 524,
+  "failures": 0,
+  "overlapWithStandard": true,
+  "executedCandidate": "004",
+  "inheritedByCandidate": "005",
+  "rerunFor005": false,
+  "scope": "Inherited unchanged business-logic regression evidence; 005 edits only stay label and wrapping helper text."
+}

@@ -1,0 +1,131 @@
+{
+  "at": "2026-11-20T12:23:06.733Z",
+  "hostChecks": 23,
+  "hostAllPassed": true,
+  "counts": {
+    "server-regressions": {
+      "tests": 431,
+      "passed": 431,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 3518.4397
+    },
+    "rules-regressions": {
+      "tests": 72,
+      "passed": 72,
+      "failed": 0,
+      "skipped": 0
+    },
+    "web-state-regressions": {
+      "tests": 50,
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0
+    },
+    "web-ui-regressions": {
+      "tests": 35,
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0
+    },
+    "web-map-regressions": {
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    },
+    "web-route-experience": {
+      "tests": 27,
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0
+    },
+    "web-route-stops": {
+      "tests": 46,
+      "passed": 46,
+      "failed": 0,
+      "skipped": 0
+    },
+    "web-point-selection": {
+      "tests": 28,
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0
+    },
+    "web-place-search": {
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "web-location-state": {
+      "tests": 20,
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0
+    },
+    "web-along-route-pois": {
+      "tests": 57,
+      "passed": 57,
+      "failed": 0,
+      "skipped": 0
+    },
+    "web-waypoint-modes": {
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "web-waypoint-suggestions": {
+      "tests": 39,
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0
+    },
+    "web-typography-layout": {
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "g5-device-transport": {
+      "tests": 20,
+      "passed": 20,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 328.031
+    },
+    "g5-viewport-contract": {
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 78.7788
+    },
+    "g5-card-corners": {
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 76.628
+    }
+  },
+  "android": {
+    "tests": 483,
+    "suites": 56,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "jvm": {
+    "tests": 504,
+    "exitCode": 0
+  },
+  "newDeviceTests": false,
+  "rawLogsCommitted": false,
+  "review": "Independent AI handoff review; human PR review not performed."
+}
