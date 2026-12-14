@@ -1,175 +1,208 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1240" viewBox="0 0 1900 1240" role="img" aria-labelledby="fig-title fig-desc">
-<title id="fig-title">fig2_1_use_case</title>
-<desc id="fig-desc">fig2_1_use_case</desc>
-<defs><marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#185FA5"/></marker><marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0F6E56"/></marker><marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#B45309"/></marker><marker id="arrow-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748B"/></marker><marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker></defs>
-<rect width="1900" height="1240" fill="#FFFFFF"/>
-<rect x="58.0" y="38.0" width="8.0" height="63.0" rx="4.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
-<rect x="82.0" y="43.0" width="116.0" height="34.0" rx="17.0" fill="#EFF6FF" stroke="#DBEAFE" stroke-width="1.0"/>
-<text x="140.0" y="66.0" font-family="Noto Sans CJK SC, sans-serif" font-size="15.0" fill="#185FA5" font-weight="700" text-anchor="middle">图 2-1</text>
-<text x="218.0" y="72.0" font-family="Noto Sans CJK SC, sans-serif" font-size="31.0" fill="#1E293B" font-weight="700">系统总体用例图</text>
-<text x="218.0" y="103.0" font-family="Noto Sans CJK SC, sans-serif" font-size="15.0" fill="#475569">四类角色 · V1.2 核心闭环与 0.5.0 产品体验扩展</text>
-<text x="1840.0" y="65.0" font-family="Noto Sans CJK SC, sans-serif" font-size="14.0" fill="#475569" text-anchor="end">问途 AskWay 0.5.0 系统设计</text>
-<line x1="58.0" y1="127.0" x2="1842.0" y2="127.0" stroke="#CBD5E1" stroke-width="1.0" stroke-linecap="round"/>
-<rect x="62.0" y="143.0" width="18.0" height="16.0" rx="4.0" fill="#EFF6FF" stroke="#185FA5" stroke-width="1.0"/>
-<text x="89.0" y="156.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569">V1.2 核心用例</text>
-<rect x="208.6" y="143.0" width="18.0" height="16.0" rx="4.0" fill="#ECFDF5" stroke="#0F6E56" stroke-width="1.0"/>
-<text x="235.6" y="156.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569">0.5.0 扩展用例</text>
-<rect x="363.0" y="143.0" width="18.0" height="16.0" rx="4.0" fill="#FFFBEB" stroke="#B45309" stroke-width="1.0"/>
-<text x="390.0" y="156.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569">外部依赖降级边界</text>
-<rect x="300.0" y="195.0" width="1300.0" height="935.0" rx="16.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
-<rect x="300.0" y="195.0" width="250.0" height="42.0" rx="16.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
-<rect x="526.0" y="195.0" width="24.0" height="42.0" rx="0.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
-<text x="324.0" y="222.0" font-family="Noto Sans CJK SC, sans-serif" font-size="16.0" fill="#FFFFFF" font-weight="700">AskWay 系统边界</text>
-<rect x="1372.0" y="204.0" width="200.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#DBEAFE" stroke-width="1.0"/>
-<text x="1472.0" y="223.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="600" text-anchor="middle">统一局域网后端</text>
-<rect x="345.0" y="230.0" width="590.0" height="455.0" rx="12.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
-<rect x="345.0" y="230.0" width="5.0" height="38.0" rx="3.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
-<text x="363.0" y="255.0" font-family="Noto Sans CJK SC, sans-serif" font-size="15.0" fill="#185FA5" font-weight="700">V1.2 核心闭环</text>
-<rect x="345.0" y="710.0" width="590.0" height="190.0" rx="12.0" fill="#F7FCF9" stroke="#CBD5E1" stroke-width="1.2"/>
-<rect x="345.0" y="710.0" width="5.0" height="38.0" rx="3.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
-<text x="363.0" y="735.0" font-family="Noto Sans CJK SC, sans-serif" font-size="15.0" fill="#0F6E56" font-weight="700">0.5.0 · 移动规划与自由设点</text>
-<rect x="980.0" y="230.0" width="580.0" height="330.0" rx="12.0" fill="#F7FCF9" stroke="#CBD5E1" stroke-width="1.2"/>
-<rect x="980.0" y="230.0" width="5.0" height="38.0" rx="3.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
-<text x="998.0" y="255.0" font-family="Noto Sans CJK SC, sans-serif" font-size="15.0" fill="#0F6E56" font-weight="700">0.5.0 · 发现、社区与内容治理</text>
-<rect x="980.0" y="590.0" width="580.0" height="200.0" rx="12.0" fill="#F7FCF9" stroke="#CBD5E1" stroke-width="1.2"/>
-<rect x="980.0" y="590.0" width="5.0" height="38.0" rx="3.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
-<text x="998.0" y="615.0" font-family="Noto Sans CJK SC, sans-serif" font-size="15.0" fill="#0F6E56" font-weight="700">0.5.0 · 管理后台</text>
-<rect x="380.0" y="280.0" width="520.0" height="54.0" rx="10.0" fill="#EFF6FF" stroke="#185FA5" stroke-width="1.2"/>
-<rect x="380.0" y="280.0" width="5.0" height="54.0" rx="3.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
-<text x="398.0" y="312.5" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" fill="#1E293B" font-weight="600">商讨并修订出行条件</text>
-<rect x="840.8" y="295.0" width="47.2" height="24.0" rx="13.0" fill="#FFFFFF" stroke="#185FA5" stroke-width="1.0"/>
-<text x="864.4" y="311.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="700" text-anchor="middle">V1.2</text>
-<rect x="380.0" y="345.0" width="520.0" height="54.0" rx="10.0" fill="#EFF6FF" stroke="#185FA5" stroke-width="1.2"/>
-<rect x="380.0" y="345.0" width="5.0" height="54.0" rx="3.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
-<text x="398.0" y="377.5" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" fill="#1E293B" font-weight="600">确认条件与硬约束</text>
-<rect x="840.8" y="360.0" width="47.2" height="24.0" rx="13.0" fill="#FFFFFF" stroke="#185FA5" stroke-width="1.0"/>
-<text x="864.4" y="376.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="700" text-anchor="middle">V1.2</text>
-<rect x="380.0" y="410.0" width="520.0" height="54.0" rx="10.0" fill="#EFF6FF" stroke="#185FA5" stroke-width="1.2"/>
-<rect x="380.0" y="410.0" width="5.0" height="54.0" rx="3.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
-<text x="398.0" y="442.5" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" fill="#1E293B" font-weight="600">生成并比较完整路线</text>
-<rect x="840.8" y="425.0" width="47.2" height="24.0" rx="13.0" fill="#FFFFFF" stroke="#185FA5" stroke-width="1.0"/>
-<text x="864.4" y="441.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="700" text-anchor="middle">V1.2</text>
-<rect x="380.0" y="475.0" width="520.0" height="54.0" rx="10.0" fill="#EFF6FF" stroke="#185FA5" stroke-width="1.2"/>
-<rect x="380.0" y="475.0" width="5.0" height="54.0" rx="3.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
-<text x="398.0" y="507.5" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" fill="#1E293B" font-weight="600">保存 / 读取行程版本</text>
-<rect x="840.8" y="490.0" width="47.2" height="24.0" rx="13.0" fill="#FFFFFF" stroke="#185FA5" stroke-width="1.0"/>
-<text x="864.4" y="506.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="700" text-anchor="middle">V1.2</text>
-<rect x="380.0" y="540.0" width="520.0" height="54.0" rx="10.0" fill="#EFF6FF" stroke="#185FA5" stroke-width="1.2"/>
-<rect x="380.0" y="540.0" width="5.0" height="54.0" rx="3.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
-<text x="398.0" y="572.5" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" fill="#1E293B" font-weight="600">到点讲解 / 执行打卡</text>
-<rect x="840.8" y="555.0" width="47.2" height="24.0" rx="13.0" fill="#FFFFFF" stroke="#185FA5" stroke-width="1.0"/>
-<text x="864.4" y="571.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="700" text-anchor="middle">V1.2</text>
-<rect x="380.0" y="605.0" width="520.0" height="54.0" rx="10.0" fill="#EFF6FF" stroke="#185FA5" stroke-width="1.2"/>
-<rect x="380.0" y="605.0" width="5.0" height="54.0" rx="3.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
-<text x="398.0" y="637.5" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" fill="#1E293B" font-weight="600">查看地图 / 定位降级提示</text>
-<rect x="840.8" y="620.0" width="47.2" height="24.0" rx="13.0" fill="#FFFFFF" stroke="#185FA5" stroke-width="1.0"/>
-<text x="864.4" y="636.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="700" text-anchor="middle">V1.2</text>
-<rect x="380.0" y="765.0" width="520.0" height="54.0" rx="10.0" fill="#ECFDF5" stroke="#0F6E56" stroke-width="1.2"/>
-<rect x="380.0" y="765.0" width="5.0" height="54.0" rx="3.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
-<text x="398.0" y="797.5" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" fill="#1E293B" font-weight="600">Android 商讨与离线执行</text>
-<rect x="833.0" y="780.0" width="55.0" height="24.0" rx="13.0" fill="#FFFFFF" stroke="#0F6E56" stroke-width="1.0"/>
-<text x="860.5" y="796.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="700" text-anchor="middle">0.5.0</text>
-<rect x="380.0" y="829.0" width="520.0" height="54.0" rx="10.0" fill="#ECFDF5" stroke="#0F6E56" stroke-width="1.2"/>
-<rect x="380.0" y="829.0" width="5.0" height="54.0" rx="3.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
-<text x="398.0" y="861.5" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" fill="#1E293B" font-weight="600">自由设点 / 沿途 POI 提醒</text>
-<rect x="833.0" y="844.0" width="55.0" height="24.0" rx="13.0" fill="#FFFFFF" stroke="#0F6E56" stroke-width="1.0"/>
-<text x="860.5" y="860.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="700" text-anchor="middle">0.5.0</text>
-<rect x="1015.0" y="280.0" width="510.0" height="54.0" rx="10.0" fill="#ECFDF5" stroke="#0F6E56" stroke-width="1.2"/>
-<rect x="1015.0" y="280.0" width="5.0" height="54.0" rx="3.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
-<text x="1033.0" y="312.5" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" fill="#1E293B" font-weight="600">浏览发现精选 / 收藏</text>
-<rect x="1458.0" y="295.0" width="55.0" height="24.0" rx="13.0" fill="#FFFFFF" stroke="#0F6E56" stroke-width="1.0"/>
-<text x="1485.5" y="311.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="700" text-anchor="middle">0.5.0</text>
-<rect x="1015.0" y="344.0" width="510.0" height="54.0" rx="10.0" fill="#ECFDF5" stroke="#0F6E56" stroke-width="1.2"/>
-<rect x="1015.0" y="344.0" width="5.0" height="54.0" rx="3.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
-<text x="1033.0" y="376.5" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" fill="#1E293B" font-weight="600">应用精选项到规划</text>
-<rect x="1458.0" y="359.0" width="55.0" height="24.0" rx="13.0" fill="#FFFFFF" stroke="#0F6E56" stroke-width="1.0"/>
-<text x="1485.5" y="375.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="700" text-anchor="middle">0.5.0</text>
-<rect x="1015.0" y="408.0" width="510.0" height="54.0" rx="10.0" fill="#ECFDF5" stroke="#0F6E56" stroke-width="1.2"/>
-<rect x="1015.0" y="408.0" width="5.0" height="54.0" rx="3.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
-<text x="1033.0" y="440.5" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" fill="#1E293B" font-weight="600">发布社区图文 / 问答</text>
-<rect x="1458.0" y="423.0" width="55.0" height="24.0" rx="13.0" fill="#FFFFFF" stroke="#0F6E56" stroke-width="1.0"/>
-<text x="1485.5" y="439.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="700" text-anchor="middle">0.5.0</text>
-<rect x="1015.0" y="472.0" width="510.0" height="54.0" rx="10.0" fill="#ECFDF5" stroke="#0F6E56" stroke-width="1.2"/>
-<rect x="1015.0" y="472.0" width="5.0" height="54.0" rx="3.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
-<text x="1033.0" y="504.5" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" fill="#1E293B" font-weight="600">评论 / 点赞 / 举报</text>
-<rect x="1458.0" y="487.0" width="55.0" height="24.0" rx="13.0" fill="#FFFFFF" stroke="#0F6E56" stroke-width="1.0"/>
-<text x="1485.5" y="503.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="700" text-anchor="middle">0.5.0</text>
-<rect x="1015.0" y="640.0" width="510.0" height="54.0" rx="10.0" fill="#ECFDF5" stroke="#0F6E56" stroke-width="1.2"/>
-<rect x="1015.0" y="640.0" width="5.0" height="54.0" rx="3.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
-<text x="1033.0" y="672.5" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" fill="#1E293B" font-weight="600">审核内容 / 处理举报</text>
-<rect x="1458.0" y="655.0" width="55.0" height="24.0" rx="13.0" fill="#FFFFFF" stroke="#0F6E56" stroke-width="1.0"/>
-<text x="1485.5" y="671.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="700" text-anchor="middle">0.5.0</text>
-<rect x="1015.0" y="704.0" width="510.0" height="54.0" rx="10.0" fill="#ECFDF5" stroke="#0F6E56" stroke-width="1.2"/>
-<rect x="1015.0" y="704.0" width="5.0" height="54.0" rx="3.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
-<text x="1033.0" y="736.5" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" fill="#1E293B" font-weight="600">编辑精选 / 限制账号</text>
-<rect x="1458.0" y="719.0" width="55.0" height="24.0" rx="13.0" fill="#FFFFFF" stroke="#0F6E56" stroke-width="1.0"/>
-<text x="1485.5" y="735.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="700" text-anchor="middle">0.5.0</text>
-<circle cx="145.0" cy="365.0" r="12.0" fill="#EFF6FF" stroke="#185FA5" stroke-width="1.8"/>
-<line x1="145.0" y1="377.0" x2="145.0" y2="412.0" stroke="#185FA5" stroke-width="1.8" stroke-linecap="round"/>
-<line x1="125.0" y1="391.0" x2="165.0" y2="391.0" stroke="#185FA5" stroke-width="1.8" stroke-linecap="round"/>
-<line x1="145.0" y1="412.0" x2="127.0" y2="437.0" stroke="#185FA5" stroke-width="1.8" stroke-linecap="round"/>
-<line x1="145.0" y1="412.0" x2="163.0" y2="437.0" stroke="#185FA5" stroke-width="1.8" stroke-linecap="round"/>
-<text x="145.0" y="463.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#1E293B" font-weight="700" text-anchor="middle">规划者</text>
-<text x="145.0" y="484.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="middle">行前商讨与路线生成</text>
-<line x1="71.6" y1="493.0" x2="218.4" y2="493.0" stroke="#CBD5E1" stroke-width="1.0" stroke-linecap="round"/>
-<circle cx="145.0" cy="790.0" r="12.0" fill="#EFF6FF" stroke="#185FA5" stroke-width="1.8"/>
-<line x1="145.0" y1="802.0" x2="145.0" y2="837.0" stroke="#185FA5" stroke-width="1.8" stroke-linecap="round"/>
-<line x1="125.0" y1="816.0" x2="165.0" y2="816.0" stroke="#185FA5" stroke-width="1.8" stroke-linecap="round"/>
-<line x1="145.0" y1="837.0" x2="127.0" y2="862.0" stroke="#185FA5" stroke-width="1.8" stroke-linecap="round"/>
-<line x1="145.0" y1="837.0" x2="163.0" y2="862.0" stroke="#185FA5" stroke-width="1.8" stroke-linecap="round"/>
-<text x="145.0" y="888.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#1E293B" font-weight="700" text-anchor="middle">游览者</text>
-<text x="145.0" y="909.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="middle">版本执行与现场讲解</text>
-<line x1="71.6" y1="918.0" x2="218.4" y2="918.0" stroke="#CBD5E1" stroke-width="1.0" stroke-linecap="round"/>
-<circle cx="1755.0" cy="365.0" r="12.0" fill="#EFF6FF" stroke="#185FA5" stroke-width="1.8"/>
-<line x1="1755.0" y1="377.0" x2="1755.0" y2="412.0" stroke="#185FA5" stroke-width="1.8" stroke-linecap="round"/>
-<line x1="1735.0" y1="391.0" x2="1775.0" y2="391.0" stroke="#185FA5" stroke-width="1.8" stroke-linecap="round"/>
-<line x1="1755.0" y1="412.0" x2="1737.0" y2="437.0" stroke="#185FA5" stroke-width="1.8" stroke-linecap="round"/>
-<line x1="1755.0" y1="412.0" x2="1773.0" y2="437.0" stroke="#185FA5" stroke-width="1.8" stroke-linecap="round"/>
-<text x="1755.0" y="463.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#1E293B" font-weight="700" text-anchor="middle">社区成员</text>
-<text x="1755.0" y="484.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="middle">发现浏览与社区互动</text>
-<line x1="1681.6" y1="493.0" x2="1828.4" y2="493.0" stroke="#CBD5E1" stroke-width="1.0" stroke-linecap="round"/>
-<circle cx="1755.0" cy="735.0" r="12.0" fill="#EFF6FF" stroke="#185FA5" stroke-width="1.8"/>
-<line x1="1755.0" y1="747.0" x2="1755.0" y2="782.0" stroke="#185FA5" stroke-width="1.8" stroke-linecap="round"/>
-<line x1="1735.0" y1="761.0" x2="1775.0" y2="761.0" stroke="#185FA5" stroke-width="1.8" stroke-linecap="round"/>
-<line x1="1755.0" y1="782.0" x2="1737.0" y2="807.0" stroke="#185FA5" stroke-width="1.8" stroke-linecap="round"/>
-<line x1="1755.0" y1="782.0" x2="1773.0" y2="807.0" stroke="#185FA5" stroke-width="1.8" stroke-linecap="round"/>
-<text x="1755.0" y="833.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#1E293B" font-weight="700" text-anchor="middle">管理员</text>
-<text x="1755.0" y="854.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="middle">内容审核与账号治理</text>
-<line x1="1681.6" y1="863.0" x2="1828.4" y2="863.0" stroke="#CBD5E1" stroke-width="1.0" stroke-linecap="round"/>
-<path d="M 185.0 410.0 L 318.0 410.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 185.0 410.0 L 318.0 410.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 318.0 410.0 L 318.0 307.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 318.0 410.0 L 318.0 307.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 318.0 307.0 L 318.0 856.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 318.0 307.0 L 318.0 856.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 318.0 307.0 L 380.0 307.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 318.0 307.0 L 380.0 307.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-<path d="M 318.0 372.0 L 380.0 372.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 318.0 372.0 L 380.0 372.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-<path d="M 318.0 437.0 L 380.0 437.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 318.0 437.0 L 380.0 437.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-<path d="M 318.0 783.0 L 380.0 783.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 318.0 783.0 L 380.0 783.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-<path d="M 318.0 856.0 L 380.0 856.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 318.0 856.0 L 380.0 856.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-<path d="M 185.0 825.0 L 334.0 825.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 185.0 825.0 L 334.0 825.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 334.0 825.0 L 334.0 502.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 334.0 825.0 L 334.0 502.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 334.0 502.0 L 334.0 801.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 334.0 502.0 L 334.0 801.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 334.0 502.0 L 380.0 502.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 334.0 502.0 L 380.0 502.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-<path d="M 334.0 567.0 L 380.0 567.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 334.0 567.0 L 380.0 567.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-<path d="M 334.0 632.0 L 380.0 632.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 334.0 632.0 L 380.0 632.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-<path d="M 334.0 801.0 L 380.0 801.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 334.0 801.0 L 380.0 801.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-<path d="M 1718.0 390.0 L 1632.0 390.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 1718.0 390.0 L 1632.0 390.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 1632.0 390.0 L 1632.0 307.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 1632.0 390.0 L 1632.0 307.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 1632.0 307.0 L 1632.0 499.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 1632.0 307.0 L 1632.0 499.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 1632.0 307.0 L 1525.0 307.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 1632.0 307.0 L 1525.0 307.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-<path d="M 1632.0 371.0 L 1525.0 371.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 1632.0 371.0 L 1525.0 371.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-<path d="M 1632.0 435.0 L 1525.0 435.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 1632.0 435.0 L 1525.0 435.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-<path d="M 1632.0 499.0 L 1525.0 499.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 1632.0 499.0 L 1525.0 499.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-<path d="M 1718.0 748.0 L 1616.0 748.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 1718.0 748.0 L 1616.0 748.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 1616.0 748.0 L 1616.0 667.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 1616.0 748.0 L 1616.0 667.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 1616.0 667.0 L 1616.0 731.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 1616.0 667.0 L 1616.0 731.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 1616.0 667.0 L 1525.0 667.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 1616.0 667.0 L 1525.0 667.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-<path d="M 1616.0 731.0 L 1525.0 731.0" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M 1616.0 731.0 L 1525.0 731.0" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-<rect x="345.0" y="950.0" width="1210.0" height="145.0" rx="10.0" fill="#FFFBEB" stroke="#B45309" stroke-width="1.2"/>
-<text x="361.0" y="977.0" font-family="Noto Sans CJK SC, sans-serif" font-size="15.0" fill="#B45309" font-weight="700">外部依赖与无 Key 双降级</text>
-<circle cx="365.0" cy="997.0" r="2.6" fill="#B45309" stroke="#B45309" stroke-width="0.5"/>
-<text x="376.0" y="1001.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.5" fill="#1E293B">高德 Web API 不可用 → LocalMapProvider 使用自有景点数据估算；高德路线几何不落库。</text>
-<circle cx="365.0" cy="1021.0" r="2.6" fill="#B45309" stroke="#B45309" stroke-width="0.5"/>
-<text x="376.0" y="1025.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.5" fill="#1E293B">OpenAI 兼容 LLM 不可用 → RulesEngine 使用本地规则抽取；未知事实保持待核实，不当作免费或已确认。</text>
-<circle cx="365.0" cy="1045.0" r="2.6" fill="#B45309" stroke="#B45309" stroke-width="0.5"/>
-<text x="376.0" y="1049.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.5" fill="#1E293B">Web、Windows Desktop、Android 共用同一局域网后端账号与业务数据，不是三套独立后端。</text>
-<text x="1842.0" y="1210.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">问途 AskWay 0.5.0 系统设计</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.15" fill="#D6E0E3" opacity="0.58"/>
+    </pattern>
+    <marker id="arrow-primary" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0B6E99"/>
+    </marker>
+    <marker id="arrow-deep" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#082D3D"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#52646D"/>
+    </marker>
+    <marker id="arrow-gold" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#B87818"/>
+    </marker>
+    <marker id="arrow-rust" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#B85038"/>
+    </marker>
+    <marker id="dot-marker" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5">
+      <circle cx="4" cy="4" r="3" fill="#082D3D"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="1000" fill="#FAF9F6"/>
+  <rect x="40" y="88" width="1520" height="866" fill="url(#dot-grid)"/>
+  <g id="chrome-header">
+    <rect x="0" y="0" width="1600" height="4" fill="#082D3D"/>
+    <rect x="40" y="20" width="4" height="52" rx="2" fill="#E8A33D"/>
+    <text x="54.0" y="34.0" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#0B6E99" font-weight="700" letter-spacing="1.0">FIG. 2-1 · USE CASE</text>
+    <text x="54.0" y="67.0" font-family='"Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", serif' font-size="30.0" fill="#082D3D" font-weight="700">问途 AskWay 0.5.0 总体用例图</text>
+    <text x="1560.0" y="34.0" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#52646D" text-anchor="end">ASKWAY 0.5.0 · 2026-12</text>
+    <text x="1560.0" y="64.0" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="16.0" fill="#082D3D" font-weight="700" text-anchor="end">图 2-1</text>
+    <line x1="40" y1="84" x2="1560" y2="84" stroke="#D7DEE0" stroke-width="1.2"/>
+  </g>
+  <g id="layer-panels">
+    <rect x="44.0" y="110.0" width="206.0" height="738.0" rx="12" fill="#FFFFFF" fill-opacity="0.86" stroke="#D7DEE0" stroke-width="1.1"/>
+<line x1="58.0" y1="144.0" x2="236.0" y2="144.0" stroke="#D7DEE0" stroke-width="0.9"/>
+<text x="60.0" y="133.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.5" fill="#082D3D" font-weight="700">参与者</text>
+    <rect x="344.0" y="110.0" width="398.0" height="355.0" rx="12" fill="#DFEDF0" fill-opacity="0.45" stroke="#082D3D" stroke-width="1.3"/>
+<line x1="358.0" y1="144.0" x2="728.0" y2="144.0" stroke="#D7DEE0" stroke-width="0.9"/>
+<text x="360.0" y="133.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.5" fill="#082D3D" font-weight="700">商讨与路线</text>
+<text x="726.0" y="133.0" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#52646D" text-anchor="end">8 项 · 扩展 2</text>
+    <rect x="758.0" y="110.0" width="398.0" height="355.0" rx="12" fill="#DFEDF0" fill-opacity="0.45" stroke="#082D3D" stroke-width="1.3"/>
+<line x1="772.0" y1="144.0" x2="1142.0" y2="144.0" stroke="#D7DEE0" stroke-width="0.9"/>
+<text x="774.0" y="133.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.5" fill="#082D3D" font-weight="700">地点与现场导览</text>
+<text x="1140.0" y="133.0" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#52646D" text-anchor="end">7 项 · 扩展 1</text>
+    <rect x="344.0" y="493.0" width="398.0" height="355.0" rx="12" fill="#DFEDF0" fill-opacity="0.45" stroke="#082D3D" stroke-width="1.3"/>
+<line x1="358.0" y1="527.0" x2="728.0" y2="527.0" stroke="#D7DEE0" stroke-width="0.9"/>
+<text x="360.0" y="516.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.5" fill="#082D3D" font-weight="700">保存与多端连接</text>
+<text x="726.0" y="516.0" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#52646D" text-anchor="end">7 项 · 扩展 3</text>
+    <rect x="758.0" y="493.0" width="398.0" height="355.0" rx="12" fill="#DFEDF0" fill-opacity="0.45" stroke="#082D3D" stroke-width="1.3"/>
+<line x1="772.0" y1="527.0" x2="1142.0" y2="527.0" stroke="#D7DEE0" stroke-width="0.9"/>
+<text x="774.0" y="516.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.5" fill="#082D3D" font-weight="700">发现与内容治理</text>
+<text x="1140.0" y="516.0" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#52646D" text-anchor="end">2 项 · 扩展 2</text>
+    <rect x="1240.0" y="110.0" width="316.0" height="738.0" rx="12" fill="#EEF2F3" fill-opacity="0.45" stroke="#52646D" stroke-width="1.3" stroke-dasharray="6 4"/>
+<line x1="1254.0" y1="144.0" x2="1542.0" y2="144.0" stroke="#D7DEE0" stroke-width="0.9"/>
+<text x="1256.0" y="133.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.5" fill="#52646D" font-weight="700">外部协作者</text>
+  </g>
+  <g id="layer-seq-bg">
+    
+  </g>
+  <g id="layer-edges">
+    <path d="M 238.0 220.0 L 344.0 220.0" fill="none" stroke="#0B6E99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-primary)"/>
+    <path d="M 238.0 250.0 L 310.0 250.0 Q 318.0 250.0 318.0 258.0 L 318.0 552.0 Q 318.0 560.0 326.0 560.0 L 344.0 560.0" fill="none" stroke="#0B6E99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-primary)"/>
+    <path d="M 238.0 500.0 L 272.0 500.0 Q 280.0 500.0 280.0 508.0 L 280.0 672.0 Q 280.0 680.0 288.0 680.0 L 344.0 680.0" fill="none" stroke="#0B6E99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-primary)"/>
+    <path d="M 238.0 434.0 L 252.0 434.0 Q 260.0 434.0 260.0 442.0 L 260.0 467.0 Q 260.0 475.0 268.0 475.0 L 952.0 475.0 Q 957.0 475.0 957.0 470.0 L 957.0 465.0" fill="none" stroke="#0B6E99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-primary)"/>
+    <path d="M 238.0 701.0 L 300.0 701.0 Q 308.0 701.0 308.0 709.0 L 308.0 850.0 Q 308.0 858.0 316.0 858.0 L 952.0 858.0 Q 957.0 858.0 957.0 853.0 L 957.0 848.0" fill="none" stroke="#0B6E99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-primary)"/>
+    <path d="M 1256.0 228.0 L 1226.0 228.0 Q 1218.0 228.0 1218.0 220.0 L 1218.0 108.0 Q 1218.0 100.0 1210.0 100.0 L 548.0 100.0 Q 543.0 100.0 543.0 105.0 L 543.0 110.0" fill="none" stroke="#52646D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-muted)"/>
+    <path d="M 1256.0 400.0 L 1156.0 400.0" fill="none" stroke="#52646D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-muted)"/>
+    <path d="M 1256.0 572.0 L 1210.0 572.0 Q 1202.0 572.0 1202.0 564.0 L 1202.0 438.0 Q 1202.0 430.0 1194.0 430.0 L 1156.0 430.0" fill="none" stroke="#52646D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-muted)"/>
+    <path d="M 1256.0 744.0 L 1178.0 744.0 Q 1170.0 744.0 1170.0 736.0 L 1170.0 492.0 Q 1170.0 484.0 1162.0 484.0 L 1058.0 484.0 Q 1050.0 484.0 1050.0 476.0 L 1050.0 465.0" fill="none" stroke="#52646D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-muted)"/>
+  </g>
+  <g id="layer-nodes">
+    <rect x="56.0" y="180.0" width="182.0" height="126.0" rx="10" fill="#EAF4F8" stroke="#0B6E99" stroke-width="1.5"/>
+<rect x="57.5" y="188.0" width="3.5" height="110.0" rx="1.8" fill="#0B6E99" opacity="0.88"/>
+<text x="74.0" y="212.4" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="20.0" fill="#082D3D" font-weight="700">行程规划者</text>
+<line x1="74.0" y1="222.6" x2="224.0" y2="222.6" stroke="#0B6E99" stroke-opacity="0.28" stroke-width="0.9"/>
+<text x="74.0" y="244.4" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.5" fill="#173441">行前商讨与路线</text>
+<text x="74.0" y="267.2" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.5" fill="#173441">采用调整并保存</text>
+    <rect x="56.0" y="386.0" width="182.0" height="150.0" rx="10" fill="#EAF4F8" stroke="#0B6E99" stroke-width="1.5"/>
+<rect x="57.5" y="394.0" width="3.5" height="134.0" rx="1.8" fill="#0B6E99" opacity="0.88"/>
+<text x="74.0" y="418.4" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="20.0" fill="#082D3D" font-weight="700">现场游客</text>
+<line x1="74.0" y1="428.6" x2="224.0" y2="428.6" stroke="#0B6E99" stroke-opacity="0.28" stroke-width="0.9"/>
+<text x="74.0" y="450.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.5" fill="#173441">读取并离线缓存</text>
+<text x="74.0" y="473.2" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.5" fill="#173441">到点讲解与进度</text>
+<text x="74.0" y="496.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.5" fill="#173441">手动到达可兜底</text>
+    <rect x="56.0" y="626.0" width="182.0" height="150.0" rx="10" fill="#FBF0EC" stroke="#B85038" stroke-width="1.5"/>
+<rect x="57.5" y="634.0" width="3.5" height="134.0" rx="1.8" fill="#B85038" opacity="0.88"/>
+<text x="74.0" y="658.4" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="20.0" fill="#8A3527" font-weight="700">内容管理员</text>
+<line x1="74.0" y1="668.6" x2="224.0" y2="668.6" stroke="#B85038" stroke-opacity="0.28" stroke-width="0.9"/>
+<text x="74.0" y="690.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.5" fill="#8A3527">管理精选与社区</text>
+<text x="74.0" y="713.2" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.5" fill="#8A3527">审核举报与限号</text>
+<text x="74.0" y="736.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.5" fill="#8A3527">查看治理审计</text>
+    <rect x="1256.0" y="158.0" width="284.0" height="140.0" rx="10" fill="#EEF2F3" stroke="#52646D" stroke-width="1.4" stroke-dasharray="6 4"/>
+<rect x="1257.5" y="166.0" width="3.5" height="124.0" rx="1.8" fill="#52646D" opacity="0.88"/>
+<rect x="1474.8" y="170.0" width="51.2" height="22" rx="11" fill="#FFFFFF" stroke="#52646D" stroke-width="1.0"/>
+<text x="1500.4" y="185.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#52646D" font-weight="600" text-anchor="middle">LLM</text>
+<text x="1274.0" y="188.1" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="17.5" fill="#52646D" font-weight="700">OpenAI 兼容模型</text>
+<line x1="1274.0" y1="197.4" x2="1526.0" y2="197.4" stroke="#52646D" stroke-opacity="0.28" stroke-width="0.9"/>
+<text x="1274.0" y="218.3" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#52646D">条件抽取 / 解释与调整</text>
+<text x="1274.0" y="239.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#52646D">无 Key 回退规则引擎</text>
+    <rect x="1256.0" y="330.0" width="284.0" height="140.0" rx="10" fill="#EEF2F3" stroke="#52646D" stroke-width="1.4" stroke-dasharray="6 4"/>
+<rect x="1257.5" y="338.0" width="3.5" height="124.0" rx="1.8" fill="#52646D" opacity="0.88"/>
+<rect x="1464.3" y="342.0" width="61.7" height="22" rx="11" fill="#FFFFFF" stroke="#52646D" stroke-width="1.0"/>
+<text x="1495.2" y="357.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#52646D" font-weight="600" text-anchor="middle">AMAP</text>
+<text x="1274.0" y="360.1" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="17.5" fill="#52646D" font-weight="700">高德 Web / SDK</text>
+<line x1="1274.0" y1="369.4" x2="1526.0" y2="369.4" stroke="#52646D" stroke-opacity="0.28" stroke-width="0.9"/>
+<text x="1274.0" y="390.3" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#52646D">地理编码 / 路线 / POI</text>
+<text x="1274.0" y="411.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#52646D">无 Key 或超时回退本地估算</text>
+    <rect x="1256.0" y="502.0" width="284.0" height="140.0" rx="10" fill="#EEF2F3" stroke="#52646D" stroke-width="1.4" stroke-dasharray="6 4"/>
+<rect x="1257.5" y="510.0" width="3.5" height="124.0" rx="1.8" fill="#52646D" opacity="0.88"/>
+<rect x="1474.8" y="514.0" width="51.2" height="22" rx="11" fill="#FFFFFF" stroke="#52646D" stroke-width="1.0"/>
+<text x="1500.4" y="529.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#52646D" font-weight="600" text-anchor="middle">GPS</text>
+<text x="1274.0" y="532.1" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="17.5" fill="#52646D" font-weight="700">Android 前台定位</text>
+<line x1="1274.0" y1="541.4" x2="1526.0" y2="541.4" stroke="#52646D" stroke-opacity="0.28" stroke-width="0.9"/>
+<text x="1274.0" y="562.4" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#52646D">连续 3 次命中 / 10 min 冷却</text>
+<text x="1274.0" y="583.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#52646D">拒定位或权限不足可手动</text>
+    <rect x="1256.0" y="674.0" width="284.0" height="140.0" rx="10" fill="#EEF2F3" stroke="#52646D" stroke-width="1.4" stroke-dasharray="6 4"/>
+<rect x="1257.5" y="682.0" width="3.5" height="124.0" rx="1.8" fill="#52646D" opacity="0.88"/>
+<rect x="1474.8" y="686.0" width="51.2" height="22" rx="11" fill="#FFFFFF" stroke="#52646D" stroke-width="1.0"/>
+<text x="1500.4" y="701.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#52646D" font-weight="600" text-anchor="middle">TTS</text>
+<text x="1274.0" y="704.1" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="17.5" fill="#52646D" font-weight="700">系统 TTS / 预置音频</text>
+<line x1="1274.0" y1="713.4" x2="1526.0" y2="713.4" stroke="#52646D" stroke-opacity="0.28" stroke-width="0.9"/>
+<text x="1274.0" y="734.4" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#52646D">预置 MP3 哈希校验</text>
+<text x="1274.0" y="755.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#52646D">缺失或校验失败回退 TTS</text>
+    <rect x="776.0" y="640.0" width="362.0" height="150.0" rx="8" fill="#FFFFFF" stroke="#D7DEE0" stroke-width="1.0"/>
+<rect x="776.0" y="640.0" width="4" height="150.0" rx="2" fill="#082D3D"/>
+<text x="792.0" y="667.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.5" fill="#082D3D" font-weight="700">0.5.0 扩展能力</text>
+<text x="792.0" y="692.1" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.0" fill="#52646D">发现精选、收藏与结构化应用；</text>
+<text x="792.0" y="713.8" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.0" fill="#52646D">社区帖子 / 评论 / 举报与审核；</text>
+<text x="792.0" y="735.6" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.0" fill="#52646D">管理员限号、审计与治理闭环。</text>
+  </g>
+  <g id="layer-labels">
+    <rect x="368.0" y="149.0" width="177.0" height="26.0" rx="13.0" fill="#FFFFFF" stroke="#D7DEE0" stroke-width="1.2"/>
+<text x="456.5" y="166.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600" text-anchor="middle">UC01 设置出游偏好</text>
+    <rect x="368.0" y="183.0" width="177.0" height="26.0" rx="13.0" fill="#FFFFFF" stroke="#D7DEE0" stroke-width="1.2"/>
+<text x="456.5" y="200.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600" text-anchor="middle">UC02 生成初始行程</text>
+    <rect x="368.0" y="217.0" width="177.0" height="26.0" rx="13.0" fill="#FFFFFF" stroke="#D7DEE0" stroke-width="1.2"/>
+<text x="456.5" y="234.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600" text-anchor="middle">UC03 商讨调整行程</text>
+    <rect x="368.0" y="251.0" width="142.0" height="26.0" rx="13.0" fill="#FFFFFF" stroke="#D7DEE0" stroke-width="1.2"/>
+<text x="439.0" y="268.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600" text-anchor="middle">UC04 替换景点</text>
+    <rect x="368.0" y="285.0" width="177.0" height="26.0" rx="13.0" fill="#FFFFFF" stroke="#D7DEE0" stroke-width="1.2"/>
+<text x="456.5" y="302.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600" text-anchor="middle">UC09 检索真实地点</text>
+    <rect x="368.0" y="319.0" width="195.0" height="26.0" rx="13.0" fill="#FFFFFF" stroke="#D7DEE0" stroke-width="1.2"/>
+<text x="465.5" y="336.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600" text-anchor="middle">UC10 查询景点间路线</text>
+    <rect x="368.0" y="353.0" width="212.0" height="26.0" rx="13.0" fill="#F6CB78" stroke="#C98218" stroke-width="1.2"/>
+<text x="474.0" y="370.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600" text-anchor="middle">UC17 编辑路线点与途经</text>
+    <rect x="368.0" y="387.0" width="195.0" height="26.0" rx="13.0" fill="#F6CB78" stroke="#C98218" stroke-width="1.2"/>
+<text x="465.5" y="404.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600" text-anchor="middle">UC18 比较采用与撤销</text>
+    <rect x="782.0" y="149.0" width="177.0" height="26.0" rx="13.0" fill="#FFFFFF" stroke="#D7DEE0" stroke-width="1.2"/>
+<text x="870.5" y="166.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600" text-anchor="middle">UC05 查看景点详情</text>
+    <rect x="782.0" y="185.0" width="177.0" height="26.0" rx="13.0" fill="#FFFFFF" stroke="#D7DEE0" stroke-width="1.2"/>
+<text x="870.5" y="202.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600" text-anchor="middle">UC06 查看地图路线</text>
+    <rect x="782.0" y="221.0" width="177.0" height="26.0" rx="13.0" fill="#FFFFFF" stroke="#D7DEE0" stroke-width="1.2"/>
+<text x="870.5" y="238.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600" text-anchor="middle">UC13 查看文字讲解</text>
+    <rect x="782.0" y="257.0" width="177.0" height="26.0" rx="13.0" fill="#FFFFFF" stroke="#D7DEE0" stroke-width="1.2"/>
+<text x="870.5" y="274.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600" text-anchor="middle">UC14 播放语音讲解</text>
+    <rect x="782.0" y="293.0" width="177.0" height="26.0" rx="13.0" fill="#FFFFFF" stroke="#D7DEE0" stroke-width="1.2"/>
+<text x="870.5" y="310.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600" text-anchor="middle">UC15 前台到点讲解</text>
+    <rect x="782.0" y="329.0" width="177.0" height="26.0" rx="13.0" fill="#FFFFFF" stroke="#D7DEE0" stroke-width="1.2"/>
+<text x="870.5" y="346.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600" text-anchor="middle">UC16 取得讲解语音</text>
+    <rect x="782.0" y="365.0" width="200.0" height="26.0" rx="13.0" fill="#F6CB78" stroke="#C98218" stroke-width="1.2"/>
+<text x="882.0" y="382.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600" text-anchor="middle">UC21 沿途 POI 轻提醒</text>
+    <rect x="368.0" y="537.0" width="142.0" height="26.0" rx="13.0" fill="#FFFFFF" stroke="#D7DEE0" stroke-width="1.2"/>
+<text x="439.0" y="554.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600" text-anchor="middle">UC07 保存行程</text>
+    <rect x="368.0" y="575.0" width="230.0" height="26.0" rx="13.0" fill="#FFFFFF" stroke="#D7DEE0" stroke-width="1.2"/>
+<text x="483.0" y="592.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600" text-anchor="middle">UC08 账号登录与后端连接</text>
+    <rect x="368.0" y="613.0" width="142.0" height="26.0" rx="13.0" fill="#FFFFFF" stroke="#D7DEE0" stroke-width="1.2"/>
+<text x="439.0" y="630.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600" text-anchor="middle">UC11 读取行程</text>
+    <rect x="368.0" y="651.0" width="195.0" height="26.0" rx="13.0" fill="#FFFFFF" stroke="#D7DEE0" stroke-width="1.2"/>
+<text x="465.5" y="668.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600" text-anchor="middle">UC12 查看移动端行程</text>
+    <rect x="368.0" y="689.0" width="230.0" height="26.0" rx="13.0" fill="#F6CB78" stroke="#C98218" stroke-width="1.2"/>
+<text x="483.0" y="706.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600" text-anchor="middle">UC19 复核保存与旅行分组</text>
+    <rect x="368.0" y="727.0" width="230.0" height="26.0" rx="13.0" fill="#F6CB78" stroke="#C98218" stroke-width="1.2"/>
+<text x="483.0" y="744.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600" text-anchor="middle">UC20 离线缓存与进度保留</text>
+    <rect x="368.0" y="765.0" width="212.0" height="26.0" rx="13.0" fill="#F6CB78" stroke="#C98218" stroke-width="1.2"/>
+<text x="474.0" y="782.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600" text-anchor="middle">UC24 桌面端连接与切换</text>
+    <rect x="782.0" y="545.0" width="230.0" height="26.0" rx="13.0" fill="#F6CB78" stroke="#C98218" stroke-width="1.2"/>
+<text x="897.0" y="562.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600" text-anchor="middle">UC22 发现精选与收藏应用</text>
+    <rect x="782.0" y="591.0" width="230.0" height="26.0" rx="13.0" fill="#F6CB78" stroke="#C98218" stroke-width="1.2"/>
+<text x="897.0" y="608.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600" text-anchor="middle">UC23 社区互动与内容治理</text>
+  </g>
+  <g id="layer-legend">
+    <rect x="44.0" y="872.0" width="824.2" height="60.0" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#D7DEE0" stroke-width="1.0"/>
+<rect x="56.0" y="882.0" width="22" height="14" rx="4" fill="#EAF4F8" stroke="#0B6E99" stroke-width="1.4"/>
+<text x="84.0" y="894.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#52646D">客户端 / 前端模块</text>
+<rect x="260.3" y="882.0" width="22" height="14" rx="4" fill="#FBF0EC" stroke="#B85038" stroke-width="1.4"/>
+<text x="288.3" y="894.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#52646D">鉴权 / 治理 / 硬约束</text>
+<rect x="468.1" y="882.0" width="22" height="14" rx="4" fill="#DFEDF0" stroke="#082D3D" stroke-width="1.4"/>
+<text x="496.1" y="894.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#52646D">服务端 / 核心模块</text>
+<rect x="655.9" y="882.0" width="22" height="14" rx="4" fill="#FFFFFF" stroke="#D7DEE0" stroke-width="1.4"/>
+<text x="683.9" y="894.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#52646D">容器 / 独立技术节点</text>
+<rect x="56.0" y="906.0" width="22" height="14" rx="4" fill="#F6CB78" stroke="#C98218" stroke-width="1.4"/>
+<text x="84.0" y="918.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#52646D">关键路径 / 扩展焦点</text>
+<rect x="260.3" y="906.0" width="22" height="14" rx="4" fill="#EEF2F3" stroke="#52646D" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="288.3" y="918.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#52646D">外部能力 / 降级回退</text>
+<line x1="468.1" y1="913.0" x2="490.1" y2="913.0" stroke="#0B6E99" stroke-width="2.0"/>
+<text x="496.1" y="918.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#52646D">主流程 / 数据流</text>
+<line x1="655.9" y1="913.0" x2="677.9" y2="913.0" stroke="#52646D" stroke-width="2.0" stroke-dasharray="5 4"/>
+<text x="683.9" y="918.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#52646D">降级 / 恢复路径</text>
+  </g>
+  <g id="chrome-footer">
+    <line x1="40" y1="958" x2="1560" y2="958" stroke="#D7DEE0" stroke-width="1.0"/>
+    <text x="40.0" y="976.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#52646D">图 2-1 · 问途 AskWay 0.5.0 总体用例图</text>
+    <text x="1560.0" y="976.0" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#52646D" text-anchor="end">问途 AskWay 0.5.0 · 图 2-1</text>
+  </g>
 </svg>

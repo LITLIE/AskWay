@@ -1359,37 +1359,19 @@ PR #12：`https://github.com/LITLIE/AskWay/pull/12`；标题“merge: 合并 Ask
 
 ---
 
-## 6. 给乙的绘图/写作直接提示
+### 5.5 2026-12-10 至 2026-12-14 最新增量事实（origin/main 同步后）
 
-### 6.1 第 3 章图表
+以下增量事实来自仓库 `dev/docs/release-hardening-2026-12-10/verification.md` 与 `dev/askway-site/`：
 
-- 图 3-1 系统模块划分图：中心“模块化单体 Express”，向外 11 个后端模块；三端分别连向 `/api`；把 `model`、`validator` 放在内部能力层，不画独立 HTTP 端点。
-- 图 3-2 技术架构与部署：Web(Vite 5173)、Desktop(Electron 本地随机端口代理)、Android(默认 10.0.2.2:3000) → Node 3000 → SQLite 24 表 + media 目录；外接 Amap Web API/LLM/OpenAI-compatible；注明无 Key 双降级。
-- E-R 两张严格按第 2.6 节分组；第 13 张 `DATA_MIGRATION` 和技术表可作为独立技术节点。
-- 表 3-1 用第 2.2 节 24 行；逐字段表用第 2.3/2.4 节，不要删掉 `DEFAULT/CHECK/FK`。
-
-### 6.2 第 4 章 4 套类图
-
-- 4-1：`auth/routes.ts/auth/middleware.ts/auth/service.ts/experience/access.ts` + Desktop `main.cjs/createLocalProxy` + Android `AccountFragment/AppPrefs/SessionScope/ApiClient/TripRepository`。
-- 4-3：`dialog/service.ts/ModelService/dialog/rules-engine.ts/condition/service.ts/condition/conflict.ts/planner/service.ts/planner/order.ts/validator/service.ts/MapProvider及其实现`。
-- 4-5：`tripplan/routes.ts/tripplan/service.ts/planner/receipt.ts/validator/service.ts/MapProvider` + `TripDetailFragment/TripRepository/TripCacheRepository/RoomTripCacheStore/ForegroundLocationController/TriggerEngine/GuideLocationConsumer/AudioPlayer/ProgressRepository/RouteMapHost`。
-- 4-7：`experience/routes.ts` 的 `discoverRouter/communityRouter/adminRouter` + `experience/service.ts/experience/access.ts/experience/media.ts` + Web 三个页面 + Android `DiscoverFragment/CommunityFragment/ContentDraftSession`。
-
-### 6.3 第 4 章 4 套序列图
-
-- 4-2：Android 登录 + Desktop 服务连接/切换，用第 3.1.3 节。
-- 4-4：对话抽取 → 条件确认 → 生成 → 重算预览/采用/撤销，用第 3.2.3 节。
-- 4-6：Web 保存版本 → Server 校验/落库/回执 → Android 同账号读取 → Room 缓存 → 定位触发 → 音频/进度，用第 3.3.4 节。
-- 4-8：精选应用 + 社区发帖审核 + 图片净化/访问，用第 3.4.4 节。
-
-### 6.4 写作禁区
-
-- 不写“后端 456”作为 PR #12 CI 数字；本次 CI 是 477。
-- 不写“4 个 CI job”；实际 3 个。
-- 不写“Android 504 + JVM 524 = 1028”；重叠，不能相加。
-- 不写“高德真实路况已验证”；大量证据是 local 估算。
-- 不写“干净 Windows 已验收”；未执行。
-- 不写“物理 GPS/到点讲解已室外验证”；未执行。
-- 不把截图中的“本地/待核实/降级”提示删掉或改写成在线成功。
-- 不虚构类名、表名、字段名、HTTP 路径；本文件未出现的名称不要自行补充。
-
+1. **官网迁移与构建**：新增独立官网工程 `dev/askway-site/` 及 GitHub Pages 部署工作流 `.github/workflows/deploy-site.yml`（AskWay 品牌色延续官网 3.2.1：深海蓝 `#082D3D`、主蓝 `#0B6E99`、暖金 `#E8A33D`、纸白 `#FAF9F6`、正文 `#173441`、次正文 `#52646D`）。
+2. **2026-12-11 / 12-12 发布加固复验结果**：
+   - 后端服务：新增 `HOST` 监听配置（生产默认 `127.0.0.1`，开发默认 `0.0.0.0`），全量测试增至 **469/469 通过**（注意：PR #12 Windows CI 为 477/477，本地加固复验口径为 469/469，两者执行范围不同，不可混写或相加）。
+   - Caddy v2.11.9 真实 HTTP 反代验收：**8/8 项通过**（多客户端限流隔离、防伪造 `X-Forwarded-For`、`Retry-After`、非回环地址拒绝直连）。
+   - Web 端：TypeScript/构建通过；状态 52 + UI 36 + 社区 33 + 排版 7 = **128/128**；真实 headless Chromium 矩阵检查增至 **119 项通过、0 页面错误**（5 种宽度 × 深浅主题 × 标准/大字号 × 5 主页面）。
+   - Windows 客户端：Electron 实窗检查 **14 项 × 100%/125%/150% 渲染比例通过**（1450×900 / 980×700 / 860×620）；当前 0.5.0 安装器（`AskWay-0.5.0-Windows-x64-Setup.exe`，121,755,950 bytes）在现有 Windows 用户配置下完成真实安装、**11 项功能流程（0 页面错误）**、同版本覆盖升级与正常卸载，用户数据保留且 updater cache 恢复。
+   - Android 端：45 个 XML 静态检查通过；纯 JVM **524/524 通过**；SQLite/Room 历史迁移合同测试 **7/7 通过**；0.4.2 debug → 0.5.0 debug 在 MuMu Android 12/API 32 完成 `adb install -r` 覆盖升级实测，Room schema version 均为 3（identity hash 一致），`exec_progress`/`owned_snapshots`/`trip_state` 逐表数据及账号偏好完整保留；外接 1920×1080 横屏 5 主页面检查完成。
+3. **仍然明确未验收的边界（写作必须诚实保留）**：
+   - ARM release APK 已构建验签，但未在物理 ARM 手机安装；
+   - 物理手机 GPS、真实室外到点讲解与真实高德收费路况未实测；
+   - MuMu/Sogou 软键盘绘制（IME Insets 高度为 0）标记为未通过；
+   - 干净 Windows 首次安装、Windows 系统级 OS DPI 会话、安装器代码签名、公网 Caddy DNS/TLS 部署仍未验证。

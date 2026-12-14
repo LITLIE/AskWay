@@ -1,468 +1,274 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1270" viewBox="0 0 2000 1270" role="img" aria-labelledby="fig-title fig-desc">
-<title id="fig-title">fig3_4_er_experience</title>
-<desc id="fig-desc">fig3_4_er_experience</desc>
-<defs><marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#185FA5"/></marker><marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0F6E56"/></marker><marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#B45309"/></marker><marker id="arrow-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748B"/></marker><marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker></defs>
-<rect width="2000" height="1270" fill="#FFFFFF"/>
-<rect x="58.0" y="38.0" width="8.0" height="63.0" rx="4.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
-<rect x="82.0" y="43.0" width="116.0" height="34.0" rx="17.0" fill="#EFF6FF" stroke="#DBEAFE" stroke-width="1.0"/>
-<text x="140.0" y="66.0" font-family="Noto Sans CJK SC, sans-serif" font-size="15.0" fill="#185FA5" font-weight="700" text-anchor="middle">图 3-4</text>
-<text x="218.0" y="72.0" font-family="Noto Sans CJK SC, sans-serif" font-size="31.0" fill="#1E293B" font-weight="700">发现、社区与内容治理域 E-R 图</text>
-<text x="218.0" y="103.0" font-family="Noto Sans CJK SC, sans-serif" font-size="15.0" fill="#475569">SQLite 11 张体验表 + 核心域 USER 参照 · 实线物理外键 / 虚线逻辑关联</text>
-<text x="1940.0" y="65.0" font-family="Noto Sans CJK SC, sans-serif" font-size="14.0" fill="#475569" text-anchor="end">问途 AskWay 0.5.0 系统设计</text>
-<line x1="58.0" y1="127.0" x2="1942.0" y2="127.0" stroke="#CBD5E1" stroke-width="1.0" stroke-linecap="round"/>
-<rect x="62.0" y="147.0" width="74.6" height="26.0" rx="13.0" fill="#ECFDF5" stroke="#0F6E56" stroke-width="1.1"/><text x="99.3" y="164.7" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="middle">物理外键</text>
-<rect x="152.6" y="147.0" width="138.9" height="26.0" rx="13.0" fill="#FFFBEB" stroke="#B45309" stroke-width="1.1"/><text x="222.1" y="164.7" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="middle">逻辑关联（无 FK）</text>
-<rect x="307.5" y="147.0" width="86.3" height="26.0" rx="13.0" fill="#EFF6FF" stroke="#185FA5" stroke-width="1.1"/><text x="350.7" y="164.7" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="middle">USER 参照</text>
-<text x="427.8" y="165.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569">11 张体验域表；USER 仅作跨域参照，不计入体验表数量。</text>
-<rect x="70.0" y="221.0" width="8.0" height="17.0" rx="3.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
-<text x="86.0" y="235.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700">账号与治理</text>
-<rect x="500.0" y="221.0" width="8.0" height="17.0" rx="3.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
-<text x="516.0" y="235.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700">社区互动</text>
-<rect x="940.0" y="221.0" width="8.0" height="17.0" rx="3.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
-<text x="956.0" y="235.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700">媒体、举报与内容</text>
-<rect x="1390.0" y="221.0" width="8.0" height="17.0" rx="3.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
-<text x="1406.0" y="235.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700">发现与收藏</text>
-<rect x="70.0" y="250.0" width="380.0" height="233.0" rx="9.0" fill="#EFF6FF" stroke="#CBD5E1" stroke-width="1.2"/>
-<rect x="70.0" y="250.0" width="380.0" height="5.0" rx="4.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
-<text x="84.0" y="277.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#185FA5" font-weight="700">USER</text>
-<text x="84.0" y="297.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569">核心域账号参照（不计入 11 表）</text>
-<text x="437.0" y="297.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">7 字段</text>
-<line x1="70.0" y1="312.0" x2="450.0" y2="312.0" stroke="#CBD5E1" stroke-width="1.0" stroke-linecap="round"/>
-<text x="84.0" y="329.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">user_id</text>
-<text x="320.0" y="329.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="437.0" y="329.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="700" text-anchor="end">PK</text>
-<line x1="80.0" y1="335.0" x2="440.0" y2="335.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="84.0" y="352.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">account</text>
-<text x="320.0" y="352.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="437.0" y="352.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN·U</text>
-<line x1="80.0" y1="358.0" x2="440.0" y2="358.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="84.0" y="375.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">pwd_hash</text>
-<text x="320.0" y="375.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="437.0" y="375.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="80.0" y1="381.0" x2="440.0" y2="381.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="84.0" y="398.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">pwd_salt</text>
-<text x="320.0" y="398.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="437.0" y="398.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="80.0" y1="404.0" x2="440.0" y2="404.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="84.0" y="421.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">nickname</text>
-<text x="320.0" y="421.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="437.0" y="421.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="80.0" y1="427.0" x2="440.0" y2="427.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="84.0" y="444.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">created_at</text>
-<text x="320.0" y="444.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="437.0" y="444.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="80.0" y1="450.0" x2="440.0" y2="450.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="84.0" y="467.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">updated_at</text>
-<text x="320.0" y="467.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="437.0" y="467.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<rect x="70.0" y="523.0" width="380.0" height="187.0" rx="9.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-<rect x="70.0" y="523.0" width="380.0" height="5.0" rx="4.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
-<text x="84.0" y="550.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#0F6E56" font-weight="700">ACCOUNT_ACCESS</text>
-<text x="84.0" y="570.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569">角色与账号限制</text>
-<text x="437.0" y="570.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">5 字段</text>
-<line x1="70.0" y1="585.0" x2="450.0" y2="585.0" stroke="#CBD5E1" stroke-width="1.0" stroke-linecap="round"/>
-<text x="84.0" y="602.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">user_id</text>
-<text x="320.0" y="602.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="437.0" y="602.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="700" text-anchor="end">PK·FK</text>
-<line x1="80.0" y1="608.0" x2="440.0" y2="608.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="84.0" y="625.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">role</text>
-<text x="320.0" y="625.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="437.0" y="625.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN·DEF</text>
-<line x1="80.0" y1="631.0" x2="440.0" y2="631.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="84.0" y="648.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">restricted</text>
-<text x="320.0" y="648.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">INTEGER</text>
-<text x="437.0" y="648.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN·DEF</text>
-<line x1="80.0" y1="654.0" x2="440.0" y2="654.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="84.0" y="671.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">restriction_reason</text>
-<text x="320.0" y="671.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="437.0" y="671.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN·DEF</text>
-<line x1="80.0" y1="677.0" x2="440.0" y2="677.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="84.0" y="694.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">updated_at</text>
-<text x="320.0" y="694.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="437.0" y="694.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<rect x="70.0" y="750.0" width="380.0" height="210.0" rx="9.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-<rect x="70.0" y="750.0" width="380.0" height="5.0" rx="4.0" fill="#B45309" stroke="none" stroke-width="0.0"/>
-<text x="84.0" y="777.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#B45309" font-weight="700">CONTENT_AUDIT</text>
-<text x="84.0" y="797.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569">管理员审计流</text>
-<text x="437.0" y="797.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">6 字段</text>
-<line x1="70.0" y1="812.0" x2="450.0" y2="812.0" stroke="#CBD5E1" stroke-width="1.0" stroke-linecap="round"/>
-<text x="84.0" y="829.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">id</text>
-<text x="320.0" y="829.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="437.0" y="829.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="700" text-anchor="end">PK</text>
-<line x1="80.0" y1="835.0" x2="440.0" y2="835.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="84.0" y="852.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">actor_id</text>
-<text x="320.0" y="852.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="437.0" y="852.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="700" text-anchor="end">FK·NN</text>
-<line x1="80.0" y1="858.0" x2="440.0" y2="858.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="84.0" y="875.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">action</text>
-<text x="320.0" y="875.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="437.0" y="875.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="80.0" y1="881.0" x2="440.0" y2="881.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="84.0" y="898.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">target_id</text>
-<text x="320.0" y="898.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="437.0" y="898.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="80.0" y1="904.0" x2="440.0" y2="904.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="84.0" y="921.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">detail</text>
-<text x="320.0" y="921.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="437.0" y="921.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="80.0" y1="927.0" x2="440.0" y2="927.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="84.0" y="944.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">created_at</text>
-<text x="320.0" y="944.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="437.0" y="944.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<rect x="70.0" y="1000.0" width="380.0" height="187.0" rx="9.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-<rect x="70.0" y="1000.0" width="380.0" height="5.0" rx="4.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
-<text x="84.0" y="1027.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#185FA5" font-weight="700">DISCOVER_APPLICATION</text>
-<text x="84.0" y="1047.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569">精选应用幂等记录</text>
-<text x="437.0" y="1047.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">5 字段</text>
-<line x1="70.0" y1="1062.0" x2="450.0" y2="1062.0" stroke="#CBD5E1" stroke-width="1.0" stroke-linecap="round"/>
-<text x="84.0" y="1079.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">user_id</text>
-<text x="320.0" y="1079.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="437.0" y="1079.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="700" text-anchor="end">PK·FK</text>
-<line x1="80.0" y1="1085.0" x2="440.0" y2="1085.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="84.0" y="1102.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">request_id</text>
-<text x="320.0" y="1102.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="437.0" y="1102.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="700" text-anchor="end">PK</text>
-<line x1="80.0" y1="1108.0" x2="440.0" y2="1108.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="84.0" y="1125.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">request_hash</text>
-<text x="320.0" y="1125.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="437.0" y="1125.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="80.0" y1="1131.0" x2="440.0" y2="1131.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="84.0" y="1148.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">result</text>
-<text x="320.0" y="1148.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="437.0" y="1148.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="80.0" y1="1154.0" x2="440.0" y2="1154.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="84.0" y="1171.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">created_at</text>
-<text x="320.0" y="1171.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="437.0" y="1171.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<rect x="500.0" y="250.0" width="390.0" height="348.0" rx="9.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-<rect x="500.0" y="250.0" width="390.0" height="5.0" rx="4.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
-<text x="514.0" y="277.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#0F6E56" font-weight="700">COMMUNITY_POST</text>
-<text x="514.0" y="297.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569">社区帖子</text>
-<text x="877.0" y="297.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">12 字段</text>
-<line x1="500.0" y1="312.0" x2="890.0" y2="312.0" stroke="#CBD5E1" stroke-width="1.0" stroke-linecap="round"/>
-<text x="514.0" y="329.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">id</text>
-<text x="760.0" y="329.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="877.0" y="329.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="700" text-anchor="end">PK</text>
-<line x1="510.0" y1="335.0" x2="880.0" y2="335.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="514.0" y="352.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">user_id</text>
-<text x="760.0" y="352.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="877.0" y="352.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="700" text-anchor="end">FK·NN</text>
-<line x1="510.0" y1="358.0" x2="880.0" y2="358.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="514.0" y="375.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">type</text>
-<text x="760.0" y="375.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="877.0" y="375.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN·CHK</text>
-<line x1="510.0" y1="381.0" x2="880.0" y2="381.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="514.0" y="398.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">title</text>
-<text x="760.0" y="398.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="877.0" y="398.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="510.0" y1="404.0" x2="880.0" y2="404.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="514.0" y="421.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">body</text>
-<text x="760.0" y="421.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="877.0" y="421.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="510.0" y1="427.0" x2="880.0" y2="427.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="514.0" y="444.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">topic</text>
-<text x="760.0" y="444.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="877.0" y="444.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="510.0" y1="450.0" x2="880.0" y2="450.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="514.0" y="467.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">attraction_ids</text>
-<text x="760.0" y="467.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="877.0" y="467.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="510.0" y1="473.0" x2="880.0" y2="473.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="514.0" y="490.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">status</text>
-<text x="760.0" y="490.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="877.0" y="490.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN·CHK</text>
-<line x1="510.0" y1="496.0" x2="880.0" y2="496.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="514.0" y="513.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">moderation_note</text>
-<text x="760.0" y="513.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="877.0" y="513.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN·DEF</text>
-<line x1="510.0" y1="519.0" x2="880.0" y2="519.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="514.0" y="536.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">client_request_id</text>
-<text x="760.0" y="536.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="877.0" y="536.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#B45309" font-weight="700" text-anchor="end">U</text>
-<line x1="510.0" y1="542.0" x2="880.0" y2="542.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="514.0" y="559.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">created_at</text>
-<text x="760.0" y="559.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="877.0" y="559.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="510.0" y1="565.0" x2="880.0" y2="565.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="514.0" y="582.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">updated_at</text>
-<text x="760.0" y="582.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="877.0" y="582.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<rect x="500.0" y="640.0" width="390.0" height="279.0" rx="9.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-<rect x="500.0" y="640.0" width="390.0" height="5.0" rx="4.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
-<text x="514.0" y="667.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#0F6E56" font-weight="700">COMMUNITY_COMMENT</text>
-<text x="514.0" y="687.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569">评论与单层回复</text>
-<text x="877.0" y="687.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">9 字段</text>
-<line x1="500.0" y1="702.0" x2="890.0" y2="702.0" stroke="#CBD5E1" stroke-width="1.0" stroke-linecap="round"/>
-<text x="514.0" y="719.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">id</text>
-<text x="760.0" y="719.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="877.0" y="719.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="700" text-anchor="end">PK</text>
-<line x1="510.0" y1="725.0" x2="880.0" y2="725.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="514.0" y="742.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">post_id</text>
-<text x="760.0" y="742.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="877.0" y="742.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="700" text-anchor="end">FK·NN</text>
-<line x1="510.0" y1="748.0" x2="880.0" y2="748.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="514.0" y="765.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">user_id</text>
-<text x="760.0" y="765.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="877.0" y="765.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="700" text-anchor="end">FK·NN</text>
-<line x1="510.0" y1="771.0" x2="880.0" y2="771.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="514.0" y="788.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">parent_id</text>
-<text x="760.0" y="788.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="877.0" y="788.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="700" text-anchor="end">FK</text>
-<line x1="510.0" y1="794.0" x2="880.0" y2="794.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="514.0" y="811.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">body</text>
-<text x="760.0" y="811.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="877.0" y="811.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="510.0" y1="817.0" x2="880.0" y2="817.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="514.0" y="834.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">status</text>
-<text x="760.0" y="834.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="877.0" y="834.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN·CHK</text>
-<line x1="510.0" y1="840.0" x2="880.0" y2="840.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="514.0" y="857.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">moderation_note</text>
-<text x="760.0" y="857.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="877.0" y="857.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN·DEF</text>
-<line x1="510.0" y1="863.0" x2="880.0" y2="863.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="514.0" y="880.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">created_at</text>
-<text x="760.0" y="880.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="877.0" y="880.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="510.0" y1="886.0" x2="880.0" y2="886.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="514.0" y="903.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">updated_at</text>
-<text x="760.0" y="903.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="877.0" y="903.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<rect x="500.0" y="980.0" width="390.0" height="141.0" rx="9.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-<rect x="500.0" y="980.0" width="390.0" height="5.0" rx="4.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
-<text x="514.0" y="1007.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#0F6E56" font-weight="700">COMMUNITY_LIKE</text>
-<text x="514.0" y="1027.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569">帖子点赞</text>
-<text x="877.0" y="1027.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">3 字段</text>
-<line x1="500.0" y1="1042.0" x2="890.0" y2="1042.0" stroke="#CBD5E1" stroke-width="1.0" stroke-linecap="round"/>
-<text x="514.0" y="1059.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">user_id</text>
-<text x="760.0" y="1059.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="877.0" y="1059.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="700" text-anchor="end">PK·FK</text>
-<line x1="510.0" y1="1065.0" x2="880.0" y2="1065.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="514.0" y="1082.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">post_id</text>
-<text x="760.0" y="1082.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="877.0" y="1082.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="700" text-anchor="end">PK·FK</text>
-<line x1="510.0" y1="1088.0" x2="880.0" y2="1088.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="514.0" y="1105.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">created_at</text>
-<text x="760.0" y="1105.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="877.0" y="1105.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<rect x="940.0" y="250.0" width="400.0" height="210.0" rx="9.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-<rect x="940.0" y="250.0" width="400.0" height="5.0" rx="4.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
-<text x="954.0" y="277.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#0F6E56" font-weight="700">COMMUNITY_MEDIA</text>
-<text x="954.0" y="297.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569">净化后图片元数据</text>
-<text x="1327.0" y="297.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">6 字段</text>
-<line x1="940.0" y1="312.0" x2="1340.0" y2="312.0" stroke="#CBD5E1" stroke-width="1.0" stroke-linecap="round"/>
-<text x="954.0" y="329.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">id</text>
-<text x="1210.0" y="329.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1327.0" y="329.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="700" text-anchor="end">PK</text>
-<line x1="950.0" y1="335.0" x2="1330.0" y2="335.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="954.0" y="352.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">user_id</text>
-<text x="1210.0" y="352.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1327.0" y="352.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="700" text-anchor="end">FK·NN</text>
-<line x1="950.0" y1="358.0" x2="1330.0" y2="358.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="954.0" y="375.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">filename</text>
-<text x="1210.0" y="375.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1327.0" y="375.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="950.0" y1="381.0" x2="1330.0" y2="381.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="954.0" y="398.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">mime_type</text>
-<text x="1210.0" y="398.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1327.0" y="398.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="950.0" y1="404.0" x2="1330.0" y2="404.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="954.0" y="421.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">bytes</text>
-<text x="1210.0" y="421.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">INTEGER</text>
-<text x="1327.0" y="421.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="950.0" y1="427.0" x2="1330.0" y2="427.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="954.0" y="444.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">created_at</text>
-<text x="1210.0" y="444.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1327.0" y="444.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<rect x="940.0" y="500.0" width="400.0" height="141.0" rx="9.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-<rect x="940.0" y="500.0" width="400.0" height="5.0" rx="4.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
-<text x="954.0" y="527.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#0F6E56" font-weight="700">COMMUNITY_POST_MEDIA</text>
-<text x="954.0" y="547.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569">帖子图片多对多</text>
-<text x="1327.0" y="547.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">3 字段</text>
-<line x1="940.0" y1="562.0" x2="1340.0" y2="562.0" stroke="#CBD5E1" stroke-width="1.0" stroke-linecap="round"/>
-<text x="954.0" y="579.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">post_id</text>
-<text x="1210.0" y="579.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1327.0" y="579.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="700" text-anchor="end">PK·FK</text>
-<line x1="950.0" y1="585.0" x2="1330.0" y2="585.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="954.0" y="602.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">media_id</text>
-<text x="1210.0" y="602.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1327.0" y="602.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="700" text-anchor="end">PK·FK</text>
-<line x1="950.0" y1="608.0" x2="1330.0" y2="608.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="954.0" y="625.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">seq</text>
-<text x="1210.0" y="625.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">INTEGER</text>
-<text x="1327.0" y="625.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<rect x="940.0" y="680.0" width="400.0" height="279.0" rx="9.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-<rect x="940.0" y="680.0" width="400.0" height="5.0" rx="4.0" fill="#B45309" stroke="none" stroke-width="0.0"/>
-<text x="954.0" y="707.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#B45309" font-weight="700">COMMUNITY_REPORT</text>
-<text x="954.0" y="727.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569">举报与处置</text>
-<text x="1327.0" y="727.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">9 字段</text>
-<line x1="940.0" y1="742.0" x2="1340.0" y2="742.0" stroke="#CBD5E1" stroke-width="1.0" stroke-linecap="round"/>
-<text x="954.0" y="759.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">id</text>
-<text x="1210.0" y="759.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1327.0" y="759.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="700" text-anchor="end">PK</text>
-<line x1="950.0" y1="765.0" x2="1330.0" y2="765.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="954.0" y="782.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">user_id</text>
-<text x="1210.0" y="782.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1327.0" y="782.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="700" text-anchor="end">FK·NN</text>
-<line x1="950.0" y1="788.0" x2="1330.0" y2="788.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="954.0" y="805.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">target_type</text>
-<text x="1210.0" y="805.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1327.0" y="805.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN·CHK</text>
-<line x1="950.0" y1="811.0" x2="1330.0" y2="811.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="954.0" y="828.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">target_id</text>
-<text x="1210.0" y="828.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1327.0" y="828.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="950.0" y1="834.0" x2="1330.0" y2="834.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="954.0" y="851.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">reason</text>
-<text x="1210.0" y="851.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1327.0" y="851.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="950.0" y1="857.0" x2="1330.0" y2="857.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="954.0" y="874.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">status</text>
-<text x="1210.0" y="874.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1327.0" y="874.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN·DEF·CHK</text>
-<line x1="950.0" y1="880.0" x2="1330.0" y2="880.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="954.0" y="897.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">resolution</text>
-<text x="1210.0" y="897.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1327.0" y="897.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN·DEF</text>
-<line x1="950.0" y1="903.0" x2="1330.0" y2="903.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="954.0" y="920.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">created_at</text>
-<text x="1210.0" y="920.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1327.0" y="920.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="950.0" y1="926.0" x2="1330.0" y2="926.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="954.0" y="943.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">updated_at</text>
-<text x="1210.0" y="943.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1327.0" y="943.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<rect x="1390.0" y="250.0" width="400.0" height="394.0" rx="9.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-<rect x="1390.0" y="250.0" width="400.0" height="5.0" rx="4.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
-<text x="1404.0" y="277.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#0F6E56" font-weight="700">DISCOVER_ARTICLE</text>
-<text x="1404.0" y="297.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569">编辑精选文章</text>
-<text x="1777.0" y="297.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">14 字段</text>
-<line x1="1390.0" y1="312.0" x2="1790.0" y2="312.0" stroke="#CBD5E1" stroke-width="1.0" stroke-linecap="round"/>
-<text x="1404.0" y="329.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">id</text>
-<text x="1660.0" y="329.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1777.0" y="329.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="700" text-anchor="end">PK</text>
-<line x1="1400.0" y1="335.0" x2="1780.0" y2="335.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="1404.0" y="352.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">title</text>
-<text x="1660.0" y="352.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1777.0" y="352.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="1400.0" y1="358.0" x2="1780.0" y2="358.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="1404.0" y="375.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">summary</text>
-<text x="1660.0" y="375.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1777.0" y="375.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="1400.0" y1="381.0" x2="1780.0" y2="381.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="1404.0" y="398.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">body</text>
-<text x="1660.0" y="398.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1777.0" y="398.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="1400.0" y1="404.0" x2="1780.0" y2="404.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="1404.0" y="421.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">city</text>
-<text x="1660.0" y="421.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1777.0" y="421.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="1400.0" y1="427.0" x2="1780.0" y2="427.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="1404.0" y="444.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">theme</text>
-<text x="1660.0" y="444.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1777.0" y="444.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="1400.0" y1="450.0" x2="1780.0" y2="450.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="1404.0" y="467.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">tags</text>
-<text x="1660.0" y="467.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1777.0" y="467.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="1400.0" y1="473.0" x2="1780.0" y2="473.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="1404.0" y="490.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">cover_key</text>
-<text x="1660.0" y="490.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1777.0" y="490.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="1400.0" y1="496.0" x2="1780.0" y2="496.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="1404.0" y="513.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">source_refs</text>
-<text x="1660.0" y="513.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1777.0" y="513.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="1400.0" y1="519.0" x2="1780.0" y2="519.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="1404.0" y="536.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">stops</text>
-<text x="1660.0" y="536.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1777.0" y="536.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="1400.0" y1="542.0" x2="1780.0" y2="542.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="1404.0" y="559.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">status</text>
-<text x="1660.0" y="559.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1777.0" y="559.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN·CHK</text>
-<line x1="1400.0" y1="565.0" x2="1780.0" y2="565.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="1404.0" y="582.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">version</text>
-<text x="1660.0" y="582.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">INTEGER</text>
-<text x="1777.0" y="582.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN·DEF</text>
-<line x1="1400.0" y1="588.0" x2="1780.0" y2="588.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="1404.0" y="605.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">created_at</text>
-<text x="1660.0" y="605.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1777.0" y="605.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<line x1="1400.0" y1="611.0" x2="1780.0" y2="611.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="1404.0" y="628.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">updated_at</text>
-<text x="1660.0" y="628.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1777.0" y="628.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<rect x="1390.0" y="680.0" width="400.0" height="164.0" rx="9.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-<rect x="1390.0" y="680.0" width="400.0" height="5.0" rx="4.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
-<text x="1404.0" y="707.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#0F6E56" font-weight="700">CONTENT_FAVORITE</text>
-<text x="1404.0" y="727.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569">文章 / 帖子收藏</text>
-<text x="1777.0" y="727.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">4 字段</text>
-<line x1="1390.0" y1="742.0" x2="1790.0" y2="742.0" stroke="#CBD5E1" stroke-width="1.0" stroke-linecap="round"/>
-<text x="1404.0" y="759.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">user_id</text>
-<text x="1660.0" y="759.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1777.0" y="759.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="700" text-anchor="end">PK·FK</text>
-<line x1="1400.0" y1="765.0" x2="1780.0" y2="765.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="1404.0" y="782.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">target_type</text>
-<text x="1660.0" y="782.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1777.0" y="782.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="700" text-anchor="end">PK·CHK</text>
-<line x1="1400.0" y1="788.0" x2="1780.0" y2="788.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="1404.0" y="805.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">target_id</text>
-<text x="1660.0" y="805.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1777.0" y="805.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="700" text-anchor="end">PK</text>
-<line x1="1400.0" y1="811.0" x2="1780.0" y2="811.0" stroke="#E2E8F0" stroke-width="0.7" stroke-linecap="round"/>
-<text x="1404.0" y="828.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#1E293B" font-weight="600">created_at</text>
-<text x="1660.0" y="828.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">TEXT</text>
-<text x="1777.0" y="828.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" font-weight="700" text-anchor="end">NN</text>
-<path d="M 260.0 250.0 L 260.0 190.0 L 1980.0 190.0" fill="none" stroke="#FFFFFF" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 260.0 250.0 L 260.0 190.0 L 1980.0 190.0" fill="none" stroke="#0F6E56" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="286.0" y="232.0" width="17.8" height="20.0" rx="4.0" fill="#FFFFFF" stroke="none" stroke-width="0.0" opacity="0.94"/><text x="286.0" y="246.5" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="600" text-anchor="start">1</text>
-<path d="M 475.0 190.0 L 475.0 347.5 L 500.0 347.5" fill="none" stroke="#FFFFFF" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 475.0 190.0 L 475.0 347.5 L 500.0 347.5" fill="none" stroke="#0F6E56" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-<rect x="474.2" y="337.5" width="17.8" height="20.0" rx="4.0" fill="#FFFFFF" stroke="none" stroke-width="0.0" opacity="0.94"/><text x="492.0" y="352.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="600" text-anchor="end">N</text>
-<path d="M 915.0 190.0 L 915.0 760.5 L 890.0 760.5" fill="none" stroke="#FFFFFF" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 915.0 190.0 L 915.0 760.5 L 890.0 760.5" fill="none" stroke="#0F6E56" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-<rect x="898.0" y="750.5" width="17.8" height="20.0" rx="4.0" fill="#FFFFFF" stroke="none" stroke-width="0.0" opacity="0.94"/><text x="898.0" y="765.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="600" text-anchor="start">N</text>
-<path d="M 915.0 190.0 L 915.0 1054.5 L 890.0 1054.5" fill="none" stroke="#FFFFFF" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 915.0 190.0 L 915.0 1054.5 L 890.0 1054.5" fill="none" stroke="#0F6E56" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-<rect x="898.0" y="1044.5" width="17.8" height="20.0" rx="4.0" fill="#FFFFFF" stroke="none" stroke-width="0.0" opacity="0.94"/><text x="898.0" y="1059.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="600" text-anchor="start">N</text>
-<path d="M 915.0 190.0 L 915.0 347.5 L 940.0 347.5" fill="none" stroke="#FFFFFF" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 915.0 190.0 L 915.0 347.5 L 940.0 347.5" fill="none" stroke="#0F6E56" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-<rect x="914.2" y="337.5" width="17.8" height="20.0" rx="4.0" fill="#FFFFFF" stroke="none" stroke-width="0.0" opacity="0.94"/><text x="932.0" y="352.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="600" text-anchor="end">N</text>
-<path d="M 915.0 190.0 L 915.0 777.5 L 940.0 777.5" fill="none" stroke="#FFFFFF" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 915.0 190.0 L 915.0 777.5 L 940.0 777.5" fill="none" stroke="#0F6E56" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-<rect x="914.2" y="767.5" width="17.8" height="20.0" rx="4.0" fill="#FFFFFF" stroke="none" stroke-width="0.0" opacity="0.94"/><text x="932.0" y="782.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="600" text-anchor="end">N</text>
-<path d="M 1980.0 190.0 L 1980.0 754.5 L 1790.0 754.5" fill="none" stroke="#FFFFFF" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 1980.0 190.0 L 1980.0 754.5 L 1790.0 754.5" fill="none" stroke="#0F6E56" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-<rect x="1798.0" y="744.5" width="17.8" height="20.0" rx="4.0" fill="#FFFFFF" stroke="none" stroke-width="0.0" opacity="0.94"/><text x="1798.0" y="759.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="600" text-anchor="start">N</text>
-<path d="M 1980.0 190.0 L 1980.0 1074.5 L 1790.0 1074.5" fill="none" stroke="#FFFFFF" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 1980.0 190.0 L 1980.0 1074.5 L 1790.0 1074.5" fill="none" stroke="#0F6E56" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-<rect x="1798.0" y="1064.5" width="17.8" height="20.0" rx="4.0" fill="#FFFFFF" stroke="none" stroke-width="0.0" opacity="0.94"/><text x="1798.0" y="1079.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="600" text-anchor="start">N</text>
-<path d="M 70.0 410.0 L 45.0 410.0 L 45.0 847.5 L 70.0 847.5" fill="none" stroke="#FFFFFF" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 70.0 410.0 L 45.0 410.0 L 45.0 847.5 L 70.0 847.5" fill="none" stroke="#0F6E56" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-<rect x="40.2" y="837.5" width="17.8" height="20.0" rx="4.0" fill="#FFFFFF" stroke="none" stroke-width="0.0" opacity="0.94"/><text x="58.0" y="852.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="600" text-anchor="end">N</text>
-<path d="M 260.0 483.0 L 260.0 523.0" fill="none" stroke="#FFFFFF" stroke-width="5.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M 260.0 483.0 L 260.0 523.0" fill="none" stroke="#0F6E56" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-<rect x="226.2" y="485.0" width="17.8" height="20.0" rx="4.0" fill="#FFFFFF" stroke="none" stroke-width="0.0" opacity="0.94"/><text x="244.0" y="499.5" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="600" text-anchor="end">1</text>
-<rect x="276.0" y="504.0" width="41.2" height="20.0" rx="4.0" fill="#FFFFFF" stroke="none" stroke-width="0.0" opacity="0.94"/><text x="276.0" y="518.5" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="600" text-anchor="start">0..1</text>
-<path d="M 695.0 598.0 L 695.0 640.0" fill="none" stroke="#FFFFFF" stroke-width="5.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M 695.0 598.0 L 695.0 640.0" fill="none" stroke="#0F6E56" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-<rect x="659.2" y="603.0" width="17.8" height="20.0" rx="4.0" fill="#FFFFFF" stroke="none" stroke-width="0.0" opacity="0.94"/><text x="677.0" y="617.5" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="600" text-anchor="end">1</text>
-<rect x="712.0" y="622.0" width="17.8" height="20.0" rx="4.0" fill="#FFFFFF" stroke="none" stroke-width="0.0" opacity="0.94"/><text x="712.0" y="636.5" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="600" text-anchor="start">N</text>
-<path d="M 720.0 919.0 L 720.0 948.0 L 800.0 948.0 L 800.0 919.0" fill="none" stroke="#FFFFFF" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M 720.0 919.0 L 720.0 948.0 L 800.0 948.0 L 800.0 919.0" fill="none" stroke="#0F6E56" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-<rect x="658.8" y="956.0" width="41.2" height="20.0" rx="4.0" fill="#FFFFFF" stroke="none" stroke-width="0.0" opacity="0.94"/><text x="700.0" y="970.5" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="600" text-anchor="end">0..1</text>
-<rect x="820.0" y="956.0" width="17.8" height="20.0" rx="4.0" fill="#FFFFFF" stroke="none" stroke-width="0.0" opacity="0.94"/><text x="820.0" y="970.5" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="600" text-anchor="start">N</text>
-<path d="M 890.0 430.0 L 925.0 430.0 L 925.0 574.5 L 940.0 574.5" fill="none" stroke="#FFFFFF" stroke-width="5.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M 890.0 430.0 L 925.0 430.0 L 925.0 574.5 L 940.0 574.5" fill="none" stroke="#0F6E56" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-<rect x="889.2" y="408.0" width="17.8" height="20.0" rx="4.0" fill="#FFFFFF" stroke="none" stroke-width="0.0" opacity="0.94"/><text x="907.0" y="422.5" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="600" text-anchor="end">1</text>
-<rect x="930.0" y="552.5" width="17.8" height="20.0" rx="4.0" fill="#FFFFFF" stroke="none" stroke-width="0.0" opacity="0.94"/><text x="930.0" y="567.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="600" text-anchor="start">N</text>
-<path d="M 1140.0 460.0 L 1140.0 500.0" fill="none" stroke="#FFFFFF" stroke-width="5.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M 1140.0 460.0 L 1140.0 500.0" fill="none" stroke="#0F6E56" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-<rect x="1104.2" y="467.0" width="17.8" height="20.0" rx="4.0" fill="#FFFFFF" stroke="none" stroke-width="0.0" opacity="0.94"/><text x="1122.0" y="481.5" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="600" text-anchor="end">1</text>
-<rect x="1156.0" y="484.0" width="17.8" height="20.0" rx="4.0" fill="#FFFFFF" stroke="none" stroke-width="0.0" opacity="0.94"/><text x="1156.0" y="498.5" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#0F6E56" font-weight="600" text-anchor="start">N</text>
-<path d="M 940.0 823.5 L 930.0 823.5 L 930.0 615.0 L 840.0 615.0 L 840.0 598.0" fill="none" stroke="#FFFFFF" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 5"/><path d="M 940.0 823.5 L 930.0 823.5 L 930.0 615.0 L 840.0 615.0 L 840.0 598.0" fill="none" stroke="#B45309" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 5" marker-end="url(#arrow-amber)"/>
-<path d="M 940.0 823.5 L 925.0 823.5 L 890.0 823.5" fill="none" stroke="#FFFFFF" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 5"/><path d="M 940.0 823.5 L 925.0 823.5 L 890.0 823.5" fill="none" stroke="#B45309" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 5" marker-end="url(#arrow-amber)"/>
-<text x="980.0" y="985.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#B45309">虚线：REPORT.target_id 由 target_type 决定目标；</text>
-<text x="980.0" y="1005.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#B45309">目标为 COMMUNITY_POST 或 COMMUNITY_COMMENT。</text>
-<path d="M 1590.0 680.0 L 1590.0 644.0" fill="none" stroke="#FFFFFF" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 5"/><path d="M 1590.0 680.0 L 1590.0 644.0" fill="none" stroke="#B45309" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 5" marker-end="url(#arrow-amber)"/>
-<rect x="1555.2" y="650.0" width="17.8" height="20.0" rx="4.0" fill="#FFFFFF" stroke="none" stroke-width="0.0" opacity="0.94"/><text x="1573.0" y="664.5" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#B45309" font-weight="600" text-anchor="end">N</text>
-<rect x="1605.0" y="637.0" width="41.2" height="20.0" rx="4.0" fill="#FFFFFF" stroke="none" stroke-width="0.0" opacity="0.94"/><text x="1605.0" y="651.5" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#B45309" font-weight="600" text-anchor="start">0..1</text>
-<path d="M 1390.0 800.5 L 1365.0 800.5 L 1365.0 480.0 L 890.0 480.0" fill="none" stroke="#FFFFFF" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 5"/><path d="M 1390.0 800.5 L 1365.0 800.5 L 1365.0 480.0 L 890.0 480.0" fill="none" stroke="#B45309" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 5" marker-end="url(#arrow-amber)"/>
-<rect x="962.1" y="456.0" width="255.7" height="20.0" rx="4.0" fill="#FFFFFF" stroke="none" stroke-width="0.0" opacity="0.94"/><text x="1090.0" y="470.5" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#B45309" font-weight="600" text-anchor="middle">逻辑目标：ARTICLE / POST（二选一）</text>
-<path d="M 260.0 1187.0 L 260.0 1198.0 L 1830.0 1198.0 L 1830.0 590.0 L 1790.0 590.0" fill="none" stroke="#FFFFFF" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 5"/><path d="M 260.0 1187.0 L 260.0 1198.0 L 1830.0 1198.0 L 1830.0 590.0 L 1790.0 590.0" fill="none" stroke="#B45309" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 5" marker-end="url(#arrow-amber)"/>
-<text x="980.0" y="1045.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#B45309">逻辑：request_hash 对应 DISCOVER_ARTICLE</text>
-<path d="M 1790.0 300.0 L 1800.0 300.0" fill="none" stroke="#FFFFFF" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 4"/><path d="M 1790.0 300.0 L 1800.0 300.0" fill="none" stroke="#B45309" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 4" marker-end="url(#arrow-amber)"/>
-<rect x="1800.0" y="281.0" width="150.0" height="50.0" rx="8.0" fill="#FFFBEB" stroke="#B45309" stroke-width="1.1" stroke-dasharray="5 4"/>
-<text x="1816.0" y="302.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#B45309" font-weight="700">stops JSON</text>
-<text x="1816.0" y="322.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#B45309" font-weight="700">→ ATTRACTION</text>
-<rect x="70.0" y="1210.0" width="1760.0" height="34.0" rx="8.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0" stroke-dasharray="5 4"/>
-<text x="90.0" y="1232.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569">逻辑关联：CONTENT_FAVORITE 的文章/帖子二选一、COMMUNITY_REPORT 的帖子/评论二选一、DISCOVER_APPLICATION 的文章应用、DISCOVER_ARTICLE.stops 的景点引用。</text>
-<text x="1942.0" y="1260.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">问途 AskWay 0.5.0 系统设计</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.15" fill="#D6E0E3" opacity="0.58"/>
+    </pattern>
+    <marker id="arrow-primary" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0B6E99"/>
+    </marker>
+    <marker id="arrow-deep" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#082D3D"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#52646D"/>
+    </marker>
+    <marker id="arrow-gold" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#B87818"/>
+    </marker>
+    <marker id="arrow-rust" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#B85038"/>
+    </marker>
+    <marker id="dot-marker" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5">
+      <circle cx="4" cy="4" r="3" fill="#082D3D"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="1000" fill="#FAF9F6"/>
+  <rect x="40" y="88" width="1520" height="866" fill="url(#dot-grid)"/>
+  <g id="chrome-header">
+    <rect x="0" y="0" width="1600" height="4" fill="#082D3D"/>
+    <rect x="40" y="20" width="4" height="52" rx="2" fill="#E8A33D"/>
+    <text x="54.0" y="34.0" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#0B6E99" font-weight="700" letter-spacing="1.0">FIG. 3-4 · EXPERIENCE ERD</text>
+    <text x="54.0" y="67.0" font-family='"Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", serif' font-size="30.0" fill="#082D3D" font-weight="700">发现、社区与内容治理域数据库 E-R 图（11 表）</text>
+    <text x="1560.0" y="34.0" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#52646D" text-anchor="end">ASKWAY 0.5.0 · 2026-12</text>
+    <text x="1560.0" y="64.0" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="16.0" fill="#082D3D" font-weight="700" text-anchor="end">图 3-4</text>
+    <line x1="40" y1="84" x2="1560" y2="84" stroke="#D7DEE0" stroke-width="1.2"/>
+  </g>
+  <g id="layer-panels">
+    
+  </g>
+  <g id="layer-seq-bg">
+    
+  </g>
+  <g id="layer-edges">
+    <path d="M 238.0 265.0 L 238.0 245.0" fill="none" stroke="#082D3D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-deep)"/>
+    <path d="M 72.0 643.0 L 68.0 643.0 Q 64.0 643.0 64.0 639.0 L 64.0 187.0 Q 64.0 183.0 68.0 183.0 L 72.0 183.0" fill="none" stroke="#082D3D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-deep)"/>
+    <path d="M 404.0 793.0 L 417.0 793.0 Q 425.0 793.0 425.0 785.0 L 425.0 231.0 Q 425.0 223.0 417.0 223.0 L 404.0 223.0" fill="none" stroke="#082D3D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-deep)"/>
+    <path d="M 584.0 138.0 L 404.0 138.0" fill="none" stroke="#082D3D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-deep)"/>
+    <path d="M 584.0 298.0 L 523.0 298.0 Q 515.0 298.0 515.0 290.0 L 515.0 166.0 Q 515.0 158.0 507.0 158.0 L 404.0 158.0" fill="none" stroke="#082D3D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-deep)"/>
+    <path d="M 584.0 468.0 L 493.0 468.0 Q 485.0 468.0 485.0 460.0 L 485.0 186.0 Q 485.0 178.0 477.0 178.0 L 404.0 178.0" fill="none" stroke="#082D3D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-deep)"/>
+    <path d="M 584.0 768.0 L 463.0 768.0 Q 455.0 768.0 455.0 760.0 L 455.0 206.0 Q 455.0 198.0 447.0 198.0 L 404.0 198.0" fill="none" stroke="#082D3D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-deep)"/>
+    <path d="M 1110.0 193.0 L 1058.0 193.0 Q 1050.0 193.0 1050.0 185.0 L 1050.0 118.0 Q 1050.0 110.0 1042.0 110.0 L 283.0 110.0 Q 278.0 110.0 278.0 115.0 L 278.0 120.0" fill="none" stroke="#082D3D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-deep)"/>
+    <path d="M 1110.0 358.0 L 1038.0 358.0 Q 1030.0 358.0 1030.0 350.0 L 1030.0 112.0 Q 1030.0 104.0 1022.0 104.0 L 246.0 104.0 Q 238.0 104.0 238.0 112.0 L 238.0 120.0" fill="none" stroke="#082D3D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-deep)"/>
+    <path d="M 750.0 268.0 L 750.0 245.0" fill="none" stroke="#082D3D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-deep)"/>
+    <path d="M 916.0 528.0 L 937.0 528.0 Q 945.0 528.0 945.0 520.0 L 945.0 216.0 Q 945.0 208.0 937.0 208.0 L 916.0 208.0" fill="none" stroke="#082D3D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-deep)"/>
+    <path d="M 916.0 698.0 L 957.0 698.0 Q 965.0 698.0 965.0 690.0 L 965.0 241.0 Q 965.0 233.0 957.0 233.0 L 916.0 233.0" fill="none" stroke="#082D3D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-deep)"/>
+    <path d="M 750.0 713.0 L 750.0 735.0" fill="none" stroke="#082D3D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-deep)"/>
+    <path d="M 584.0 318.0 L 572.0 318.0 Q 564.0 318.0 564.0 326.0 L 564.0 390.0 Q 564.0 398.0 572.0 398.0 L 584.0 398.0" fill="none" stroke="#082D3D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-deep)"/>
+    <path d="M 72.0 768.0 L 58.0 768.0 Q 50.0 768.0 50.0 760.0 L 50.0 536.0 Q 50.0 528.0 58.0 528.0 L 72.0 528.0" fill="none" stroke="#B87818" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-gold)"/>
+    <path d="M 404.0 828.0 L 537.0 828.0 Q 545.0 828.0 545.0 820.0 L 545.0 166.0 Q 545.0 158.0 553.0 158.0 L 584.0 158.0" fill="none" stroke="#B87818" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-gold)"/>
+    <path d="M 1110.0 148.0 L 916.0 148.0" fill="none" stroke="#B87818" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-gold)"/>
+    <path d="M 1110.0 238.0 L 1008.0 238.0 Q 1000.0 238.0 1000.0 246.0 L 1000.0 340.0 Q 1000.0 348.0 992.0 348.0 L 916.0 348.0" fill="none" stroke="#B87818" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-gold)"/>
+    <path d="M 916.0 808.0 L 1062.0 808.0 Q 1070.0 808.0 1070.0 800.0 L 1070.0 536.0 Q 1070.0 528.0 1078.0 528.0 L 1110.0 528.0" fill="none" stroke="#B87818" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow-gold)"/>
+  </g>
+  <g id="layer-nodes">
+    <rect x="72.0" y="120.0" width="332.0" height="125.0" rx="9" fill="#FFFFFF" stroke="#D7DEE0" stroke-width="1.5"/>
+<path d="M 81.0 120.0 H 395.0 Q 404.0 120.0 404.0 129.0 V 154.0 H 72.0 V 129.0 Q 72.0 120.0 81.0 120.0 Z" fill="#52646D"/>
+<text x="84.0" y="142.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="16.0" fill="#F7F5EF" font-weight="700">USER</text>
+<rect x="346.8" y="126.0" width="45.2" height="22" rx="11" fill="#FAF9F6" fill-opacity="0.92"/>
+<text x="369.4" y="141.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">REF</text>
+<rect x="84.0" y="163.0" width="36" height="19" rx="4" fill="#F6CB78"/>
+<text x="102.0" y="176.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">PK</text>
+<text x="128.0" y="177.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">user_id · TEXT</text>
+<rect x="74.0" y="185.0" width="328.0" height="25.0" fill="#F2F1EC" opacity="0.65"/>
+<rect x="84.0" y="188.0" width="36" height="19" rx="4" fill="#FBF0EC"/>
+<text x="102.0" y="201.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#8A3527" font-weight="700" text-anchor="middle">UK</text>
+<text x="128.0" y="202.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">account · TEXT</text>
+<rect x="84.0" y="213.0" width="36" height="19" rx="4" fill="#FBF0EC"/>
+<text x="102.0" y="226.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">COL</text>
+<text x="128.0" y="227.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">nickname</text>
+    <rect x="72.0" y="265.0" width="332.0" height="125.0" rx="9" fill="#FFFFFF" stroke="#B87818" stroke-width="1.5"/>
+<path d="M 81.0 265.0 H 395.0 Q 404.0 265.0 404.0 274.0 V 299.0 H 72.0 V 274.0 Q 72.0 265.0 81.0 265.0 Z" fill="#B87818"/>
+<text x="84.0" y="287.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="16.0" fill="#F7F5EF" font-weight="700">ACCOUNT_ACCESS</text>
+<rect x="84.0" y="308.0" width="36" height="19" rx="4" fill="#F6CB78"/>
+<text x="102.0" y="321.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">PK</text>
+<text x="128.0" y="322.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">user_id · FK USER</text>
+<rect x="74.0" y="330.0" width="328.0" height="25.0" fill="#F2F1EC" opacity="0.65"/>
+<rect x="84.0" y="333.0" width="36" height="19" rx="4" fill="#FBF0EC"/>
+<text x="102.0" y="346.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">CK</text>
+<text x="128.0" y="347.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">role · USER/ADMIN</text>
+<rect x="84.0" y="358.0" width="36" height="19" rx="4" fill="#FBF0EC"/>
+<text x="102.0" y="371.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">CK</text>
+<text x="128.0" y="372.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">restricted · 0/1</text>
+    <rect x="72.0" y="410.0" width="332.0" height="150.0" rx="9" fill="#FFFFFF" stroke="#B87818" stroke-width="1.5"/>
+<path d="M 81.0 410.0 H 395.0 Q 404.0 410.0 404.0 419.0 V 444.0 H 72.0 V 419.0 Q 72.0 410.0 81.0 410.0 Z" fill="#B87818"/>
+<text x="84.0" y="432.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="16.0" fill="#F7F5EF" font-weight="700">DISCOVER_ARTICLE</text>
+<rect x="84.0" y="453.0" width="36" height="19" rx="4" fill="#F6CB78"/>
+<text x="102.0" y="466.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">PK</text>
+<text x="128.0" y="467.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">id · TEXT</text>
+<rect x="74.0" y="475.0" width="328.0" height="25.0" fill="#F2F1EC" opacity="0.65"/>
+<rect x="84.0" y="478.0" width="36" height="19" rx="4" fill="#FBF0EC"/>
+<text x="102.0" y="491.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">COL</text>
+<text x="128.0" y="492.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">stops · JSON</text>
+<rect x="84.0" y="503.0" width="36" height="19" rx="4" fill="#FBF0EC"/>
+<text x="102.0" y="516.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">CK</text>
+<text x="128.0" y="517.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">status · PUBLISHED</text>
+<rect x="74.0" y="525.0" width="328.0" height="25.0" fill="#F2F1EC" opacity="0.65"/>
+<rect x="84.0" y="528.0" width="36" height="19" rx="4" fill="#FBF0EC"/>
+<text x="102.0" y="541.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">COL</text>
+<text x="128.0" y="542.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">version · INTEGER</text>
+    <rect x="72.0" y="580.0" width="332.0" height="125.0" rx="9" fill="#FFFFFF" stroke="#B87818" stroke-width="1.5"/>
+<path d="M 81.0 580.0 H 395.0 Q 404.0 580.0 404.0 589.0 V 614.0 H 72.0 V 589.0 Q 72.0 580.0 81.0 580.0 Z" fill="#B87818"/>
+<text x="84.0" y="602.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="16.0" fill="#F7F5EF" font-weight="700">DISCOVER_APPLICATION</text>
+<rect x="84.0" y="623.0" width="36" height="19" rx="4" fill="#F6CB78"/>
+<text x="102.0" y="636.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">PK</text>
+<text x="128.0" y="637.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">user_id</text>
+<rect x="74.0" y="645.0" width="328.0" height="25.0" fill="#F2F1EC" opacity="0.65"/>
+<rect x="84.0" y="648.0" width="36" height="19" rx="4" fill="#F6CB78"/>
+<text x="102.0" y="661.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">PK</text>
+<text x="128.0" y="662.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">request_id</text>
+<rect x="84.0" y="673.0" width="36" height="19" rx="4" fill="#FBF0EC"/>
+<text x="102.0" y="686.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">COL</text>
+<text x="128.0" y="687.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">request_hash</text>
+    <rect x="72.0" y="725.0" width="332.0" height="125.0" rx="9" fill="#FFFFFF" stroke="#B87818" stroke-width="1.5"/>
+<path d="M 81.0 725.0 H 395.0 Q 404.0 725.0 404.0 734.0 V 759.0 H 72.0 V 734.0 Q 72.0 725.0 81.0 725.0 Z" fill="#B87818"/>
+<text x="84.0" y="747.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="16.0" fill="#F7F5EF" font-weight="700">CONTENT_FAVORITE</text>
+<rect x="84.0" y="768.0" width="36" height="19" rx="4" fill="#F6CB78"/>
+<text x="102.0" y="781.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">PK</text>
+<text x="128.0" y="782.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">user_id</text>
+<rect x="74.0" y="790.0" width="328.0" height="25.0" fill="#F2F1EC" opacity="0.65"/>
+<rect x="84.0" y="793.0" width="36" height="19" rx="4" fill="#F6CB78"/>
+<text x="102.0" y="806.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">PK</text>
+<text x="128.0" y="807.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">target_type</text>
+<rect x="84.0" y="818.0" width="36" height="19" rx="4" fill="#F6CB78"/>
+<text x="102.0" y="831.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">PK</text>
+<text x="128.0" y="832.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">target_id</text>
+    <rect x="584.0" y="120.0" width="332.0" height="125.0" rx="9" fill="#FFFFFF" stroke="#B87818" stroke-width="1.5"/>
+<path d="M 593.0 120.0 H 907.0 Q 916.0 120.0 916.0 129.0 V 154.0 H 584.0 V 129.0 Q 584.0 120.0 593.0 120.0 Z" fill="#B87818"/>
+<text x="596.0" y="142.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="16.0" fill="#F7F5EF" font-weight="700">COMMUNITY_POST</text>
+<rect x="596.0" y="163.0" width="36" height="19" rx="4" fill="#F6CB78"/>
+<text x="614.0" y="176.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">PK</text>
+<text x="640.0" y="177.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">id · TEXT</text>
+<rect x="586.0" y="185.0" width="328.0" height="25.0" fill="#F2F1EC" opacity="0.65"/>
+<rect x="596.0" y="188.0" width="36" height="19" rx="4" fill="#EAF4F8"/>
+<text x="614.0" y="201.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">FK</text>
+<text x="640.0" y="202.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">user_id · TEXT</text>
+<rect x="596.0" y="213.0" width="36" height="19" rx="4" fill="#FBF0EC"/>
+<text x="614.0" y="226.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">CK</text>
+<text x="640.0" y="227.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">status · PENDING</text>
+    <rect x="584.0" y="268.0" width="332.0" height="150.0" rx="9" fill="#FFFFFF" stroke="#B87818" stroke-width="1.5"/>
+<path d="M 593.0 268.0 H 907.0 Q 916.0 268.0 916.0 277.0 V 302.0 H 584.0 V 277.0 Q 584.0 268.0 593.0 268.0 Z" fill="#B87818"/>
+<text x="596.0" y="290.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="16.0" fill="#F7F5EF" font-weight="700">COMMUNITY_COMMENT</text>
+<rect x="596.0" y="311.0" width="36" height="19" rx="4" fill="#F6CB78"/>
+<text x="614.0" y="324.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">PK</text>
+<text x="640.0" y="325.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">id · TEXT</text>
+<rect x="586.0" y="333.0" width="328.0" height="25.0" fill="#F2F1EC" opacity="0.65"/>
+<rect x="596.0" y="336.0" width="36" height="19" rx="4" fill="#EAF4F8"/>
+<text x="614.0" y="349.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">FK</text>
+<text x="640.0" y="350.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">post_id · TEXT</text>
+<rect x="596.0" y="361.0" width="36" height="19" rx="4" fill="#EAF4F8"/>
+<text x="614.0" y="374.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">FK</text>
+<text x="640.0" y="375.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">user_id · TEXT</text>
+<rect x="586.0" y="383.0" width="328.0" height="25.0" fill="#F2F1EC" opacity="0.65"/>
+<rect x="596.0" y="386.0" width="36" height="19" rx="4" fill="#EAF4F8"/>
+<text x="614.0" y="399.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">FK</text>
+<text x="640.0" y="400.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">parent_id · 自引用</text>
+    <rect x="584.0" y="440.0" width="332.0" height="125.0" rx="9" fill="#FFFFFF" stroke="#B87818" stroke-width="1.5"/>
+<path d="M 593.0 440.0 H 907.0 Q 916.0 440.0 916.0 449.0 V 474.0 H 584.0 V 449.0 Q 584.0 440.0 593.0 440.0 Z" fill="#B87818"/>
+<text x="596.0" y="462.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="16.0" fill="#F7F5EF" font-weight="700">COMMUNITY_LIKE</text>
+<rect x="596.0" y="483.0" width="36" height="19" rx="4" fill="#F6CB78"/>
+<text x="614.0" y="496.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">PK</text>
+<text x="640.0" y="497.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">user_id</text>
+<rect x="586.0" y="505.0" width="328.0" height="25.0" fill="#F2F1EC" opacity="0.65"/>
+<rect x="596.0" y="508.0" width="36" height="19" rx="4" fill="#F6CB78"/>
+<text x="614.0" y="521.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">PK</text>
+<text x="640.0" y="522.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">post_id</text>
+<rect x="596.0" y="533.0" width="36" height="19" rx="4" fill="#FBF0EC"/>
+<text x="614.0" y="546.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">COL</text>
+<text x="640.0" y="547.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">created_at</text>
+    <rect x="584.0" y="588.0" width="332.0" height="125.0" rx="9" fill="#FFFFFF" stroke="#B87818" stroke-width="1.5"/>
+<path d="M 593.0 588.0 H 907.0 Q 916.0 588.0 916.0 597.0 V 622.0 H 584.0 V 597.0 Q 584.0 588.0 593.0 588.0 Z" fill="#B87818"/>
+<text x="596.0" y="610.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="16.0" fill="#F7F5EF" font-weight="700">COMMUNITY_POST_MEDIA</text>
+<rect x="596.0" y="631.0" width="36" height="19" rx="4" fill="#F6CB78"/>
+<text x="614.0" y="644.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">PK</text>
+<text x="640.0" y="645.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">post_id</text>
+<rect x="586.0" y="653.0" width="328.0" height="25.0" fill="#F2F1EC" opacity="0.65"/>
+<rect x="596.0" y="656.0" width="36" height="19" rx="4" fill="#F6CB78"/>
+<text x="614.0" y="669.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">PK</text>
+<text x="640.0" y="670.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">media_id</text>
+<rect x="596.0" y="681.0" width="36" height="19" rx="4" fill="#FBF0EC"/>
+<text x="614.0" y="694.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">COL</text>
+<text x="640.0" y="695.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">seq · INTEGER</text>
+    <rect x="584.0" y="735.0" width="332.0" height="125.0" rx="9" fill="#FFFFFF" stroke="#B87818" stroke-width="1.5"/>
+<path d="M 593.0 735.0 H 907.0 Q 916.0 735.0 916.0 744.0 V 769.0 H 584.0 V 744.0 Q 584.0 735.0 593.0 735.0 Z" fill="#B87818"/>
+<text x="596.0" y="757.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="16.0" fill="#F7F5EF" font-weight="700">COMMUNITY_MEDIA</text>
+<rect x="596.0" y="778.0" width="36" height="19" rx="4" fill="#F6CB78"/>
+<text x="614.0" y="791.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">PK</text>
+<text x="640.0" y="792.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">id · TEXT</text>
+<rect x="586.0" y="800.0" width="328.0" height="25.0" fill="#F2F1EC" opacity="0.65"/>
+<rect x="596.0" y="803.0" width="36" height="19" rx="4" fill="#EAF4F8"/>
+<text x="614.0" y="816.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">FK</text>
+<text x="640.0" y="817.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">user_id · TEXT</text>
+<rect x="596.0" y="828.0" width="36" height="19" rx="4" fill="#FBF0EC"/>
+<text x="614.0" y="841.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">COL</text>
+<text x="640.0" y="842.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">filename · bytes</text>
+    <rect x="1110.0" y="120.0" width="432.0" height="150.0" rx="9" fill="#FFFFFF" stroke="#B87818" stroke-width="1.5"/>
+<path d="M 1119.0 120.0 H 1533.0 Q 1542.0 120.0 1542.0 129.0 V 154.0 H 1110.0 V 129.0 Q 1110.0 120.0 1119.0 120.0 Z" fill="#B87818"/>
+<text x="1122.0" y="142.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="16.0" fill="#F7F5EF" font-weight="700">COMMUNITY_REPORT</text>
+<rect x="1122.0" y="163.0" width="36" height="19" rx="4" fill="#F6CB78"/>
+<text x="1140.0" y="176.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">PK</text>
+<text x="1166.0" y="177.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">id · TEXT</text>
+<rect x="1112.0" y="185.0" width="428.0" height="25.0" fill="#F2F1EC" opacity="0.65"/>
+<rect x="1122.0" y="188.0" width="36" height="19" rx="4" fill="#EAF4F8"/>
+<text x="1140.0" y="201.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">FK</text>
+<text x="1166.0" y="202.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">user_id · TEXT</text>
+<rect x="1122.0" y="213.0" width="36" height="19" rx="4" fill="#FBF0EC"/>
+<text x="1140.0" y="226.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">COL</text>
+<text x="1166.0" y="227.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">target_type + target_id</text>
+<rect x="1112.0" y="235.0" width="428.0" height="25.0" fill="#F2F1EC" opacity="0.65"/>
+<rect x="1122.0" y="238.0" width="36" height="19" rx="4" fill="#FBF0EC"/>
+<text x="1140.0" y="251.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">CK</text>
+<text x="1166.0" y="252.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">status · OPEN</text>
+    <rect x="1110.0" y="296.0" width="432.0" height="125.0" rx="9" fill="#FFFFFF" stroke="#B87818" stroke-width="1.5"/>
+<path d="M 1119.0 296.0 H 1533.0 Q 1542.0 296.0 1542.0 305.0 V 330.0 H 1110.0 V 305.0 Q 1110.0 296.0 1119.0 296.0 Z" fill="#B87818"/>
+<text x="1122.0" y="318.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="16.0" fill="#F7F5EF" font-weight="700">CONTENT_AUDIT</text>
+<rect x="1122.0" y="339.0" width="36" height="19" rx="4" fill="#F6CB78"/>
+<text x="1140.0" y="352.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">PK</text>
+<text x="1166.0" y="353.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">id · TEXT</text>
+<rect x="1112.0" y="361.0" width="428.0" height="25.0" fill="#F2F1EC" opacity="0.65"/>
+<rect x="1122.0" y="364.0" width="36" height="19" rx="4" fill="#EAF4F8"/>
+<text x="1140.0" y="377.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">FK</text>
+<text x="1166.0" y="378.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">actor_id · TEXT</text>
+<rect x="1122.0" y="389.0" width="36" height="19" rx="4" fill="#FBF0EC"/>
+<text x="1140.0" y="402.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">COL</text>
+<text x="1166.0" y="403.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.5" fill="#173441">action · target_id</text>
+    <rect x="1110.0" y="452.0" width="432.0" height="112.0" rx="10" fill="#FBF1DF" stroke="#B87818" stroke-width="1.5"/>
+<rect x="1111.5" y="460.0" width="3.5" height="96.0" rx="1.8" fill="#B87818" opacity="0.88"/>
+<rect x="1466.3" y="464.0" width="61.7" height="22" rx="11" fill="#FFFFFF" stroke="#B87818" stroke-width="1.0"/>
+<text x="1497.2" y="479.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#B87818" font-weight="600" text-anchor="middle">disk</text>
+<text x="1128.0" y="482.6" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="18.0" fill="#082D3D" font-weight="700">data/media</text>
+<line x1="1128.0" y1="492.0" x2="1528.0" y2="492.0" stroke="#B87818" stroke-opacity="0.28" stroke-width="0.9"/>
+<text x="1128.0" y="513.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#173441">净化后图片磁盘目录</text>
+<text x="1128.0" y="534.4" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#173441">filename：&lt;id&gt;.&lt;jpg|png|webp&gt;</text>
+    <rect x="1110.0" y="592.0" width="432.0" height="201.0" rx="8" fill="#FBF0EC" stroke="#D7DEE0" stroke-width="1.0"/>
+<rect x="1110.0" y="592.0" width="4" height="201.0" rx="2" fill="#B85038"/>
+<text x="1126.0" y="619.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.5" fill="#8A3527" font-weight="700">逻辑关联说明</text>
+<text x="1126.0" y="644.1" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.0" fill="#8A3527">CONTENT_FAVORITE / COMMUNITY_REPORT 通</text>
+<text x="1126.0" y="665.8" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.0" fill="#8A3527">过 target_type + target_id 逻辑关联文章、帖子</text>
+<text x="1126.0" y="687.6" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.0" fill="#8A3527">或评论，无物理外键。</text>
+<text x="1126.0" y="709.4" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.0" fill="#8A3527">DISCOVER_ARTICLE.stops JSON 逻辑引用</text>
+<text x="1126.0" y="731.1" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.0" fill="#8A3527">ATTRACTION，读取时校验目录 ID。</text>
+<text x="1126.0" y="752.9" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.0" fill="#8A3527">COMMUNITY_MEDIA.filename 指向 data/media 磁</text>
+<text x="1126.0" y="774.6" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.0" fill="#8A3527">盘文件，数据库仅存元数据。</text>
+  </g>
+  <g id="layer-labels">
+    
+  </g>
+  <g id="layer-legend">
+    <rect x="44.0" y="880.0" width="1026.2" height="36.0" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#D7DEE0" stroke-width="1.0"/>
+<rect x="56.0" y="890.0" width="22" height="14" rx="4" fill="#FBF1DF" stroke="#B87818" stroke-width="1.4"/>
+<text x="84.0" y="902.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#52646D">持久化 / 本地存储</text>
+<rect x="243.8" y="890.0" width="22" height="14" rx="4" fill="#FFFFFF" stroke="#D7DEE0" stroke-width="1.4"/>
+<text x="271.8" y="902.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#52646D">容器 / 独立技术节点</text>
+<rect x="448.0" y="890.0" width="22" height="14" rx="4" fill="#FBF0EC" stroke="#B85038" stroke-width="1.4"/>
+<text x="476.0" y="902.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#52646D">鉴权 / 治理 / 硬约束</text>
+<line x1="655.9" y1="897.0" x2="677.9" y2="897.0" stroke="#082D3D" stroke-width="2.0"/>
+<text x="683.9" y="902.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#52646D">外键关联（FK）</text>
+<line x1="828.4" y1="897.0" x2="850.4" y2="897.0" stroke="#B87818" stroke-width="2.0" stroke-dasharray="6 4"/>
+<text x="856.4" y="902.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#52646D">逻辑关联（无物理外键）</text>
+  </g>
+  <g id="chrome-footer">
+    <line x1="40" y1="958" x2="1560" y2="958" stroke="#D7DEE0" stroke-width="1.0"/>
+    <text x="40.0" y="976.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#52646D">图 3-4 · 发现、社区与内容治理域数据库 E-R 图（11 表）</text>
+    <text x="1560.0" y="976.0" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#52646D" text-anchor="end">问途 AskWay 0.5.0 · 图 3-4</text>
+  </g>
 </svg>

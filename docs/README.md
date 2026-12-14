@@ -35,11 +35,11 @@
 
 | 文件 | 说明 |
 |---|---|
-| [问途AskWay_项目报告.docx](结项/问途AskWay_项目报告.docx) | 《软件工程》期末项目报告（95 页，基于 AskWay 0.5.0，完整合并 PRS V1.2） |
-| [问途AskWay_项目总结.pptx](结项/问途AskWay_项目总结.pptx) | 16 页期末项目总结汇报 PPT |
-| [diagrams/](%E7%BB%93%E9%A1%B9/diagrams) | 14 张新版系统/架构/双域 E-R/类图与序列图（SVG/PNG 及渲染脚本） |
-| [tools/](%E7%BB%93%E9%A1%B9/tools) | 《项目报告》可移植构建脚本、样式骨架与设计素材盘点 |
-| [ppt_tools/](%E7%BB%93%E9%A1%B9/ppt_tools) | 项目总结 PPT 构建脚本 |
+| [问途AskWay_项目报告.docx](结项/问途AskWay_项目报告.docx) | 《软件工程》期末项目报告（118 页，含封面、罗马前置页 6 页与正文 111 页，完整合并 PRS V1.2 并纳入 0.5.0 与 2026-12-12 加固实测证据） |
+| [问途AskWay_项目总结.pptx](结项/问途AskWay_项目总结.pptx) | 16 页宽屏期末项目总结汇报 PPT |
+| [diagrams/](%E7%BB%93%E9%A1%B9/diagrams) | 14 张新版系统/架构/双域 E-R/类图与序列图（SVG/PNG）、共享视觉内核 `theme.py` 与渲染脚本 `render_arch_diagrams.py`、`render_detail_diagrams.py` |
+| [tools/](%E7%BB%93%E9%A1%B9/tools) | 《项目报告》纯程序化构建脚本 `build_report.py`、结构化正文 `report_content.py`、设计事实盘点 `design_inventory.md` 与构建说明 `README.md` |
+| [ppt_tools/](%E7%BB%93%E9%A1%B9/ppt_tools) | 项目总结 PPT 构建脚本 `build_summary_ppt.py` |
 
 ## 工程与代码
 

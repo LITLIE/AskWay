@@ -1,376 +1,211 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="5423.0" viewBox="0 0 2000 5423.0">
-<style>text{font-family:Noto Sans CJK SC, sans-serif;fill:#1E293B;}.small{font-size:13px}.mono{font-family:'Noto Sans Mono CJK SC','DejaVu Sans Mono',monospace}</style>
-<rect width="2000" height="5423.0" fill="#FFFFFF"/>
-<text x="44.00" y="43.00" font-size="15.00" font-weight="600" fill="#185FA5" text-anchor="start">问途 AskWay 0.5.0 · 系统详细设计</text>
-<text x="44.00" y="78.00" font-size="27.00" font-weight="700" fill="#1E293B" text-anchor="start">图 4-8  发现精选应用、图文发帖与管理员 CAS 审核序列图</text>
-<text x="44.00" y="106.00" font-size="14.50" font-weight="400" fill="#475569" text-anchor="start">应用幂等、图片净化、待审发布、管理员 CAS 与媒体受控访问</text>
-<line x1="44.00" y1="123.00" x2="1956.00" y2="123.00" stroke="#CBD5E1" stroke-width="1.30"/>
-<rect x="32.00" y="132.00" width="1936.00" height="2445.00" fill="#FCFDFE" stroke="#CBD5E1" stroke-width="1.10" rx="12.00"/>
-<text x="54.00" y="162.00" font-size="18.00" font-weight="700" fill="#185FA5" text-anchor="start">场景 A · 发现精选、明确应用与草稿 CAS</text>
-<text x="54.00" y="183.00" font-size="13.20" font-weight="400" fill="#475569" text-anchor="start">应用精选只更新当前条件；clientRequestId 幂等重放，草稿变化或请求哈希不一致返回 4001</text>
-<rect x="15.00" y="202.00" width="190.00" height="74.00" fill="#ECFDF5" stroke="#0F6E56" stroke-width="1.20" rx="7.00"/>
-<text x="110.00" y="225.80" font-size="14.80" font-weight="700" fill="#1E293B" text-anchor="middle">DiscoverPage /</text>
-<text x="110.00" y="243.80" font-size="14.80" font-weight="700" fill="#1E293B" text-anchor="middle">DiscoverFragment</text>
-<text x="110.00" y="267.00" font-size="13.00" font-weight="500" fill="#0F6E56" text-anchor="middle">Web / Android</text>
-<line x1="110.00" y1="280.00" x2="110.00" y2="2561.00" stroke="#CBD5E1" stroke-width="1.10" stroke-dasharray="5 6"/>
-<rect x="107.50" y="276.00" width="5.00" height="5.00" fill="#0F6E56" stroke="none" stroke-width="1.20" rx="2.50"/>
-<rect x="460.00" y="202.00" width="190.00" height="74.00" fill="#EFF6FF" stroke="#185FA5" stroke-width="1.20" rx="7.00"/>
-<text x="555.00" y="225.80" font-size="14.80" font-weight="700" fill="#1E293B" text-anchor="middle">discoverRouter</text>
-<text x="555.00" y="267.00" font-size="13.00" font-weight="500" fill="#185FA5" text-anchor="middle">Server</text>
-<line x1="555.00" y1="280.00" x2="555.00" y2="2561.00" stroke="#CBD5E1" stroke-width="1.10" stroke-dasharray="5 6"/>
-<rect x="552.50" y="276.00" width="5.00" height="5.00" fill="#185FA5" stroke="none" stroke-width="1.20" rx="2.50"/>
-<rect x="905.00" y="202.00" width="190.00" height="74.00" fill="#EFF6FF" stroke="#185FA5" stroke-width="1.20" rx="7.00"/>
-<text x="1000.00" y="225.80" font-size="14.80" font-weight="700" fill="#1E293B" text-anchor="middle">experience/service.ts</text>
-<text x="1000.00" y="267.00" font-size="13.00" font-weight="500" fill="#185FA5" text-anchor="middle">Server</text>
-<line x1="1000.00" y1="280.00" x2="1000.00" y2="2561.00" stroke="#CBD5E1" stroke-width="1.10" stroke-dasharray="5 6"/>
-<rect x="997.50" y="276.00" width="5.00" height="5.00" fill="#185FA5" stroke="none" stroke-width="1.20" rx="2.50"/>
-<rect x="1350.00" y="202.00" width="190.00" height="74.00" fill="#EFF6FF" stroke="#185FA5" stroke-width="1.20" rx="7.00"/>
-<text x="1445.00" y="225.80" font-size="14.80" font-weight="700" fill="#1E293B" text-anchor="middle">condition/service.ts</text>
-<text x="1445.00" y="267.00" font-size="13.00" font-weight="500" fill="#185FA5" text-anchor="middle">Server</text>
-<line x1="1445.00" y1="280.00" x2="1445.00" y2="2561.00" stroke="#CBD5E1" stroke-width="1.10" stroke-dasharray="5 6"/>
-<rect x="1442.50" y="276.00" width="5.00" height="5.00" fill="#185FA5" stroke="none" stroke-width="1.20" rx="2.50"/>
-<rect x="1795.00" y="202.00" width="190.00" height="74.00" fill="#F1F5F9" stroke="#475569" stroke-width="1.20" rx="7.00"/>
-<text x="1890.00" y="224.60" font-size="13.60" font-weight="700" fill="#1E293B" text-anchor="middle">DISCOVER_ARTICLE /</text>
-<text x="1890.00" y="242.60" font-size="13.60" font-weight="700" fill="#1E293B" text-anchor="middle">DISCOVER_APPLICATION</text>
-<text x="1890.00" y="267.00" font-size="13.00" font-weight="500" fill="#475569" text-anchor="middle">SQLite</text>
-<line x1="1890.00" y1="280.00" x2="1890.00" y2="2561.00" stroke="#CBD5E1" stroke-width="1.10" stroke-dasharray="5 6"/>
-<rect x="1887.50" y="276.00" width="5.00" height="5.00" fill="#475569" stroke="none" stroke-width="1.20" rx="2.50"/>
-<text x="332.50" y="315.40" font-size="13.40" font-weight="650" fill="#185FA5" text-anchor="middle">GET /api/discover</text>
-<text x="332.50" y="331.40" font-size="13.40" font-weight="650" fill="#185FA5" text-anchor="middle">可选认证</text>
-<line x1="110.00" y1="342.00" x2="555.00" y2="342.00" stroke="#185FA5" stroke-width="1.50"/>
-<polygon points="555.00,342.00 545.50,346.56 545.50,337.44" fill="#185FA5" stroke="#185FA5" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="777.50" y="379.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">listArticles(userId?, query)</text>
-<line x1="555.00" y1="390.00" x2="1000.00" y2="390.00" stroke="#1E293B" stroke-width="1.50"/>
-<polygon points="1000.00,390.00 990.50,394.56 990.50,385.44" fill="#1E293B" stroke="#1E293B" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="1445.00" y="427.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">SELECT DISCOVER_ARTICLE WHERE status=&#x27;PUBLISHED&#x27;</text>
-<line x1="1000.00" y1="438.00" x2="1890.00" y2="438.00" stroke="#1E293B" stroke-width="1.50"/>
-<polygon points="1890.00,438.00 1880.50,442.56 1880.50,433.44" fill="#1E293B" stroke="#1E293B" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="1445.00" y="475.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">文章行 + 收藏状态</text>
-<line x1="1890.00" y1="486.00" x2="1000.00" y2="486.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 1009.50 481.25 L 1000.00 486.00 L 1009.50 490.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="777.50" y="523.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">articleDto[]</text>
-<line x1="1000.00" y1="534.00" x2="555.00" y2="534.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 564.50 529.25 L 555.00 534.00 L 564.50 538.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="332.50" y="571.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">{code:0,data:Page&lt;Article&gt;}</text>
-<line x1="555.00" y1="582.00" x2="110.00" y2="582.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 119.50 577.25 L 110.00 582.00 L 119.50 586.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="44.00" y="606.00" width="1912.00" height="34.00" fill="#FFFBEB" stroke="#B45309" stroke-width="1.10" rx="6.00" opacity="0.980"/>
-<rect x="44.00" y="606.00" width="5.00" height="34.00" fill="#B45309" stroke="none" stroke-width="1.20" rx="2.00"/>
-<text x="57.00" y="626.30" font-size="13.30" font-weight="400" fill="#475569" text-anchor="start">非管理读取只返回 PUBLISHED；articleDto 标记 verificationStatus=&#x27;UNVERIFIED&#x27;。</text>
-<text x="332.50" y="663.40" font-size="13.40" font-weight="650" fill="#185FA5" text-anchor="middle">PUT /api/discover/:id/favorite</text>
-<text x="332.50" y="679.40" font-size="13.40" font-weight="650" fill="#185FA5" text-anchor="middle">{active}</text>
-<line x1="110.00" y1="690.00" x2="555.00" y2="690.00" stroke="#185FA5" stroke-width="1.50"/>
-<polygon points="555.00,690.00 545.50,694.56 545.50,685.44" fill="#185FA5" stroke="#185FA5" stroke-width="0.80" stroke-linejoin="round"/>
-<path d="M 555.00 722.00 L 597.00 722.00 L 597.00 740.00 L 555.00 740.00" fill="none" stroke="#B45309" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<polygon points="555.00,740.00 564.50,735.44 564.50,744.56" fill="#B45309" stroke="#B45309" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="610.00" y="727.40" font-size="13.40" font-weight="400" fill="#B45309" text-anchor="start">requireAuth → setFavorite(ARTICLE,id,active)</text>
-<text x="777.50" y="783.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">setFavorite(userId, &#x27;ARTICLE&#x27;, id, active)</text>
-<line x1="555.00" y1="794.00" x2="1000.00" y2="794.00" stroke="#1E293B" stroke-width="1.50"/>
-<polygon points="1000.00,794.00 990.50,798.56 990.50,789.44" fill="#1E293B" stroke="#1E293B" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="777.50" y="831.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">{favorite, active}</text>
-<line x1="1000.00" y1="842.00" x2="555.00" y2="842.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 564.50 837.25 L 555.00 842.00 L 564.50 846.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="332.50" y="879.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">{code:0,data:...}</text>
-<line x1="555.00" y1="890.00" x2="110.00" y2="890.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 119.50 885.25 L 110.00 890.00 L 119.50 894.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="332.50" y="927.40" font-size="13.40" font-weight="650" fill="#185FA5" text-anchor="middle">POST /api/discover/:id/apply</text>
-<text x="332.50" y="943.40" font-size="13.40" font-weight="650" fill="#185FA5" text-anchor="middle">expectedPrefId · expectedUpdatedAt · stops ·</text>
-<text x="332.50" y="959.40" font-size="13.40" font-weight="650" fill="#185FA5" text-anchor="middle">clientRequestId</text>
-<line x1="110.00" y1="970.00" x2="555.00" y2="970.00" stroke="#185FA5" stroke-width="1.50"/>
-<polygon points="555.00,970.00 545.50,974.56 545.50,965.44" fill="#185FA5" stroke="#185FA5" stroke-width="0.80" stroke-linejoin="round"/>
-<path d="M 555.00 1002.00 L 597.00 1002.00 L 597.00 1020.00 L 555.00 1020.00" fill="none" stroke="#B45309" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<polygon points="555.00,1020.00 564.50,1015.44 564.50,1024.56" fill="#B45309" stroke="#B45309" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="610.00" y="1007.40" font-size="13.40" font-weight="400" fill="#B45309" text-anchor="start">requireAuth → withOperationLimit(userId)</text>
-<text x="777.50" y="1063.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">applyArticle(userId, id, input)</text>
-<line x1="555.00" y1="1074.00" x2="1000.00" y2="1074.00" stroke="#1E293B" stroke-width="1.50"/>
-<polygon points="1000.00,1074.00 990.50,1078.56 990.50,1069.44" fill="#1E293B" stroke="#1E293B" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="1445.00" y="1111.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">articleRow(id,userId)：检查可见性</text>
-<line x1="1000.00" y1="1122.00" x2="1890.00" y2="1122.00" stroke="#1E293B" stroke-width="1.50"/>
-<polygon points="1890.00,1122.00 1880.50,1126.56 1880.50,1117.44" fill="#1E293B" stroke="#1E293B" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="1222.50" y="1159.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">getPreference(userId)</text>
-<line x1="1000.00" y1="1170.00" x2="1445.00" y2="1170.00" stroke="#1E293B" stroke-width="1.50"/>
-<polygon points="1445.00,1170.00 1435.50,1174.56 1435.50,1165.44" fill="#1E293B" stroke="#1E293B" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="1222.50" y="1207.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">当前 Preference</text>
-<line x1="1445.00" y1="1218.00" x2="1000.00" y2="1218.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 1009.50 1213.25 L 1000.00 1218.00 L 1009.50 1222.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="44.00" y="1242.00" width="1912.00" height="1253.00" fill="#FFFBEB" stroke="#B45309" stroke-width="1.20" rx="6.00" opacity="0.640"/>
-<rect x="44.00" y="1242.00" width="73.79" height="25.00" fill="#B45309" stroke="none" stroke-width="1.20" rx="5.00"/>
-<text x="53.00" y="1259.00" font-size="13.40" font-weight="700" fill="#FFFFFF" text-anchor="start">alt</text>
-<text x="131.79" y="1260.00" font-size="13.20" font-weight="600" fill="#B45309" text-anchor="start">clientRequestId 已存在</text>
-<text x="1445.00" y="1289.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">SELECT DISCOVER_APPLICATION</text>
-<text x="1445.00" y="1305.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">WHERE user_id + request_id</text>
-<line x1="1000.00" y1="1316.00" x2="1890.00" y2="1316.00" stroke="#1E293B" stroke-width="1.50"/>
-<polygon points="1890.00,1316.00 1880.50,1320.56 1880.50,1311.44" fill="#1E293B" stroke="#1E293B" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="1445.00" y="1353.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">{request_hash,result}</text>
-<line x1="1890.00" y1="1364.00" x2="1000.00" y2="1364.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 1009.50 1359.25 L 1000.00 1364.00 L 1009.50 1368.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="44.00" y="1388.00" width="1912.00" height="379.00" fill="#FFFBEB" stroke="#B45309" stroke-width="1.20" rx="6.00" opacity="0.640"/>
-<rect x="44.00" y="1388.00" width="73.79" height="25.00" fill="#B45309" stroke="none" stroke-width="1.20" rx="5.00"/>
-<text x="53.00" y="1405.00" font-size="13.40" font-weight="700" fill="#FFFFFF" text-anchor="start">alt</text>
-<text x="131.79" y="1406.00" font-size="13.20" font-weight="600" fill="#B45309" text-anchor="start">请求哈希一致且草稿未变</text>
-<text x="777.50" y="1435.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">JSON.parse(prior.result)</text>
-<line x1="1000.00" y1="1446.00" x2="555.00" y2="1446.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 564.50 1441.25 L 555.00 1446.00 L 564.50 1450.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="332.50" y="1483.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">幂等返回原 ConditionView</text>
-<line x1="555.00" y1="1494.00" x2="110.00" y2="1494.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 119.50 1489.25 L 110.00 1494.00 L 119.50 1498.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="44.00" y="1518.00" width="1912.00" height="34.00" fill="#FFFBEB" stroke="#B45309" stroke-width="1.10" rx="6.00" opacity="0.980"/>
-<rect x="44.00" y="1518.00" width="5.00" height="34.00" fill="#B45309" stroke="none" stroke-width="1.20" rx="2.00"/>
-<text x="57.00" y="1538.30" font-size="13.30" font-weight="400" fill="#475569" text-anchor="start">不再写条件或新应用记录。</text>
-<line x1="56.00" y1="1557.00" x2="1944.00" y2="1557.00" stroke="#B45309" stroke-width="1.00" stroke-dasharray="5 4"/>
-<text x="58.00" y="1574.00" font-size="13.20" font-weight="600" fill="#B45309" text-anchor="start">else 哈希不同 / 草稿此后已修改</text>
-<path d="M 1000.00 1588.00 L 1042.00 1588.00 L 1042.00 1606.00 L 1000.00 1606.00" fill="none" stroke="#B45309" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<polygon points="1000.00,1606.00 1009.50,1601.44 1009.50,1610.56" fill="#B45309" stroke="#B45309" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="1055.00" y="1593.40" font-size="13.40" font-weight="400" fill="#B45309" text-anchor="start">AppError 4001</text>
-<text x="777.50" y="1649.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">{code:4001,data:null}</text>
-<line x1="1000.00" y1="1660.00" x2="555.00" y2="1660.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 564.50 1655.25 L 555.00 1660.00 L 564.50 1664.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="332.50" y="1697.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">刷新条件后重新确认应用</text>
-<line x1="555.00" y1="1708.00" x2="110.00" y2="1708.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 119.50 1703.25 L 110.00 1708.00 L 119.50 1712.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<line x1="56.00" y1="1776.00" x2="1944.00" y2="1776.00" stroke="#B45309" stroke-width="1.00" stroke-dasharray="5 4"/>
-<text x="58.00" y="1793.00" font-size="13.20" font-weight="600" fill="#B45309" text-anchor="start">else 首次应用</text>
-<rect x="44.00" y="1799.00" width="1912.00" height="647.00" fill="#FFFBEB" stroke="#B45309" stroke-width="1.20" rx="6.00" opacity="0.640"/>
-<rect x="44.00" y="1799.00" width="73.79" height="25.00" fill="#B45309" stroke="none" stroke-width="1.20" rx="5.00"/>
-<text x="53.00" y="1816.00" font-size="13.40" font-weight="700" fill="#FFFFFF" text-anchor="start">alt</text>
-<text x="131.79" y="1817.00" font-size="13.20" font-weight="600" fill="#B45309" text-anchor="start">prefId / updatedAt CAS 不一致</text>
-<path d="M 1000.00 1841.00 L 1042.00 1841.00 L 1042.00 1873.00 L 1000.00 1873.00" fill="none" stroke="#B45309" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<polygon points="1000.00,1873.00 1009.50,1868.44 1009.50,1877.56" fill="#B45309" stroke="#B45309" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="1055.00" y="1846.40" font-size="13.40" font-weight="400" fill="#B45309" text-anchor="start">AppError 4001</text>
-<text x="1055.00" y="1862.40" font-size="13.40" font-weight="400" fill="#B45309" text-anchor="start">当前草稿已在另一处修改</text>
-<text x="777.50" y="1918.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">{code:4001,data:null}</text>
-<line x1="1000.00" y1="1929.00" x2="555.00" y2="1929.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 564.50 1924.25 L 555.00 1929.00 L 564.50 1933.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="332.50" y="1966.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">刷新条件后重试</text>
-<line x1="555.00" y1="1977.00" x2="110.00" y2="1977.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 119.50 1972.25 L 110.00 1977.00 L 119.50 1981.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<line x1="56.00" y1="1996.00" x2="1944.00" y2="1996.00" stroke="#B45309" stroke-width="1.00" stroke-dasharray="5 4"/>
-<text x="58.00" y="2013.00" font-size="13.20" font-weight="600" fill="#B45309" text-anchor="start">else CAS 通过</text>
-<path d="M 1000.00 2027.00 L 1042.00 2027.00 L 1042.00 2059.00 L 1000.00 2059.00" fill="none" stroke="#B45309" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<polygon points="1000.00,2059.00 1009.50,2054.44 1009.50,2063.56" fill="#B45309" stroke="#B45309" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="1055.00" y="2032.40" font-size="13.40" font-weight="400" fill="#B45309" text-anchor="start">validateStops：2–7 点、角色有序</text>
-<text x="1055.00" y="2048.40" font-size="13.40" font-weight="400" fill="#B45309" text-anchor="start">库内 ID/坐标一致、停留 0–1440</text>
-<text x="1222.50" y="2104.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">updatePreference({routeStops,</text>
-<text x="1222.50" y="2120.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">mustVisit:[], waypointMode:&#x27;MANUAL&#x27;})</text>
-<line x1="1000.00" y1="2131.00" x2="1445.00" y2="2131.00" stroke="#1E293B" stroke-width="1.50"/>
-<polygon points="1445.00,2131.00 1435.50,2135.56 1435.50,2126.44" fill="#1E293B" stroke="#1E293B" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="1222.50" y="2168.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">ConditionView</text>
-<line x1="1445.00" y1="2179.00" x2="1000.00" y2="2179.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 1009.50 2174.25 L 1000.00 2179.00 L 1009.50 2183.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="1445.00" y="2216.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">INSERT DISCOVER_APPLICATION</text>
-<text x="1445.00" y="2232.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">(request_hash,result)</text>
-<line x1="1000.00" y1="2243.00" x2="1890.00" y2="2243.00" stroke="#1E293B" stroke-width="1.50"/>
-<polygon points="1890.00,2243.00 1880.50,2247.56 1880.50,2238.44" fill="#1E293B" stroke="#1E293B" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="1445.00" y="2280.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">提交</text>
-<line x1="1890.00" y1="2291.00" x2="1000.00" y2="2291.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 1009.50 2286.25 L 1000.00 2291.00 L 1009.50 2295.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="777.50" y="2328.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">ConditionView</text>
-<line x1="1000.00" y1="2339.00" x2="555.00" y2="2339.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 564.50 2334.25 L 555.00 2339.00 L 564.50 2343.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="332.50" y="2376.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">路线点已应用，请核对后生成路线</text>
-<line x1="555.00" y1="2387.00" x2="110.00" y2="2387.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 119.50 2382.25 L 110.00 2387.00 L 119.50 2391.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="44.00" y="2509.00" width="1912.00" height="34.00" fill="#FFFBEB" stroke="#B45309" stroke-width="1.10" rx="6.00" opacity="0.980"/>
-<rect x="44.00" y="2509.00" width="5.00" height="34.00" fill="#B45309" stroke="none" stroke-width="1.20" rx="2.00"/>
-<text x="57.00" y="2529.30" font-size="13.30" font-weight="400" fill="#475569" text-anchor="start">应用精选不自动确认、不生成、不保存；前端回到条件卡后再走确认/生成/保存。</text>
-<rect x="32.00" y="2601.00" width="1936.00" height="2756.00" fill="#FCFDFE" stroke="#CBD5E1" stroke-width="1.10" rx="12.00"/>
-<text x="54.00" y="2631.00" font-size="18.00" font-weight="700" fill="#185FA5" text-anchor="start">场景 B · 图片净化、图文发帖、管理员 CAS 审核与受控访问</text>
-<text x="54.00" y="2652.00" font-size="13.20" font-weight="400" fill="#475569" text-anchor="start">图片先去元数据独立持久化；新帖/编辑均 PENDING；管理员按 expectedUpdatedAt CAS 审核</text>
-<rect x="15.00" y="2671.00" width="190.00" height="74.00" fill="#ECFDF5" stroke="#0F6E56" stroke-width="1.20" rx="7.00"/>
-<text x="110.00" y="2694.80" font-size="14.80" font-weight="700" fill="#1E293B" text-anchor="middle">CommunityPage /</text>
-<text x="110.00" y="2712.80" font-size="14.80" font-weight="700" fill="#1E293B" text-anchor="middle">CommunityFragment</text>
-<text x="110.00" y="2736.00" font-size="13.00" font-weight="500" fill="#0F6E56" text-anchor="middle">Web / Android</text>
-<line x1="110.00" y1="2749.00" x2="110.00" y2="5341.00" stroke="#CBD5E1" stroke-width="1.10" stroke-dasharray="5 6"/>
-<rect x="107.50" y="2745.00" width="5.00" height="5.00" fill="#0F6E56" stroke="none" stroke-width="1.20" rx="2.50"/>
-<rect x="311.67" y="2671.00" width="190.00" height="74.00" fill="#EFF6FF" stroke="#185FA5" stroke-width="1.20" rx="7.00"/>
-<text x="406.67" y="2694.80" font-size="14.80" font-weight="700" fill="#1E293B" text-anchor="middle">communityRouter</text>
-<text x="406.67" y="2736.00" font-size="13.00" font-weight="500" fill="#185FA5" text-anchor="middle">Server</text>
-<line x1="406.67" y1="2749.00" x2="406.67" y2="5341.00" stroke="#CBD5E1" stroke-width="1.10" stroke-dasharray="5 6"/>
-<rect x="404.17" y="2745.00" width="5.00" height="5.00" fill="#185FA5" stroke="none" stroke-width="1.20" rx="2.50"/>
-<rect x="608.33" y="2671.00" width="190.00" height="74.00" fill="#EFF6FF" stroke="#185FA5" stroke-width="1.20" rx="7.00"/>
-<text x="703.33" y="2694.80" font-size="14.80" font-weight="700" fill="#1E293B" text-anchor="middle">experience/media.ts</text>
-<text x="703.33" y="2736.00" font-size="13.00" font-weight="500" fill="#185FA5" text-anchor="middle">Server</text>
-<line x1="703.33" y1="2749.00" x2="703.33" y2="5341.00" stroke="#CBD5E1" stroke-width="1.10" stroke-dasharray="5 6"/>
-<rect x="700.83" y="2745.00" width="5.00" height="5.00" fill="#185FA5" stroke="none" stroke-width="1.20" rx="2.50"/>
-<rect x="905.00" y="2671.00" width="190.00" height="74.00" fill="#EFF6FF" stroke="#185FA5" stroke-width="1.20" rx="7.00"/>
-<text x="1000.00" y="2694.80" font-size="14.80" font-weight="700" fill="#1E293B" text-anchor="middle">experience/service.ts</text>
-<text x="1000.00" y="2736.00" font-size="13.00" font-weight="500" fill="#185FA5" text-anchor="middle">Server</text>
-<line x1="1000.00" y1="2749.00" x2="1000.00" y2="5341.00" stroke="#CBD5E1" stroke-width="1.10" stroke-dasharray="5 6"/>
-<rect x="997.50" y="2745.00" width="5.00" height="5.00" fill="#185FA5" stroke="none" stroke-width="1.20" rx="2.50"/>
-<rect x="1201.67" y="2671.00" width="190.00" height="74.00" fill="#F1F5F9" stroke="#475569" stroke-width="1.20" rx="7.00"/>
-<text x="1296.67" y="2694.80" font-size="14.80" font-weight="700" fill="#1E293B" text-anchor="middle">COMMUNITY_* /</text>
-<text x="1296.67" y="2712.80" font-size="14.80" font-weight="700" fill="#1E293B" text-anchor="middle">CONTENT_AUDIT</text>
-<text x="1296.67" y="2736.00" font-size="13.00" font-weight="500" fill="#475569" text-anchor="middle">SQLite + media</text>
-<line x1="1296.67" y1="2749.00" x2="1296.67" y2="5341.00" stroke="#CBD5E1" stroke-width="1.10" stroke-dasharray="5 6"/>
-<rect x="1294.17" y="2745.00" width="5.00" height="5.00" fill="#475569" stroke="none" stroke-width="1.20" rx="2.50"/>
-<rect x="1498.33" y="2671.00" width="190.00" height="74.00" fill="#EFF6FF" stroke="#185FA5" stroke-width="1.20" rx="7.00"/>
-<text x="1593.33" y="2694.80" font-size="14.80" font-weight="700" fill="#1E293B" text-anchor="middle">adminRouter</text>
-<text x="1593.33" y="2736.00" font-size="13.00" font-weight="500" fill="#185FA5" text-anchor="middle">Server</text>
-<line x1="1593.33" y1="2749.00" x2="1593.33" y2="5341.00" stroke="#CBD5E1" stroke-width="1.10" stroke-dasharray="5 6"/>
-<rect x="1590.83" y="2745.00" width="5.00" height="5.00" fill="#185FA5" stroke="none" stroke-width="1.20" rx="2.50"/>
-<rect x="1795.00" y="2671.00" width="190.00" height="74.00" fill="#F1F5F9" stroke="#475569" stroke-width="1.20" rx="7.00"/>
-<text x="1890.00" y="2694.80" font-size="14.80" font-weight="700" fill="#1E293B" text-anchor="middle">AdminPage</text>
-<text x="1890.00" y="2736.00" font-size="13.00" font-weight="500" fill="#475569" text-anchor="middle">Web</text>
-<line x1="1890.00" y1="2749.00" x2="1890.00" y2="5341.00" stroke="#CBD5E1" stroke-width="1.10" stroke-dasharray="5 6"/>
-<rect x="1887.50" y="2745.00" width="5.00" height="5.00" fill="#475569" stroke="none" stroke-width="1.20" rx="2.50"/>
-<text x="258.33" y="2784.40" font-size="13.40" font-weight="650" fill="#185FA5" text-anchor="middle">POST /api/community/media</text>
-<text x="258.33" y="2800.40" font-size="13.40" font-weight="650" fill="#185FA5" text-anchor="middle">{filename,mimeType,dataBase64}</text>
-<line x1="110.00" y1="2811.00" x2="406.67" y2="2811.00" stroke="#185FA5" stroke-width="1.50"/>
-<polygon points="406.67,2811.00 397.17,2815.56 397.17,2806.44" fill="#185FA5" stroke="#185FA5" stroke-width="0.80" stroke-linejoin="round"/>
-<path d="M 406.67 2843.00 L 448.67 2843.00 L 448.67 2889.00 L 406.67 2889.00" fill="none" stroke="#B45309" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<polygon points="406.67,2889.00 416.17,2884.44 416.17,2893.56" fill="#B45309" stroke="#B45309" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="461.67" y="2848.40" font-size="13.40" font-weight="400" fill="#B45309" text-anchor="start">requireAuth →</text>
-<text x="461.67" y="2864.40" font-size="13.40" font-weight="400" fill="#B45309" text-anchor="start">rateLimit(30/min)</text>
-<text x="461.67" y="2880.40" font-size="13.40" font-weight="400" fill="#B45309" text-anchor="start">独立 6 MiB JSON 解析</text>
-<text x="555.00" y="2936.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">uploadMedia(userId, input)</text>
-<line x1="406.67" y1="2947.00" x2="703.33" y2="2947.00" stroke="#1E293B" stroke-width="1.50"/>
-<polygon points="703.33,2947.00 693.83,2951.56 693.83,2942.44" fill="#1E293B" stroke="#1E293B" stroke-width="0.80" stroke-linejoin="round"/>
-<path d="M 703.33 2979.00 L 661.33 2979.00 L 661.33 3025.00 L 703.33 3025.00" fill="none" stroke="#B45309" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<polygon points="703.33,3025.00 693.83,3029.56 693.83,3020.44" fill="#B45309" stroke="#B45309" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="648.33" y="2984.40" font-size="13.40" font-weight="400" fill="#B45309" text-anchor="end">Base64 校验 → sanitizeImage</text>
-<text x="648.33" y="3000.40" font-size="13.40" font-weight="400" fill="#B45309" text-anchor="end">PNG/JPEG/WebP 结构/尺寸/去元</text>
-<text x="648.33" y="3016.40" font-size="13.40" font-weight="400" fill="#B45309" text-anchor="end">数据</text>
-<path d="M 703.33 3067.00 L 661.33 3067.00 L 661.33 3113.00 L 703.33 3113.00" fill="none" stroke="#B45309" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<polygon points="703.33,3113.00 693.83,3117.56 693.83,3108.44" fill="#B45309" stroke="#B45309" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="648.33" y="3072.40" font-size="13.40" font-weight="400" fill="#B45309" text-anchor="end">账号配额 ≤100 MiB</text>
-<text x="648.33" y="3088.40" font-size="13.40" font-weight="400" fill="#B45309" text-anchor="end">写 data/media +</text>
-<text x="648.33" y="3104.40" font-size="13.40" font-weight="400" fill="#B45309" text-anchor="end">COMMUNITY_MEDIA</text>
-<text x="1000.00" y="3160.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">INSERT COMMUNITY_MEDIA</text>
-<text x="1000.00" y="3176.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">{id,filename,mime_type,bytes}</text>
-<line x1="703.33" y1="3187.00" x2="1296.67" y2="3187.00" stroke="#1E293B" stroke-width="1.50"/>
-<polygon points="1296.67,3187.00 1287.17,3191.56 1287.17,3182.44" fill="#1E293B" stroke="#1E293B" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="1000.00" y="3224.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">提交</text>
-<line x1="1296.67" y1="3235.00" x2="703.33" y2="3235.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 712.83 3230.25 L 703.33 3235.00 L 712.83 3239.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="555.00" y="3272.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">{id,url,mimeType,bytes}</text>
-<line x1="703.33" y1="3283.00" x2="406.67" y2="3283.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 416.17 3278.25 L 406.67 3283.00 L 416.17 3287.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="258.33" y="3320.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">{code:0,data:Media}</text>
-<line x1="406.67" y1="3331.00" x2="110.00" y2="3331.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 119.50 3326.25 L 110.00 3331.00 L 119.50 3335.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="258.33" y="3368.40" font-size="13.40" font-weight="650" fill="#185FA5" text-anchor="middle">POST /api/community/posts</text>
-<text x="258.33" y="3384.40" font-size="13.40" font-weight="650" fill="#185FA5" text-anchor="middle">title/body/type/topic/attraction</text>
-<text x="258.33" y="3400.40" font-size="13.40" font-weight="650" fill="#185FA5" text-anchor="middle">Ids/mediaIds/clientRequestId</text>
-<line x1="110.00" y1="3411.00" x2="406.67" y2="3411.00" stroke="#185FA5" stroke-width="1.50"/>
-<polygon points="406.67,3411.00 397.17,3415.56 397.17,3406.44" fill="#185FA5" stroke="#185FA5" stroke-width="0.80" stroke-linejoin="round"/>
-<path d="M 406.67 3443.00 L 448.67 3443.00 L 448.67 3475.00 L 406.67 3475.00" fill="none" stroke="#B45309" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<polygon points="406.67,3475.00 416.17,3470.44 416.17,3479.56" fill="#B45309" stroke="#B45309" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="461.67" y="3448.40" font-size="13.40" font-weight="400" fill="#B45309" text-anchor="start">requireAuth →</text>
-<text x="461.67" y="3464.40" font-size="13.40" font-weight="400" fill="#B45309" text-anchor="start">rateLimit(20/hour)</text>
-<text x="703.33" y="3520.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">savePost(userId, undefined, input)</text>
-<line x1="406.67" y1="3531.00" x2="1000.00" y2="3531.00" stroke="#1E293B" stroke-width="1.50"/>
-<polygon points="1000.00,3531.00 990.50,3535.56 990.50,3526.44" fill="#1E293B" stroke="#1E293B" stroke-width="0.80" stroke-linejoin="round"/>
-<path d="M 1000.00 3563.00 L 1042.00 3563.00 L 1042.00 3595.00 L 1000.00 3595.00" fill="none" stroke="#B45309" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<polygon points="1000.00,3595.00 1009.50,3590.44 1009.50,3599.56" fill="#B45309" stroke="#B45309" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="1055.00" y="3568.40" font-size="13.40" font-weight="400" fill="#B45309" text-anchor="start">clientRequestId 查重</text>
-<text x="1055.00" y="3584.40" font-size="13.40" font-weight="400" fill="#B45309" text-anchor="start">景点存在、图片属于本人且不重复</text>
-<text x="1148.33" y="3640.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">INSERT</text>
-<text x="1148.33" y="3656.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">COMMUNITY_POST(status=&#x27;PENDING&#x27;)</text>
-<text x="1148.33" y="3672.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">+ COMMUNITY_POST_MEDIA(seq)</text>
-<line x1="1000.00" y1="3683.00" x2="1296.67" y2="3683.00" stroke="#1E293B" stroke-width="1.50"/>
-<polygon points="1296.67,3683.00 1287.17,3687.56 1287.17,3678.44" fill="#1E293B" stroke="#1E293B" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="1148.33" y="3720.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">PostDTO（作者可见审核状态）</text>
-<line x1="1296.67" y1="3731.00" x2="1000.00" y2="3731.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 1009.50 3726.25 L 1000.00 3731.00 L 1009.50 3735.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="703.33" y="3768.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">PostDTO</text>
-<line x1="1000.00" y1="3779.00" x2="406.67" y2="3779.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 416.17 3774.25 L 406.67 3779.00 L 416.17 3783.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="258.33" y="3816.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">已提交审核·其他用户不可见</text>
-<line x1="406.67" y1="3827.00" x2="110.00" y2="3827.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 119.50 3822.25 L 110.00 3827.00 L 119.50 3831.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="44.00" y="3851.00" width="1912.00" height="34.00" fill="#FFFBEB" stroke="#B45309" stroke-width="1.10" rx="6.00" opacity="0.980"/>
-<rect x="44.00" y="3851.00" width="5.00" height="34.00" fill="#B45309" stroke="none" stroke-width="1.20" rx="2.00"/>
-<text x="57.00" y="3871.30" font-size="13.30" font-weight="400" fill="#475569" text-anchor="start">游客/其他用户只能读取 PUBLISHED；评论、编辑同样回 PENDING；举报只针对 PUBLISHED。</text>
-<text x="1741.67" y="3908.40" font-size="13.40" font-weight="650" fill="#185FA5" text-anchor="middle">PATCH /api/admin/posts/:id</text>
-<text x="1741.67" y="3924.40" font-size="13.40" font-weight="650" fill="#185FA5" text-anchor="middle">{status,note,expectedUpdatedAt}</text>
-<line x1="1890.00" y1="3935.00" x2="1593.33" y2="3935.00" stroke="#185FA5" stroke-width="1.50"/>
-<polygon points="1593.33,3935.00 1602.83,3930.44 1602.83,3939.56" fill="#185FA5" stroke="#185FA5" stroke-width="0.80" stroke-linejoin="round"/>
-<path d="M 1593.33 3967.00 L 1551.33 3967.00 L 1551.33 3999.00 L 1593.33 3999.00" fill="none" stroke="#B45309" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<polygon points="1593.33,3999.00 1583.83,4003.56 1583.83,3994.44" fill="#B45309" stroke="#B45309" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="1538.33" y="3972.40" font-size="13.40" font-weight="400" fill="#B45309" text-anchor="end">requireAuth → assertAdmin</text>
-<text x="1538.33" y="3988.40" font-size="13.40" font-weight="400" fill="#B45309" text-anchor="end">每请求检查角色与限制</text>
-<text x="1296.67" y="4044.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">moderate(userId,&#x27;POST&#x27;,id,status,note,expectedUpdatedAt)</text>
-<line x1="1593.33" y1="4055.00" x2="1000.00" y2="4055.00" stroke="#1E293B" stroke-width="1.50"/>
-<polygon points="1000.00,4055.00 1009.50,4050.44 1009.50,4059.56" fill="#1E293B" stroke="#1E293B" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="1148.33" y="4092.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">SELECT 最新 COMMUNITY_POST</text>
-<line x1="1000.00" y1="4103.00" x2="1296.67" y2="4103.00" stroke="#1E293B" stroke-width="1.50"/>
-<polygon points="1296.67,4103.00 1287.17,4107.56 1287.17,4098.44" fill="#1E293B" stroke="#1E293B" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="1148.33" y="4140.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">当前 updated_at</text>
-<line x1="1296.67" y1="4151.00" x2="1000.00" y2="4151.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 1009.50 4146.25 L 1000.00 4151.00 L 1009.50 4155.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="44.00" y="4175.00" width="1912.00" height="491.00" fill="#FFFBEB" stroke="#B45309" stroke-width="1.20" rx="6.00" opacity="0.640"/>
-<rect x="44.00" y="4175.00" width="73.79" height="25.00" fill="#B45309" stroke="none" stroke-width="1.20" rx="5.00"/>
-<text x="53.00" y="4192.00" font-size="13.40" font-weight="700" fill="#FFFFFF" text-anchor="start">alt</text>
-<text x="131.79" y="4193.00" font-size="13.20" font-weight="600" fill="#B45309" text-anchor="start">expectedUpdatedAt 不一致</text>
-<path d="M 1000.00 4217.00 L 1042.00 4217.00 L 1042.00 4235.00 L 1000.00 4235.00" fill="none" stroke="#B45309" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<polygon points="1000.00,4235.00 1009.50,4230.44 1009.50,4239.56" fill="#B45309" stroke="#B45309" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="1055.00" y="4222.40" font-size="13.40" font-weight="400" fill="#B45309" text-anchor="start">AppError 4001</text>
-<text x="1296.67" y="4278.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">{code:4001,data:null}</text>
-<line x1="1000.00" y1="4289.00" x2="1593.33" y2="4289.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 1583.83 4293.75 L 1593.33 4289.00 L 1583.83 4284.25" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="1741.67" y="4326.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">刷新后重新审核</text>
-<line x1="1593.33" y1="4337.00" x2="1890.00" y2="4337.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 1880.50 4341.75 L 1890.00 4337.00 L 1880.50 4332.25" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="44.00" y="4361.00" width="1912.00" height="34.00" fill="#FFFBEB" stroke="#B45309" stroke-width="1.10" rx="6.00" opacity="0.980"/>
-<rect x="44.00" y="4361.00" width="5.00" height="34.00" fill="#B45309" stroke="none" stroke-width="1.20" rx="2.00"/>
-<text x="57.00" y="4381.30" font-size="13.30" font-weight="400" fill="#475569" text-anchor="start">事务回滚，不写状态或审计。</text>
-<line x1="56.00" y1="4400.00" x2="1944.00" y2="4400.00" stroke="#B45309" stroke-width="1.00" stroke-dasharray="5 4"/>
-<text x="58.00" y="4417.00" font-size="13.20" font-weight="600" fill="#B45309" text-anchor="start">else CAS 通过</text>
-<text x="1148.33" y="4436.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">UPDATE status/note/updated_at</text>
-<text x="1148.33" y="4452.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">INSERT CONTENT_AUDIT</text>
-<line x1="1000.00" y1="4463.00" x2="1296.67" y2="4463.00" stroke="#1E293B" stroke-width="1.50"/>
-<polygon points="1296.67,4463.00 1287.17,4467.56 1287.17,4458.44" fill="#1E293B" stroke="#1E293B" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="1148.33" y="4500.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">PostDTO</text>
-<line x1="1296.67" y1="4511.00" x2="1000.00" y2="4511.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 1009.50 4506.25 L 1000.00 4511.00 L 1009.50 4515.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="1296.67" y="4548.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">PostDTO</text>
-<line x1="1000.00" y1="4559.00" x2="1593.33" y2="4559.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 1583.83 4563.75 L 1593.33 4559.00 L 1583.83 4554.25" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="1741.67" y="4596.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">审核结果</text>
-<line x1="1593.33" y1="4607.00" x2="1890.00" y2="4607.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 1880.50 4611.75 L 1890.00 4607.00 L 1880.50 4602.25" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="44.00" y="4680.00" width="1912.00" height="34.00" fill="#FFFBEB" stroke="#B45309" stroke-width="1.10" rx="6.00" opacity="0.980"/>
-<rect x="44.00" y="4680.00" width="5.00" height="34.00" fill="#B45309" stroke="none" stroke-width="1.20" rx="2.00"/>
-<text x="57.00" y="4700.30" font-size="13.30" font-weight="400" fill="#475569" text-anchor="start">审核发布后，其他账号才可读取、点赞、收藏、评论与举报。</text>
-<text x="258.33" y="4737.40" font-size="13.40" font-weight="650" fill="#185FA5" text-anchor="middle">GET /api/community/media/:id</text>
-<text x="258.33" y="4753.40" font-size="13.40" font-weight="650" fill="#185FA5" text-anchor="middle">可选认证</text>
-<line x1="110.00" y1="4764.00" x2="406.67" y2="4764.00" stroke="#185FA5" stroke-width="1.50"/>
-<polygon points="406.67,4764.00 397.17,4768.56 397.17,4759.44" fill="#185FA5" stroke="#185FA5" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="555.00" y="4801.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">readableMedia(id, userId?)</text>
-<line x1="406.67" y1="4812.00" x2="703.33" y2="4812.00" stroke="#1E293B" stroke-width="1.50"/>
-<polygon points="703.33,4812.00 693.83,4816.56 693.83,4807.44" fill="#1E293B" stroke="#1E293B" stroke-width="0.80" stroke-linejoin="round"/>
-<text x="1000.00" y="4849.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">media JOIN POST_MEDIA JOIN POST</text>
-<text x="1000.00" y="4865.40" font-size="13.40" font-weight="400" fill="#1E293B" text-anchor="middle">检查 PUBLISHED / 作者 / 管理员</text>
-<line x1="703.33" y1="4876.00" x2="1296.67" y2="4876.00" stroke="#1E293B" stroke-width="1.50"/>
-<polygon points="1296.67,4876.00 1287.17,4880.56 1287.17,4871.44" fill="#1E293B" stroke="#1E293B" stroke-width="0.80" stroke-linejoin="round"/>
-<rect x="44.00" y="4900.00" width="1912.00" height="419.00" fill="#FFFBEB" stroke="#B45309" stroke-width="1.20" rx="6.00" opacity="0.640"/>
-<rect x="44.00" y="4900.00" width="73.79" height="25.00" fill="#B45309" stroke="none" stroke-width="1.20" rx="5.00"/>
-<text x="53.00" y="4917.00" font-size="13.40" font-weight="700" fill="#FFFFFF" text-anchor="start">alt</text>
-<text x="131.79" y="4918.00" font-size="13.20" font-weight="600" fill="#B45309" text-anchor="start">公开帖子图片或作者/管理员</text>
-<text x="1000.00" y="4947.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">允许访问</text>
-<line x1="1296.67" y1="4958.00" x2="703.33" y2="4958.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 712.83 4953.25 L 703.33 4958.00 L 712.83 4962.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="555.00" y="4995.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">sendFile(media.path)</text>
-<line x1="703.33" y1="5006.00" x2="406.67" y2="5006.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 416.17 5001.25 L 406.67 5006.00 L 416.17 5010.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="258.33" y="5043.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">图片字节</text>
-<line x1="406.67" y1="5054.00" x2="110.00" y2="5054.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 119.50 5049.25 L 110.00 5054.00 L 119.50 5058.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="44.00" y="5078.00" width="1912.00" height="34.00" fill="#FFFBEB" stroke="#B45309" stroke-width="1.10" rx="6.00" opacity="0.980"/>
-<rect x="44.00" y="5078.00" width="5.00" height="34.00" fill="#B45309" stroke="none" stroke-width="1.20" rx="2.00"/>
-<text x="57.00" y="5098.30" font-size="13.30" font-weight="400" fill="#475569" text-anchor="start">响应头：X-Content-Type-Options:nosniff；Cache-Control:private,no-store。</text>
-<line x1="56.00" y1="5117.00" x2="1944.00" y2="5117.00" stroke="#B45309" stroke-width="1.00" stroke-dasharray="5 4"/>
-<text x="58.00" y="5134.00" font-size="13.20" font-weight="600" fill="#B45309" text-anchor="start">else 待审/未关联图片且非作者/管理员</text>
-<text x="1000.00" y="5153.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">不可见</text>
-<line x1="1296.67" y1="5164.00" x2="703.33" y2="5164.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 712.83 5159.25 L 703.33 5164.00 L 712.83 5168.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="555.00" y="5201.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">404 / 403</text>
-<line x1="703.33" y1="5212.00" x2="406.67" y2="5212.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 416.17 5207.25 L 406.67 5212.00 L 416.17 5216.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="258.33" y="5249.40" font-size="13.40" font-weight="400" fill="#475569" text-anchor="middle">明确不可见，不伪造图片</text>
-<line x1="406.67" y1="5260.00" x2="110.00" y2="5260.00" stroke="#475569" stroke-width="1.50" stroke-dasharray="6 4"/>
-<path d="M 119.50 5255.25 L 110.00 5260.00 L 119.50 5264.75" fill="none" stroke="#475569" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
-<line x1="44.00" y1="5389.00" x2="1956.00" y2="5389.00" stroke="#CBD5E1" stroke-width="1.00"/>
-<text x="44.00" y="5411.00" font-size="13.00" font-weight="400" fill="#475569" text-anchor="start">序列图严格使用真实 HTTP 路径、中间件与业务分支；返回体统一为 {code,data,message}。</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.15" fill="#D6E0E3" opacity="0.58"/>
+    </pattern>
+    <marker id="arrow-primary" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0B6E99"/>
+    </marker>
+    <marker id="arrow-deep" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#082D3D"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#52646D"/>
+    </marker>
+    <marker id="arrow-gold" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#B87818"/>
+    </marker>
+    <marker id="arrow-rust" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#B85038"/>
+    </marker>
+    <marker id="dot-marker" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5">
+      <circle cx="4" cy="4" r="3" fill="#082D3D"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="1000" fill="#FAF9F6"/>
+  <rect x="40" y="88" width="1520" height="866" fill="url(#dot-grid)"/>
+  <g id="chrome-header">
+    <rect x="0" y="0" width="1600" height="4" fill="#082D3D"/>
+    <rect x="40" y="20" width="4" height="52" rx="2" fill="#E8A33D"/>
+    <text x="54.0" y="34.0" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#0B6E99" font-weight="700" letter-spacing="1.0">FIG. 4-8 · SEQUENCE</text>
+    <text x="54.0" y="67.0" font-family='"Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", serif' font-size="30.0" fill="#082D3D" font-weight="700">精选结构化应用与社区审核治理序列图</text>
+    <text x="1560.0" y="34.0" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#52646D" text-anchor="end">ASKWAY 0.5.0 · 2026-12</text>
+    <text x="1560.0" y="64.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.0" fill="#52646D" text-anchor="end">精选应用 CAS · 媒体净化 · 审核治理</text>
+    <line x1="40" y1="84" x2="1560" y2="84" stroke="#D7DEE0" stroke-width="1.2"/>
+  </g>
+  <g id="layer-panels">
+    
+  </g>
+  <g id="layer-seq-bg">
+    <rect x="40.0" y="96.0" width="1520.0" height="394.0" rx="12" fill="#FFFFFF" fill-opacity="0.90" stroke="#D7DEE0" stroke-width="1.2"/>
+<rect x="40.0" y="96.0" width="316.7" height="30" rx="8" fill="#082D3D"/>
+<text x="54.0" y="116.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.0" fill="#F7F5EF" font-weight="700">A · 发现精选预览编辑与明确应用</text>
+<line x1="174.6" y1="182.0" x2="174.6" y2="476.0" stroke="#0B6E99" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="5 5"/>
+<rect x="87.6" y="136.0" width="174.0" height="46.0" rx="8" fill="#EAF4F8" stroke="#0B6E99" stroke-width="1.5"/>
+<text x="174.6" y="155.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">DiscoverPage /</text>
+<text x="174.6" y="173.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#52646D" font-weight="600" text-anchor="middle">Fragment</text>
+<line x1="419.8" y1="182.0" x2="419.8" y2="476.0" stroke="#082D3D" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="5 5"/>
+<rect x="332.8" y="136.0" width="174.0" height="46.0" rx="8" fill="#DFEDF0" stroke="#082D3D" stroke-width="1.5"/>
+<text x="419.8" y="164.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="700" text-anchor="middle">discoverRouter</text>
+<line x1="665.0" y1="182.0" x2="665.0" y2="476.0" stroke="#082D3D" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="5 5"/>
+<rect x="578.0" y="136.0" width="174.0" height="46.0" rx="8" fill="#DFEDF0" stroke="#082D3D" stroke-width="1.5"/>
+<text x="665.0" y="164.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="700" text-anchor="middle">experience/service</text>
+<line x1="910.2" y1="182.0" x2="910.2" y2="476.0" stroke="#082D3D" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="5 5"/>
+<rect x="823.2" y="136.0" width="174.0" height="46.0" rx="8" fill="#DFEDF0" stroke="#082D3D" stroke-width="1.5"/>
+<text x="910.2" y="164.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="700" text-anchor="middle">condition/service</text>
+<line x1="1155.4" y1="182.0" x2="1155.4" y2="476.0" stroke="#B87818" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="5 5"/>
+<rect x="1068.4" y="136.0" width="174.0" height="46.0" rx="8" fill="#FBF1DF" stroke="#B87818" stroke-width="1.5"/>
+<text x="1155.4" y="164.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="700" text-anchor="middle">SQLite 应用记录</text>
+    <rect x="169.6" y="206.0" width="10.0" height="250.0" rx="3" fill="#EAF4F8" stroke="#0B6E99" stroke-width="1.3"/>
+    <rect x="414.8" y="206.0" width="10.0" height="68.0" rx="3" fill="#DFEDF0" stroke="#082D3D" stroke-width="1.3"/>
+    <rect x="660.0" y="252.0" width="10.0" height="160.0" rx="3" fill="#DFEDF0" stroke="#082D3D" stroke-width="1.3"/>
+    <rect x="905.2" y="298.0" width="10.0" height="158.0" rx="3" fill="#DFEDF0" stroke="#082D3D" stroke-width="1.3"/>
+    <rect x="1150.4" y="344.0" width="10.0" height="68.0" rx="3" fill="#FBF1DF" stroke="#B87818" stroke-width="1.3"/>
+    <rect x="40.0" y="510.0" width="1520.0" height="396.0" rx="12" fill="#FFFFFF" fill-opacity="0.90" stroke="#D7DEE0" stroke-width="1.2"/>
+<rect x="40.0" y="510.0" width="354.4" height="30" rx="8" fill="#082D3D"/>
+<text x="54.0" y="530.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.0" fill="#F7F5EF" font-weight="700">B · 媒体净化、待审发布与管理员治理</text>
+<line x1="154.2" y1="596.0" x2="154.2" y2="892.0" stroke="#0B6E99" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="5 5"/>
+<rect x="67.2" y="550.0" width="174.0" height="46.0" rx="8" fill="#EAF4F8" stroke="#0B6E99" stroke-width="1.5"/>
+<text x="154.2" y="578.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="700" text-anchor="middle">用户端</text>
+<line x1="358.5" y1="596.0" x2="358.5" y2="892.0" stroke="#082D3D" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="5 5"/>
+<rect x="271.5" y="550.0" width="174.0" height="46.0" rx="8" fill="#DFEDF0" stroke="#082D3D" stroke-width="1.5"/>
+<text x="358.5" y="578.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="700" text-anchor="middle">media.ts</text>
+<line x1="562.8" y1="596.0" x2="562.8" y2="892.0" stroke="#082D3D" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="5 5"/>
+<rect x="475.8" y="550.0" width="174.0" height="46.0" rx="8" fill="#DFEDF0" stroke="#082D3D" stroke-width="1.5"/>
+<text x="562.8" y="578.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="700" text-anchor="middle">communityRouter</text>
+<line x1="767.2" y1="596.0" x2="767.2" y2="892.0" stroke="#082D3D" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="5 5"/>
+<rect x="680.2" y="550.0" width="174.0" height="46.0" rx="8" fill="#DFEDF0" stroke="#082D3D" stroke-width="1.5"/>
+<text x="767.2" y="578.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="700" text-anchor="middle">adminRouter</text>
+<line x1="971.5" y1="596.0" x2="971.5" y2="892.0" stroke="#B87818" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="5 5"/>
+<rect x="884.5" y="550.0" width="174.0" height="46.0" rx="8" fill="#FBF1DF" stroke="#B87818" stroke-width="1.5"/>
+<text x="971.5" y="578.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="700" text-anchor="middle">SQLite</text>
+<line x1="1175.8" y1="596.0" x2="1175.8" y2="892.0" stroke="#0B6E99" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="5 5"/>
+<rect x="1088.8" y="550.0" width="174.0" height="46.0" rx="8" fill="#EAF4F8" stroke="#0B6E99" stroke-width="1.5"/>
+<text x="1175.8" y="578.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="700" text-anchor="middle">公开访客</text>
+    <rect x="149.2" y="620.0" width="10.0" height="160.0" rx="3" fill="#EAF4F8" stroke="#0B6E99" stroke-width="1.3"/>
+    <rect x="353.5" y="620.0" width="10.0" height="68.0" rx="3" fill="#DFEDF0" stroke="#082D3D" stroke-width="1.3"/>
+    <rect x="557.8" y="712.0" width="10.0" height="158.0" rx="3" fill="#DFEDF0" stroke="#082D3D" stroke-width="1.3"/>
+    <rect x="762.2" y="804.0" width="10.0" height="22.0" rx="3" fill="#DFEDF0" stroke="#082D3D" stroke-width="1.3"/>
+    <rect x="966.5" y="666.0" width="10.0" height="160.0" rx="3" fill="#FBF1DF" stroke="#B87818" stroke-width="1.3"/>
+    <rect x="1170.8" y="850.0" width="10.0" height="20.0" rx="3" fill="#EAF4F8" stroke="#0B6E99" stroke-width="1.3"/>
+  </g>
+  <g id="layer-edges">
+    <line x1="180.6" y1="216.0" x2="411.8" y2="216.0" stroke="#082D3D" stroke-width="1.7" marker-end="url(#arrow-deep)"/>
+    <line x1="425.8" y1="262.0" x2="657.0" y2="262.0" stroke="#082D3D" stroke-width="1.7" marker-end="url(#arrow-deep)"/>
+    <line x1="671.0" y1="308.0" x2="902.2" y2="308.0" stroke="#B85038" stroke-width="1.8" marker-end="url(#arrow-rust)" stroke-dasharray="7 4"/>
+    <line x1="916.2" y1="354.0" x2="1147.4" y2="354.0" stroke="#0B6E99" stroke-width="1.8" marker-end="url(#arrow-primary)"/>
+    <line x1="671.0" y1="400.0" x2="1147.4" y2="400.0" stroke="#0B6E99" stroke-width="1.8" marker-end="url(#arrow-primary)"/>
+    <line x1="904.2" y1="446.0" x2="182.6" y2="446.0" stroke="#52646D" stroke-width="1.5" marker-end="url(#arrow-muted)" stroke-dasharray="6 4"/>
+    <line x1="160.2" y1="630.0" x2="350.5" y2="630.0" stroke="#082D3D" stroke-width="1.7" marker-end="url(#arrow-deep)"/>
+    <line x1="364.5" y1="676.0" x2="963.5" y2="676.0" stroke="#0B6E99" stroke-width="1.8" marker-end="url(#arrow-primary)"/>
+    <line x1="160.2" y1="722.0" x2="554.8" y2="722.0" stroke="#082D3D" stroke-width="1.7" marker-end="url(#arrow-deep)"/>
+    <line x1="568.8" y1="768.0" x2="963.5" y2="768.0" stroke="#0B6E99" stroke-width="1.8" marker-end="url(#arrow-primary)"/>
+    <line x1="773.2" y1="814.0" x2="963.5" y2="814.0" stroke="#B85038" stroke-width="1.8" marker-end="url(#arrow-rust)" stroke-dasharray="7 4"/>
+    <line x1="1169.8" y1="860.0" x2="570.8" y2="860.0" stroke="#082D3D" stroke-width="1.7" marker-end="url(#arrow-deep)"/>
+  </g>
+  <g id="layer-nodes">
+    <rect x="1290.0" y="136.0" width="246.0" height="317.0" rx="8" fill="#FBF0EC" stroke="#D7DEE0" stroke-width="1.0"/>
+<rect x="1290.0" y="136.0" width="4" height="317.0" rx="2" fill="#B85038"/>
+<text x="1306.0" y="163.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.5" fill="#8A3527" font-weight="700">精选应用与草稿边界</text>
+<text x="1306.0" y="187.4" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">先本地预览编辑 2–7 个点</text>
+<text x="1306.0" y="208.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">停留 0–1440 min</text>
+<text x="1306.0" y="228.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">预览编辑，不自动提交</text>
+<text x="1306.0" y="249.4" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">明确点击应用才发 POST</text>
+<text x="1306.0" y="270.1" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">/api/discover/:id/apply</text>
+<text x="1306.0" y="290.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">expectedPrefId</text>
+<text x="1306.0" y="311.4" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">expectedUpdatedAt</text>
+<text x="1306.0" y="332.1" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">CAS 校验草稿未变</text>
+<text x="1306.0" y="352.8" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">clientRequestId 幂等记录</text>
+<text x="1306.0" y="373.4" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">重复请求哈希不一致 4001</text>
+<text x="1306.0" y="394.1" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">更新当前草稿</text>
+<text x="1306.0" y="414.8" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">返回 ConditionView</text>
+<text x="1306.0" y="435.4" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">不自动生成方案或保存版本</text>
+    <rect x="1290.0" y="550.0" width="246.0" height="297.0" rx="8" fill="#FBF0EC" stroke="#D7DEE0" stroke-width="1.0"/>
+<rect x="1290.0" y="550.0" width="4" height="297.0" rx="2" fill="#B85038"/>
+<text x="1306.0" y="577.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="16.5" fill="#8A3527" font-weight="700">净化、审核与公开边界</text>
+<text x="1306.0" y="601.4" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">sanitizeImage 去元数据</text>
+<text x="1306.0" y="622.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">单图 ≤4 MiB</text>
+<text x="1306.0" y="642.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">账号 ≤100 MiB</text>
+<text x="1306.0" y="663.4" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">每帖 ≤6 张，编辑重审</text>
+<text x="1306.0" y="684.1" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">帖子/评论默认 PENDING</text>
+<text x="1306.0" y="704.7" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">adminRouter 逐请求</text>
+<text x="1306.0" y="725.4" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">assertAdmin</text>
+<text x="1306.0" y="746.1" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">moderate 按 CAS 审核</text>
+<text x="1306.0" y="766.8" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">expectedUpdatedAt CAS</text>
+<text x="1306.0" y="787.4" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">审核写 CONTENT_AUDIT</text>
+<text x="1306.0" y="808.1" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">公开互动仅 PUBLISHED</text>
+<text x="1306.0" y="828.8" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.2" fill="#8A3527">限号禁自己 / ADMIN</text>
+  </g>
+  <g id="layer-labels">
+    <rect x="101.4" y="189.0" width="391.7" height="23.0" rx="11.5" fill="#FAF9F6" fill-opacity="0.96"/>
+<circle cx="115.9" cy="200.5" r="10.5" fill="#082D3D"/>
+<text x="115.9" y="205.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#F7F5EF" font-weight="700" text-anchor="middle">1</text>
+<text x="132.4" y="205.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600">预览编辑后 POST /api/discover/:id/apply</text>
+    <rect x="389.4" y="235.0" width="305.9" height="23.0" rx="11.5" fill="#FAF9F6" fill-opacity="0.96"/>
+<circle cx="403.9" cy="246.5" r="10.5" fill="#082D3D"/>
+<text x="403.9" y="251.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#F7F5EF" font-weight="700" text-anchor="middle">2</text>
+<text x="420.4" y="251.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600">applyArticle(userId, id, input)</text>
+    <rect x="584.8" y="281.0" width="405.6" height="23.0" rx="11.5" fill="#FAF9F6" fill-opacity="0.96"/>
+<circle cx="599.3" cy="292.5" r="10.5" fill="#B85038"/>
+<text x="599.3" y="297.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#F7F5EF" font-weight="700" text-anchor="middle">3</text>
+<text x="615.8" y="297.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#8A3527" font-weight="600">CAS expectedPrefId / expectedUpdatedAt</text>
+    <rect x="874.5" y="327.0" width="316.7" height="23.0" rx="11.5" fill="#FAF9F6" fill-opacity="0.96"/>
+<circle cx="889.0" cy="338.5" r="10.5" fill="#F6CB78"/>
+<text x="889.0" y="343.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">4</text>
+<text x="905.5" y="343.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600">updatePreference(routeStops)</text>
+    <rect x="669.1" y="373.0" width="482.3" height="23.0" rx="11.5" fill="#FAF9F6" fill-opacity="0.96"/>
+<circle cx="683.6" cy="384.5" r="10.5" fill="#F6CB78"/>
+<text x="683.6" y="389.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">5</text>
+<text x="700.1" y="389.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600">幂等写 DISCOVER_APPLICATION（clientRequestId）</text>
+    <rect x="363.4" y="419.0" width="358.1" height="23.0" rx="11.5" fill="#FAF9F6" fill-opacity="0.96"/>
+<circle cx="377.9" cy="430.5" r="10.5" fill="#082D3D"/>
+<text x="377.9" y="435.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#F7F5EF" font-weight="700" text-anchor="middle">6</text>
+<text x="394.4" y="435.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#52646D">返回 ConditionView（不自动生成/保存）</text>
+    <rect x="57.4" y="603.0" width="397.9" height="23.0" rx="11.5" fill="#FAF9F6" fill-opacity="0.96"/>
+<circle cx="71.9" cy="614.5" r="10.5" fill="#082D3D"/>
+<text x="71.9" y="619.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#F7F5EF" font-weight="700" text-anchor="middle">7</text>
+<text x="88.4" y="619.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600">uploadMedia · sanitizeImage（4 MiB/图）</text>
+    <rect x="492.6" y="649.0" width="344.8" height="23.0" rx="11.5" fill="#FAF9F6" fill-opacity="0.96"/>
+<circle cx="507.1" cy="660.5" r="10.5" fill="#F6CB78"/>
+<text x="507.1" y="665.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">8</text>
+<text x="523.6" y="665.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600">写 COMMUNITY_MEDIA + data/media</text>
+    <rect x="205.4" y="695.0" width="306.3" height="23.0" rx="11.5" fill="#FAF9F6" fill-opacity="0.96"/>
+<circle cx="219.9" cy="706.5" r="10.5" fill="#082D3D"/>
+<text x="219.9" y="711.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#F7F5EF" font-weight="700" text-anchor="middle">9</text>
+<text x="236.4" y="711.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600">发帖/评论（≤6 图）→ PENDING</text>
+    <rect x="603.3" y="741.0" width="327.8" height="23.0" rx="11.5" fill="#FAF9F6" fill-opacity="0.96"/>
+<circle cx="617.8" cy="752.5" r="10.5" fill="#F6CB78"/>
+<text x="617.8" y="757.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#082D3D" font-weight="700" text-anchor="middle">10</text>
+<text x="634.3" y="757.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600">写 COMMUNITY_POST / COMMENT</text>
+    <rect x="626.1" y="787.0" width="486.5" height="23.0" rx="11.5" fill="#FAF9F6" fill-opacity="0.96"/>
+<circle cx="640.6" cy="798.5" r="10.5" fill="#B85038"/>
+<text x="640.6" y="803.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#F7F5EF" font-weight="700" text-anchor="middle">11</text>
+<text x="657.1" y="803.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#8A3527" font-weight="600">assertAdmin + expectedUpdatedAt CAS · 审计/限权</text>
+    <rect x="707.7" y="833.0" width="323.3" height="23.0" rx="11.5" fill="#FAF9F6" fill-opacity="0.96"/>
+<circle cx="722.2" cy="844.5" r="10.5" fill="#082D3D"/>
+<text x="722.2" y="849.5" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#F7F5EF" font-weight="700" text-anchor="middle">12</text>
+<text x="738.7" y="849.5" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.5" fill="#082D3D" font-weight="600">点赞/评论/举报（仅 PUBLISHED）</text>
+  </g>
+  <g id="layer-legend">
+    <rect x="40.0" y="914.0" width="1321.3" height="36.0" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#D7DEE0" stroke-width="1.0"/>
+<rect x="52.0" y="924.0" width="22" height="14" rx="4" fill="#EAF4F8" stroke="#0B6E99" stroke-width="1.4"/>
+<text x="80.0" y="936.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#52646D">客户端 / 前端模块</text>
+<rect x="239.8" y="924.0" width="22" height="14" rx="4" fill="#DFEDF0" stroke="#082D3D" stroke-width="1.4"/>
+<text x="267.8" y="936.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#52646D">服务端 / 核心模块</text>
+<rect x="427.5" y="924.0" width="22" height="14" rx="4" fill="#FBF1DF" stroke="#B87818" stroke-width="1.4"/>
+<text x="455.5" y="936.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#52646D">持久化 / 本地存储</text>
+<rect x="615.3" y="924.0" width="22" height="14" rx="4" fill="#FBF0EC" stroke="#B85038" stroke-width="1.4"/>
+<text x="643.3" y="936.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#52646D">鉴权 / 治理 / 硬约束</text>
+<line x1="823.1" y1="931.0" x2="845.1" y2="931.0" stroke="#082D3D" stroke-width="2.0"/>
+<text x="851.1" y="936.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#52646D">同步调用 / 控制流</text>
+<line x1="1010.9" y1="931.0" x2="1032.9" y2="931.0" stroke="#52646D" stroke-width="2.0" stroke-dasharray="6 4"/>
+<text x="1038.9" y="936.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#52646D">返回 / 异步回执</text>
+<line x1="1182.1" y1="931.0" x2="1204.1" y2="931.0" stroke="#0B6E99" stroke-width="2.0"/>
+<text x="1210.1" y="936.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#52646D">主流程 / 数据流</text>
+  </g>
+  <g id="chrome-footer">
+    <line x1="40" y1="958" x2="1560" y2="958" stroke="#D7DEE0" stroke-width="1.0"/>
+    <text x="40.0" y="976.0" font-family='"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif' font-size="15.0" fill="#52646D">图 4-8 · 精选结构化应用与社区审核治理序列图</text>
+    <text x="1560.0" y="976.0" font-family='"JetBrains Mono", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, monospace' font-size="15.0" fill="#52646D" text-anchor="end">问途 AskWay 0.5.0 · 图 4-8</text>
+  </g>
 </svg>

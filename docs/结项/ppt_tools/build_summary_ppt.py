@@ -1,154 +1,271 @@
 #!/usr/bin/env python3
-"""构建《问途 AskWay · 软件工程项目总结》16 页宽屏演示文稿。
+"""生成 AskWay 0.5.0 结项项目总结 PPT（16 页）。
 
-设计口径：
-- 16:9，13.333 × 7.5 英寸；主蓝、辅青、深炭、浅底与细边框。
-- 中文使用 Noto Sans CJK SC；正文不小于 12pt，页面边距不小于 0.45in。
-- 所有图片按原始宽高比等比缩放；长网页截图只在内存中裁切关键首屏。
-- 图表未齐时可用 --allow-missing-diagrams 生成明确占位框自测。
+视觉基线遵循 AskWay 官网 3.2.1 与结项设计图 theme.py：
+- 16:9 空白版式，纸白内容页与深海蓝章节页；
+- 标题用 Noto Serif CJK SC，正文用 Noto Sans CJK SC，技术指标用 JetBrains Mono / Inter；
+- 所有文本 run 同时写入 a:latin、a:ea、a:cs，避免中文回退；
+- 仅本脚本生成 docs/结项/问途AskWay_项目总结.pptx，不修改其他文件。
+
+运行：
+    uv run --with python-pptx --with pillow python docs/结项/ppt_tools/build_summary_ppt.py
+
+设计图尚未齐备时可临时加 --allow-missing-diagrams；所有真实截图始终严格校验。
 """
 
 from __future__ import annotations
 
 import argparse
-import io
+import re
 import sys
-import tempfile
+import zipfile
+from io import BytesIO
 from pathlib import Path
+from typing import Sequence
+from xml.etree import ElementTree as ET
 
-from PIL import Image, ImageOps
 from lxml import etree
+from PIL import Image
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
 from pptx.oxml.ns import qn
+from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Inches, Pt
 
 
 ROOT = Path(__file__).resolve().parents[3]
-OUTPUT = ROOT / "docs" / "结项" / "问途AskWay_项目总结.pptx"
-DIAGRAM_DIR = ROOT / "docs" / "结项" / "diagrams"
-SCREENSHOT_ROOTS = (
-    ROOT / "docs" / "结项" / "screenshots",
-    ROOT / "dev" / "docs" / "product-experience-2026-11-29",
-)
+DOCS_DIR = ROOT / "docs" / "结项"
+DIAG_DIR = DOCS_DIR / "diagrams"
+RH_DIR = ROOT / "dev" / "docs" / "release-hardening-2026-12-10"
+PE_DIR = ROOT / "dev" / "docs" / "product-experience-2026-11-29"
+OUT_PATH = DOCS_DIR / "问途AskWay_项目总结.pptx"
 
 SLIDE_W = 13.333
 SLIDE_H = 7.5
-MARGIN = 0.45
-TOTAL_PAGES = 16
-FONT = "Noto Sans CJK SC"
+MARGIN_L = 0.66
+MARGIN_R = 0.66
+CONTENT_R = SLIDE_W - MARGIN_R
+CONTENT_W = CONTENT_R - MARGIN_L
 
-BLUE = "185FA5"
-TEAL = "0F6E56"
-DARK = "1E293B"
-CHARCOAL = "252D36"
-GRAY = "56626E"
-LIGHT = "F4F7FA"
-WHITE = "FFFFFF"
-BORDER = "D8E1EB"
-BLUE_TINT = "EAF2F8"
-TEAL_TINT = "E8F2EE"
-MUTED_TINT = "EDF1F5"
-WARM_TINT = "F8F0E5"
-WARM = "9A6425"
+# 与 docs/结项/diagrams/theme.py 对齐
+DEEP_SEA = "082D3D"
+PRIMARY = "0B6E99"
+GOLD = "E8A33D"
+GOLD_STRONG = "F6CB78"
+PAPER = "FAF9F6"
+SURFACE = "FFFFFF"
+SOFT_BAND = "F2F1EC"
+HAIRLINE = "D7DEE0"
+INK = "173441"
+MUTED = "52646D"
+BLUE_TINT = "EAF4F8"
+TEAL_TINT = "DFEDF0"
+GOLD_TINT = "FBF1DF"
+RUST = "B85038"
+RUST_INK = "8A3527"
+RUST_TINT = "FBF0EC"
+DARK_SURFACE = "0D394B"
+DARK_LINE = "2A586A"
+ON_DARK = "F7F5EF"
+ON_DARK_MUTED = "B9CCD2"
+
+FONT_SERIF = "Noto Serif CJK SC"
+FONT_SANS = "Noto Sans CJK SC"
+FONT_MONO = "JetBrains Mono"
+FONT_NUM = "Inter"
+
+DESIGN_SPECS: dict[str, tuple[int, int, str]] = {
+    "fig3_2_architecture.png": (1600, 1000, "16:10"),
+    "fig3_1_modules.png": (1600, 1000, "16:10"),
+    "fig3_3_er_core.png": (1600, 1000, "16:10"),
+    "fig2_2_activity.png": (1600, 900, "16:9"),
+    "fig4_4_seq_planning.png": (1600, 1000, "16:10"),
+    "fig4_6_seq_execution.png": (1600, 1000, "16:10"),
+}
+
+SCREENSHOT_FILES: dict[str, Path] = {
+    "desktop_plan": RH_DIR
+    / "followup-browser-2026-12-12/product/desktop-plan.png",
+    "mobile_dark_large": RH_DIR
+    / "followup-browser-2026-12-12/product/mobile-dark-large.png",
+    "preview_reordered": PE_DIR
+    / "device/screenshots/002-preview-reordered.png",
+    "per_version_counts": PE_DIR
+    / "device/stage-b/screenshots/004-per-version-counts.png",
+    "asset_audio_playing": PE_DIR
+    / "device/screenshots/002-asset-audio-playing.png",
+    "desktop_discover": RH_DIR
+    / "followup-browser-2026-12-12/product/desktop-discover.png",
+    "admin_editorial": RH_DIR
+    / "followup-browser-2026-12-12/product/admin-editorial.png",
+    "explicit_apply": PE_DIR
+    / "device/stage-b/screenshots/003-explicit-apply.png",
+    "upgraded_preferences": RH_DIR / "windows-current/upgraded-preferences.png",
+}
+
+_PICTURE_RATIOS: list[tuple[str, float, float]] = []
 
 
-def rgb(value: str) -> RGBColor:
-    return RGBColor.from_string(value)
+def rgb(hex_color: str) -> RGBColor:
+    return RGBColor.from_string(hex_color.lstrip("#").upper())
 
 
-def set_run_font(run, size: float, color: str = DARK, bold: bool = False) -> None:
-    run.font.name = FONT
+def e2i(emu: int) -> float:
+    return emu / 914400.0
+
+
+def validate_png(path: Path, label: str) -> tuple[int, int]:
+    if not path.exists():
+        raise FileNotFoundError(f"缺少{label}：{path}")
+    try:
+        with Image.open(path) as img:
+            img.verify()
+        with Image.open(path) as img:
+            if img.format != "PNG":
+                raise ValueError(f"{label}不是 PNG（实际：{img.format}）：{path}")
+            width, height = img.size
+    except Exception as exc:
+        raise ValueError(f"{label}不是合法 PNG：{path}（{exc}）") from exc
+    if width <= 0 or height <= 0:
+        raise ValueError(f"{label}尺寸非法：{path}")
+    return width, height
+
+
+def crop_png_stream(path: Path, box: tuple[int, int, int, int]) -> tuple[BytesIO, tuple[int, int]]:
+    with Image.open(path) as img:
+        img.load()
+        cropped = img.crop(box)
+        if cropped.width <= 0 or cropped.height <= 0:
+            raise ValueError(f"裁切区域为空：{path} {box}")
+        stream = BytesIO()
+        cropped.save(stream, format="PNG", optimize=True)
+        stream.seek(0)
+        return stream, cropped.size
+
+
+def set_run_font(
+    run,
+    text: str,
+    *,
+    size: float = 12.5,
+    color: str = INK,
+    font: str = FONT_SANS,
+    bold: bool = False,
+    italic: bool = False,
+) -> None:
+    """写入一个 run，并确保 latin/ea/cs 三套字体均显式指定。"""
+    run.text = text
     run.font.size = Pt(size)
     run.font.bold = bold
+    run.font.italic = italic
     run.font.color.rgb = rgb(color)
-    rpr = run._r.get_or_add_rPr()
-    for tag in ("a:ea", "a:cs"):
-        node = rpr.find(qn(tag))
-        if node is None:
-            node = etree.SubElement(rpr, qn(tag))
-        node.set("typeface", FONT)
+    run.font.name = font
+
+    r_pr = run._r.get_or_add_rPr()
+    for tag in ("a:latin", "a:ea", "a:cs"):
+        for existing in list(r_pr.findall(qn(tag))):
+            r_pr.remove(existing)
+    for tag in ("a:latin", "a:ea", "a:cs"):
+        element = OxmlElement(tag)
+        element.set("typeface", font)
+        r_pr.append(element)
+
+
+def R(
+    text: str,
+    size: float = 12.5,
+    color: str = INK,
+    font: str = FONT_SANS,
+    bold: bool = False,
+    italic: bool = False,
+) -> dict:
+    return {
+        "text": text,
+        "size": size,
+        "color": color,
+        "font": font,
+        "bold": bold,
+        "italic": italic,
+    }
+
+
+def P(
+    *runs: dict,
+    align=PP_ALIGN.LEFT,
+    before: float = 0,
+    after: float = 0,
+    line: float | None = None,
+) -> dict:
+    return {
+        "runs": list(runs),
+        "align": align,
+        "before": before,
+        "after": after,
+        "line": line,
+    }
 
 
 def add_text(
     slide,
-    text: str,
     x: float,
     y: float,
     w: float,
     h: float,
+    paras: Sequence[dict],
     *,
-    size: float = 12,
-    color: str = DARK,
-    bold: bool = False,
-    align=PP_ALIGN.LEFT,
-    valign=MSO_ANCHOR.TOP,
-    line_spacing: float = 1.12,
-    margin: float = 0.0,
+    anchor=MSO_ANCHOR.TOP,
+    name: str | None = None,
+    vertical: str | None = None,
+    wrap: bool = True,
+    insets: tuple[float, float, float, float] = (0, 0, 0, 0),
 ):
     box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    if name:
+        box.name = name
     tf = box.text_frame
     tf.clear()
-    tf.word_wrap = True
-    tf.auto_size = None
-    tf.vertical_anchor = valign
-    tf.margin_left = Inches(margin)
-    tf.margin_right = Inches(margin)
-    tf.margin_top = Inches(margin)
-    tf.margin_bottom = Inches(margin)
-    p = tf.paragraphs[0]
-    p.alignment = align
-    p.line_spacing = line_spacing
-    p.space_before = Pt(0)
-    p.space_after = Pt(0)
-    run = p.add_run()
-    run.text = text
-    set_run_font(run, size, color, bold)
+    tf.word_wrap = wrap
+    tf.auto_size = MSO_AUTO_SIZE.NONE
+    tf.vertical_anchor = anchor
+    tf.margin_left = Inches(insets[0])
+    tf.margin_top = Inches(insets[1])
+    tf.margin_right = Inches(insets[2])
+    tf.margin_bottom = Inches(insets[3])
+    if vertical:
+        tf._txBody.bodyPr.set("vert", vertical)
+
+    for idx, spec in enumerate(paras):
+        p = tf.paragraphs[0] if idx == 0 else tf.add_paragraph()
+        p.alignment = spec["align"]
+        p.space_before = Pt(spec["before"])
+        p.space_after = Pt(spec["after"])
+        if spec["line"] is not None:
+            p.line_spacing = spec["line"]
+        for run_spec in spec["runs"]:
+            r = p.add_run()
+            set_run_font(
+                r,
+                run_spec["text"],
+                size=run_spec["size"],
+                color=run_spec["color"],
+                font=run_spec["font"],
+                bold=run_spec["bold"],
+                italic=run_spec["italic"],
+            )
     return box
 
 
-def add_paragraphs(
-    slide,
-    paragraphs: list[str],
-    x: float,
-    y: float,
-    w: float,
-    h: float,
-    *,
-    size: float = 12,
-    color: str = DARK,
-    bullet: str | None = None,
-    bullet_color: str | None = None,
-    line_spacing: float = 1.13,
-    space_after: float = 4,
-    valign=MSO_ANCHOR.TOP,
-):
-    box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
-    tf = box.text_frame
-    tf.clear()
-    tf.word_wrap = True
-    tf.auto_size = None
-    tf.vertical_anchor = valign
-    tf.margin_left = 0
-    tf.margin_right = 0
-    tf.margin_top = 0
-    tf.margin_bottom = 0
-    for index, text in enumerate(paragraphs):
-        p = tf.paragraphs[0] if index == 0 else tf.add_paragraph()
-        p.alignment = PP_ALIGN.LEFT
-        p.line_spacing = line_spacing
-        p.space_before = Pt(0)
-        p.space_after = Pt(space_after if index < len(paragraphs) - 1 else 0)
-        if bullet:
-            marker = p.add_run()
-            marker.text = f"{bullet} "
-            set_run_font(marker, size, bullet_color or color, True)
-        run = p.add_run()
-        run.text = text
-        set_run_font(run, size, color, False)
-    return box
+def clear_shadow(shape) -> None:
+    if hasattr(shape, "shadow"):
+        shape.shadow.inherit = False
+    # 默认模板会给自选图形加 p:style/effectRef；LibreOffice 仍会渲染成阴影。
+    # 显式去掉主题样式，保留我们写入的纯色填充与细线。
+    element = getattr(shape, "_element", None)
+    if element is not None:
+        for style in list(element.findall(qn("p:style"))):
+            element.remove(style)
 
 
 def add_rect(
@@ -158,173 +275,234 @@ def add_rect(
     w: float,
     h: float,
     *,
-    fill: str | None,
+    fill: str | None = None,
     line: str | None = None,
-    line_width: float = 0.8,
-    radius: bool = False,
+    line_w: float = 0.75,
+    name: str | None = None,
 ):
-    shape_type = MSO_SHAPE.ROUNDED_RECTANGLE if radius else MSO_SHAPE.RECTANGLE
     shape = slide.shapes.add_shape(
-        shape_type, Inches(x), Inches(y), Inches(w), Inches(h)
+        MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h)
     )
-    if radius:
-        shape.adjustments[0] = 0.08
-    if fill:
+    if name:
+        shape.name = name
+    if fill is None:
+        shape.fill.background()
+    else:
         shape.fill.solid()
         shape.fill.fore_color.rgb = rgb(fill)
-    else:
-        shape.fill.background()
-    if line:
-        shape.line.color.rgb = rgb(line)
-        shape.line.width = Pt(line_width)
-    else:
+    if line is None:
         shape.line.fill.background()
-    shape.shadow.inherit = False
-    style = shape._element.find(qn("p:style"))
-    if style is not None:
-        shape._element.remove(style)
+    else:
+        shape.line.color.rgb = rgb(line)
+        shape.line.width = Pt(line_w)
+    clear_shadow(shape)
     return shape
 
 
-def add_rule(
+def add_hr(
     slide,
-    x: float,
+    x1: float,
+    x2: float,
     y: float,
-    w: float,
     *,
-    color: str = BORDER,
-    height: float = 0.012,
+    color: str = HAIRLINE,
+    width_pt: float = 0.75,
+    name: str | None = None,
 ):
-    return add_rect(slide, x, y, w, height, fill=color, line=None)
-
-
-def add_chip(
-    slide,
-    text: str,
-    x: float,
-    y: float,
-    w: float,
-    h: float = 0.32,
-    *,
-    fill: str = BLUE_TINT,
-    color: str = BLUE,
-    size: float = 11.5,
-    bold: bool = True,
-):
-    add_rect(slide, x, y, w, h, fill=fill, line=None, radius=True)
-    add_text(
+    h = max(width_pt / 72.0, 0.004)
+    return add_rect(
         slide,
-        text,
-        x,
-        y,
-        w,
+        x1,
+        y - h / 2,
+        x2 - x1,
         h,
-        size=size,
-        color=color,
-        bold=bold,
-        align=PP_ALIGN.CENTER,
-        valign=MSO_ANCHOR.MIDDLE,
+        fill=color,
+        line=None,
+        name=name,
     )
 
 
-def add_card(
+def add_vr(
     slide,
+    x: float,
+    y1: float,
+    y2: float,
+    *,
+    color: str = HAIRLINE,
+    width_pt: float = 0.75,
+    name: str | None = None,
+):
+    w = max(width_pt / 72.0, 0.004)
+    return add_rect(
+        slide,
+        x - w / 2,
+        y1,
+        w,
+        y2 - y1,
+        fill=color,
+        line=None,
+        name=name,
+    )
+
+
+def add_circle(
+    slide,
+    cx: float,
+    cy: float,
+    diameter: float,
+    *,
+    fill: str | None = None,
+    line: str | None = None,
+    line_w: float = 1.0,
+    name: str | None = None,
+):
+    shape = slide.shapes.add_shape(
+        MSO_SHAPE.OVAL,
+        Inches(cx - diameter / 2),
+        Inches(cy - diameter / 2),
+        Inches(diameter),
+        Inches(diameter),
+    )
+    if name:
+        shape.name = name
+    if fill is None:
+        shape.fill.background()
+    else:
+        shape.fill.solid()
+        shape.fill.fore_color.rgb = rgb(fill)
+    if line is None:
+        shape.line.fill.background()
+    else:
+        shape.line.color.rgb = rgb(line)
+        shape.line.width = Pt(line_w)
+    clear_shadow(shape)
+    return shape
+
+
+def add_polyline(
+    slide,
+    points: Sequence[tuple[float, float]],
+    *,
+    color: str,
+    width_pt: float,
+    name: str | None = None,
+):
+    if len(points) < 2:
+        return None
+    # FreeformBuilder 会把本地坐标四舍五入到整数；用 1/1000 英寸作单位保留曲线精度。
+    units_per_inch = 1000
+    scale = Inches(1) / units_per_inch
+    local_points = [
+        (int(round(px * units_per_inch)), int(round(py * units_per_inch)))
+        for px, py in points
+    ]
+    builder = slide.shapes.build_freeform(
+        local_points[0][0], local_points[0][1], scale=scale
+    )
+    builder.add_line_segments(local_points[1:], close=False)
+    shape = builder.convert_to_shape(origin_x=Inches(0), origin_y=Inches(0))
+    if name:
+        shape.name = name
+    shape.fill.background()
+    shape.line.color.rgb = rgb(color)
+    shape.line.width = Pt(width_pt)
+    clear_shadow(shape)
+    return shape
+
+
+def cubic_points(
+    p0: tuple[float, float],
+    p1: tuple[float, float],
+    p2: tuple[float, float],
+    p3: tuple[float, float],
+    steps: int = 28,
+) -> list[tuple[float, float]]:
+    points: list[tuple[float, float]] = []
+    for i in range(steps + 1):
+        t = i / steps
+        u = 1.0 - t
+        x = (
+            u**3 * p0[0]
+            + 3 * u**2 * t * p1[0]
+            + 3 * u * t**2 * p2[0]
+            + t**3 * p3[0]
+        )
+        y = (
+            u**3 * p0[1]
+            + 3 * u**2 * t * p1[1]
+            + 3 * u * t**2 * p2[1]
+            + t**3 * p3[1]
+        )
+        points.append((x, y))
+    return points
+
+
+def add_picture_stream(
+    slide,
+    stream: BytesIO,
+    px_size: tuple[int, int],
     x: float,
     y: float,
     w: float,
     h: float,
     *,
-    fill: str = WHITE,
-    border: str = BORDER,
+    name: str,
+    matte: bool = False,
+    frame_color: str = HAIRLINE,
 ):
-    return add_rect(
-        slide,
-        x,
-        y,
-        w,
-        h,
-        fill=fill,
-        line=border,
-        line_width=0.75,
-        radius=True,
+    px_w, px_h = px_size
+    ratio = px_w / px_h
+    if w / h > ratio:
+        place_h = h
+        place_w = place_h * ratio
+    else:
+        place_w = w
+        place_h = place_w / ratio
+    place_x = x + (w - place_w) / 2
+    place_y = y + (h - place_h) / 2
+
+    if matte:
+        pad = 0.045
+        add_rect(
+            slide,
+            place_x - pad,
+            place_y - pad,
+            place_w + 2 * pad,
+            place_h + 2 * pad,
+            fill=SURFACE,
+            line=frame_color,
+            line_w=0.65,
+            name=f"{name}_frame",
+        )
+
+    stream.seek(0)
+    pic = slide.shapes.add_picture(
+        stream,
+        Inches(place_x),
+        Inches(place_y),
+        Inches(place_w),
+        Inches(place_h),
     )
+    pic.name = name
+    c_nv_pr = pic._element.nvPicPr.cNvPr
+    c_nv_pr.set("descr", name)
+    if not matte:
+        add_rect(
+            slide,
+            place_x,
+            place_y,
+            place_w,
+            place_h,
+            fill=None,
+            line=frame_color,
+            line_w=0.65,
+            name=f"{name}_frame",
+        )
+    _PICTURE_RATIOS.append((name, ratio, e2i(pic.width) / e2i(pic.height)))
+    return pic
 
 
-def add_page(slide, page_no: int) -> None:
-    add_rule(slide, MARGIN, 7.02, SLIDE_W - 2 * MARGIN, color=BORDER)
-    add_text(
-        slide,
-        "问途 AskWay · 软件工程项目总结",
-        MARGIN,
-        7.075,
-        8.5,
-        0.22,
-        size=10.5,
-        color=GRAY,
-    )
-    add_text(
-        slide,
-        f"{page_no} / {TOTAL_PAGES}",
-        11.8,
-        7.075,
-        1.08,
-        0.22,
-        size=10.5,
-        color=GRAY,
-        bold=True,
-        align=PP_ALIGN.RIGHT,
-    )
-
-
-def new_slide(prs: Presentation, title: str, *, title_size: float = 24):
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
-    bg = slide.background.fill
-    bg.solid()
-    bg.fore_color.rgb = rgb(WHITE)
-    add_text(
-        slide,
-        title,
-        MARGIN,
-        0.38,
-        SLIDE_W - 2 * MARGIN,
-        0.58,
-        size=title_size,
-        color=DARK,
-        bold=True,
-        valign=MSO_ANCHOR.MIDDLE,
-    )
-    add_rule(slide, MARGIN, 1.035, 1.15, color=BLUE, height=0.045)
-    add_rule(slide, 1.68, 1.035, 0.26, color=TEAL, height=0.045)
-    return slide
-
-
-def resolve_asset(relative_path: str) -> Path | None:
-    for base in SCREENSHOT_ROOTS:
-        candidate = base / relative_path
-        if candidate.exists():
-            return candidate
-    candidate = ROOT / relative_path
-    return candidate if candidate.exists() else None
-
-
-def image_bytes(path: Path, crop: tuple[int, int, int, int] | None = None):
-    with Image.open(path) as source:
-        image = ImageOps.exif_transpose(source)
-        image = image.convert("RGBA")
-        if crop:
-            image = image.crop(crop)
-        canvas = Image.new("RGB", image.size, (255, 255, 255))
-        if image.mode == "RGBA":
-            canvas.paste(image, mask=image.getchannel("A"))
-        else:
-            canvas.paste(image)
-        buffer = io.BytesIO()
-        canvas.save(buffer, format="PNG", optimize=True)
-        buffer.seek(0)
-        return buffer, canvas.size
-
-
-def add_picture_fit(
+def add_picture_file(
     slide,
     path: Path,
     x: float,
@@ -332,2329 +510,2899 @@ def add_picture_fit(
     w: float,
     h: float,
     *,
-    crop: tuple[int, int, int, int] | None = None,
-    border: bool = True,
+    name: str,
+    matte: bool = False,
+    frame_color: str = HAIRLINE,
 ):
-    stream, (px_w, px_h) = image_bytes(path, crop)
-    ratio = px_w / px_h
-    if w / h > ratio:
-        draw_h = h
-        draw_w = h * ratio
-    else:
-        draw_w = w
-        draw_h = w / ratio
-    draw_x = x + (w - draw_w) / 2
-    draw_y = y + (h - draw_h) / 2
-    slide.shapes.add_picture(
-        stream, Inches(draw_x), Inches(draw_y), Inches(draw_w), Inches(draw_h)
-    )
-    if border:
-        add_rect(
-            slide,
-            draw_x,
-            draw_y,
-            draw_w,
-            draw_h,
-            fill=None,
-            line=BORDER,
-            line_width=0.6,
-        )
-    return draw_x, draw_y, draw_w, draw_h
-
-
-def add_missing_placeholder(
-    slide,
-    x: float,
-    y: float,
-    w: float,
-    h: float,
-    *,
-    title: str,
-    detail: str,
-):
-    add_rect(slide, x, y, w, h, fill=LIGHT, line=BORDER, line_width=0.9, radius=True)
-    icon_x = x + w / 2 - 0.72
-    icon_y = y + h / 2 - 0.56
-    add_rect(slide, icon_x, icon_y, 0.52, 0.36, fill=WHITE, line=BORDER)
-    add_rect(slide, icon_x + 0.92, icon_y + 0.18, 0.52, 0.36, fill=WHITE, line=BORDER)
-    add_rect(slide, icon_x + 0.52, icon_y + 0.17, 0.4, 0.04, fill=BLUE, line=None)
-    add_text(
+    width, height = validate_png(path, name)
+    stream = BytesIO(path.read_bytes())
+    return add_picture_stream(
         slide,
-        title,
-        x + 0.15,
-        y + h / 2 + 0.02,
-        w - 0.3,
-        0.34,
-        size=14,
-        color=DARK,
-        bold=True,
-        align=PP_ALIGN.CENTER,
-    )
-    add_text(
-        slide,
-        detail,
-        x + 0.24,
-        y + h / 2 + 0.38,
-        w - 0.48,
-        0.58,
-        size=10.5,
-        color=GRAY,
-        align=PP_ALIGN.CENTER,
-    )
-
-
-def add_image_card(
-    slide,
-    x: float,
-    y: float,
-    w: float,
-    h: float,
-    *,
-    label: str,
-    relative_path: str,
-    caption: str | None = None,
-    crop: tuple[int, int, int, int] | None = None,
-    allow_missing: bool = False,
-    placeholder_detail: str = "",
-):
-    add_card(slide, x, y, w, h)
-    add_text(
-        slide,
-        label,
-        x + 0.14,
-        y + 0.12,
-        w - 0.28,
-        0.27,
-        size=10.5,
-        color=GRAY,
-        bold=True,
-    )
-    caption_h = 0.42 if caption else 0.0
-    image_x, image_y = x + 0.12, y + 0.46
-    image_w = w - 0.24
-    image_h = h - 0.58 - caption_h
-    path = resolve_asset(relative_path)
-    if path:
-        add_picture_fit(
-            slide,
-            path,
-            image_x,
-            image_y,
-            image_w,
-            image_h,
-            crop=crop,
-            border=True,
-        )
-    elif allow_missing:
-        add_missing_placeholder(
-            slide,
-            image_x,
-            image_y,
-            image_w,
-            image_h,
-            title="截图待补",
-            detail=placeholder_detail or relative_path,
-        )
-    else:
-        raise FileNotFoundError(f"缺少截图：{relative_path}")
-    if caption:
-        add_text(
-            slide,
-            caption,
-            x + 0.14,
-            y + h - 0.38,
-            w - 0.28,
-            0.24,
-            size=10.5,
-            color=GRAY,
-        )
-
-
-def add_figure_card(
-    slide,
-    x: float,
-    y: float,
-    w: float,
-    h: float,
-    *,
-    label: str,
-    filename: str,
-    allow_missing: bool,
-):
-    add_card(slide, x, y, w, h)
-    add_text(
-        slide,
-        label,
-        x + 0.15,
-        y + 0.13,
-        w - 0.3,
-        0.28,
-        size=10.5,
-        color=GRAY,
-        bold=True,
-    )
-    path = DIAGRAM_DIR / filename
-    if path.exists():
-        add_picture_fit(
-            slide,
-            path,
-            x + 0.13,
-            y + 0.48,
-            w - 0.26,
-            h - 0.62,
-            border=False,
-        )
-    elif allow_missing:
-        add_missing_placeholder(
-            slide,
-            x + 0.13,
-            y + 0.48,
-            w - 0.26,
-            h - 0.62,
-            title="结构图待渲染",
-            detail=f"docs/结项/diagrams/{filename}",
-        )
-    else:
-        raise FileNotFoundError(
-            f"缺少图表：{path}；可加 --allow-missing-diagrams 先做版式自测"
-        )
-
-
-def add_numbered_step(slide, number: str, title: str, body: str, x, y, w):
-    add_rect(slide, x, y, 0.34, 0.34, fill=BLUE, line=None, radius=True)
-    add_text(
-        slide,
-        number,
+        stream,
+        (width, height),
         x,
         y,
-        w=0.34,
-        h=0.34,
-        size=11,
-        color=WHITE,
-        bold=True,
-        align=PP_ALIGN.CENTER,
-        valign=MSO_ANCHOR.MIDDLE,
-    )
-    add_text(
-        slide,
-        title,
-        x + 0.46,
-        y - 0.02,
-        w - 0.46,
-        0.27,
-        size=13,
-        color=DARK,
-        bold=True,
-    )
-    add_text(
-        slide,
-        body,
-        x + 0.46,
-        y + 0.28,
-        w - 0.46,
-        0.43,
-        size=12,
-        color=GRAY,
-        line_spacing=1.08,
+        w,
+        h,
+        name=name,
+        matte=matte,
+        frame_color=frame_color,
     )
 
 
-def build_cover(prs: Presentation, allow_missing: bool) -> None:
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
-    bg = slide.background.fill
-    bg.solid()
-    bg.fore_color.rgb = rgb(WHITE)
-    add_rule(slide, 0, 0, SLIDE_W, color=BLUE, height=0.12)
-    add_rule(slide, MARGIN, 0.58, 2.55, color=TEAL, height=0.045)
-    add_text(
+def add_cropped_picture(
+    slide,
+    path: Path,
+    crop_box: tuple[int, int, int, int],
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    *,
+    name: str,
+    matte: bool = False,
+    frame_color: str = HAIRLINE,
+):
+    validate_png(path, name)
+    stream, size = crop_png_stream(path, crop_box)
+    return add_picture_stream(
         slide,
-        "SOFTWARE ENGINEERING · FINAL REVIEW",
-        MARGIN,
-        0.78,
-        6.8,
-        0.3,
-        size=11.5,
-        color=GRAY,
-        bold=True,
-    )
-    add_text(
-        slide,
-        "问途 AskWay",
-        0.82,
-        1.78,
-        7.7,
-        0.82,
-        size=48,
-        color=BLUE,
-        bold=True,
-    )
-    add_text(
-        slide,
-        "商讨式 AI 导游系统",
-        0.82,
-        2.67,
-        7.5,
-        0.55,
-        size=28,
-        color=CHARCOAL,
-        bold=True,
-    )
-    add_text(
-        slide,
-        "软件工程期末项目总结",
-        0.82,
-        3.26,
-        7.5,
-        0.42,
-        size=18,
-        color=GRAY,
-    )
-    add_text(
-        slide,
-        "从一句“想去哪里”，到一条可解释、可核验、可跨端执行的珠海一日路线。",
-        0.82,
-        3.88,
-        7.3,
-        0.65,
-        size=14,
-        color=GRAY,
-        line_spacing=1.2,
+        stream,
+        size,
+        x,
+        y,
+        w,
+        h,
+        name=name,
+        matte=matte,
+        frame_color=frame_color,
     )
 
-    members = [
-        ("王子畅", "202411079889"),
-        ("张育华", "202411109075"),
-        ("张晓斌", "202411079424"),
-        ("马乐泉", "202311079217"),
-        ("滕鸿", "202411079601"),
-    ]
-    start_x = 0.82
-    member_w = 1.55
-    gap = 0.08
-    for index, (name, student_id) in enumerate(members):
-        x = start_x + index * (member_w + gap)
-        add_rule(slide, x, 4.88, member_w - 0.08, color=BORDER)
-        add_text(
-            slide,
-            name,
-            x,
-            4.98,
-            member_w - 0.08,
-            0.28,
-            size=13.5,
-            color=DARK,
-            bold=True,
-        )
-        add_text(
-            slide,
-            student_id,
-            x,
-            5.27,
-            member_w - 0.08,
-            0.24,
-            size=10.5,
-            color=GRAY,
-        )
 
-    add_card(slide, 9.12, 1.6, 3.42, 4.55, fill=LIGHT, border=BORDER)
-    add_text(
+def add_placeholder(
+    slide,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    *,
+    filename: str,
+    ratio_label: str,
+    pixel_size: tuple[int, int],
+):
+    add_rect(
         slide,
-        "一条路线，四个关键动作",
-        9.46,
-        1.92,
-        2.74,
-        0.34,
-        size=15,
-        color=DARK,
-        bold=True,
+        x,
+        y,
+        w,
+        h,
+        fill=SOFT_BAND,
+        line=HAIRLINE,
+        line_w=1.0,
+        name=f"placeholder_{filename}",
     )
-    flow = [
-        ("01", "商讨", "把日期、时间、预算与偏好说清"),
-        ("02", "生成", "规则优先，模型负责理解与表达"),
-        ("03", "校验", "硬约束独立复核，未知事实保留"),
-        ("04", "执行", "版本同步，离线继续，到点讲解"),
-    ]
-    for index, (num, title, body) in enumerate(flow):
-        y = 2.57 + index * 0.78
-        add_text(
-            slide,
-            num,
-            9.46,
-            y,
-            0.42,
-            0.28,
-            size=11,
-            color=TEAL,
-            bold=True,
-        )
-        add_text(
-            slide,
-            title,
-            9.90,
-            y - 0.02,
-            0.75,
-            0.28,
-            size=14,
-            color=BLUE,
-            bold=True,
-        )
-        add_text(
-            slide,
-            body,
-            10.67,
-            y - 0.01,
-            1.48,
-            0.62,
-            size=12,
-            color=GRAY,
-            line_spacing=1.05,
-        )
-        if index < 3:
-            add_rule(slide, 9.46, y + 0.58, 2.68, color=BORDER)
+    step = 0.55
+    gx = x + step
+    while gx < x + w - 0.08:
+        add_vr(slide, gx, y + 0.02, y + h - 0.02, color=HAIRLINE, width_pt=0.35)
+        gx += step
+    gy = y + step
+    while gy < y + h - 0.08:
+        add_hr(slide, x + 0.02, x + w - 0.02, gy, color=HAIRLINE, width_pt=0.35)
+        gy += step
 
-    add_text(
+    label_w = min(w - 0.8, 5.2)
+    label_x = x + (w - label_w) / 2
+    label_y = y + h / 2 - 0.62
+    add_rect(
         slide,
-        "北京师范大学珠海校区",
-        0.82,
-        6.18,
-        5.2,
-        0.3,
-        size=13,
-        color=CHARCOAL,
-        bold=True,
+        label_x + label_w / 2 - 0.18,
+        label_y,
+        0.36,
+        0.03,
+        fill=GOLD,
+        line=None,
+        name=f"placeholder_accent_{filename}",
     )
     add_text(
         slide,
-        "2026年12月",
-        0.82,
-        6.50,
-        4.0,
-        0.28,
-        size=12,
-        color=GRAY,
+        label_x,
+        label_y + 0.13,
+        label_w,
+        1.10,
+        [
+            P(
+                R(
+                    "DESIGN PLATE · PLACEHOLDER",
+                    8.5,
+                    MUTED,
+                    FONT_MONO,
+                    bold=True,
+                ),
+                align=PP_ALIGN.CENTER,
+                after=4,
+            ),
+            P(
+                R(filename, 13.0, DEEP_SEA, FONT_SANS, bold=True),
+                align=PP_ALIGN.CENTER,
+                after=3,
+            ),
+            P(
+                R(
+                    f"{ratio_label} · {pixel_size[0]} × {pixel_size[1]} · 待乙-1 / 乙-2 并行绘制",
+                    10.5,
+                    MUTED,
+                    FONT_SANS,
+                ),
+                align=PP_ALIGN.CENTER,
+            ),
+        ],
+        anchor=MSO_ANCHOR.TOP,
+        name=f"placeholder_label_{filename}",
     )
-    add_page(slide, 1)
 
 
-def build_overview(prs: Presentation, allow_missing: bool) -> None:
-    slide = new_slide(prs, "目录与版本演进总览")
-    add_text(
-        slide,
-        "四段连续演进：从课程起步，到可验收的产品体验",
-        MARGIN,
-        1.25,
-        7.1,
-        0.32,
-        size=13,
-        color=GRAY,
-    )
-    axis_x = 2.30
-    add_rule(slide, axis_x, 1.88, 0.024, color=BORDER, height=3.95)
-    milestones = [
-        ("0.2.0", "课程起步", "确定选题、范围与基础端到端闭环"),
-        ("0.3.x", "体验成型", "账号、条件、规划、保存与移动执行"),
-        ("0.4.x", "G1–G5", "路线点、沿途 POI、提醒与字号主题"),
-        ("0.5.0", "产品体验", "五入口、社区治理、Windows 与 CI"),
-    ]
-    for index, (version, stage, body) in enumerate(milestones):
-        y = 1.97 + index * 1.02
-        add_rect(
-            slide,
-            axis_x - 0.075,
-            y + 0.08,
-            0.17,
-            0.17,
-            fill=BLUE if index < 3 else TEAL,
-            line=WHITE,
-            line_width=1.3,
-        )
-        add_text(
-            slide,
-            version,
-            0.62,
-            y,
-            1.45,
-            0.32,
-            size=17,
-            color=BLUE if index < 3 else TEAL,
-            bold=True,
-            align=PP_ALIGN.RIGHT,
-        )
-        add_text(
-            slide,
-            stage,
-            2.62,
-            y - 0.03,
-            1.05,
-            0.3,
-            size=12.5,
-            color=DARK,
-            bold=True,
-        )
-        add_text(
-            slide,
-            body,
-            3.74,
-            y - 0.02,
-            3.97,
-            0.46,
-            size=12.5,
-            color=GRAY,
-        )
-    add_card(slide, 0.61, 6.05, 7.08, 0.57, fill=LIGHT, border=BORDER)
-    add_text(
-        slide,
-        "版本主线：把“能演示”持续打磨为“可解释、可回归、可交付”。",
-        0.83,
-        6.17,
-        6.64,
-        0.28,
-        size=12,
-        color=CHARCOAL,
-        bold=True,
-    )
+def add_design_plate(
+    slide,
+    filename: str,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    *,
+    allow_missing: bool,
+):
+    path = DIAG_DIR / filename
+    expected_w, expected_h, ratio_label = DESIGN_SPECS[filename]
+    if path.exists():
+        try:
+            validate_png(path, f"设计图 {filename}")
+            add_picture_file(
+                slide,
+                path,
+                x,
+                y,
+                w,
+                h,
+                name=f"design_{filename}",
+                frame_color=HAIRLINE,
+            )
+            return "used"
+        except Exception:
+            if not allow_missing:
+                raise
+    elif not allow_missing:
+        raise FileNotFoundError(f"缺少设计图：{path}")
 
-    add_text(
+    add_placeholder(
         slide,
-        "本次汇报的四个板块",
-        8.20,
-        1.25,
-        4.55,
-        0.3,
-        size=13,
-        color=GRAY,
+        x,
+        y,
+        w,
+        h,
+        filename=filename,
+        ratio_label=ratio_label,
+        pixel_size=(expected_w, expected_h),
     )
-    sections = [
-        ("01", "需求与架构", "03–06", "痛点、PRS、架构、模块与数据"),
-        ("02", "五大功能模块", "07–11", "入口、规划、设点、版本、治理"),
-        ("03", "工程对策与体验", "12–13", "降级、合规、一致性、可用性"),
-        ("04", "验收与项目复盘", "14–16", "真实数字、分工、局限与展望"),
-    ]
-    for index, (num, title, pages, body) in enumerate(sections):
-        y = 1.70 + index * 1.20
-        add_card(slide, 8.20, y, 4.55, 1.02)
-        add_text(
-            slide,
-            num,
-            8.42,
-            y + 0.18,
-            0.46,
-            0.3,
-            size=13,
-            color=TEAL,
-            bold=True,
-        )
-        add_text(
-            slide,
-            title,
-            8.92,
-            y + 0.14,
-            2.25,
-            0.32,
-            size=14,
-            color=DARK,
-            bold=True,
-        )
-        add_text(
-            slide,
-            body,
-            8.92,
-            y + 0.51,
-            3.12,
-            0.34,
-            size=12,
-            color=GRAY,
-        )
-        add_text(
-            slide,
-            pages,
-            12.03,
-            y + 0.22,
-            0.58,
-            0.32,
-            size=10.2,
-            color=BLUE,
-            bold=True,
-            align=PP_ALIGN.RIGHT,
-        )
-    add_page(slide, 2)
+    return "placeholder"
 
 
-def build_background(prs: Presentation, allow_missing: bool) -> None:
-    slide = new_slide(prs, "项目背景、核心痛点与定位")
-    add_text(
-        slide,
-        "珠海一日游：信息很多，难在把偏好变成一条能执行的路线",
-        MARGIN,
-        1.24,
-        12.2,
-        0.34,
-        size=13,
-        color=GRAY,
-    )
-    add_text(
-        slide,
-        "真实场景里的三个断点",
-        MARGIN,
-        1.72,
-        6.0,
-        0.3,
-        size=12.5,
-        color=BLUE,
-        bold=True,
-    )
-    pains = [
-        ("信息分散", "攻略散落在多个平台，取舍依靠反复手动整理"),
-        ("约束冲突", "时间、预算、步行与必去常常彼此冲突"),
-        ("事实失真", "未知费用或开放状态容易在转述中被当成确认"),
-    ]
-    for index, (title, body) in enumerate(pains):
-        y = 2.08 + index * 1.12
-        add_card(slide, MARGIN, y, 5.92, 0.93)
-        add_text(
-            slide,
-            title,
-            MARGIN + 0.18,
-            y + 0.17,
-            1.24,
-            0.28,
-            size=13,
-            color=DARK,
-            bold=True,
-        )
-        add_text(
-            slide,
-            body,
-            MARGIN + 1.48,
-            y + 0.15,
-            4.23,
-            0.52,
-            size=12,
-            color=GRAY,
-        )
-
-    add_text(
-        slide,
-        "问途的定位",
-        6.72,
-        1.72,
-        6.0,
-        0.3,
-        size=12.5,
-        color=TEAL,
-        bold=True,
-    )
-    add_card(slide, 6.72, 2.08, 6.12, 1.25, fill=BLUE_TINT, border=BORDER)
-    add_text(
-        slide,
-        "不是替用户“拍板”，而是把取舍、代价与未知说清楚",
-        6.94,
-        2.27,
-        5.68,
-        0.34,
-        size=15,
-        color=DARK,
-        bold=True,
-    )
-    add_text(
-        slide,
-        "商讨条件 → 生成方案 → 独立校验 → 跨端执行",
-        6.94,
-        2.78,
-        5.68,
-        0.28,
-        size=12.5,
-        color=BLUE,
-        bold=True,
-    )
-
-    add_text(
-        slide,
-        "四条不可跨越的核验边界",
-        6.72,
-        3.55,
-        6.0,
-        0.28,
-        size=12.5,
-        color=GRAY,
-        bold=True,
-    )
-    boundaries = [
-        "CONFIRMED 是用户选定，不等于现场事实全核验",
-        "未知事实不能写成免费或已确认",
-        "高德几何不落库，在线参考与保存基准分离",
-        "无 Key 时规则与本地估算明确降级",
-    ]
-    for index, text in enumerate(boundaries):
-        x = 6.72 + (index % 2) * 3.10
-        y = 3.92 + (index // 2) * 0.86
-        add_card(slide, x, y, 2.94, 0.72, fill=LIGHT, border=BORDER)
-        add_text(
-            slide,
-            text,
-            x + 0.14,
-            y + 0.09,
-            2.66,
-            0.56,
-            size=12,
-            color=CHARCOAL,
-            line_spacing=1.07,
-        )
-
-    add_text(
-        slide,
-        "四端协同形态",
-        MARGIN,
-        5.75,
-        2.2,
-        0.3,
-        size=12.5,
-        color=DARK,
-        bold=True,
-    )
-    ends = [
-        ("Web", "商讨与规划"),
-        ("Windows", "局域网连接"),
-        ("Android", "执行与讲解"),
-        ("Node 后端", "统一服务与数据"),
-    ]
-    for index, (name, role) in enumerate(ends):
-        x = 1.86 + index * 2.80
-        add_card(slide, x, 5.72, 2.53, 0.70, fill=WHITE, border=BORDER)
-        add_text(
-            slide,
-            name,
-            x + 0.16,
-            5.84,
-            1.00,
-            0.26,
-            size=12,
-            color=BLUE,
-            bold=True,
-        )
-        add_text(
-            slide,
-            role,
-            x + 1.15,
-            5.85,
-            1.18,
-            0.26,
-            size=11,
-            color=GRAY,
-        )
-    add_page(slide, 3)
+def set_bg(slide, color: str) -> None:
+    fill = slide.background.fill
+    fill.solid()
+    fill.fore_color.rgb = rgb(color)
 
 
-def build_requirements(prs: Presentation, allow_missing: bool) -> None:
-    slide = new_slide(prs, "需求规格与迭代增量")
+def add_footer(slide, page_no: int, *, dark: bool = False) -> None:
+    line_color = DARK_LINE if dark else HAIRLINE
+    text_color = ON_DARK_MUTED if dark else MUTED
+    add_hr(slide, MARGIN_L, CONTENT_R, 6.84, color=line_color, width_pt=0.5)
     add_text(
         slide,
-        "PRS V1.2 · 5 组 16 项 P0\nAC01–AC16",
-        MARGIN,
-        1.25,
-        4.18,
-        0.64,
-        size=15,
-        color=BLUE,
-        bold=True,
-        line_spacing=1.02,
-    )
-    add_text(
-        slide,
-        "需求先收敛“必须做对什么”，再用 0.5.0 增量补齐产品体验。",
-        MARGIN,
-        1.93,
-        4.0,
-        0.46,
-        size=12,
-        color=GRAY,
-        line_spacing=1.1,
-    )
-    groups = [
-        ("商讨规划", "FR01–FR04", "4"),
-        ("地点与路线", "FR05/06/09/10", "4"),
-        ("保存与账号连接", "FR07–FR08", "2"),
-        ("移动端游览", "FR11–FR15", "5"),
-        ("语音资源", "FR16", "1"),
-    ]
-    for index, (title, codes, count) in enumerate(groups):
-        y = 2.48 + index * 0.52
-        add_rect(
-            slide,
-            MARGIN,
-            y + 0.08,
-            0.07,
-            0.28,
-            fill=TEAL if index == 4 else BLUE,
-            line=None,
-        )
-        add_text(
-            slide,
-            title,
-            MARGIN + 0.18,
-            y,
-            1.42,
-            0.32,
-            size=12.5,
-            color=DARK,
-            bold=True,
-        )
-        add_text(
-            slide,
-            codes,
-            MARGIN + 1.63,
-            y + 0.01,
-            1.48,
-            0.30,
-            size=10.8,
-            color=GRAY,
-        )
-        add_text(
-            slide,
-            count,
-            3.77,
-            y,
-            0.42,
-            0.30,
-            size=12.5,
-            color=BLUE,
-            bold=True,
-            align=PP_ALIGN.RIGHT,
-        )
-
-    add_card(slide, MARGIN, 5.17, 3.98, 1.26, fill=LIGHT, border=BORDER)
-    add_text(
-        slide,
-        "0.5.0 增量能力",
-        MARGIN + 0.17,
-        5.30,
-        3.54,
-        0.27,
-        size=12,
-        color=TEAL,
-        bold=True,
+        MARGIN_L,
+        6.91,
+        4.8,
+        0.16,
+        [P(R("AskWay 0.5.0 · 课程结项", 8.5, text_color, FONT_SANS))],
+        name=f"footer_left_{page_no:02d}",
     )
     add_text(
         slide,
-        "发现精选 · 社区互动 · 管理员审核\nWindows 客户端 · 跨端版本一致",
-        MARGIN + 0.17,
-        5.61,
-        3.58,
-        0.64,
-        size=12,
-        color=CHARCOAL,
-        line_spacing=1.12,
+        CONTENT_R - 1.5,
+        6.91,
+        1.5,
+        0.16,
+        [P(R(f"{page_no:02d} / 16", 8.5, text_color, FONT_MONO), align=PP_ALIGN.RIGHT)],
+        name=f"footer_right_{page_no:02d}",
     )
-    add_figure_card(
-        slide,
-        4.77,
-        1.25,
-        8.06,
-        5.55,
-        label="图 2-1 · 总体用例与角色边界",
-        filename="fig2_1_use_case.png",
-        allow_missing=allow_missing,
-    )
-    add_page(slide, 4)
 
 
-def build_architecture(prs: Presentation, allow_missing: bool) -> None:
-    slide = new_slide(prs, "系统总体技术架构与部署")
+def add_page_title(slide, number: int, title: str, eyebrow: str) -> None:
     add_text(
         slide,
-        "四端形态，一套局域网 Node 服务；所有降级都在界面说清楚。",
-        MARGIN,
-        1.24,
-        4.28,
-        0.52,
-        size=12.5,
-        color=GRAY,
-        line_spacing=1.1,
+        MARGIN_L,
+        0.56,
+        min(10.55, CONTENT_W),
+        0.56,
+        [P(R(title, 26, DEEP_SEA, FONT_SERIF))],
+        name=f"title_{number:02d}",
     )
-    cards = [
-        ("统一后端", "Node 22 + Express + SQLite\nWeb、Desktop、Android 共用 /api"),
-        ("双降级", "模型不可用 → 规则引擎\n地图不可用 → 本地估算"),
-        ("数据边界", "高德几何与供应商字段不落库\n只保存自有估算与确认事实"),
-        ("部署入口", "API :3000 · Web :5173\nDesktop 本地随机端口代理"),
-    ]
-    for index, (title, body) in enumerate(cards):
-        y = 1.88 + index * 1.03
-        add_card(slide, MARGIN, y, 4.22, 0.90)
-        add_text(
-            slide,
-            title,
-            MARGIN + 0.17,
-            y + 0.12,
-            1.08,
-            0.28,
-            size=12.5,
-            color=BLUE if index < 3 else TEAL,
-            bold=True,
-        )
-        add_text(
-            slide,
-            body,
-            MARGIN + 1.26,
-            y + 0.10,
-            2.76,
-            0.72,
-            size=12,
-            color=CHARCOAL,
-            line_spacing=1.03,
-        )
-    add_card(slide, MARGIN, 5.98, 4.22, 0.66, fill=WARM_TINT, border=BORDER)
     add_text(
         slide,
-        "未知不能当已确认或免费；降级来源须标明。",
-        MARGIN + 0.15,
-        6.08,
-        3.92,
-        0.44,
-        size=12,
-        color=WARM,
-        bold=True,
-        line_spacing=1.04,
-    )
-    add_figure_card(
-        slide,
-        4.96,
-        1.25,
-        7.87,
-        5.55,
-        label="图 3-2 · 技术架构与部署边界",
-        filename="fig3_2_architecture.png",
-        allow_missing=allow_missing,
-    )
-    add_page(slide, 5)
-
-
-def build_modules(prs: Presentation, allow_missing: bool) -> None:
-    slide = new_slide(prs, "功能模块划分与 24 表双域数据库设计")
-    add_figure_card(
-        slide,
-        MARGIN,
-        1.25,
-        7.48,
-        5.55,
-        label="图 3-1 · 11 个后端模块与三端入口",
-        filename="fig3_1_modules.png",
-        allow_missing=allow_missing,
-    )
-    add_card(slide, 8.17, 1.25, 4.66, 1.40, fill=BLUE_TINT, border=BORDER)
-    add_text(
-        slide,
-        "24",
-        8.39,
+        CONTENT_R - 1.42,
+        0.68,
         1.42,
-        0.72,
-        0.58,
-        size=32,
-        color=BLUE,
-        bold=True,
-    )
-    add_text(
-        slide,
-        "张服务端 SQLite 表",
-        9.12,
-        1.49,
-        2.45,
-        0.28,
-        size=12,
-        color=DARK,
-        bold=True,
-    )
-    add_text(
-        slide,
-        "核心域 13 表 + 体验治理域 11 表",
-        9.12,
-        1.83,
-        3.43,
-        0.28,
-        size=12,
-        color=GRAY,
-    )
-    add_text(
-        slide,
-        "Android Room 3 表：缓存、版本选择、逐修订进度",
-        8.39,
-        2.14,
-        4.18,
-        0.30,
-        size=12,
-        color=TEAL,
-        bold=True,
+        0.18,
+        [P(R(eyebrow, 9.0, MUTED, FONT_MONO), align=PP_ALIGN.RIGHT)],
+        name=f"eyebrow_{number:02d}",
     )
 
+
+def add_figure_label(slide, x: float, y: float, w: float, text: str) -> None:
     add_text(
         slide,
-        "后端 11 模块",
-        8.17,
-        2.83,
-        3.0,
-        0.28,
-        size=12.5,
-        color=DARK,
-        bold=True,
+        x,
+        y,
+        w,
+        0.16,
+        [P(R(text, 9.0, MUTED, FONT_MONO))],
+        name=f"figure_label_{text[:8]}",
     )
-    modules = [
-        ("auth", "认证与账号"),
-        ("condition", "条件状态"),
-        ("content", "景点内容"),
-        ("dialog", "对话抽取"),
-        ("experience", "体验治理"),
-        ("map", "地图适配"),
-        ("model", "模型能力"),
-        ("planner", "方案规划"),
-        ("planning", "旅程草稿"),
-        ("tripplan", "行程版本"),
-        ("validator", "独立校验"),
-    ]
-    for index, (module, desc) in enumerate(modules):
-        y = 3.17 + index * 0.27
-        add_text(
-            slide,
-            module,
-            8.20,
-            y,
-            1.23,
-            0.24,
-            size=12,
-            color=BLUE if module not in {"model", "validator"} else TEAL,
-            bold=True,
-        )
-        add_text(
-            slide,
-            desc,
-            9.48,
-            y,
-            1.55,
-            0.24,
-            size=12,
-            color=CHARCOAL,
-        )
-        if index < len(modules) - 1:
-            add_rule(slide, 8.20, y + 0.245, 3.94, color=BORDER, height=0.008)
+
+
+def add_section_eyebrow(slide, x: float, y: float, w: float, text: str, *, color: str = PRIMARY) -> None:
     add_text(
         slide,
-        "model 与 validator 是内部能力，不单独挂载 HTTP 路由。",
-        8.20,
+        x,
+        y,
+        w,
+        0.18,
+        [P(R(text, 9, color, FONT_SANS, bold=True))],
+        name=f"section_eyebrow_{text[:8]}",
+    )
+
+
+# ---------------------------------------------------------------------------
+# 16 页分镜
+# ---------------------------------------------------------------------------
+
+
+def build_p01(prs, diagram_status: dict[str, str]):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(slide, DEEP_SEA)
+
+    # 左半：暖金竖锚线与标题组
+    add_rect(
+        slide,
+        0.73,
+        1.56,
+        0.045,
+        3.46,
+        fill=GOLD,
+        line=None,
+        name="p01_gold_anchor",
+    )
+    add_text(
+        slide,
+        1.00,
+        1.12,
+        6.10,
+        0.20,
+        [P(R("QUESTION · ROUTE · FACT", 9.5, ON_DARK_MUTED, FONT_MONO))],
+        name="p01_eyebrow",
+    )
+    add_text(
+        slide,
+        1.00,
+        1.42,
+        6.40,
+        0.86,
+        [P(R("问途 AskWay", 44, ON_DARK, FONT_SERIF))],
+        name="p01_title",
+    )
+    add_text(
+        slide,
+        1.00,
+        2.36,
+        6.15,
+        1.16,
+        [
+            P(R("把一次珠海一日游，", 26, ON_DARK, FONT_SERIF), line=1.18),
+            P(R("谈清楚，也走明白", 26, ON_DARK, FONT_SERIF), line=1.18),
+        ],
+        name="p01_promise",
+    )
+    add_text(
+        slide,
+        1.00,
+        4.10,
         6.25,
-        4.45,
-        0.35,
-        size=12,
-        color=GRAY,
+        0.78,
+        [
+            P(
+                R(
+                    "商讨式 AI 导游 · 0.5.0 软件工程项目总结 · 2026-12-14",
+                    14,
+                    ON_DARK_MUTED,
+                    FONT_SANS,
+                ),
+                line=1.35,
+            )
+        ],
+        name="p01_subtitle",
     )
-    add_page(slide, 6)
 
-
-def build_entry(prs: Presentation, allow_missing: bool) -> None:
-    slide = new_slide(prs, "模块一：多端统一入口、账号限权与 Windows 客户端")
-    add_text(
-        slide,
-        "同一账号与服务作用域，贯穿 Web、Windows 与 Android。",
-        MARGIN,
-        1.24,
-        3.95,
-        0.54,
-        size=12,
-        color=GRAY,
-        line_spacing=1.1,
+    # 右半：抽象 A 形海湾路线与 5 个行程节点（全部原生矢量）
+    add_hr(slide, 7.55, 12.45, 5.72, color=DARK_LINE, width_pt=0.75, name="p01_baseline")
+    bay_curve_1 = cubic_points(
+        (7.55, 4.58), (8.65, 4.15), (9.85, 4.92), (12.42, 4.55), steps=30
     )
-    entries = ["发现", "社区", "问途", "行程", "我的"]
-    for index, entry in enumerate(entries):
-        add_chip(
+    bay_curve_2 = cubic_points(
+        (7.70, 6.08), (8.80, 5.68), (9.88, 6.28), (12.35, 5.98), steps=30
+    )
+    bay_curve_3 = cubic_points(
+        (8.65, 5.10), (9.35, 4.85), (10.05, 5.30), (10.92, 5.02), steps=24
+    )
+    for idx, curve in enumerate((bay_curve_1, bay_curve_2, bay_curve_3), start=1):
+        add_polyline(
             slide,
-            entry,
-            MARGIN + index * 0.76,
-            1.87,
-            0.68,
-            0.32,
-            fill=BLUE_TINT,
-            color=BLUE,
-            size=10.8,
+            curve,
+            color=DARK_LINE,
+            width_pt=1.0 if idx < 3 else 0.85,
+            name=f"p01_bay_curve_{idx}",
         )
-    add_text(
-        slide,
-        "桌面顶部导航 · 窄屏底部导航 · /admin 受保护",
-        MARGIN,
-        2.27,
-        3.96,
-        0.30,
-        size=11.5,
-        color=GRAY,
-    )
-    mechanism = [
-        ("账号限权", "每次请求校验；资源按账号隔离"),
-        ("Electron 沙箱", "contextIsolation；本地随机端口代理"),
-        ("按服务 partition", "不同服务隔离登录缓存；无业务库"),
+
+    nodes = [
+        (7.98, 5.55),
+        (9.34, 3.55),
+        (10.36, 1.55),
+        (11.08, 3.55),
+        (12.04, 5.55),
     ]
-    for index, (title, body) in enumerate(mechanism):
-        y = 2.80 + index * 1.04
-        add_card(slide, MARGIN, y, 3.96, 0.94)
+    add_polyline(
+        slide,
+        nodes,
+        color=PRIMARY,
+        width_pt=2.4,
+        name="p01_a_route",
+    )
+    add_hr(
+        slide,
+        nodes[1][0],
+        nodes[3][0],
+        nodes[1][1],
+        color=DARK_LINE,
+        width_pt=1.1,
+        name="p01_a_crossbar",
+    )
+    for idx, (nx, ny) in enumerate(nodes, start=1):
+        is_apex = idx == 3
+        add_circle(
+            slide,
+            nx,
+            ny,
+            0.18 if is_apex else 0.14,
+            fill=GOLD_STRONG if is_apex else DEEP_SEA,
+            line=GOLD_STRONG if is_apex else GOLD,
+            line_w=1.8,
+            name=f"p01_node_{idx}",
+        )
+        if idx == 1:
+            lx, ly, align = nx - 0.52, ny + 0.06, PP_ALIGN.RIGHT
+        elif idx == 2:
+            lx, ly, align = nx - 0.56, ny + 0.03, PP_ALIGN.RIGHT
+        elif idx == 3:
+            lx, ly, align = nx + 0.16, ny - 0.12, PP_ALIGN.LEFT
+        elif idx == 4:
+            lx, ly, align = nx + 0.16, ny + 0.03, PP_ALIGN.LEFT
+        else:
+            lx, ly, align = nx + 0.16, ny + 0.06, PP_ALIGN.LEFT
         add_text(
             slide,
-            title,
-            MARGIN + 0.16,
-            y + 0.14,
-            1.30,
-            0.27,
-            size=11.8,
-            color=BLUE,
-            bold=True,
+            lx,
+            ly,
+            0.36,
+            0.16,
+            [P(R(f"0{idx}", 9.0, ON_DARK_MUTED, FONT_MONO), align=align)],
+            name=f"p01_node_label_{idx}",
         )
-        add_text(
-            slide,
-            body,
-            MARGIN + 1.45,
-            y + 0.38,
-            2.33,
-            0.50,
-            size=12,
-            color=CHARCOAL,
-            line_spacing=1.03,
-        )
-    add_text(
-        slide,
-        "Windows 客户端只做连接与展示，业务状态仍由服务端保存。",
-        MARGIN,
-        6.08,
-        3.93,
-        0.52,
-        size=12,
-        color=GRAY,
-    )
-    add_image_card(
-        slide,
-        4.66,
-        1.25,
-        3.95,
-        5.35,
-        label="Windows · 连接服务电脑",
-        relative_path="desktop/connection-window.png",
-        caption="地址检查后记忆服务；未配置时先进入连接页",
-        allow_missing=allow_missing,
-    )
-    add_image_card(
-        slide,
-        8.78,
-        1.25,
-        4.05,
-        5.35,
-        label="已安装 Windows · 我的旅行空间",
-        relative_path="desktop/installed/installed-preferences.png",
-        caption="服务已连接、深色大字；账号与偏好均有明确反馈",
-        allow_missing=allow_missing,
-    )
-    add_page(slide, 7)
+    return slide
 
 
-def build_planning(prs: Presentation, allow_missing: bool) -> None:
-    slide = new_slide(prs, "模块二：商讨式 AI 规划、硬约束校验与双降级")
-    add_text(
+def build_p02(prs, diagram_status: dict[str, str]):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(slide, PAPER)
+    add_page_title(
         slide,
-        "规则优先，模型负责理解与表达；最终方案必须通过独立校验。",
-        MARGIN,
-        1.23,
-        3.24,
-        0.72,
-        size=12,
-        color=GRAY,
-        line_spacing=1.1,
+        2,
+        "不是给一个答案，而是把发现—商讨—保存—执行接成一条线。",
+        "02 / THESIS",
     )
-    steps = [
-        ("自然语言", "抽取日期、预算、偏好与地点语义"),
-        ("条件合并", "区分缺失、暂定、冲突与已确认"),
-        ("候选规划", "有界候选排序与回溯，不无限试错"),
-        ("独立校验", "Validator 重建完整行程并复核硬约束"),
-        ("采用与撤销", "签名凭证保护调整，可重放且可恢复"),
+
+    # 左侧五站路线轨
+    add_section_eyebrow(slide, MARGIN_L, 1.36, 6.0, "END-TO-END JOURNEY · 五站主链")
+    station_centers = [1.30, 2.54, 3.78, 5.02, 6.26]
+    add_hr(slide, station_centers[0], station_centers[-1], 2.46, color=PRIMARY, width_pt=1.2)
+    stations = [
+        ("01", "发现", "精选灵感"),
+        ("02", "商讨", "条件与冲突"),
+        ("03", "确认", "用户选定"),
+        ("04", "保存", "不可变版本"),
+        ("05", "执行", "进度与讲解"),
     ]
-    for index, (title, body) in enumerate(steps):
-        y = 2.04 + index * 0.78
-        add_rect(
-            slide,
-            MARGIN,
-            y + 0.03,
-            0.30,
-            0.30,
-            fill=BLUE if index < 4 else TEAL,
-            line=None,
-            radius=True,
-        )
+    for idx, (num, label, sub) in enumerate(stations):
+        cx = station_centers[idx]
         add_text(
             slide,
-            str(index + 1),
-            MARGIN,
-            y + 0.03,
-            0.30,
-            0.30,
-            size=10.2,
-            color=WHITE,
-            bold=True,
-            align=PP_ALIGN.CENTER,
-            valign=MSO_ANCHOR.MIDDLE,
+            cx - 0.18,
+            2.02,
+            0.36,
+            0.16,
+            [P(R(num, 9.0, MUTED, FONT_MONO), align=PP_ALIGN.CENTER)],
+            name=f"p02_station_num_{num}",
         )
-        add_text(
+        add_circle(
             slide,
-            title,
-            MARGIN + 0.42,
-            y - 0.02,
-            2.70,
-            0.28,
-            size=12.5,
-            color=DARK,
-            bold=True,
-        )
-        add_text(
-            slide,
-            body,
-            MARGIN + 0.42,
-            y + 0.27,
-            2.70,
-            0.48,
-            size=12,
-            color=GRAY,
-            line_spacing=1.03,
-        )
-    add_card(slide, MARGIN, 5.98, 3.24, 0.64, fill=LIGHT, border=BORDER)
-    add_text(
-        slide,
-        "失败保留旧版；无解时说明代价。",
-        MARGIN + 0.14,
-        6.09,
-        2.94,
-        0.42,
-        size=12,
-        color=CHARCOAL,
-        bold=True,
-        line_spacing=1.04,
-    )
-    add_figure_card(
-        slide,
-        3.91,
-        1.25,
-        3.64,
-        5.35,
-        label="图 2-2 · 商讨规划与独立校验流程",
-        filename="fig2_2_activity.png",
-        allow_missing=allow_missing,
-    )
-    add_image_card(
-        slide,
-        7.76,
-        1.25,
-        5.07,
-        5.35,
-        label="Web · 规划工作台（顶部主视野裁切）",
-        relative_path="browser/product/desktop-plan.png",
-        crop=(0, 0, 1366, 1300),
-        caption="保留“本地/待核实”提示；方案不是在线高德成功态",
-        allow_missing=allow_missing,
-    )
-    add_page(slide, 8)
-
-
-def build_route_stops(prs: Presentation, allow_missing: bool) -> None:
-    slide = new_slide(prs, "模块三：自由设点、路线编辑与三模式途经建议")
-    numbers = [
-        ("2–7", "有序路线锚点", "起点、途经点、终点可排序"),
-        ("0–1440", "整数停留分钟", "0 分钟仅经过；超范围阻止"),
-        ("3", "途经建议模式", "MANUAL / AUTO / MIXED 边界清晰"),
-    ]
-    for index, (num, title, body) in enumerate(numbers):
-        y = 1.27 + index * 1.27
-        add_card(slide, MARGIN, y, 3.10, 1.15, fill=LIGHT, border=BORDER)
-        add_text(
-            slide,
-            num,
-            MARGIN + 0.15,
-            y + 0.17,
-            1.05,
-            0.42,
-            size=18.5,
-            color=BLUE if index < 2 else TEAL,
-            bold=True,
-        )
-        add_text(
-            slide,
-            title,
-            MARGIN + 1.24,
-            y + 0.15,
-            1.70,
-            0.28,
-            size=12,
-            color=DARK,
-            bold=True,
-        )
-        add_text(
-            slide,
-            body,
-            MARGIN + 1.24,
-            y + 0.48,
-            1.70,
-            0.60,
-            size=12,
-            color=GRAY,
-            line_spacing=1.03,
-        )
-    add_card(slide, MARGIN, 5.13, 3.10, 1.32, fill=WHITE, border=BORDER)
-    add_text(
-        slide,
-        "编辑先进入局部草稿，应用时才提交。",
-        MARGIN + 0.15,
-        5.30,
-        2.78,
-        0.28,
-        size=12,
-        color=CHARCOAL,
-        bold=True,
-    )
-    add_text(
-        slide,
-        "库外点保存为用户事实，不伪造景点。",
-        MARGIN + 0.15,
-        5.65,
-        2.75,
-        0.58,
-        size=12,
-        color=GRAY,
-        line_spacing=1.04,
-    )
-
-    add_image_card(
-        slide,
-        3.78,
-        1.25,
-        2.91,
-        5.35,
-        label="Android · 路线点预览",
-        relative_path="device/screenshots/002-preview-reordered.png",
-        caption="顺序、停留、前移/后移与移除",
-        allow_missing=allow_missing,
-    )
-    add_image_card(
-        slide,
-        6.84,
-        1.25,
-        2.00,
-        5.35,
-        label="Web · 深色大字窄屏",
-        relative_path="browser/product/mobile-dark-large.png",
-        crop=(0, 0, 375, 1080),
-        caption="五入口与条件确认",
-        allow_missing=allow_missing,
-    )
-    add_card(slide, 9.01, 1.25, 3.82, 5.35)
-    add_text(
-        slide,
-        "三模式做什么",
-        9.20,
-        1.43,
-        3.40,
-        0.28,
-        size=12.5,
-        color=DARK,
-        bold=True,
-    )
-    modes = [
-        ("MANUAL", "手动维护全部锚点与顺序"),
-        ("AUTO", "在相邻锚点间建议 0–3 个途经点"),
-        ("MIXED", "保留人工锚点，局部追加建议"),
-    ]
-    for index, (name, body) in enumerate(modes):
-        y = 1.88 + index * 0.92
-        add_text(
-            slide,
-            name,
-            9.20,
-            y,
-            1.14,
-            0.27,
-            size=12,
-            color=BLUE if index < 2 else TEAL,
-            bold=True,
-        )
-        add_text(
-            slide,
-            body,
-            9.20,
-            y + 0.30,
-            3.35,
-            0.48,
-            size=12,
-            color=GRAY,
-        )
-        if index < 2:
-            add_rule(slide, 9.20, y + 0.78, 3.38, color=BORDER)
-    add_rule(slide, 9.20, 4.74, 3.38, color=BORDER)
-    add_text(
-        slide,
-        "沿途 POI",
-        9.20,
-        4.94,
-        1.38,
-        0.28,
-        size=12,
-        color=DARK,
-        bold=True,
-    )
-    add_text(
-        slide,
-        "按走廊与类别建议；可加入或移除。",
-        9.20,
-        5.26,
-        3.37,
-        0.48,
-        size=12,
-        color=GRAY,
-    )
-    add_text(
-        slide,
-        "建议不替代确认，不静默改版本。",
-        9.20,
-        5.92,
-        3.37,
-        0.45,
-        size=12,
-        color=CHARCOAL,
-        bold=True,
-    )
-    add_page(slide, 9)
-
-
-def build_versions(prs: Presentation, allow_missing: bool) -> None:
-    slide = new_slide(prs, "模块四：行程版本管理、跨端同步与 Android 到点讲解")
-    facts = [
-        ("不可变版本", "V1 / V2 / V3 按旅行归组；保存幂等，逐修订保留"),
-        ("作用域隔离", "服务器 + 账号隔离；切换账号不展示上一作用域"),
-        ("离线执行", "Room 缓存快照与进度；在线参考不静默改执行基准"),
-        ("到点防误触", "默认 300 m · 连续 3 次\n冷却 10 min"),
-        ("讲解兜底", "预置音频优先；缺失则系统 TTS"),
-    ]
-    for index, (title, body) in enumerate(facts):
-        y = 1.25 + index * 0.94
-        add_rect(
-            slide,
-            MARGIN,
-            y + 0.07,
-            0.06,
-            0.78,
-            fill=TEAL if index >= 3 else BLUE,
-            line=None,
-        )
-        add_text(
-            slide,
-            title,
-            MARGIN + 0.16,
-            y,
-            1.05,
-            0.29,
-            size=12,
-            color=DARK,
-            bold=True,
-        )
-        add_text(
-            slide,
-            body,
-            MARGIN + 0.16,
-            y + 0.29,
-            2.42,
-            0.64,
-            size=12,
-            color=GRAY,
-            line_spacing=1.02,
-        )
-    add_card(slide, MARGIN, 6.05, 2.64, 0.58, fill=LIGHT, border=BORDER)
-    add_text(
-        slide,
-        "旧版进度可恢复；切换需确认。",
-        MARGIN + 0.12,
-        6.12,
-        2.40,
-        0.40,
-        size=12,
-        color=CHARCOAL,
-        bold=True,
-        line_spacing=1.02,
-    )
-
-    add_image_card(
-        slide,
-        3.45,
-        1.25,
-        3.79,
-        5.35,
-        label="Web 读取 App 保存的 V3",
-        relative_path="cross-end/web-app-v3-count-fixed.png",
-        crop=(0, 0, 1440, 1500),
-        caption="20/40/30 停留一致；地图为本地自绘降级态",
-        allow_missing=allow_missing,
-    )
-    add_image_card(
-        slide,
-        7.42,
-        1.25,
-        2.50,
-        5.35,
-        label="Android · 修订 2 正在游览",
-        relative_path="device/screenshots/003-v2-active.png",
-        caption="本机已保存 2 份安排",
-        allow_missing=allow_missing,
-    )
-    add_image_card(
-        slide,
-        10.10,
-        1.25,
-        2.72,
-        5.35,
-        label="Android · 预置讲解播放",
-        relative_path="device/screenshots/002-asset-audio-playing.png",
-        caption="ZS-002.mp3 · 暂停/停止可用",
-        allow_missing=allow_missing,
-    )
-    add_page(slide, 10)
-
-
-def build_governance(prs: Presentation, allow_missing: bool) -> None:
-    slide = new_slide(prs, "模块五：发现精选、社区互动与管理员 CAS 审核")
-    governance = [
-        ("精选应用", "只替换路线点，需明确确认"),
-        ("内容净化", "6 张 / 4 MiB；去元数据"),
-        ("审核 CAS 防误发", "expectedUpdatedAt 精确匹配"),
-        ("权限边界", "待审隔离；管理员逐请求鉴权"),
-    ]
-    for index, (title, body) in enumerate(governance):
-        y = 1.25 + index * 1.16
-        add_card(slide, MARGIN, y, 2.77, 1.02, fill=LIGHT if index % 2 == 0 else WHITE)
-        add_text(
-            slide,
-            title,
-            MARGIN + 0.14,
-            y + 0.14,
+            cx,
             2.46,
-            0.27,
-            size=12,
-            color=BLUE if index != 2 else TEAL,
-            bold=True,
+            0.22 if idx != 2 else 0.28,
+            fill=GOLD_STRONG if idx == 2 else PAPER,
+            line=GOLD if idx == 2 else PRIMARY,
+            line_w=1.7,
+            name=f"p02_station_dot_{num}",
         )
         add_text(
             slide,
-            body,
-            MARGIN + 0.14,
-            y + 0.45,
-            2.42,
-            0.52,
-            size=12,
-            color=GRAY,
-            line_spacing=1.02,
+            cx - 0.59,
+            2.73,
+            1.18,
+            0.28,
+            [P(R(label, 15, DEEP_SEA, FONT_SANS, bold=True), align=PP_ALIGN.CENTER)],
+            name=f"p02_station_label_{num}",
         )
+        add_text(
+            slide,
+            cx - 0.59,
+            3.04,
+            1.18,
+            0.46,
+            [P(R(sub, 12, MUTED, FONT_SANS), align=PP_ALIGN.CENTER, line=1.25)],
+            name=f"p02_station_sub_{num}",
+        )
+
     add_text(
         slide,
-        "内容默认不公开；发布前预览。",
-        MARGIN,
-        5.98,
-        2.77,
-        0.66,
-        size=12,
-        color=CHARCOAL,
-        bold=True,
+        MARGIN_L,
+        3.70,
+        6.06,
+        0.90,
+        [
+            P(
+                R(
+                    "把散落在对话、条件卡、路线点与版本快照里的信息，收束成一条可追溯链路。",
+                    15.5,
+                    DEEP_SEA,
+                    FONT_SANS,
+                    bold=False,
+                ),
+                line=1.45,
+            )
+        ],
+        name="p02_lead",
     )
-
-    add_image_card(
-        slide,
-        3.42,
-        1.25,
-        3.55,
-        5.35,
-        label="Web · 发现精选",
-        relative_path="browser/product/desktop-discover.png",
-        caption="三篇珠海原创精选；主题筛选与收藏",
-        allow_missing=allow_missing,
-    )
-    add_image_card(
-        slide,
-        7.12,
-        1.25,
-        3.55,
-        5.35,
-        label="Web · 内容管理",
-        relative_path="browser/product/admin-editorial.png",
-        caption="待审、评论、举报、精选与限号同屏",
-        allow_missing=allow_missing,
-    )
-    add_image_card(
-        slide,
-        10.82,
-        1.25,
-        1.99,
-        5.35,
-        label="Android · 明确应用",
-        relative_path="device/stage-b/screenshots/003-explicit-apply.png",
-        caption="仅应用，不生成/保存",
-        allow_missing=allow_missing,
-    )
-    add_page(slide, 11)
-
-
-def build_challenges(prs: Presentation, allow_missing: bool) -> None:
-    slide = new_slide(prs, "关键技术难题与工程对策")
     add_text(
         slide,
-        "四个贯穿全链路的工程对策：让系统“出错时可解释，修改后不越界”。",
-        MARGIN,
-        1.23,
-        12.1,
-        0.31,
-        size=12.5,
-        color=GRAY,
+        MARGIN_L,
+        4.72,
+        6.05,
+        1.22,
+        [
+            P(
+                R(
+                    "用户在电脑上谈清楚，在手机上按同一版本走明白。每次调整先预览再采用，每次保存留不可变基准，现场进度按修订保留。",
+                    13,
+                    MUTED,
+                    FONT_SANS,
+                ),
+                line=1.55,
+            )
+        ],
+        name="p02_body",
     )
-    challenges = [
+    add_hr(slide, MARGIN_L, 6.60, 6.12, color=HAIRLINE, width_pt=0.75)
+    anchor_labels = ["同一条件", "同一版本", "同一进度"]
+    for idx, label in enumerate(anchor_labels):
+        ax = MARGIN_L + idx * 2.05
+        add_text(
+            slide,
+            ax,
+            6.26,
+            1.85,
+            0.28,
+            [P(R(label, 12, DEEP_SEA, FONT_SANS, bold=True))],
+            name=f"p02_anchor_{idx}",
+        )
+
+    # 右侧大数字账本
+    lx = 7.25
+    lw = CONTENT_R - lx
+    add_text(
+        slide,
+        lx,
+        1.34,
+        2.10,
+        0.22,
+        [P(R("0.5.0 规模账本", 12, DEEP_SEA, FONT_SANS, bold=True))],
+        name="p02_ledger_title",
+    )
+    add_text(
+        slide,
+        lx + 2.20,
+        1.36,
+        lw - 2.20,
+        0.18,
+        [P(R("PROJECT SCALE", 9.0, MUTED, FONT_MONO), align=PP_ALIGN.RIGHT)],
+        name="p02_ledger_eyebrow",
+    )
+    add_hr(slide, lx, CONTENT_R, 1.64, color=DEEP_SEA, width_pt=0.9)
+    add_hr(slide, lx, lx + 0.72, 1.68, color=GOLD, width_pt=1.8)
+
+    ledger = [
+        (
+            "11",
+            "后端业务模块",
+            [
+                "9 个挂载 HTTP 路由；",
+                "model 与 validator 为内部叶模块。",
+            ],
+        ),
+        (
+            "24",
+            "SQLite 表",
+            [
+                "13 张核心规划 / 行程表。",
+                "11 张体验 / 社区 / 治理表。",
+            ],
+        ),
+        (
+            "3",
+            "Android Room 本地缓存表",
+            [
+                "仅存执行快照、版本选择与逐修订进度；",
+                "按 origin+userId 隔离。",
+            ],
+        ),
+        (
+            "16 + 8",
+            "PRS V1.2 P0 与 0.5.0 扩展准则",
+            [
+                "PRS V1.2：16 项 P0 FR/AC。",
+                "0.5.0：追加 8 个扩展用例。",
+            ],
+        ),
+    ]
+    row_y0 = 1.72
+    row_h = 1.20
+    for idx, (number, label, note) in enumerate(ledger):
+        ry = row_y0 + idx * row_h
+        if idx > 0:
+            add_hr(slide, lx, CONTENT_R, ry, color=HAIRLINE, width_pt=0.75)
+        add_text(
+            slide,
+            lx,
+            ry + 0.08,
+            1.68,
+            0.62,
+            [
+                P(
+                    R(
+                        number,
+                        34 if number != "16 + 8" else 32,
+                        DEEP_SEA,
+                        FONT_NUM,
+                        bold=True,
+                    )
+                )
+            ],
+            name=f"p02_ledger_num_{idx}",
+        )
+        add_text(
+            slide,
+            lx + 1.76,
+            ry + 0.10,
+            lw - 1.76,
+            0.26,
+            [P(R(label, 14, INK, FONT_SANS, bold=True))],
+            name=f"p02_ledger_label_{idx}",
+        )
+        add_text(
+            slide,
+            lx + 1.76,
+            ry + 0.45,
+            lw - 1.76,
+            0.64,
+            [P(R(line, 12.5, MUTED, FONT_SANS), line=1.28) for line in note],
+            name=f"p02_ledger_note_{idx}",
+        )
+    add_hr(slide, lx, CONTENT_R, row_y0 + 4 * row_h, color=DEEP_SEA, width_pt=0.7)
+    add_footer(slide, 2)
+    return slide
+
+
+def build_p03(prs, diagram_status: dict[str, str]):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(slide, PAPER)
+    add_page_title(
+        slide,
+        3,
+        "规划在电脑上，判断在现场；两套事实不能打架。",
+        "03 / FACTS",
+    )
+
+    col_w = (CONTENT_W - 0.90) / 3
+    col_xs = [MARGIN_L, MARGIN_L + col_w + 0.45, MARGIN_L + 2 * (col_w + 0.45)]
+    for divider_x in (col_xs[1] - 0.225, col_xs[2] - 0.225):
+        add_vr(slide, divider_x, 1.44, 5.18, color=HAIRLINE, width_pt=0.75)
+
+    columns = [
+        (
+            "01 / CONDITION",
+            "条件分散在对话里",
+            "日期、时长、预算、交通方式、必去与不去散落在自然语言和条件卡中。缺项、冲突与未解析地名必须显式保留，系统不替用户静默补全。",
+            "condition · dialog",
+        ),
+        (
+            "02 / ON-SITE",
+            "现场事实仍有不确定",
+            "开放时间、票价、入口与现场路线可能尚未核验。未知事实统一标为待核实，估算结果与在线来源分列，不把未知写成免费或已确认。",
+            "content · map",
+        ),
+        (
+            "03 / VERSIONS",
+            "跨端存在多个修订",
+            "Web 保存不可变快照，Android 按服务器、账号与修订缓存进度。在线刷新只作参考，不覆盖保存基准；新版本由用户主动切换。",
+            "tripplan · Room",
+        ),
+    ]
+    for idx, (eyebrow, heading, body, code_ref) in enumerate(columns):
+        x = col_xs[idx]
+        add_text(
+            slide,
+            x,
+            1.42,
+            col_w,
+            0.18,
+            [P(R(eyebrow, 9.0, MUTED, FONT_MONO))],
+            name=f"p03_col_eyebrow_{idx}",
+        )
+        add_text(
+            slide,
+            x,
+            1.74,
+            col_w,
+            0.36,
+            [P(R(heading, 16.5, DEEP_SEA, FONT_SANS, bold=True))],
+            name=f"p03_col_heading_{idx}",
+        )
+        add_text(
+            slide,
+            x,
+            2.28,
+            col_w,
+            2.25,
+            [P(R(body, 14, INK, FONT_SANS), line=1.55)],
+            name=f"p03_col_body_{idx}",
+        )
+        add_hr(slide, x, x + 0.56, 4.78, color=GOLD, width_pt=1.4)
+        add_text(
+            slide,
+            x,
+            4.90,
+            col_w,
+            0.20,
+            [P(R(code_ref, 9.5, PRIMARY, FONT_MONO))],
+            name=f"p03_col_code_{idx}",
+        )
+
+    # 底部暖金口径带
+    add_rect(
+        slide,
+        MARGIN_L,
+        5.45,
+        CONTENT_W,
+        1.03,
+        fill=GOLD_TINT,
+        line=None,
+        name="p03_callout_bg",
+    )
+    add_rect(
+        slide,
+        MARGIN_L,
+        5.45,
+        0.085,
+        1.03,
+        fill=GOLD,
+        line=None,
+        name="p03_callout_bar",
+    )
+    add_text(
+        slide,
+        MARGIN_L + 0.28,
+        5.58,
+        CONTENT_W - 0.48,
+        0.20,
+        [P(R("口径约束", 12, DEEP_SEA, FONT_SANS, bold=True))],
+        name="p03_callout_label",
+    )
+    add_text(
+        slide,
+        MARGIN_L + 0.28,
+        5.86,
+        CONTENT_W - 0.48,
+        0.46,
+        [
+            P(
+                R("CONFIRMED", 14.5, DEEP_SEA, FONT_MONO, bold=True),
+                R(
+                    " 表示用户选定安排，不等于现场事实全部核验；未知事实绝不标为免费。",
+                    15,
+                    DEEP_SEA,
+                    FONT_SANS,
+                ),
+                line=1.25,
+            )
+        ],
+        name="p03_callout_text",
+    )
+    add_footer(slide, 3)
+    return slide
+
+
+def build_p04(prs, diagram_status: dict[str, str]):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(slide, PAPER)
+    add_page_title(
+        slide,
+        4,
+        "PRS V1.2 定义 16 项 FR；0.5.0 用 8 个扩展用例收口。",
+        "04 / TRACEABILITY",
+    )
+
+    add_text(
+        slide,
+        MARGIN_L,
+        1.18,
+        7.50,
+        0.18,
+        [P(R("PRS V1.2 · P0 主链 16 项 FR / AC · 按第 6 章功能分组", 9.0, MUTED, FONT_MONO))],
+        name="p04_table_eyebrow",
+    )
+    add_text(
+        slide,
+        CONTENT_R - 2.80,
+        1.18,
+        2.80,
+        0.18,
+        [P(R("FR01–FR16 ↔ AC01–AC16", 9.0, PRIMARY, FONT_MONO), align=PP_ALIGN.RIGHT)],
+        name="p04_table_eyebrow_r",
+    )
+    add_hr(slide, MARGIN_L, CONTENT_R, 1.42, color=DEEP_SEA, width_pt=0.8)
+
+    col_group_x, col_group_w = MARGIN_L, 1.04
+    col_fr_x, col_fr_w = 1.80, 6.45
+    col_ac_x, col_ac_w = 8.35, CONTENT_R - 8.35
+
+    add_text(
+        slide,
+        col_group_x,
+        1.48,
+        col_group_w,
+        0.22,
+        [P(R("分组", 12.0, MUTED, FONT_SANS, bold=True))],
+        name="p04_th_group",
+    )
+    add_text(
+        slide,
+        col_fr_x,
+        1.48,
+        col_fr_w,
+        0.22,
+        [P(R("FR 功能需求", 12.0, MUTED, FONT_SANS, bold=True))],
+        name="p04_th_fr",
+    )
+    add_text(
+        slide,
+        col_ac_x,
+        1.48,
+        col_ac_w,
+        0.22,
+        [P(R("AC 验收准则", 12.0, MUTED, FONT_SANS, bold=True))],
+        name="p04_th_ac",
+    )
+
+    rows = [
+        (
+            "商讨规划",
+            "4 项",
+            [
+                [
+                    ("FR01", "设置出游偏好"),
+                    ("FR02", "生成初始行程"),
+                    ("FR03", "商讨调整行程"),
+                    ("FR04", "替换景点"),
+                ]
+            ],
+            [
+                ("AC01–AC04", "条件确认、完整路段、多轮保留、替换核对"),
+            ],
+            0.42,
+        ),
+        (
+            "地点路线",
+            "4 项",
+            [
+                [
+                    ("FR05", "查看景点详情"),
+                    ("FR06", "查看地图路线"),
+                ],
+                [
+                    ("FR09", "检索真实地点"),
+                    ("FR10", "查询景点间路线"),
+                ]
+            ],
+            [
+                ("AC05/06/09/10", "来源缺项、降级、同名澄清、分段完整"),
+            ],
+            0.58,
+        ),
+        (
+            "保存账号",
+            "2 项",
+            [
+                [
+                    ("FR07", "保存行程"),
+                    ("FR08", "账号登录与后端连接"),
+                ]
+            ],
+            [
+                ("AC07–AC08", "幂等版本、同后端同账号隔离"),
+            ],
+            0.42,
+        ),
+        (
+            "移动执行",
+            "5 项",
+            [
+                [
+                    ("FR11", "读取行程"),
+                    ("FR12", "查看移动端行程"),
+                ],
+                [
+                    ("FR13", "查看文字讲解"),
+                    ("FR14", "播放语音讲解"),
+                    ("FR15", "前台到点讲解"),
+                ],
+            ],
+            [
+                ("AC11–AC15", "跨端一致、断网恢复、来源标注、状态触发"),
+            ],
+            0.60,
+        ),
+        (
+            "语音资源",
+            "1 项",
+            [
+                [
+                    ("FR16", "取得讲解语音（预置音频 / 系统 TTS）"),
+                ]
+            ],
+            [
+                ("AC16", "离线可播、TTS 回退、超时重试不阻塞"),
+            ],
+            0.42,
+        ),
+    ]
+
+    row_y = 1.72
+    add_hr(slide, MARGIN_L, CONTENT_R, row_y - 0.01, color=HAIRLINE, width_pt=0.75)
+    for idx, (group, count, fr_items, ac_items, row_h) in enumerate(rows):
+        ry = row_y
+        group_top = ry + (0.10 if row_h > 0.44 else 0.02)
+        add_text(
+            slide,
+            col_group_x,
+            group_top,
+            col_group_w,
+            0.20,
+            [P(R(group, 12.5, DEEP_SEA, FONT_SANS, bold=True))],
+            name=f"p04_group_{idx}",
+        )
+        add_text(
+            slide,
+            col_group_x,
+            group_top + 0.19,
+            col_group_w,
+            0.18,
+            [P(R(count, 12.0, MUTED, FONT_SANS))],
+            name=f"p04_group_count_{idx}",
+        )
+
+        fr_paras: list[dict] = []
+        for line_items in fr_items:
+            line_runs: list[dict] = []
+            for j, (code, label) in enumerate(line_items):
+                if j:
+                    line_runs.append(R(" · ", 12.0, MUTED, FONT_SANS))
+                line_runs.append(R(code, 12.0, PRIMARY, FONT_MONO, bold=True))
+                line_runs.append(R(" " + label, 12.0, INK, FONT_SANS))
+            fr_paras.append(P(*line_runs, line=1.10))
+        add_text(
+            slide,
+            col_fr_x,
+            ry + 0.03,
+            col_fr_w,
+            row_h - 0.06,
+            fr_paras,
+            anchor=MSO_ANCHOR.MIDDLE,
+            name=f"p04_fr_{idx}",
+        )
+
+        ac_runs: list[dict] = []
+        for j, (ac_code, ac_label) in enumerate(ac_items):
+            if j:
+                ac_runs.append(R(" · ", 12.0, MUTED, FONT_SANS))
+            ac_runs.append(R(ac_code, 12.0, DEEP_SEA, FONT_MONO, bold=True))
+            ac_runs.append(R(" " + ac_label, 12.0, MUTED, FONT_SANS))
+        add_text(
+            slide,
+            col_ac_x,
+            ry + 0.03,
+            col_ac_w,
+            row_h - 0.06,
+            [P(*ac_runs, line=1.12)],
+            anchor=MSO_ANCHOR.MIDDLE,
+            name=f"p04_ac_{idx}",
+        )
+        row_y += row_h
+        add_hr(slide, MARGIN_L, CONTENT_R, row_y, color=HAIRLINE, width_pt=0.75)
+
+    # 下半：0.5.0 扩展用例
+    ext_y = 4.34
+    ext_h = 2.24
+    add_rect(
+        slide,
+        MARGIN_L,
+        ext_y,
+        CONTENT_W,
+        ext_h,
+        fill=GOLD_TINT,
+        line=None,
+        name="p04_ext_bg",
+    )
+    add_rect(
+        slide,
+        MARGIN_L,
+        ext_y,
+        0.085,
+        ext_h,
+        fill=GOLD,
+        line=None,
+        name="p04_ext_bar",
+    )
+    add_text(
+        slide,
+        MARGIN_L + 0.28,
+        ext_y + 0.09,
+        CONTENT_W - 2.2,
+        0.26,
+        [P(R("0.5.0 扩展用例 · UC17–UC24 / AC17–AC24", 12.5, DEEP_SEA, FONT_SANS, bold=True))],
+        name="p04_ext_title",
+    )
+    add_text(
+        slide,
+        CONTENT_R - 2.20,
+        ext_y + 0.13,
+        1.92,
+        0.20,
+        [P(R("8 EXTENSIONS", 9.0, GOLD, FONT_MONO, bold=True), align=PP_ALIGN.RIGHT)],
+        name="p04_ext_eyebrow",
+    )
+    add_hr(slide, MARGIN_L + 0.28, CONTENT_R - 0.24, ext_y + 0.42, color=GOLD, width_pt=0.65)
+
+    extensions = [
+        [
+            ("UC17", "路线点与停留", "AC17", "2–7 锚点、停留 0–1440、预览后采用"),
+            ("UC18", "沿途建议与提醒", "AC18", "三模式建议、采用撤销、轻提醒"),
+            ("UC19", "精选发现与收藏", "AC19", "三篇精选、筛选收藏、未核验提示"),
+            ("UC20", "灵感明确应用", "AC20", "展示替换范围、仅改草稿、保留条件"),
+        ],
+        [
+            ("UC21", "社区发布与审核", "AC21", "图文评论、PENDING 先审后公开"),
+            ("UC22", "举报、限号与审计", "AC22", "审核 CAS、举报处置、审计留痕"),
+            ("UC23", "版本刷新与切换", "AC23", "不可变基准、在线参考、新版本确认"),
+            ("UC24", "离线缓存与隔离", "AC24", "Room 三表按 origin+userId 隔离"),
+        ],
+    ]
+    for col_idx, items in enumerate(extensions):
+        cx = MARGIN_L + 0.28 + col_idx * (CONTENT_W / 2)
+        cw = CONTENT_W / 2 - 0.42
+        for row_idx, (uc, uc_name, ac, ac_desc) in enumerate(items):
+            ry = ext_y + 0.52 + row_idx * 0.46
+            add_text(
+                slide,
+                cx,
+                ry,
+                cw,
+                0.28,
+                [
+                    P(
+                        R(uc, 12.0, PRIMARY, FONT_MONO, bold=True),
+                        R(" " + uc_name, 12.0, DEEP_SEA, FONT_SANS, bold=True),
+                        R(" / ", 12.0, GOLD, FONT_MONO, bold=True),
+                        R(ac, 12.0, PRIMARY, FONT_MONO, bold=True),
+                        R(" " + ac_desc, 12.0, INK, FONT_SANS),
+                        line=1.08,
+                    )
+                ],
+                anchor=MSO_ANCHOR.MIDDLE,
+                name=f"p04_ext_{uc}",
+            )
+
+    add_footer(slide, 4)
+    return slide
+
+
+def build_p05(prs, diagram_status: dict[str, str]):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(slide, PAPER)
+    add_page_title(
+        slide,
+        5,
+        "三端连接同一台局域网服务，外部能力只在边界外降级。",
+        "05 / ARCHITECTURE",
+    )
+    add_figure_label(slide, MARGIN_L, 1.18, 7.50, "FIG. 3-2 · SYSTEM ARCHITECTURE")
+    diagram_status["fig3_2_architecture.png"] = add_design_plate(
+        slide,
+        "fig3_2_architecture.png",
+        MARGIN_L,
+        1.42,
+        8.20,
+        5.125,
+        allow_missing=diagram_status["__allow_missing__"],
+    )
+
+    nx = 9.18
+    nw = CONTENT_R - nx
+    add_hr(slide, nx, CONTENT_R, 1.42, color=DEEP_SEA, width_pt=0.8)
+    notes = [
         (
             "01",
-            "双降级与凭证",
-            "模型失败切规则，地图失败切本地估算；所有来源显式标注。",
-            "独立 Validator 复核硬约束；采用/撤销以签名凭证防重放。",
-            "无 Key 仍可完成规划闭环",
+            "同库同服务",
+            [
+                "Web、Windows 与 Android 访问同一台局域网 Node 服务与 SQLite。",
+                "桌面端不另建业务库。",
+            ],
         ),
         (
             "02",
-            "高德数据合规",
-            "高德几何与供应商字段不落库；在线参考与保存基准分离。",
-            "只保留自有估算与用户已确认事实，不把估算写成在线结果。",
-            "截图中的“本地/待核实”保留",
+            "无 Key 双降级",
+            [
+                "模型缺 Key 转规则引擎，地图缺 Key 转本地估算；",
+                "降级状态经 /api/health 明示。",
+            ],
         ),
         (
             "03",
-            "跨端一致与离线容错",
-            "不可变 V1/V2/V3、幂等保存和保存回执，避免旧页覆盖。",
-            "Room 按服务器+账号缓存；切换版本保留各自进度。",
-            "MuMu 实走 V2→App、V3→Web",
-        ),
-        (
-            "04",
-            "审核 CAS 与隐私",
-            "expectedUpdatedAt 精确匹配，防止误发布未读修改。",
-            "6 图 / 4 MiB 上限、去元数据、待审属主隔离、默认零分享。",
-            "管理员逐请求鉴权并留审计",
+            "几何不落库",
+            [
+                "高德几何与供应商字段只在线查询；",
+                "快照只留自有估算与用户确认事实。",
+            ],
         ),
     ]
-    for index, (num, title, problem, answer, evidence) in enumerate(challenges):
-        x = MARGIN + (index % 2) * 6.28
-        y = 1.70 + (index // 2) * 2.59
-        add_card(slide, x, y, 6.15, 2.40)
+    for idx, (num, heading, body_lines) in enumerate(notes):
+        ny = 1.58 + idx * 1.66
         add_text(
             slide,
-            num,
-            x + 0.18,
-            y + 0.16,
+            nx,
+            ny,
             0.40,
-            0.27,
-            size=11.2,
-            color=TEAL,
-            bold=True,
+            0.18,
+            [P(R(num, 9, GOLD, FONT_MONO, bold=True))],
+            name=f"p05_note_num_{num}",
         )
         add_text(
             slide,
-            title,
-            x + 0.64,
-            y + 0.13,
-            4.90,
-            0.31,
-            size=15.2,
-            color=DARK,
-            bold=True,
-        )
-        add_text(
-            slide,
-            "问题",
-            x + 0.20,
-            y + 0.66,
-            0.45,
-            0.24,
-            size=9.8,
-            color=WARM,
-            bold=True,
-        )
-        add_text(
-            slide,
-            problem,
-            x + 0.69,
-            y + 0.63,
-            5.19,
-            0.58,
-            size=12,
-            color=CHARCOAL,
-            line_spacing=1.02,
-        )
-        add_text(
-            slide,
-            "对策",
-            x + 0.20,
-            y + 1.26,
-            0.45,
-            0.24,
-            size=9.8,
-            color=TEAL,
-            bold=True,
-        )
-        add_text(
-            slide,
-            answer,
-            x + 0.69,
-            y + 1.23,
-            5.19,
-            0.58,
-            size=12,
-            color=CHARCOAL,
-            line_spacing=1.02,
-        )
-        add_chip(
-            slide,
-            evidence,
-            x + 0.20,
-            y + 1.90,
-            4.88,
-            0.30,
-            fill=LIGHT,
-            color=GRAY,
-            size=9.6,
-            bold=False,
-        )
-    add_page(slide, 12)
-
-
-def build_ux(prs: Presentation, allow_missing: bool) -> None:
-    slide = new_slide(prs, "多端体验与可用性打磨")
-    add_image_card(
-        slide,
-        MARGIN,
-        1.25,
-        5.20,
-        3.56,
-        label="图标 A · Android 自适应与单色审阅",
-        relative_path="android/icon-a/icon-a-android-review.png",
-        caption="A 形路径延续品牌；同一图形适配 Android 与 Windows",
-        allow_missing=allow_missing,
-    )
-    add_card(slide, MARGIN, 5.00, 5.20, 1.58, fill=LIGHT, border=BORDER)
-    add_text(
-        slide,
-        "视觉规范",
-        MARGIN + 0.18,
-        5.17,
-        4.82,
-        0.27,
-        size=12,
-        color=BLUE,
-        bold=True,
-    )
-    add_text(
-        slide,
-        "主蓝 #185FA5 · 辅青 #0F6E56 · 深炭 #1E293B\n"
-        "五密度 legacy · 自适应/单色图标 · Windows 七尺寸 ICO",
-        MARGIN + 0.18,
-        5.48,
-        4.70,
-        0.82,
-        size=12,
-        color=GRAY,
-        line_spacing=1.06,
-    )
-
-    cards = [
-        (
-            "可读性",
-            "三档字号 + 浅/深/系统主题；触控 ≥48 px。",
-            BLUE,
-        ),
-        (
-            "诚实反馈",
-            "断网、拒绝定位、音频失败都说明下一步。",
-            TEAL,
-        ),
-        (
-            "不只靠颜色",
-            "状态同时用文字与结构；动作不截断。",
-            WARM,
-        ),
-    ]
-    for index, (title, body, color) in enumerate(cards):
-        y = 1.25 + index * 1.22
-        add_card(slide, 5.92, y, 4.28, 1.06)
-        add_rect(slide, 5.92, y, 0.08, 1.06, fill=color, line=None)
-        add_text(
-            slide,
-            title,
-            6.15,
-            y + 0.14,
-            0.92,
-            0.27,
-            size=12,
-            color=color,
-            bold=True,
-        )
-        add_text(
-            slide,
-            body,
-            7.10,
-            y + 0.12,
-            2.86,
-            0.78,
-            size=12,
-            color=CHARCOAL,
-            line_spacing=1.02,
-        )
-    add_card(slide, 5.92, 5.00, 4.28, 1.58, fill=BLUE_TINT, border=BORDER)
-    add_text(
-        slide,
-        "深色大字不是换了颜色，而是重新排布",
-        6.13,
-        5.18,
-        3.85,
-        0.30,
-        size=12,
-        color=BLUE,
-        bold=True,
-    )
-    add_text(
-        slide,
-        "375 / 768 / 1440 宽度均可达；\n"
-        "系统放大后关键控件仍可读。",
-        6.13,
-        5.55,
-        3.83,
-        0.85,
-        size=12,
-        color=GRAY,
-        line_spacing=1.04,
-    )
-    add_image_card(
-        slide,
-        10.46,
-        1.25,
-        2.36,
-        5.35,
-        label="Android · 路线点详情",
-        relative_path="device/stage-b/screenshots/004-route-points-detail.png",
-        caption="停留、沿途提醒与播放器同屏",
-        allow_missing=allow_missing,
-    )
-    add_page(slide, 13)
-
-
-def build_testing(prs: Presentation, allow_missing: bool) -> None:
-    slide = new_slide(prs, "测试验收与跨端实测成果")
-    add_card(slide, MARGIN, 1.25, 6.05, 4.58)
-    add_text(
-        slide,
-        "PR #12 · 3 个 CI job 全部 SUCCESS",
-        0.66,
-        1.43,
-        5.62,
-        0.31,
-        size=14,
-        color=DARK,
-        bold=True,
-    )
-    add_text(
-        slide,
-        "Windows · Node 22.22.2 · 2026-12-13 合并",
-        0.66,
-        1.77,
-        5.55,
-        0.26,
-        size=12,
-        color=GRAY,
-    )
-    ci_rows = [
-        ("Server", "477 / 477", "0 fail · 0 skipped（隔离 SQLite/HTTP）", BLUE),
-        ("Web and desktop", "380 / 380 + 6 / 6", "14 个 Web 文件 · 构建成功", TEAL),
-        ("Android", "45 XML + 504 / 504", "Gradle 成功 · 60 suites", BLUE),
-    ]
-    for index, (job, number, detail, color) in enumerate(ci_rows):
-        y = 2.25 + index * 1.08
-        add_rect(slide, 0.66, y, 0.07, 0.83, fill=color, line=None)
-        add_text(
-            slide,
-            job,
-            0.86,
-            y + 0.01,
-            1.45,
-            0.27,
-            size=12,
-            color=DARK,
-            bold=True,
-        )
-        add_text(
-            slide,
-            number,
-            2.35,
-            y - 0.04,
-            2.80,
-            0.38,
-            size=15.5,
-            color=color,
-            bold=True,
-            align=PP_ALIGN.RIGHT,
-        )
-        add_text(
-            slide,
-            detail,
-            0.86,
-            y + 0.43,
-            4.45,
-            0.27,
-            size=12,
-            color=GRAY,
-        )
-        if index < 2:
-            add_rule(slide, 0.86, y + 0.92, 4.92, color=BORDER)
-    add_text(
-        slide,
-        "Android CI 只记录 Gradle 成功；504/60 suites 来自 004/005 证据。",
-        0.66,
-        5.55,
-        5.44,
-        0.28,
-        size=12,
-        color=GRAY,
-    )
-
-    add_card(slide, 6.73, 1.25, 6.11, 4.58)
-    add_text(
-        slide,
-        "0.5.0 跨端实测",
-        6.95,
-        1.43,
-        5.64,
-        0.31,
-        size=14,
-        color=DARK,
-        bold=True,
-    )
-    add_text(
-        slide,
-        "真实 UI 证据与自动回归分列，不把不同口径相加。",
-        6.95,
-        1.77,
-        5.60,
-        0.26,
-        size=12,
-        color=GRAY,
-    )
-    tests = [
-        ("Chromium", "32 项真实 UI", "注册、精选、生成保存、审核；0 pageError"),
-        ("Electron", "13 项窗口/代理", "登录、三宽度、切服隔离；另有 6 代理单测"),
-        ("MuMu 12", "V2/V3 实走", "App↔Web 回读、离线缓存、预置音频播放"),
-        ("Windows 安装", "五项 UI 检查", "同版覆盖升级与正常卸载通过"),
-    ]
-    for index, (name, number, detail) in enumerate(tests):
-        y = 2.22 + index * 0.86
-        add_text(
-            slide,
-            name,
-            6.95,
-            y,
-            1.38,
-            0.27,
-            size=12,
-            color=TEAL if index < 2 else BLUE,
-            bold=True,
-        )
-        add_text(
-            slide,
-            number,
-            8.36,
-            y,
-            1.55,
-            0.27,
-            size=12,
-            color=DARK,
-            bold=True,
-        )
-        add_text(
-            slide,
-            detail,
-            6.95,
-            y + 0.29,
-            5.51,
+            nx + 0.44,
+            ny - 0.02,
+            nw - 0.44,
             0.28,
-            size=12,
-            color=GRAY,
+            [P(R(heading, 14, DEEP_SEA, FONT_SANS, bold=True))],
+            name=f"p05_note_heading_{num}",
         )
-        if index < 3:
-            add_rule(slide, 6.95, y + 0.72, 5.48, color=BORDER)
-    add_card(slide, MARGIN, 6.03, 12.39, 0.72, fill=WARM_TINT, border=BORDER)
-    add_text(
-        slide,
-        "未执行边界：干净 Windows、物理 GPS/室外导航、release 真机安装；"
-        "MuMu 与 local 估算不可替代。",
-        0.66,
-        6.19,
-        11.94,
-        0.34,
-        size=12,
-        color=WARM,
-        bold=True,
-    )
-    add_page(slide, 14)
-
-
-def build_team(prs: Presentation, allow_missing: bool) -> None:
-    slide = new_slide(prs, "项目过程管理与团队成员分工")
-    add_text(
-        slide,
-        "5 人 · 约 16 周 · 以可运行版本和真实证据推进",
-        MARGIN,
-        1.24,
-        7.6,
-        0.30,
-        size=12,
-        color=GRAY,
-    )
-    x, y, w = MARGIN, 1.72, 7.93
-    add_rect(slide, x, y, w, 0.46, fill=BLUE, line=None, radius=True)
-    columns = [
-        ("成员 / 学号", 0.18, 2.30),
-        ("角色", 2.54, 1.25),
-        ("主要职责", 3.91, 3.86),
-    ]
-    for label, offset, width in columns:
         add_text(
             slide,
-            label,
-            x + offset,
-            y,
-            width,
-            0.46,
-            size=12,
-            color=WHITE,
-            bold=True,
-            valign=MSO_ANCHOR.MIDDLE,
+            nx + 0.44,
+            ny + 0.34,
+            nw - 0.44,
+            0.92,
+            [P(R(line, 12.5, MUTED, FONT_SANS), line=1.36) for line in body_lines],
+            name=f"p05_note_body_{num}",
         )
-    members = [
-        ("王子畅", "202411079889", "PM", "需求、原型、进度及文档汇总"),
-        ("张育华", "202411109075", "技术经理", "后端接口、数据与技术协调"),
-        ("张晓斌", "202411079424", "Android", "APP、定位与讲解播放"),
-        ("马乐泉", "202311079217", "Web", "规划、地图与保存交互"),
-        ("滕鸿", "202411079601", "Agent / 内容", "偏好状态、Agent 与景点资料"),
+        if idx < len(notes) - 1:
+            add_hr(slide, nx, CONTENT_R, ny + 1.43, color=HAIRLINE, width_pt=0.75)
+    add_footer(slide, 5)
+    return slide
+
+
+def build_p06(prs, diagram_status: dict[str, str]):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(slide, PAPER)
+    add_page_title(
+        slide,
+        6,
+        "11 个模块各守边界；两处真实循环不粉饰。",
+        "06 / MODULES",
+    )
+    add_figure_label(slide, MARGIN_L, 1.18, 7.50, "FIG. 3-1 · MODULE MAP & DEPENDENCY BOUNDARY")
+    diagram_status["fig3_1_modules.png"] = add_design_plate(
+        slide,
+        "fig3_1_modules.png",
+        MARGIN_L,
+        1.42,
+        8.20,
+        5.125,
+        allow_missing=diagram_status["__allow_missing__"],
+    )
+
+    nx = 9.18
+    nw = CONTENT_R - nx
+    add_hr(slide, nx, CONTENT_R, 1.42, color=DEEP_SEA, width_pt=0.8)
+    items = [
+        (
+            "01",
+            "叶模块无独立路由",
+            [
+                R("model", 12, PRIMARY, FONT_MONO, bold=True),
+                R(" 与 ", 12.5, MUTED, FONT_SANS),
+                R("validator", 12, PRIMARY, FONT_MONO, bold=True),
+                R(" 只被调用；其余 9 个业务模块由 ", 12.5, MUTED, FONT_SANS),
+                R("app.ts", 12, PRIMARY, FONT_MONO, bold=True),
+                R(" 装配 HTTP 路由。", 12.5, MUTED, FONT_SANS),
+            ],
+        ),
+        (
+            "02",
+            "两处真实双向",
+            [
+                R("auth ↔ experience", 12.0, PRIMARY, FONT_MONO, bold=True),
+                R(" 共用访问控制；", 12.5, MUTED, FONT_SANS),
+                R("planning ↔ tripplan", 12.0, PRIMARY, FONT_MONO, bold=True),
+                R(" 互有读取依赖，图中保留真实循环。", 12.5, MUTED, FONT_SANS),
+            ],
+        ),
+        (
+            "03",
+            "map 不反向依赖 planner",
+            [
+                R("planner / tripplan", 12.0, PRIMARY, FONT_MONO, bold=True),
+                R(" 通过 ", 12.5, MUTED, FONT_SANS),
+                R("MapProvider", 12, PRIMARY, FONT_MONO, bold=True),
+                R(" 调用地图；", 12.5, MUTED, FONT_SANS),
+                R("map", 12, PRIMARY, FONT_MONO, bold=True),
+                R(" 不认识 ", 12.5, MUTED, FONT_SANS),
+                R("planner", 12, PRIMARY, FONT_MONO, bold=True),
+                R("。", 12.5, MUTED, FONT_SANS),
+            ],
+        ),
     ]
-    for index, (name, student_id, role, duty) in enumerate(members):
-        row_y = y + 0.46 + index * 0.82
+    for idx, (num, heading, body_runs) in enumerate(items):
+        iy = 1.58 + idx * 1.64
+        add_text(
+            slide,
+            nx,
+            iy,
+            0.62,
+            0.40,
+            [P(R(num, 22, DEEP_SEA, FONT_NUM, bold=True))],
+            name=f"p06_index_num_{num}",
+        )
+        add_text(
+            slide,
+            nx + 0.64,
+            iy + 0.02,
+            nw - 0.64,
+            0.30,
+            [P(R(heading, 14, DEEP_SEA, FONT_SANS, bold=True))],
+            name=f"p06_index_heading_{num}",
+        )
+        add_text(
+            slide,
+            nx + 0.64,
+            iy + 0.40,
+            nw - 0.64,
+            0.98,
+            [P(*body_runs, line=1.42)],
+            name=f"p06_index_body_{num}",
+        )
+        if idx < len(items) - 1:
+            add_hr(slide, nx, CONTENT_R, iy + 1.45, color=HAIRLINE, width_pt=0.75)
+    add_footer(slide, 6)
+    return slide
+
+
+def build_p07(prs, diagram_status: dict[str, str]):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(slide, PAPER)
+    add_page_title(
+        slide,
+        7,
+        "服务端 24 表，Android 只留执行所需。",
+        "07 / DATA STORE",
+    )
+    add_figure_label(slide, MARGIN_L, 1.18, 7.60, "FIG. 3-3 · CORE PLANNING & TRIP E-R (13 TABLES)")
+    diagram_status["fig3_3_er_core.png"] = add_design_plate(
+        slide,
+        "fig3_3_er_core.png",
+        MARGIN_L,
+        1.42,
+        8.20,
+        5.125,
+        allow_missing=diagram_status["__allow_missing__"],
+    )
+
+    nx = 9.18
+    nw = CONTENT_R - nx
+    add_text(
+        slide,
+        nx,
+        1.40,
+        nw,
+        0.18,
+        [P(R("SQLITE · 24 TABLES", 9.0, MUTED, FONT_MONO))],
+        name="p07_ledger_eyebrow",
+    )
+    add_hr(slide, nx, CONTENT_R, 1.61, color=DEEP_SEA, width_pt=0.8)
+
+    add_text(
+        slide,
+        nx,
+        1.70,
+        0.68,
+        0.48,
+        [P(R("13", 25, DEEP_SEA, FONT_NUM, bold=True))],
+        name="p07_num_13",
+    )
+    add_text(
+        slide,
+        nx + 0.72,
+        1.74,
+        nw - 0.72,
+        0.24,
+        [P(R("核心规划 / 行程表", 13, INK, FONT_SANS, bold=True))],
+        name="p07_label_13",
+    )
+    add_text(
+        slide,
+        nx + 0.72,
+        2.02,
+        nw - 0.72,
+        0.68,
+        [P(R("用户、条件、分组、草稿、版本、活动、回执与迁移。", 12.5, MUTED, FONT_SANS), line=1.35)],
+        name="p07_body_13",
+    )
+    add_hr(slide, nx, CONTENT_R, 2.78, color=HAIRLINE, width_pt=0.75)
+
+    add_text(
+        slide,
+        nx,
+        2.94,
+        0.68,
+        0.48,
+        [P(R("11", 25, DEEP_SEA, FONT_NUM, bold=True))],
+        name="p07_num_11",
+    )
+    add_text(
+        slide,
+        nx + 0.72,
+        2.98,
+        nw - 0.72,
+        0.24,
+        [P(R("体验 / 社区 / 治理表", 13, INK, FONT_SANS, bold=True))],
+        name="p07_label_11",
+    )
+    add_text(
+        slide,
+        nx + 0.72,
+        3.26,
+        nw - 0.72,
+        0.68,
+        [P(R("账号访问、精选、社区、媒体、举报、审计与应用幂等。", 12.5, MUTED, FONT_SANS), line=1.35)],
+        name="p07_body_11",
+    )
+    add_hr(slide, nx, CONTENT_R, 4.02, color=HAIRLINE, width_pt=0.75)
+
+    add_text(
+        slide,
+        nx,
+        4.20,
+        0.54,
+        0.36,
+        [P(R("3", 21, DEEP_SEA, FONT_NUM, bold=True))],
+        name="p07_num_room",
+    )
+    add_text(
+        slide,
+        nx + 0.56,
+        4.17,
+        nw - 0.56,
+        0.24,
+        [P(R("Android Room 本地表", 12.5, INK, FONT_SANS, bold=True))],
+        name="p07_label_room",
+    )
+    add_text(
+        slide,
+        nx + 0.56,
+        4.36,
+        nw - 0.56,
+        0.95,
+        [
+            P(
+                R("exec_progress", 12.0, PRIMARY, FONT_MONO),
+                R(" /", 12.0, MUTED, FONT_MONO),
+                line=1.25,
+            ),
+            P(
+                R("owned_snapshots", 12.0, PRIMARY, FONT_MONO),
+                R(" / ", 12.0, MUTED, FONT_MONO),
+                R("trip_state", 12.0, PRIMARY, FONT_MONO),
+                line=1.25,
+            ),
+            P(
+                R("按 ", 12.5, MUTED, FONT_SANS),
+                R("origin+userId", 12.0, PRIMARY, FONT_MONO),
+                R(" 隔离。", 12.5, MUTED, FONT_SANS),
+                line=1.25,
+            )
+        ],
+        name="p07_body_room",
+    )
+
+    # 暖陶土边界提示
+    add_rect(
+        slide,
+        nx,
+        5.38,
+        nw,
+        1.20,
+        fill=RUST_TINT,
+        line=None,
+        name="p07_rust_bg",
+    )
+    add_rect(
+        slide,
+        nx,
+        5.38,
+        0.075,
+        1.20,
+        fill=RUST,
+        line=None,
+        name="p07_rust_bar",
+    )
+    add_text(
+        slide,
+        nx + 0.22,
+        5.48,
+        nw - 0.34,
+        0.22,
+        [P(R("体验域边界", 12.0, RUST_INK, FONT_SANS, bold=True))],
+        name="p07_rust_heading",
+    )
+    add_text(
+        slide,
+        nx + 0.22,
+        5.73,
+        nw - 0.34,
+        0.72,
+        [
+            P(
+                R("体验域 11 表完整 E-R 见 ", 12.0, RUST_INK, FONT_SANS),
+                R("fig3_4_er_experience.png", 12.0, RUST_INK, FONT_MONO, bold=True),
+                R("，载于项目报告第 3 章；Android 不复制业务库。", 12.0, RUST_INK, FONT_SANS),
+                line=1.33,
+            )
+        ],
+        name="p07_rust_body",
+    )
+    add_footer(slide, 7)
+    return slide
+
+
+def build_p08(prs, diagram_status: dict[str, str]):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(slide, DEEP_SEA)
+
+    img_w = 11.45
+    img_h = 6.44
+    img_x = (SLIDE_W - img_w) / 2
+    img_y = 0.53
+    diagram_status["fig2_2_activity.png"] = add_design_plate(
+        slide,
+        "fig2_2_activity.png",
+        img_x,
+        img_y,
+        img_w,
+        img_h,
+        allow_missing=diagram_status["__allow_missing__"],
+    )
+
+    # 深色边角：左侧竖排眉签与右侧竖排页码
+    add_text(
+        slide,
+        0.68,
+        0.60,
+        0.20,
+        2.42,
+        [P(R("08 / 端到端主链路", 9.0, ON_DARK_MUTED, FONT_SANS))],
+        vertical="vert270",
+        wrap=False,
+        name="p08_vertical_eyebrow",
+    )
+    add_text(
+        slide,
+        CONTENT_R - 0.20,
+        5.54,
+        0.20,
+        1.16,
+        [P(R("08 / 16", 9.0, ON_DARK_MUTED, FONT_MONO))],
+        vertical="vert270",
+        wrap=False,
+        name="p08_vertical_page",
+    )
+    return slide
+
+
+def build_p09(prs, diagram_status: dict[str, str]):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(slide, PAPER)
+    add_page_title(
+        slide,
+        9,
+        "调整先预览，采用才落库；旧凭证不能覆盖新状态。",
+        "09 / DECISION FLOW",
+    )
+
+    left_w = 3.66
+    rules = [
+        (
+            "01",
+            "recompute",
+            " 只预览",
+            "生成前后差异预览，不改已确认条件、不写业务库。",
+        ),
+        (
+            "02",
+            "adopt",
+            " 事务写回",
+            "校验短期票据与修订号，同事务提交条件并签发 undo token。",
+        ),
+        (
+            "03",
+            "undo",
+            " 恢复",
+            "按前后条件快照回退；旧凭证或条件变化返回 4001，防止覆盖新状态。",
+        ),
+    ]
+    for idx, (num, code, tail, body) in enumerate(rules):
+        ry = 1.40 + idx * 1.62
+        add_text(
+            slide,
+            MARGIN_L,
+            ry,
+            0.48,
+            0.36,
+            [P(R(num, 19, PRIMARY, FONT_NUM, bold=True))],
+            name=f"p09_rule_num_{num}",
+        )
+        add_text(
+            slide,
+            MARGIN_L + 0.50,
+            ry + 0.04,
+            left_w - 0.50,
+            0.28,
+            [
+                P(
+                    R(code, 12.5, DEEP_SEA, FONT_MONO, bold=True),
+                    R(tail, 14, DEEP_SEA, FONT_SANS, bold=True),
+                )
+            ],
+            name=f"p09_rule_title_{num}",
+        )
+        add_text(
+            slide,
+            MARGIN_L + 0.50,
+            ry + 0.42,
+            left_w - 0.50,
+            0.92,
+            [P(R(body, 12.5, MUTED, FONT_SANS), line=1.4)],
+            name=f"p09_rule_body_{num}",
+        )
+        if idx < 2:
+            add_hr(slide, MARGIN_L, MARGIN_L + left_w, ry + 1.45, color=HAIRLINE, width_pt=0.75)
+
+    add_rect(
+        slide,
+        MARGIN_L,
+        6.10,
+        left_w,
+        0.56,
+        fill=GOLD_TINT,
+        line=None,
+        name="p09_note_bg",
+    )
+    add_rect(
+        slide,
+        MARGIN_L,
+        6.10,
+        0.07,
+        0.56,
+        fill=GOLD,
+        line=None,
+        name="p09_note_bar",
+    )
+    add_text(
+        slide,
+        MARGIN_L + 0.18,
+        6.15,
+        left_w - 0.24,
+        0.46,
+        [
+            P(R("无解 / 约束冲突 / 超时业务码 3001–3003", 12, INK, FONT_SANS), line=1.18),
+            P(R("均按 HTTP 200 返回；正常成功为 code: 0", 12, MUTED, FONT_SANS), line=1.18),
+        ],
+        anchor=MSO_ANCHOR.MIDDLE,
+        name="p09_note_text",
+    )
+
+    dx = 4.58
+    add_figure_label(slide, dx, 1.18, 7.80, "FIG. 4-4 · PLANNING RECOMPUTE / ADOPT / UNDO")
+    diagram_status["fig4_4_seq_planning.png"] = add_design_plate(
+        slide,
+        "fig4_4_seq_planning.png",
+        dx,
+        1.42,
+        8.00,
+        5.00,
+        allow_missing=diagram_status["__allow_missing__"],
+    )
+    add_footer(slide, 9)
+    return slide
+
+
+def build_p10(prs, diagram_status: dict[str, str]):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(slide, PAPER)
+    add_page_title(
+        slide,
+        10,
+        "同一套条件与路线，在桌面和窄屏都能读、能改、能确认。",
+        "10 / RESPONSIVE",
+    )
+
+    # 桌面首屏核心规划区（内存裁切）
+    add_cropped_picture(
+        slide,
+        SCREENSHOT_FILES["desktop_plan"],
+        (0, 0, 1366, 820),
+        MARGIN_L,
+        1.48,
+        7.45,
+        4.47,
+        name="p10_desktop_plan_crop",
+    )
+    # 窄屏深色大字首屏（内存裁切）
+    add_cropped_picture(
+        slide,
+        SCREENSHOT_FILES["mobile_dark_large"],
+        (0, 0, 360, 820),
+        10.52,
+        1.48,
+        1.96,
+        4.47,
+        name="p10_mobile_dark_large_crop",
+    )
+
+    # 中间的同状态标注
+    mid_x = 8.11
+    mid_w = 2.41
+    add_hr(
+        slide,
+        mid_x + 0.70,
+        mid_x + 1.71,
+        2.48,
+        color=GOLD,
+        width_pt=1.2,
+        name="p10_mid_rule_top",
+    )
+    add_hr(
+        slide,
+        mid_x + 0.70,
+        mid_x + 1.71,
+        4.20,
+        color=GOLD,
+        width_pt=1.2,
+        name="p10_mid_rule_bottom",
+    )
+    add_text(
+        slide,
+        mid_x,
+        2.10,
+        mid_w,
+        0.18,
+        [P(R("SAME STATE", 9.0, MUTED, FONT_MONO), align=PP_ALIGN.CENTER)],
+        name="p10_mid_eyebrow",
+    )
+    add_text(
+        slide,
+        mid_x + 0.05,
+        2.62,
+        mid_w - 0.10,
+        1.50,
+        [
+            P(R("同一条件", 12.5, DEEP_SEA, FONT_SANS, bold=True), align=PP_ALIGN.CENTER, after=7),
+            P(R("同一路线", 12.5, DEEP_SEA, FONT_SANS, bold=True), align=PP_ALIGN.CENTER, after=7),
+            P(R("同一确认", 12.5, DEEP_SEA, FONT_SANS, bold=True), align=PP_ALIGN.CENTER),
+        ],
+        name="p10_mid_words",
+    )
+    add_text(
+        slide,
+        mid_x,
+        4.48,
+        mid_w,
+        0.18,
+        [P(R("TWO VIEWPORTS", 9.0, MUTED, FONT_MONO), align=PP_ALIGN.CENTER)],
+        name="p10_mid_eyebrow_2",
+    )
+
+    # 图注：明确局部与证据日期
+    add_text(
+        slide,
+        MARGIN_L,
+        6.01,
+        7.45,
+        0.18,
+        [P(R("桌面规划工作台 · 首屏核心规划区 · 局部 · 2026-12-12", 9.5, MUTED, FONT_SANS))],
+        name="p10_caption_desktop",
+    )
+    add_text(
+        slide,
+        9.10,
+        6.01,
+        3.57,
+        0.18,
+        [P(R("深色大字 · 局部 · 2026-12-12", 9.5, MUTED, FONT_SANS), align=PP_ALIGN.RIGHT)],
+        name="p10_caption_mobile",
+    )
+
+    # 底部体验要点条
+    add_rect(
+        slide,
+        MARGIN_L,
+        6.30,
+        CONTENT_W,
+        0.40,
+        fill=SOFT_BAND,
+        line=None,
+        name="p10_points_bg",
+    )
+    add_rect(
+        slide,
+        MARGIN_L,
+        6.30,
+        0.07,
+        0.40,
+        fill=GOLD,
+        line=None,
+        name="p10_points_bar",
+    )
+    add_text(
+        slide,
+        MARGIN_L + 0.20,
+        6.35,
+        CONTENT_W - 0.32,
+        0.28,
+        [
+            P(
+                R(
+                    "体验要点：桌面宽屏同屏看条件、路线与时间轴；窄屏深色大字保留条件卡与确认入口；两端读取同一套状态。",
+                    12.5,
+                    INK,
+                    FONT_SANS,
+                ),
+                line=1.05,
+            )
+        ],
+        anchor=MSO_ANCHOR.MIDDLE,
+        name="p10_points_text",
+    )
+    add_footer(slide, 10)
+    return slide
+
+
+def build_p11(prs, diagram_status: dict[str, str]):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(slide, PAPER)
+    add_page_title(
+        slide,
+        11,
+        "保存的是不可变基准，在线刷新只作参考，现场进度按版本留。",
+        "11 / EXECUTION",
+    )
+    add_figure_label(slide, MARGIN_L, 1.18, 7.50, "FIG. 4-6 · SAVE / CROSS-END READ / ON-SITE EXECUTION")
+    diagram_status["fig4_6_seq_execution.png"] = add_design_plate(
+        slide,
+        "fig4_6_seq_execution.png",
+        MARGIN_L,
+        1.42,
+        7.85,
+        4.906,
+        allow_missing=diagram_status["__allow_missing__"],
+    )
+
+    # 右侧纵向三步流程轨
+    rx = 8.78
+    rw = CONTENT_R - rx
+    add_text(
+        slide,
+        rx,
+        1.40,
+        rw,
+        0.18,
+        [P(R("EXECUTION CHAIN · 3 STEPS", 9.0, MUTED, FONT_MONO))],
+        name="p11_chain_eyebrow",
+    )
+    rail_x = rx + 0.22
+    add_vr(slide, rail_x, 2.05, 5.38, color=HAIRLINE, width_pt=1.2, name="p11_chain_rail")
+    steps = [
+        (
+            2.05,
+            "01",
+            "保存与 5min 复核",
+            "独立校验后写入不可变版本；同一选择幂等，写入失败保留旧版。",
+        ),
+        (
+            3.73,
+            "02",
+            "同账号跨端读取",
+            "Web、Windows 与 Android 读取同一版本；在线刷新只作参考，不覆盖保存基准。",
+        ),
+        (
+            5.38,
+            "03",
+            "现场 300m / 3 次 / 10min",
+            "前台定位连续 3 次有效命中才触发，10min 冷却；进度按版本存 Room。",
+        ),
+    ]
+    for cy, num, heading, body in steps:
+        add_circle(
+            slide,
+            rail_x,
+            cy,
+            0.36,
+            fill=GOLD_STRONG,
+            line=GOLD,
+            line_w=0.9,
+            name=f"p11_step_circle_{num}",
+        )
+        add_text(
+            slide,
+            rail_x - 0.17,
+            cy - 0.09,
+            0.34,
+            0.18,
+            [P(R(num, 9.0, INK, FONT_NUM, bold=True), align=PP_ALIGN.CENTER)],
+            name=f"p11_step_num_{num}",
+        )
+        add_text(
+            slide,
+            rx + 0.56,
+            cy - 0.28,
+            rw - 0.56,
+            0.30,
+            [P(R(heading, 14, DEEP_SEA, FONT_SANS, bold=True))],
+            name=f"p11_step_heading_{num}",
+        )
+        add_text(
+            slide,
+            rx + 0.56,
+            cy + 0.06,
+            rw - 0.56,
+            0.94,
+            [P(R(body, 12.5, MUTED, FONT_SANS), line=1.38)],
+            name=f"p11_step_body_{num}",
+        )
+    add_footer(slide, 11)
+    return slide
+
+
+def build_p12(prs, diagram_status: dict[str, str]):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(slide, PAPER)
+    add_page_title(
+        slide,
+        12,
+        "修订、进度、音频都在端侧闭环，并按服务器+账号+版本隔离。",
+        "12 / ON-DEVICE",
+    )
+
+    col_gap = 0.40
+    col_w = (CONTENT_W - 2 * col_gap) / 3
+    col_xs = [MARGIN_L + i * (col_w + col_gap) for i in range(3)]
+    headers = [
+        ("01", "路线点修订预览"),
+        ("02", "逐修订进度"),
+        ("03", "现场讲解播放"),
+    ]
+    captions = [
+        [
+            R("路线点重排：停留 0–1440 分钟，确认替换。", 12, MUTED, FONT_SANS),
+        ],
+        [
+            R("逐修订进度：V1/V2/V3 各自保留计数与进度。", 12, MUTED, FONT_SANS),
+        ],
+        [
+            R("现场讲解：", 12, MUTED, FONT_SANS),
+            R("ZS-002.mp3", 12, PRIMARY, FONT_MONO),
+            R(" 播放中，可暂停重播。", 12, MUTED, FONT_SANS),
+        ],
+    ]
+    image_keys = ["preview_reordered", "per_version_counts", "asset_audio_playing"]
+    for idx, key in enumerate(image_keys):
+        cx = col_xs[idx]
+        num, title = headers[idx]
+        add_text(
+            slide,
+            cx,
+            1.22,
+            0.26,
+            0.26,
+            [P(R(num, 9.0, PRIMARY, FONT_MONO, bold=True))],
+            name=f"p12_col_num_{num}",
+        )
+        add_text(
+            slide,
+            cx + 0.28,
+            1.22,
+            col_w - 0.28,
+            0.26,
+            [P(R(title, 13.5, DEEP_SEA, FONT_SANS, bold=True))],
+            name=f"p12_col_title_{num}",
+        )
+        img_w = 2.38
+        img_x = cx + (col_w - img_w) / 2
+        add_picture_file(
+            slide,
+            SCREENSHOT_FILES[key],
+            img_x,
+            1.58,
+            img_w,
+            4.23,
+            name=f"p12_{key}",
+            matte=True,
+            frame_color=HAIRLINE,
+        )
+        add_text(
+            slide,
+            cx + 0.03,
+            5.92,
+            col_w - 0.06,
+            0.25,
+            [P(*captions[idx], align=PP_ALIGN.CENTER, line=1.10)],
+            name=f"p12_caption_{num}",
+        )
+
+    # 底部证据条
+    add_rect(
+        slide,
+        MARGIN_L,
+        6.46,
+        CONTENT_W,
+        0.32,
+        fill=GOLD_TINT,
+        line=None,
+        name="p12_evidence_bg",
+    )
+    add_rect(
+        slide,
+        MARGIN_L,
+        6.46,
+        0.07,
+        0.32,
+        fill=GOLD,
+        line=None,
+        name="p12_evidence_bar",
+    )
+    add_text(
+        slide,
+        MARGIN_L + 0.20,
+        6.50,
+        CONTENT_W - 0.32,
+        0.24,
+        [
+            P(
+                R(
+                    "证据：2026-11-29 MuMu Android 12 实测；2026-12-12 复核 0.4.2 → 0.5.0 覆盖升级，Room v3 三表与账号偏好逐项保留。",
+                    12,
+                    INK,
+                    FONT_SANS,
+                ),
+                line=1.05,
+            )
+        ],
+        anchor=MSO_ANCHOR.MIDDLE,
+        name="p12_evidence_text",
+    )
+    add_footer(slide, 12)
+    return slide
+
+
+def build_p13(prs, diagram_status: dict[str, str]):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(slide, PAPER)
+    add_page_title(
+        slide,
+        13,
+        "灵感可以进入草稿，但必须明确应用；内容先审后公开。",
+        "13 / GOVERNANCE",
+    )
+
+    # 左侧大图：发现精选首屏局部
+    add_cropped_picture(
+        slide,
+        SCREENSHOT_FILES["desktop_discover"],
+        (0, 0, 1366, 930),
+        MARGIN_L,
+        1.42,
+        7.22,
+        4.91,
+        name="p13_desktop_discover_crop",
+    )
+    add_text(
+        slide,
+        MARGIN_L,
+        6.39,
+        7.22,
+        0.18,
+        [P(R("发现精选首屏 · 局部 · 2026-12-12", 9.5, MUTED, FONT_SANS))],
+        name="p13_caption_discover",
+    )
+
+    # 右侧：管理端 + 手机明确应用 + 治理口径
+    rx = 8.16
+    rw = CONTENT_R - rx
+    add_cropped_picture(
+        slide,
+        SCREENSHOT_FILES["admin_editorial"],
+        (0, 0, 1440, 900),
+        rx,
+        1.42,
+        rw,
+        2.76,
+        name="p13_admin_editorial_crop",
+    )
+    add_text(
+        slide,
+        rx,
+        4.22,
+        rw,
+        0.17,
+        [P(R("管理端编辑精选 · 2026-12-12", 9, MUTED, FONT_SANS))],
+        name="p13_caption_admin",
+    )
+
+    add_picture_file(
+        slide,
+        SCREENSHOT_FILES["explicit_apply"],
+        rx,
+        4.48,
+        1.17,
+        2.08,
+        name="p13_explicit_apply_phone",
+        matte=True,
+        frame_color=HAIRLINE,
+    )
+    tx = rx + 1.46
+    tw = CONTENT_R - tx
+    add_text(
+        slide,
+        tx,
+        4.46,
+        tw,
+        0.18,
+        [P(R("手机端 · 明确应用 · 2026-11-29", 9.0, MUTED, FONT_SANS))],
+        name="p13_phone_caption",
+    )
+    add_text(
+        slide,
+        tx,
+        4.70,
+        tw,
+        0.28,
+        [P(R("只改草稿，不自动生成", 13, DEEP_SEA, FONT_SANS, bold=True))],
+        name="p13_governance_heading",
+    )
+    add_text(
+        slide,
+        tx,
+        5.00,
+        tw,
+        1.52,
+        [
+            P(
+                R("PENDING 先审后公开：", 12, DEEP_SEA, FONT_SANS, bold=True),
+                R("帖子、评论修改重审，软删留记录。", 12, MUTED, FONT_SANS),
+                line=1.16,
+                after=4,
+            ),
+            P(
+                R("CAS 审核留审计：", 12, DEEP_SEA, FONT_SANS, bold=True),
+                R("版本冲突检查，", 12, MUTED, FONT_SANS),
+                R("CONTENT_AUDIT", 12.0, PRIMARY, FONT_MONO),
+                R(" 留痕。", 12, MUTED, FONT_SANS),
+                line=1.16,
+                after=4,
+            ),
+            P(
+                R("明确应用：", 12, DEEP_SEA, FONT_SANS, bold=True),
+                R("仅替换路线点草稿，不自动生成或保存。", 12, MUTED, FONT_SANS),
+                line=1.16,
+            ),
+        ],
+        name="p13_governance_text",
+    )
+    add_footer(slide, 13)
+    return slide
+
+
+def build_p14(prs, diagram_status: dict[str, str]):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(slide, PAPER)
+    add_page_title(
+        slide,
+        14,
+        "三套口径分开写：CI、加固复验、真机/安装，绝不相加。",
+        "14 / EVIDENCE",
+    )
+
+    tx = MARGIN_L
+    tw = 7.50
+    add_text(
+        slide,
+        tx,
+        1.18,
+        tw,
+        0.18,
+        [P(R("TEST EVIDENCE LEDGER · 三套口径", 9.0, MUTED, FONT_MONO))],
+        name="p14_ledger_eyebrow",
+    )
+    add_hr(slide, tx, tx + tw, 1.42, color=DEEP_SEA, width_pt=0.8)
+
+    c1x, c1w = tx, 1.30
+    c2x, c2w = 2.08, 3.56
+    c3x, c3w = 5.76, 2.40
+    add_text(
+        slide,
+        c1x,
+        1.47,
+        c1w,
+        0.22,
+        [P(R("口径", 12.0, MUTED, FONT_SANS, bold=True))],
+        name="p14_th_scope",
+    )
+    add_text(
+        slide,
+        c2x,
+        1.47,
+        c2w,
+        0.22,
+        [P(R("结果", 12.0, MUTED, FONT_SANS, bold=True))],
+        name="p14_th_result",
+    )
+    add_text(
+        slide,
+        c3x,
+        1.47,
+        c3w,
+        0.22,
+        [P(R("边界", 12.0, MUTED, FONT_SANS, bold=True))],
+        name="p14_th_boundary",
+    )
+    add_hr(slide, tx, tx + tw, 1.74, color=HAIRLINE, width_pt=0.75)
+
+    # 第一层：PR #12 CI
+    add_text(
+        slide,
+        c1x,
+        1.90,
+        c1w,
+        0.24,
+        [P(R("PR #12 CI", 12.5, DEEP_SEA, FONT_SANS, bold=True))],
+        name="p14_r1_scope",
+    )
+    add_text(
+        slide,
+        c1x,
+        2.16,
+        c1w,
+        0.34,
+        [P(R("3 job 全部成功", 12.0, MUTED, FONT_SANS), line=1.15)],
+        name="p14_r1_sub",
+    )
+    add_text(
+        slide,
+        c2x,
+        1.88,
+        c2w,
+        0.96,
+        [
+            P(
+                R("477", 12.5, DEEP_SEA, FONT_MONO, bold=True),
+                R(" Server · ", 12.0, MUTED, FONT_SANS),
+                R("380 + 6", 12.5, DEEP_SEA, FONT_MONO, bold=True),
+                R(" Web/Desktop", 12.0, MUTED, FONT_SANS),
+                line=1.22,
+            ),
+            P(
+                R("45 XML", 12.5, DEEP_SEA, FONT_MONO, bold=True),
+                R(" Android · ", 12.0, MUTED, FONT_SANS),
+                R("Gradle 成功", 12.0, MUTED, FONT_SANS),
+                line=1.22,
+            ),
+        ],
+        name="p14_r1_result",
+    )
+    add_text(
+        slide,
+        c3x,
+        1.88,
+        c3w,
+        0.96,
+        [
+            P(
+                R("CI 不打包 APK、不跑真机；Android 504 为项目证据。", 12.0, MUTED, FONT_SANS),
+                line=1.24,
+            )
+        ],
+        name="p14_r1_boundary",
+    )
+    add_hr(slide, tx, tx + tw, 2.90, color=HAIRLINE, width_pt=0.75)
+
+    # 第二层：12-12 发布加固
+    add_text(
+        slide,
+        c1x,
+        3.00,
+        c1w,
+        0.24,
+        [P(R("12-12 发布加固", 12.5, DEEP_SEA, FONT_SANS, bold=True))],
+        name="p14_r2_scope",
+    )
+    add_text(
+        slide,
+        c1x,
+        3.26,
+        c1w,
+        0.34,
+        [P(R("本机 / 模拟器", 12.0, MUTED, FONT_SANS), line=1.15)],
+        name="p14_r2_sub",
+    )
+    add_text(
+        slide,
+        c2x,
+        2.98,
+        c2w,
+        1.28,
+        [
+            P(
+                R("469", 12.5, DEEP_SEA, FONT_MONO, bold=True),
+                R(" Server · ", 12.0, MUTED, FONT_SANS),
+                R("8", 12.5, DEEP_SEA, FONT_MONO, bold=True),
+                R(" Caddy", 12.0, MUTED, FONT_SANS),
+                line=1.22,
+            ),
+            P(
+                R("128 + 119", 12.5, DEEP_SEA, FONT_MONO, bold=True),
+                R(" Web/Chromium", 12.0, MUTED, FONT_SANS),
+                line=1.22,
+            ),
+            P(
+                R("14×3", 12.5, DEEP_SEA, FONT_MONO, bold=True),
+                R(" Electron · ", 12.0, MUTED, FONT_SANS),
+                R("11", 12.5, DEEP_SEA, FONT_MONO, bold=True),
+                R(" 当前安装器流程", 12.0, MUTED, FONT_SANS),
+                line=1.22,
+            ),
+            P(
+                R("524", 12.5, DEEP_SEA, FONT_MONO, bold=True),
+                R(" Android JVM · ", 12.0, MUTED, FONT_SANS),
+                R("7", 12.5, DEEP_SEA, FONT_MONO, bold=True),
+                R(" 迁移合同 + MuMu 升级", 12.0, MUTED, FONT_SANS),
+                line=1.22,
+            ),
+        ],
+        name="p14_r2_result",
+    )
+    add_text(
+        slide,
+        c3x,
+        2.98,
+        c3w,
+        1.28,
+        [
+            P(
+                R("与 CI、旧基线分列；524 与 504 重叠，不可相加。", 12.0, RUST_INK, FONT_SANS),
+                line=1.24,
+            )
+        ],
+        name="p14_r2_boundary",
+    )
+    add_hr(slide, tx, tx + tw, 4.35, color=HAIRLINE, width_pt=0.75)
+
+    # 第三层：11-29/30 基线
+    add_text(
+        slide,
+        c1x,
+        4.45,
+        c1w,
+        0.24,
+        [P(R("11-29/30 基线", 12.5, DEEP_SEA, FONT_SANS, bold=True))],
+        name="p14_r3_scope",
+    )
+    add_text(
+        slide,
+        c1x,
+        4.71,
+        c1w,
+        0.34,
+        [P(R("旧包 · 单列", 12.0, MUTED, FONT_SANS), line=1.15)],
+        name="p14_r3_sub",
+    )
+    add_text(
+        slide,
+        c2x,
+        4.43,
+        c2w,
+        0.62,
+        [
+            P(
+                R("504", 12.5, DEEP_SEA, FONT_MONO, bold=True),
+                R(" Android 标准单测 / 60 suites", 12.0, INK, FONT_SANS),
+                line=1.18,
+            )
+        ],
+        name="p14_r3_result",
+    )
+    add_text(
+        slide,
+        c3x,
+        4.43,
+        c3w,
+        0.88,
+        [
+            P(
+                R("旧包 SHA 与当前候选不同，旧安装结果不沿用。", 12.0, MUTED, FONT_SANS),
+                line=1.24,
+            )
+        ],
+        name="p14_r3_boundary",
+    )
+    add_hr(slide, tx, tx + tw, 5.40, color=HAIRLINE, width_pt=0.75)
+
+    # 关键口径注记
+    add_rect(
+        slide,
+        tx,
+        5.66,
+        tw,
+        0.92,
+        fill=GOLD_TINT,
+        line=None,
+        name="p14_note_bg",
+    )
+    add_rect(
+        slide,
+        tx,
+        5.66,
+        0.07,
+        0.92,
+        fill=GOLD,
+        line=None,
+        name="p14_note_bar",
+    )
+    add_text(
+        slide,
+        tx + 0.20,
+        5.75,
+        tw - 0.30,
+        0.74,
+        [
+            P(
+                R(
+                    "关键口径：524 与 504 重叠不可相加；469 与 CI 477 执行范围不同。",
+                    12.5,
+                    INK,
+                    FONT_SANS,
+                ),
+                line=1.18,
+            ),
+            P(
+                R("三套口径分列，不合并成一个总数。", 12.5, INK, FONT_SANS),
+                line=1.18,
+            ),
+        ],
+        anchor=MSO_ANCHOR.MIDDLE,
+        name="p14_note_text",
+    )
+
+    # 右侧 Windows 实测图
+    rx = 8.36
+    rw = CONTENT_R - rx
+    add_picture_file(
+        slide,
+        SCREENSHOT_FILES["upgraded_preferences"],
+        rx,
+        1.38,
+        rw,
+        3.62,
+        name="p14_windows_upgraded_preferences",
+        matte=False,
+        frame_color=HAIRLINE,
+    )
+    add_text(
+        slide,
+        rx,
+        5.04,
+        rw,
+        0.18,
+        [P(R("Windows 当前 0.5.0 安装版 · 2026-12-12", 9.0, MUTED, FONT_SANS))],
+        name="p14_windows_caption",
+    )
+    add_rect(
+        slide,
+        rx,
+        5.34,
+        rw,
+        1.24,
+        fill=SOFT_BAND,
+        line=None,
+        name="p14_windows_callout_bg",
+    )
+    add_rect(
+        slide,
+        rx,
+        5.34,
+        0.07,
+        1.24,
+        fill=GOLD,
+        line=None,
+        name="p14_windows_callout_bar",
+    )
+    add_text(
+        slide,
+        rx + 0.20,
+        5.44,
+        rw - 0.30,
+        1.04,
+        [
+            P(
+                R(
+                    "当前安装器在现有 Windows 用户配置内完成 11 项功能流程（0 页面错误）、同版覆盖升级与正常卸载；用户数据保留，干净 Windows 仍未测。",
+                    12.0,
+                    INK,
+                    FONT_SANS,
+                ),
+                line=1.32,
+            )
+        ],
+        name="p14_windows_callout_text",
+    )
+    add_footer(slide, 14)
+    return slide
+
+
+def build_p15(prs, diagram_status: dict[str, str]):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(slide, PAPER)
+    add_page_title(
+        slide,
+        15,
+        "主链路已跑通；未验收项按事实保留。",
+        "15 / BOUNDARY",
+    )
+
+    # 左栏：已验证闭环
+    lx = MARGIN_L
+    lw = 5.78
+    add_section_eyebrow(slide, lx, 1.34, lw, "已验证闭环 · 2026-12-14")
+    add_text(
+        slide,
+        lx,
+        1.66,
+        lw,
+        0.42,
+        [P(R("从发现到现场，主链有实证", 18, DEEP_SEA, FONT_SERIF))],
+        name="p15_validated_heading",
+    )
+    verified = [
+        "发现、商讨、确认、保存、Android 执行与到点讲解全链路实走。",
+        "账号与服务器作用域隔离；Web V2 到 App、App V3 到 Web 及断网恢复均有记录。",
+        "MuMu 0.4.2 覆盖升级到 0.5.0：Room v3 三表与账号偏好逐项保留。",
+        "Windows 当前 0.5.0 安装器 11 项流程、同版覆盖与卸载；Caddy 本机反代 8/8。",
+    ]
+    for idx, text in enumerate(verified):
+        vy = 2.23 + idx * 0.77
         add_rect(
             slide,
-            x,
-            row_y,
-            w,
-            0.82,
-            fill=WHITE if index % 2 == 0 else LIGHT,
-            line=BORDER,
-            line_width=0.5,
+            lx,
+            vy + 0.07,
+            0.075,
+            0.075,
+            fill=GOLD,
+            line=None,
+            name=f"p15_verified_mark_{idx}",
         )
         add_text(
             slide,
-            name,
-            x + 0.18,
-            row_y + 0.10,
-            1.15,
-            0.27,
-            size=12.2,
-            color=DARK,
-            bold=True,
+            lx + 0.20,
+            vy,
+            lw - 0.20,
+            0.64,
+            [P(R(text, 12.5, INK, FONT_SANS), line=1.38)],
+            name=f"p15_verified_{idx}",
+        )
+    add_text(
+        slide,
+        lx,
+        5.38,
+        lw,
+        0.30,
+        [P(R("以上结果仅覆盖已执行环境，不就未验收项作外推。", 12, MUTED, FONT_SANS, italic=True))],
+        name="p15_verified_note",
+    )
+
+    # 右栏：仍未验收边界
+    rx = 6.76
+    rw = CONTENT_R - rx
+    add_rect(
+        slide,
+        rx,
+        1.38,
+        rw,
+        4.44,
+        fill=RUST_TINT,
+        line=None,
+        name="p15_boundary_bg",
+    )
+    add_rect(
+        slide,
+        rx,
+        1.38,
+        0.08,
+        4.44,
+        fill=RUST,
+        line=None,
+        name="p15_boundary_bar",
+    )
+    add_text(
+        slide,
+        rx + 0.28,
+        1.50,
+        rw - 0.44,
+        0.18,
+        [P(R("仍未验收 · 2026-12-14", 9.5, RUST_INK, FONT_SANS, bold=True))],
+        name="p15_boundary_eyebrow",
+    )
+    add_text(
+        slide,
+        rx + 0.28,
+        1.76,
+        rw - 0.44,
+        0.34,
+        [P(R("事实保留，不写成通过", 15, RUST_INK, FONT_SANS, bold=True))],
+        name="p15_boundary_heading",
+    )
+    boundary_items = [
+        "MuMu / Sogou 软键盘 IME 高度为 0，未显示",
+        "ARM release APK 未在物理手机安装",
+        "物理 GPS 与室外到点讲解未实测",
+        "干净 Windows 首次安装未执行",
+        "Windows 系统级 OS DPI 会话未验证",
+        "安装器未代码签名",
+        "公网 Caddy DNS / TLS 未部署验收",
+    ]
+    for idx, text in enumerate(boundary_items):
+        iy = 2.20 + idx * 0.46
+        add_rect(
+            slide,
+            rx + 0.29,
+            iy + 0.11,
+            0.11,
+            0.022,
+            fill=RUST,
+            line=None,
+            name=f"p15_boundary_tick_{idx}",
         )
         add_text(
             slide,
-            student_id,
-            x + 0.18,
-            row_y + 0.42,
-            1.65,
+            rx + 0.50,
+            iy,
+            rw - 0.68,
+            0.40,
+            [P(R(text, 12.5, RUST_INK, FONT_SANS), line=1.2)],
+            name=f"p15_boundary_{idx}",
+        )
+
+    # 底部五人分工条
+    team_y = 5.98
+    add_rect(
+        slide,
+        MARGIN_L,
+        team_y,
+        CONTENT_W,
+        0.78,
+        fill=SOFT_BAND,
+        line=None,
+        name="p15_team_bg",
+    )
+    add_hr(slide, MARGIN_L, CONTENT_R, team_y, color=HAIRLINE, width_pt=0.75)
+    team = [
+        ("王子畅", "PM · 需求与文档"),
+        ("张育华", "技术协调 · 后端与数据"),
+        ("张晓斌", "Android · 定位与播放"),
+        ("马乐泉", "Web · 规划地图与保存"),
+        ("滕鸿", "Agent · 偏好与景点资料"),
+    ]
+    cell_w = CONTENT_W / 5
+    for idx, (name, role) in enumerate(team):
+        cx = MARGIN_L + idx * cell_w
+        if idx > 0:
+            add_vr(slide, cx, team_y + 0.12, team_y + 0.66, color=HAIRLINE, width_pt=0.65)
+        add_text(
+            slide,
+            cx + 0.16,
+            team_y + 0.10,
+            cell_w - 0.26,
             0.24,
-            size=10.5,
-            color=GRAY,
+            [P(R(name, 13, DEEP_SEA, FONT_SANS, bold=True))],
+            name=f"p15_team_name_{idx}",
         )
         add_text(
             slide,
-            role,
-            x + 2.54,
-            row_y + 0.21,
-            1.25,
-            0.37,
-            size=12,
-            color=BLUE,
-            bold=True,
-        )
-        add_text(
-            slide,
-            duty,
-            x + 3.91,
-            row_y + 0.13,
-            3.79,
-            0.55,
-            size=12,
-            color=CHARCOAL,
-            line_spacing=1.05,
-        )
-
-    add_text(
-        slide,
-        "协作规范",
-        8.68,
-        1.72,
-        4.1,
-        0.30,
-        size=12.5,
-        color=DARK,
-        bold=True,
-    )
-    practices = [
-        ("01", "PR 驱动", "范围变更与小步提交可追溯"),
-        ("02", "CI 门禁", "Server / Web / Android 三 job"),
-        ("03", "回归优先", "受影响范围先自动验证，再补 UI"),
-        ("04", "交付核验", "SHA、LFS、安装与回退记录"),
-    ]
-    for index, (num, title, body) in enumerate(practices):
-        y2 = 2.12 + index * 0.98
-        add_text(
-            slide,
-            num,
-            8.68,
-            y2,
-            0.38,
-            0.27,
-            size=10.5,
-            color=TEAL,
-            bold=True,
-        )
-        add_text(
-            slide,
-            title,
-            9.13,
-            y2 - 0.02,
-            1.08,
-            0.27,
-            size=11.5,
-            color=BLUE,
-            bold=True,
-        )
-        add_text(
-            slide,
-            body,
-            10.26,
-            y2 - 0.02,
-            2.52,
-            0.55,
-            size=12,
-            color=GRAY,
-            line_spacing=1.02,
-        )
-        if index < 3:
-            add_rule(slide, 8.68, y2 + 0.76, 4.10, color=BORDER)
-    add_card(slide, 8.68, 6.02, 4.11, 0.60, fill=BLUE_TINT, border=BORDER)
-    add_text(
-        slide,
-        "成员共同承担实现与验证，关键改动交叉评审。",
-        8.86,
-        6.10,
-        3.78,
-        0.44,
-        size=12,
-        color=BLUE,
-        bold=True,
-        line_spacing=1.02,
-    )
-    add_page(slide, 15)
-
-
-def build_summary(prs: Presentation, allow_missing: bool) -> None:
-    slide = new_slide(prs, "总结、局限与未来展望")
-    statements = [
-        ("可商讨", "把模糊偏好收敛成可确认条件", BLUE),
-        ("可核验", "来源、约束与未知边界", TEAL),
-        ("可跨端", "Web 规划 · Android 执行\n离线可继续", BLUE),
-    ]
-    for index, (title, body, color) in enumerate(statements):
-        x = MARGIN + index * 4.20
-        add_card(slide, x, 1.25, 4.02, 1.15, fill=LIGHT, border=BORDER)
-        add_rect(slide, x, 1.25, 0.08, 1.15, fill=color, line=None)
-        add_text(
-            slide,
-            title,
-            x + 0.24,
-            1.43,
-            1.10,
+            cx + 0.16,
+            team_y + 0.37,
+            cell_w - 0.26,
             0.30,
-            size=14,
-            color=color,
-            bold=True,
+            [P(R(role, 12, MUTED, FONT_SANS), line=1.15)],
+            name=f"p15_team_role_{idx}",
         )
-        add_text(
-            slide,
-            body,
-            x + 1.42,
-            1.43,
-            2.36,
-            0.65,
-            size=12,
-            color=CHARCOAL,
-            line_spacing=1.02,
-        )
+    add_footer(slide, 15)
+    return slide
 
-    summary_columns = [
-        (
-            "核心成果",
-            [
-                "11 后端模块与 24 表双域数据设计",
-                "16 项 P0 全链路闭环与五入口产品体验",
-                "规则/模型、在线/本地双降级可解释",
-                "不可变版本、跨端回读与离线执行",
-            ],
-            BLUE,
-        ),
-        (
-            "已知限制",
-            [
-                "干净 Windows 安装与跨版本迁移未验",
-                "物理 GPS、室外导航与其他机型未测",
-                "release 真机安装、代码签名仍待补",
-                "真实高德路况与现场开放/票价未核验",
-            ],
-            WARM,
-        ),
-        (
-            "下一步",
-            [
-                "补齐干净环境与物理设备验收矩阵",
-                "强化 HTTPS、备份与部署可运维性",
-                "建立景点事实复核与内容更新机制",
-                "在真实任务中验证规划价值与可用性",
-            ],
-            TEAL,
-        ),
+
+def build_p16(prs, diagram_status: dict[str, str]):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(slide, DEEP_SEA)
+
+    add_text(
+        slide,
+        MARGIN_L,
+        1.12,
+        5.0,
+        0.18,
+        [P(R("ASKWAY 0.5.0 · 2026-12-14", 9, ON_DARK_MUTED, FONT_MONO))],
+        name="p16_eyebrow",
+    )
+    add_hr(slide, MARGIN_L, MARGIN_L + 4.10, 1.50, color=GOLD, width_pt=1.6, name="p16_gold_line")
+    add_text(
+        slide,
+        MARGIN_L,
+        1.78,
+        CONTENT_W,
+        1.04,
+        [P(R("先让事实可信，再让路线好走。", 44, ON_DARK, FONT_SERIF))],
+        name="p16_closing",
+    )
+    add_hr(slide, MARGIN_L, CONTENT_R, 3.16, color=DARK_LINE, width_pt=0.75, name="p16_rule")
+
+    add_text(
+        slide,
+        MARGIN_L,
+        3.34,
+        CONTENT_W,
+        0.18,
+        [P(R("交付物", 12, ON_DARK_MUTED, FONT_SANS))],
+        name="p16_deliverables_label",
+    )
+    deliverables = [
+        "项目报告",
+        "总结 PPT",
+        "14 张设计图",
+        "三端源码与候选安装包",
     ]
-    for index, (title, items, color) in enumerate(summary_columns):
-        x = MARGIN + index * 4.20
-        add_card(slide, x, 2.68, 4.02, 3.10)
+    col_w = CONTENT_W / 4
+    for idx, item in enumerate(deliverables):
+        dx = MARGIN_L + idx * col_w
+        if idx > 0:
+            add_vr(slide, dx, 3.70, 4.40, color=DARK_LINE, width_pt=0.65)
         add_text(
             slide,
-            title,
-            x + 0.20,
-            2.86,
-            3.56,
-            0.30,
-            size=13.5,
-            color=color,
-            bold=True,
+            dx + 0.22,
+            3.70,
+            col_w - 0.34,
+            0.54,
+            [P(R(item, 14.5, ON_DARK, FONT_SANS), line=1.2)],
+            anchor=MSO_ANCHOR.MIDDLE,
+            name=f"p16_deliverable_{idx}",
         )
-        add_paragraphs(
-            slide,
-            items,
-            x + 0.20,
-            3.28,
-            3.56,
-            2.20,
-            size=12,
-            color=CHARCOAL,
-            bullet="•",
-            bullet_color=color,
-            line_spacing=1.12,
-            space_after=8,
-        )
+    add_hr(slide, MARGIN_L, CONTENT_R, 4.62, color=DARK_LINE, width_pt=0.75, name="p16_rule_2")
 
-    add_rule(slide, MARGIN, 6.02, 12.43, color=BORDER)
     add_text(
         slide,
-        "感谢老师与评审同学的指导 · 欢迎提问",
-        MARGIN,
-        6.14,
-        7.4,
-        0.36,
-        size=16,
-        color=DARK,
-        bold=True,
-    )
-    add_text(
-        slide,
-        "问途 AskWay · 2026年12月",
-        9.40,
-        6.19,
-        3.48,
+        MARGIN_L,
+        4.96,
+        CONTENT_W,
         0.30,
-        size=12,
-        color=GRAY,
-        align=PP_ALIGN.RIGHT,
+        [P(R("问途开发小组", 14, ON_DARK, FONT_SANS, bold=True))],
+        name="p16_team_heading",
     )
-    add_page(slide, 16)
+    add_text(
+        slide,
+        MARGIN_L,
+        5.34,
+        CONTENT_W,
+        0.30,
+        [P(R("王子畅 · 张育华 · 张晓斌 · 马乐泉 · 滕鸿", 13, ON_DARK_MUTED, FONT_SANS))],
+        name="p16_team_names",
+    )
+    add_text(
+        slide,
+        MARGIN_L,
+        5.78,
+        CONTENT_W,
+        0.26,
+        [P(R("2026-12-14 · AskWay 0.5.0 软件工程项目总结", 12.5, ON_DARK_MUTED, FONT_SANS))],
+        name="p16_date",
+    )
+    add_footer(slide, 16, dark=True)
+    return slide
 
 
-def validate_deck(prs: Presentation) -> None:
-    if len(prs.slides) != TOTAL_PAGES:
-        raise ValueError(f"页数错误：{len(prs.slides)}，应为 {TOTAL_PAGES}")
-    width_in = prs.slide_width / 914400
-    height_in = prs.slide_height / 914400
-    if abs(width_in - SLIDE_W) > 0.01 or abs(height_in - SLIDE_H) > 0.01:
-        raise ValueError(f"页面尺寸错误：{width_in:.3f} × {height_in:.3f} in")
-    for page_no, slide in enumerate(prs.slides, start=1):
-        texts = []
+def validate_layout(prs) -> None:
+    issues: list[str] = []
+    min_left = 0.62 - 0.015
+    max_right = SLIDE_W - 0.62 + 0.015
+    min_top = 0.52 - 0.015
+    max_bottom = SLIDE_H - 0.42 + 0.015
+    for slide_idx, slide in enumerate(prs.slides, start=1):
         for shape in slide.shapes:
-            if shape.left < 0 or shape.top < 0:
-                raise ValueError(f"第 {page_no} 页存在越界图形")
-            if shape.left + shape.width > prs.slide_width + 1000:
-                raise ValueError(f"第 {page_no} 页存在横向越界图形")
-            if shape.top + shape.height > prs.slide_height + 1000:
-                raise ValueError(f"第 {page_no} 页存在纵向越界图形")
-            if getattr(shape, "has_text_frame", False):
-                texts.append(shape.text)
-        if f"{page_no} / {TOTAL_PAGES}" not in texts:
-            raise ValueError(f"第 {page_no} 页缺少页码页脚")
+            left = e2i(shape.left)
+            top = e2i(shape.top)
+            right = left + e2i(shape.width)
+            bottom = top + e2i(shape.height)
+            if left < min_left or right > max_right or top < min_top or bottom > max_bottom:
+                issues.append(
+                    f"P{slide_idx:02d} {shape.name!r} 越界："
+                    f"({left:.2f},{top:.2f})-({right:.2f},{bottom:.2f})"
+                )
+    if issues:
+        raise AssertionError("布局越界：\n" + "\n".join(issues))
 
 
-def build(allow_missing: bool) -> None:
-    prs = Presentation()
-    prs.slide_width = Inches(SLIDE_W)
-    prs.slide_height = Inches(SLIDE_H)
-    build_cover(prs, allow_missing)
-    build_overview(prs, allow_missing)
-    build_background(prs, allow_missing)
-    build_requirements(prs, allow_missing)
-    build_architecture(prs, allow_missing)
-    build_modules(prs, allow_missing)
-    build_entry(prs, allow_missing)
-    build_planning(prs, allow_missing)
-    build_route_stops(prs, allow_missing)
-    build_versions(prs, allow_missing)
-    build_governance(prs, allow_missing)
-    build_challenges(prs, allow_missing)
-    build_ux(prs, allow_missing)
-    build_testing(prs, allow_missing)
-    build_team(prs, allow_missing)
-    build_summary(prs, allow_missing)
-    validate_deck(prs)
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    prs.save(OUTPUT)
-    diagram_paths = [
-        DIAGRAM_DIR / "fig2_1_use_case.png",
-        DIAGRAM_DIR / "fig3_2_architecture.png",
-        DIAGRAM_DIR / "fig3_1_modules.png",
-        DIAGRAM_DIR / "fig2_2_activity.png",
-    ]
-    available = sum(path.exists() for path in diagram_paths)
-    print(f"已生成：{OUTPUT}")
-    print(f"页数：{len(prs.slides)}；尺寸：{SLIDE_W:.3f} × {SLIDE_H:.3f} in")
-    print(f"图表：{available}/4 使用真实文件；允许占位：{allow_missing}")
+def classify_text_shape(name: str) -> str:
+    if name.startswith(("footer_left_", "footer_right_")):
+        return "footer"
+    if "eyebrow" in name or "caption" in name:
+        return "small"
+    if name.startswith(
+        (
+            "figure_label_",
+            "p01_node_label_",
+            "p02_station_num_",
+            "p03_col_code_",
+            "p05_note_num_",
+            "p08_vertical_page",
+            "p11_step_num_",
+            "p12_col_num_",
+        )
+    ):
+        return "small"
+    return "body"
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="构建 16 页项目总结 PPT")
+def validate_typography(prs) -> dict[str, int | float]:
+    issues: list[str] = []
+    counts = {"body": 0, "small": 0, "footer": 0}
+    mins = {"body": 999.0, "small": 999.0, "footer": 999.0}
+
+    for slide_idx, slide in enumerate(prs.slides, start=1):
+        for shape in slide.shapes:
+            if not shape.has_text_frame:
+                continue
+            category = classify_text_shape(shape.name)
+            for paragraph in shape.text_frame.paragraphs:
+                for run in paragraph.runs:
+                    if not run.text:
+                        continue
+                    size = run.font.size.pt if run.font.size is not None else None
+                    if size is None:
+                        issues.append(f"P{slide_idx:02d} {shape.name}: 未显式设置字号 {run.text!r}")
+                        continue
+                    counts[category] += 1
+                    mins[category] = min(mins[category], size)
+                    if category == "footer" and abs(size - 8.5) > 0.01:
+                        issues.append(
+                            f"P{slide_idx:02d} {shape.name}: 页脚应为 8.5pt，实际 {size:.1f}pt"
+                        )
+                    elif category == "small" and size < 9.0:
+                        issues.append(
+                            f"P{slide_idx:02d} {shape.name}: 图注/眉签/序号应 >=9pt，"
+                            f"实际 {size:.1f}pt {run.text!r}"
+                        )
+                    elif category == "body" and size < 12.0:
+                        issues.append(
+                            f"P{slide_idx:02d} {shape.name}: 正文/表格应 >=12pt，"
+                            f"实际 {size:.1f}pt {run.text!r}"
+                        )
+
+    if issues:
+        raise AssertionError("字号底线审计失败：\n" + "\n".join(issues[:30]))
+    return {
+        "body_runs": counts["body"],
+        "body_min": mins["body"],
+        "small_runs": counts["small"],
+        "small_min": mins["small"],
+        "footer_runs": counts["footer"],
+        "footer_min": mins["footer"],
+    }
+
+
+def validate_xml(pptx_path: Path) -> None:
+    slide_pattern = re.compile(r"^ppt/slides/slide(\d+)\.xml$")
+    slide_files: list[str] = []
+    with zipfile.ZipFile(pptx_path) as zf:
+        slide_files = [name for name in zf.namelist() if slide_pattern.match(name)]
+        slide_files.sort(key=lambda n: int(slide_pattern.match(n).group(1)))
+        if len(slide_files) != 16:
+            raise AssertionError(f"页数不是 16：实际 {len(slide_files)}")
+
+        ns = {"a": "http://schemas.openxmlformats.org/drawingml/2006/main"}
+        missing_font: list[str] = []
+        missing_size: list[str] = []
+        under_min: list[str] = []
+        for slide_name in slide_files:
+            root = etree.fromstring(zf.read(slide_name))
+            for run in root.xpath(".//a:r", namespaces=ns):
+                text = "".join(run.xpath("./a:t/text()", namespaces=ns))
+                r_pr = run.find("a:rPr", ns)
+                if r_pr is None:
+                    missing_font.append(f"{slide_name}: {text!r}")
+                    continue
+                for tag in ("latin", "ea", "cs"):
+                    el = r_pr.find(f"a:{tag}", ns)
+                    if el is None or not el.get("typeface"):
+                        missing_font.append(f"{slide_name}: {tag} 缺失 {text!r}")
+                sz = r_pr.get("sz")
+                if sz is None:
+                    missing_size.append(f"{slide_name}: {text!r}")
+                elif int(sz) < 850:
+                    under_min.append(f"{slide_name}: {int(sz) / 100:.1f}pt {text!r}")
+    if missing_font:
+        raise AssertionError("存在未写全 latin/ea/cs 的文本 run：\n" + "\n".join(missing_font[:20]))
+    if missing_size:
+        raise AssertionError("存在未显式设置字号的文本 run：\n" + "\n".join(missing_size[:20]))
+    if under_min:
+        raise AssertionError("存在低于 8.5pt 的文本 run：\n" + "\n".join(under_min[:20]))
+
+
+def validate_picture_ratios() -> None:
+    bad: list[str] = []
+    for name, expected, actual in _PICTURE_RATIOS:
+        if abs(expected - actual) > 0.015:
+            bad.append(f"{name}: 期望 {expected:.4f}，实际 {actual:.4f}")
+    if bad:
+        raise AssertionError("图片未严格等比缩放：\n" + "\n".join(bad))
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="生成 AskWay 0.5.0 项目总结 PPT")
     parser.add_argument(
         "--allow-missing-diagrams",
         action="store_true",
-        help="图表未齐时用明确占位框完成版式自测",
+        help="允许 6 张设计图缺失并用淡灰网格占位；真实截图仍严格校验",
     )
-    args = parser.parse_args()
-    try:
-        build(args.allow_missing_diagrams)
-    except FileNotFoundError as error:
-        print(f"构建失败：{error}", file=sys.stderr)
-        return 2
+    args = parser.parse_args(argv)
+
+    # 真实截图始终严格校验
+    for key, path in SCREENSHOT_FILES.items():
+        validate_png(path, f"真实截图 {key}")
+
+    # 正式模式严格校验 6 张设计图；占位模式允许缺失
+    if not args.allow_missing_diagrams:
+        missing = []
+        for filename in DESIGN_SPECS:
+            path = DIAG_DIR / filename
+            if not path.exists():
+                missing.append(str(path))
+                continue
+            try:
+                validate_png(path, f"设计图 {filename}")
+            except ValueError as exc:
+                missing.append(str(exc))
+        if missing:
+            print("设计图未齐备：", file=sys.stderr)
+            for item in missing:
+                print(f"  - {item}", file=sys.stderr)
+            print("可临时加 --allow-missing-diagrams 自测；正式生成需 6 张设计图全部存在且为合法 PNG。", file=sys.stderr)
+            return 2
+
+    _PICTURE_RATIOS.clear()
+    prs = Presentation()
+    prs.slide_width = Inches(SLIDE_W)
+    prs.slide_height = Inches(SLIDE_H)
+    prs.core_properties.title = "问途 AskWay 0.5.0 项目总结"
+    prs.core_properties.author = "问途开发小组"
+    prs.core_properties.subject = "软件工程项目结项总结"
+    prs.core_properties.comments = "16 页项目总结，2026-12-14"
+
+    diagram_status: dict[str, str] = {"__allow_missing__": args.allow_missing_diagrams}
+    builders = [
+        build_p01,
+        build_p02,
+        build_p03,
+        build_p04,
+        build_p05,
+        build_p06,
+        build_p07,
+        build_p08,
+        build_p09,
+        build_p10,
+        build_p11,
+        build_p12,
+        build_p13,
+        build_p14,
+        build_p15,
+        build_p16,
+    ]
+    for builder in builders:
+        builder(prs, diagram_status)
+
+    if len(prs.slides) != 16:
+        raise AssertionError(f"页数不是 16：{len(prs.slides)}")
+    validate_layout(prs)
+    validate_picture_ratios()
+    validate_typography(prs)
+
+    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    prs.save(OUT_PATH)
+    saved_prs = Presentation(OUT_PATH)
+    typography = validate_typography(saved_prs)
+    validate_xml(OUT_PATH)
+
+    placeholders = [name for name, status in diagram_status.items() if status == "placeholder"]
+    print(f"已生成：{OUT_PATH}")
+    print(f"页数：{len(prs.slides)}；图片等比校验：{len(_PICTURE_RATIOS)} 张通过")
+    print(
+        "字号审计："
+        f"正文/表格 {typography['body_runs']} run（最小 {typography['body_min']:.1f}pt）；"
+        f"图注/眉签/序号 {typography['small_runs']} run（最小 {typography['small_min']:.1f}pt）；"
+        f"页脚 {typography['footer_runs']} run（{typography['footer_min']:.1f}pt）"
+    )
+    if placeholders:
+        print("设计图占位符：" + ", ".join(sorted(placeholders)))
+    else:
+        print("设计图：6/6 使用实际 PNG")
     return 0
 
 
