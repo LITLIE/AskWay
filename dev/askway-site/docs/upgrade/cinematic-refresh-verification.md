@@ -115,7 +115,7 @@ TypeScript 类型检查与最终构建成功。逻辑测试 **107/107**：基础
 
 ## 本地发布产物、回退与权限
 
-本地同步已执行 scripts/sync-publication.mjs；仓库静态根 D:/AAA大三上/软件工程/askway-web 与 dist 的 52 个输出文件逐项 SHA-256 相同，涵盖五页、404、资源、署名、catalog、站点地图、CNAME 和 build-info。首页 SHA 为 da5966f2246aca56ca4f0d1819e082033b50fc4d524e25a5d83048e90bfb8b40。
+本地同步已执行 scripts/sync-publication.mjs；仓库静态根 旧版官网仓库 与 dist 的 52 个输出文件逐项 SHA-256 相同，涵盖五页、404、资源、署名、catalog、站点地图、CNAME 和 build-info。首页 SHA 为 da5966f2246aca56ca4f0d1819e082033b50fc4d524e25a5d83048e90bfb8b40。
 
 维护源码与资源的 147 项叶文件哈希及聚合指纹保存在 [results.json](../../delivery/cinematic-refresh/results.json)；源指纹为 4fe57d9a5039e3fb0ec5bfed5c51ed88771f50b9745e3f69c2cd453bff5617fa。Git HEAD 仍为基线，当前改动没有提交、推送或部署。
 
@@ -125,7 +125,7 @@ TypeScript 类型检查与最终构建成功。逻辑测试 **107/107**：基础
 
 [3.2→3.1 回退说明](cinematic-refresh-rollback.md) 使用 `d79fc5c` 完整归档，在工作区内新建隔离目录解压和预览，保护当前未提交源码、3.2 构建及已有服务。停止隔离服务即可返回当前 3.2；具体 ZIP 与哈希以最终交付记录为准。
 
-全部创建、修改、临时、缓存、浏览器 profile 与本地副本限定在 `D:/AAA大三上/软件工程` 内。未安装依赖、下载新工具、修改系统配置或发布外部站点。清理应在证据保存和服务停止后执行，只针对已确认的工作区内本轮临时路径。
+全部创建、修改、临时、缓存、浏览器 profile 与本地副本限定在 `本机工作区` 内。未安装依赖、下载新工具、修改系统配置或发布外部站点。清理应在证据保存和服务停止后执行，只针对已确认的工作区内本轮临时路径。
 
 ## 覆盖边界与后续工作
 

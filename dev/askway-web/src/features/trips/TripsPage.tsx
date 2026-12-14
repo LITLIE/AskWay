@@ -274,7 +274,7 @@ export default function TripsPage() {
               {!route?.routeComplete && !selectionOnly && <Alert severity="info" sx={{ mb: 1 }}>该历史版本未记录完整起终点路线，保留原安排供查阅。</Alert>}
               <ValidationNotice validation={route?.validation} warnings={[
                 ...(route?.warnings ?? []),
-                ...(!online && shown.version.summary.feeComplete === false ? ['费用含未知项，记录金额不代表完整花费，请结合逐项提示核实。'] : []),
+                ...(!online && shown.version.summary.feeComplete === false ? ['记录金额包含已计入的估算费用；请按逐项提示核实其余费用。'] : []),
               ]} title={online ? '当次在线交通' : '已保存安排'} />
               {!online && <Alert severity="info" sx={{mb:1}}>离线无路线几何。保存版本仅包含出行安排；道路与指引需查看当次在线交通。</Alert>}
               <MapView alongPois={visiblePois} selectedPoiId={poiSelectedId} onPoiSelect={setPoiSelectedId} points={shownPoints} height={300} hoveredStep={hoveredStep} onStepHover={setHoveredStep} />

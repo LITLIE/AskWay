@@ -92,7 +92,7 @@ export function runSeed(): void {
         lng: reference?.convertedReference.lng??spot.lng,
         stay: spot.stay,
         openInfo: JSON.stringify({ state: spot.openState, text: spot.openText }),
-        feeInfo: JSON.stringify({ state: 'UNKNOWN', amount: 0, text: '收费规则尚未核验，暂未计入未知费用，不代表免费' }),
+        feeInfo: JSON.stringify({ state: 'UNKNOWN', amount: 0, text: '收费规则待核验；请核实实际费用并预留预算' }),
         coastlineSide: spot.coastlineSide,
         shadeNearby: 0,
         safetyNote: '现场开放、遮阴、交通与安全情况尚待核验',

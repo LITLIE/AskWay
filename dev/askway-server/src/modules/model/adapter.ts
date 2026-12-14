@@ -56,7 +56,7 @@ export type PartialPreferenceFields = Partial<{
 export interface ModelReply {
   /** 助手回复文本。 */
   content: string;
-  /** 实际命中的模型名（降级后可能不是主力模型）。 */
+  /** 实际命中的模型名，包含降级后的选择。 */
   modelUsed: string;
 }
 
@@ -430,7 +430,7 @@ function parseJsonObject(content: string): Record<string, unknown> {
   const candidate = start >= 0 && end > start ? cleaned.slice(start, end + 1) : cleaned;
   const parsed = JSON.parse(candidate) as unknown;
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-    throw new Error('模型输出不是 JSON 对象');
+    throw new Error('模型输出需为JSON对象');
   }
   return parsed as Record<string, unknown>;
 }

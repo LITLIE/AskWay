@@ -1,20 +1,12 @@
 # Web 本地回归
 
-这些测试使用现有 Node 和 TypeScript，在内存中转译生产源码。不会启动浏览器、写转译缓存、请求后端或加载真实高德 SDK；不需要安装依赖。
+这些测试使用现有 Node 和 TypeScript，在内存中转译生产源码。测试使用内存替身覆盖回调与状态流；浏览器、后端和真实高德SDK在对应环境联调。
 
 在 `askway-web` 目录运行：
 
-```powershell
-$env:TEMP = 'D:\AAA大三上\软件工程\.agent_tmp\askway-upgrade'
-$env:TMP = $env:TEMP
-$env:NODE_DISABLE_COMPILE_CACHE = '1'
-$taskNode = 'C:\Users\wzc\.workbuddy\binaries\node\versions\22.22.2-6\node.exe'
-& $taskNode tests/state-regressions.cjs
-& $taskNode tests/ui-regressions.cjs
-& $taskNode tests/map-lifecycle.cjs
-& $taskNode tests/route-experience.cjs
-& $taskNode node_modules/typescript/bin/tsc -b
-& $taskNode node_modules/vite/bin/vite.js build
+```sh
+node --test tests/*.cjs
+npm run build
 ```
 
 `state-regressions.cjs` 共 50 项，覆盖会话与版本状态、保存失败、未保存标识、条件与列表重试、签名凭证绑定的活动顺序及末段方式、预览不改变条件、显式采用、服务端撤销令牌、撤销失败与迟到响应、取消对话和并发读取隔离，以及刷新条件后的方案身份。0.3.1 协议用例还覆盖取消预览、保存前核对、无效核对不可保存、采用／直接保存／确认保存／撤销丢失响应后的同令牌重试，以及过期方案与乐观版本冲突的区别。补拉用例核对一次批量比较并复用既有采用/撤销、手动预览优先、独立校验失败、失联采用保留原proposal重试、换号后的迟到响应、手动请求在自动比较途中接管，以及自动采用/撤销均不重置本次查询配额。首次生成的批量采用过滤未匹配的手动方案，继续处理其他成功路段；人工采用拥有撤销时，其他补拉只待人工比较，不能覆盖人工undo，撤销恢复后也不会立刻自动反向采用。
@@ -25,4 +17,6 @@ $taskNode = 'C:\Users\wzc\.workbuddy\binaries\node\versions\22.22.2-6\node.exe'
 
 `route-experience.cjs` 共 27 项，覆盖缺少质量字段的历史响应、估算来源不得绘制实线、PARTIAL 不桥接缺口、NONE 与认证失败文案、坏点不得过滤后相连、步骤片段高亮、五方式与旧默认、原指令/道路/距离与未知驾车费用、候选只提交服务端方案身份、补拉保留签名计划的时间/费用/来源与queryDepart、单段一次与三段并发、取消后迟到结果、独立三秒预算、离线无几何不发请求、同计划重渲染和页面返回不重复补拉、畸形响应的解析失败标记，以及按每段真实出发时刻转换上海日期（包括跨午夜BUS）、采用后的缓存不能覆盖新签名时刻、采用后不再次补拉。新增离线所有路线线条为空、在线NONE保持查询缺口、六类共有边界质量规则与绕过DTO构建器直送renderer时的同等保护。手动选择的方案在补拉未匹配时保持原方案，只允许人工比较；该段被排除不会阻断其他成功段。测试实际读取 `../fixtures/route-experience.json` 共用合成 fixture，核对五段方式/秒数/质量/来源和四实线三虚线输出；此合成数据不作为真实高德路线证据。
 
-边界：Hook 与 MUI 在组件回归中使用内存替身；这些结果不代表 React 浏览器调度、实际页面尺寸、真实键盘输入法、高德在线鉴权／瓦片／导航页面或真机验收。生产构建产物仅写入本项目 `dist`。
+0.5.0 新增 `product-experience.cjs`、`typography-layout.cjs` 以及发现、社区、路线点、沿途 POI、地点搜索和点选等回归入口。覆盖景点资料不把未知费用显示为免费、外部来源白名单、精选收藏与结构化采用、途经点 0–1440 分钟停留与确认范围、社区草稿/待审内容属主隔离、管理员分类切换、路线点与额外活动分开计数，以及大字/深色布局边界。`product-experience.cjs` 执行正式 `AppContext` 与 TSX，以 API、Hook 和存储替身替代外部边界，不发起网络、不写缓存。
+
+组件回归使用Hook与MUI内存替身，覆盖回调和状态行为。React浏览器调度、页面尺寸、输入法、高德在线鉴权、瓦片、导航页面和真机交互需要在对应环境验证。生产构建产物仅写入本项目 `dist`。测试临时目录可使用系统默认位置或由调用方设置 `TEMP`/`TMP`，不依赖作者本机路径。

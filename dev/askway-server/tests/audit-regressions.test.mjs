@@ -154,6 +154,26 @@ test('production rejects the known development JWT secret', async () => {
   assert.match(child.stderr, /JWT_SECRET/);
 });
 
+test('production rejects a JWT secret shorter than 32 bytes', async () => {
+  const configUrl = new URL('../dist/config.js', import.meta.url).href;
+  const shortSecret = 'abcdefghijklmnopqrstuvwxyz012'; // 29 bytes
+  const child = spawnSync(process.execPath, ['--input-type=module','-e',`await import(${JSON.stringify(configUrl)})`], {
+    cwd:runDir,encoding:'utf8',env:{...process.env,NODE_ENV:'production',JWT_SECRET:shortSecret,MAP_PROVIDER:'local'},
+  });
+  assert.notEqual(child.status, 0);
+  assert.match(child.stderr, /JWT_SECRET/);
+});
+
+test('config load rejects an invalid MAP_PROVIDER', async () => {
+  const configUrl = new URL('../dist/config.js', import.meta.url).href;
+  const child = spawnSync(process.execPath, ['--input-type=module','-e',`await import(${JSON.stringify(configUrl)})`], {
+    cwd:runDir,encoding:'utf8',
+    env:{...process.env,NODE_ENV:'test',MAP_PROVIDER:'google',JWT_SECRET:'audit-test-secret-only-0123456789abcdef'},
+  });
+  assert.notEqual(child.status, 0);
+  assert.match(child.stderr, /MAP_PROVIDER/);
+});
+
 test('repeated recomputes retain earlier explicit exclusions', async () => {
   const {user:{userId}} = await user({mustVisit:[]});
   await recomputeItinerary(userId, {addAvoid:['TEST-A']});

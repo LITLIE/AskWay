@@ -1,0 +1,117 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    name: Server
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.2
+          cache: npm
+          cache-dependency-path: dev/askway-server/package-lock.json
+
+      - name: Install dependencies
+        working-directory: dev/askway-server
+        run: npm ci
+
+      - name: Build
+        working-directory: dev/askway-server
+        run: npm run build
+
+      - name: Test
+        working-directory: dev/askway-server
+        run: npm test -- --test-concurrency=2
+
+  web-desktop:
+    name: Web and desktop
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.2
+          cache: npm
+          cache-dependency-path: |
+            dev/askway-web/package-lock.json
+            dev/askway-desktop/package-lock.json
+
+      - name: Install web dependencies
+        working-directory: dev/askway-web
+        run: npm ci
+
+      - name: Test web
+        working-directory: dev/askway-web
+        shell: bash
+        run: node --test tests/*.cjs
+
+      - name: Build web
+        working-directory: dev/askway-web
+        run: npm run build
+
+      - name: Install desktop dependencies
+        working-directory: dev/askway-desktop
+        run: npm ci
+
+      - name: Test desktop
+        working-directory: dev/askway-desktop
+        run: node --test tests/connection.test.cjs
+
+  android:
+    name: Android
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platforms;android-34
+            build-tools;34.0.0
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Check layout structure
+        run: python -B dev/askway-android/scripts/check-layout-structure.py
+
+      - name: Run Android unit tests
+        working-directory: dev/askway-android
+        run: ./gradlew.bat --no-daemon :app:testDebugUnitTest

@@ -24,7 +24,7 @@ Get-FileHash -LiteralPath $rollbackArchiveFile -Algorithm SHA256
 在新的 PowerShell 终端运行；目标目录必须尚不存在。若 `.agent_tmp` 是链接或 junction，停止并改用工作区内真实目录。
 
 ```powershell
-$rollbackWorkspace = 'D:\AAA大三上\软件工程'
+$rollbackWorkspace = '本机工作区'
 $rollbackPackage = Join-Path $rollbackWorkspace 'askway-web\source\askway-site\delivery\cinematic-refresh\rollback\askway-3.1-d79fc5c.zip'
 $rollbackParent = Join-Path $rollbackWorkspace '.agent_tmp'
 $rollbackRoot = Join-Path $rollbackParent 'askway-3.1-d79fc5c'

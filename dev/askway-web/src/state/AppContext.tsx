@@ -803,7 +803,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       if (!isCurrentSession(epoch) || revision !== conditionRevision.current) return;
       // 规划类业务码（3001/3002/3003）在非 0 时仍携带行程载荷：必须渲染，
-      // 而不是退化为一句错误提示（无解原因 / warnings / 调整建议都在这份载荷里）。
+      // 载荷包含无解原因、warnings和调整建议，统一在页面展示。
       if (isPlanPayloadError(err)) {
         try { if (!await stillMatches()) return; }
         catch (refreshError) { if (isCurrentSession(epoch)) handleError(refreshError); return; }

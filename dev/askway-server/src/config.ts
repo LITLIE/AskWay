@@ -47,13 +47,15 @@ function trustedProxyIps(): string[] {
 /** 地图 Provider 类型。 */
 export type MapProviderKind = 'local' | 'amap';
 
-/** Reject typos before opening a listener instead of silently selecting another provider. */
-function mapProviderKind(): MapProviderKind {
-  const value = str('MAP_PROVIDER', 'local');
-  if (value !== 'local' && value !== 'amap') {
-    throw new Error('MAP_PROVIDER 仅支持 local 或 amap，请检查服务配置');
+const ALLOWED_MAP_PROVIDERS: ReadonlySet<string> = new Set(['local', 'amap']);
+
+/** 读取并校验 MAP_PROVIDER；非法值在启动期失败，避免静默落到错误 Provider。 */
+function mapProviderFromEnv(): MapProviderKind {
+  const raw = str('MAP_PROVIDER', 'local');
+  if (!ALLOWED_MAP_PROVIDERS.has(raw)) {
+    throw new Error(`MAP_PROVIDER 无效: "${raw}"（仅允许 local | amap）`);
   }
-  return value;
+  return raw as MapProviderKind;
 }
 
 /**
@@ -69,7 +71,7 @@ export const appConfig = {
   /** Bind production API to loopback by default; development preserves LAN access. */
   host: str('HOST', nodeEnv === 'production' ? '127.0.0.1' : '0.0.0.0'),
   /** 地图 Provider 选择（G7：无 Key 走 local）。 */
-  mapProvider: mapProviderKind(),
+  mapProvider: mapProviderFromEnv(),
   /** 高德 Web 服务 API Key（仅服务端）。 */
   amapWebKey: str('AMAP_WEB_KEY', ''),
   /** 高德 Web 服务 API 基址。 */

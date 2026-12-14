@@ -140,10 +140,10 @@ test('timed-out version intent requests retain actual account slots and replay d
  assert.equal(calls,3);assert.equal(active,3);const repeated=s.refreshVersion('timeout-version','v',fixture.sevenStop.journey,token);assert.equal(repeated.contextId,ref.contextId);await s.query('timeout-version',repeated);assert.equal(calls,3);assert.equal(max,3);for(const release of releases)release();await new Promise(r=>setImmediate(r));assert.equal(active,0);
 });
 test('request logging excludes refresh intent transport tokens',async()=>{
- const {logger}=await import('../dist/shared/logger.js'),{createApp}=await import('../dist/app.js'),debug=logger.debug,messages=[];
- logger.debug=(message)=>{messages.push(String(message));};const server=createApp().listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));
- try{await realFetch(`http://127.0.0.1:${server.address().port}/api/health?alongRouteRefreshIntent=SYNTHETIC_INTENT_LOG_SENTINEL`);assert.equal(messages.some(message=>message.includes('SYNTHETIC_INTENT_LOG_SENTINEL')),false);assert.ok(messages.some(message=>message.includes('/api/health')));}
- finally{logger.debug=debug;await new Promise(r=>server.close(r));}
+ const {logger}=await import('../dist/shared/logger.js'),{createApp}=await import('../dist/app.js'),info=logger.info,messages=[];
+ logger.info=(...args)=>{messages.push(JSON.stringify(args));};const server=createApp().listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));
+ try{await realFetch(`http://127.0.0.1:${server.address().port}/api/health?alongRouteRefreshIntent=SYNTHETIC_INTENT_LOG_SENTINEL`);const serialized=messages.join('\n');assert.equal(serialized.includes('SYNTHETIC_INTENT_LOG_SENTINEL'),false);assert.ok(serialized.includes('/api/health'));}
+ finally{logger.info=info;await new Promise(r=>server.close(r));}
 });
 test('version mapping capacity eviction expires its context aliases and tokens without releasing real pending slots',async()=>{
  const releases=[];let active=0;const s=service(fake(()=>{active++;return new Promise(r=>releases.push(()=>{active--;r(online([]));}));}));const first=s.create('version-capacity',fixture.sevenStop.journey,{receipt:'capacity-generation'});

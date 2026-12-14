@@ -250,7 +250,7 @@ async function buildJourney(pref: Preference, spots: Attraction[], origin: Route
     const leave = start + a.stayDurationMin * 60000;
     const notices: string[] = [];
     if (a.openInfo?.state !== 'KNOWN' || !a.openInfo.windows) notices.push('开放时间待核实');
-    if (a.feeInfo?.state !== 'KNOWN') notices.push('费用待核实；暂估金额不代表免费');
+    if (a.feeInfo?.state !== 'KNOWN') notices.push('费用待核实；请核实实际金额并预留预算');
     if (a.verifyStatus !== 'VERIFIED') notices.push('景点信息待现场核验');
     branch.activities.push({ seq: branch.activities.length + 1, ...(stops?{stageIndex:node.stageIndex}:{}), attractionId: a.attractionId, attractionName: a.name,
       plannedArrive: new Date(start).toISOString(), plannedLeave: new Date(leave).toISOString(), stayDurationMin: a.stayDurationMin,

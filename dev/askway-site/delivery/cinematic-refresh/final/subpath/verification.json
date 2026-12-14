@@ -2,7 +2,7 @@
   "recordedAt": "2026-11-27T13:50:08.122Z",
   "base": "http://127.0.0.1:4175/askway",
   "expectedCanonicalPrefix": "http://litlie.zh.kg/askway",
-  "copyRoot": "D:\\AAA大三上\\软件工程\\askway-web\\source\\askway-site\\.agent_tmp\\cinematic-subpath-site",
+  "copyRoot": "dev/askway-site/.agent_tmp/cinematic-subpath-site",
   "copiedInputs": [
     "src",
     "public",

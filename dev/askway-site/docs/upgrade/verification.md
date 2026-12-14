@@ -4,7 +4,7 @@
 
 ## 工程与环境
 
-用户继续任务时将允许工作区更新为 C:/Users/wzc/.codex/visualizations/2026/11/24/01a20cdf-a1bb-7082-be4b-b97682fcc490，源码迁移至其中 askway-site 并重新干净安装。原 D: 副本与最初 C: 指南/官网目录此后仅为只读参考。
+用户继续任务时将允许工作区更新为 此前的可视化工作区，源码迁移至其中 askway-site 并重新干净安装。原 D: 副本与最初 C: 指南/官网目录此后仅为只读参考。
 
 Node 22.23.1、React 18.3.1、Vite 5.4.21、TypeScript 5.5.4、GSAP 3.15.1、Three 0.170.0；Playwright Core 1.65.1、axe-core 4.14.1、Lighthouse 13.6.0。全部命令从当前工程根目录执行，浏览器预览 http://127.0.0.1:4173/。
 

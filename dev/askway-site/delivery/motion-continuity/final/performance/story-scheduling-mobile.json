@@ -4,7 +4,7 @@
     "previewUrl": "http://127.0.0.1:4173",
     "servedHomepageSha256": "6e40284d6c6e10aa98019f93a9683fc7c4da69c12c9b8f10df0d85ac6d523632",
     "servedDocumentBytes": 42126,
-    "projectRoot": "D:\\AAA大三上\\软件工程\\askway-web\\source\\askway-site",
+    "projectRoot": "dev/askway-site",
     "capturedAt": "2026-11-27T17:31:11.393Z",
     "localFiles": {
       "dist/build-info.json": "03224fd35a5db91d0d96cd9ab46159cf008a622712b961f483bec027ade256c8",

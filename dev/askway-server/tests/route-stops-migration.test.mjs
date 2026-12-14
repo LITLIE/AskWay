@@ -1,7 +1,7 @@
 import test,{after} from 'node:test';import assert from 'node:assert/strict';import {mkdirSync,mkdtempSync,rmSync} from 'node:fs';import {resolve} from 'node:path';import {fileURLToPath} from 'node:url';import {spawnSync} from 'node:child_process';import Database from 'better-sqlite3';
-const workspace=resolve(fileURLToPath(new URL('../../../../',import.meta.url))),parent=resolve(workspace,'.agent_tmp/askway-route-stops/migration');mkdirSync(parent,{recursive:true});const run=mkdtempSync(resolve(parent,'run-'));
+const workspace=resolve(fileURLToPath(new URL('../../../',import.meta.url))),parent=resolve(workspace,'.agent_tmp/askway-route-stops/migration');mkdirSync(parent,{recursive:true});const run=mkdtempSync(resolve(parent,'run-'));
 Object.assign(process.env,{DB_PATH:resolve(run,'legacy.db'),TEMP:run,TMP:run,NODE_ENV:'test',MAP_PROVIDER:'local',AMAP_WEB_KEY:'',LLM_API_KEY:'',LOG_LEVEL:'silent',JWT_SECRET:'route-stops-migration-disposable-0123456789'});
-const baseline=spawnSync('git',['show','fa29d3f:dev/askway-server/src/db/schema.sql'],{cwd:resolve(workspace,'问途立项'),encoding:'utf8',windowsHide:true});assert.equal(baseline.status,0);
+const baseline=spawnSync('git',['show','fa29d3f:dev/askway-server/src/db/schema.sql'],{cwd:workspace,encoding:'utf8',windowsHide:true});assert.equal(baseline.status,0);
 const raw=new Database(process.env.DB_PATH);raw.exec(baseline.stdout);
 assert.equal(raw.prepare('PRAGMA table_info(PREFERENCE)').all().some(c=>c.name==='route_stops'),false);
 raw.prepare('INSERT INTO USER VALUES(?,?,?,?,?,?,?)').run('U-legacy-stop','legacy-stop','hash','salt','旧合成账号','2026-01-01','2026-01-01');

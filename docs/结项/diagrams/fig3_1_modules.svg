@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1410" viewBox="0 0 1900 1410" role="img" aria-labelledby="fig-title fig-desc">
+<title id="fig-title">fig3_1_modules</title>
+<desc id="fig-desc">fig3_1_modules</desc>
+<defs><marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#185FA5"/></marker><marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0F6E56"/></marker><marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#B45309"/></marker><marker id="arrow-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748B"/></marker><marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker></defs>
+<rect width="1900" height="1410" fill="#FFFFFF"/>
+<rect x="58.0" y="38.0" width="8.0" height="63.0" rx="4.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
+<rect x="82.0" y="43.0" width="116.0" height="34.0" rx="17.0" fill="#EFF6FF" stroke="#DBEAFE" stroke-width="1.0"/>
+<text x="140.0" y="66.0" font-family="Noto Sans CJK SC, sans-serif" font-size="15.0" fill="#185FA5" font-weight="700" text-anchor="middle">图 3-1</text>
+<text x="218.0" y="72.0" font-family="Noto Sans CJK SC, sans-serif" font-size="31.0" fill="#1E293B" font-weight="700">系统功能模块划分图</text>
+<text x="218.0" y="103.0" font-family="Noto Sans CJK SC, sans-serif" font-size="15.0" fill="#475569">三端共用同一 API；后端为模块化单体，model / validator 是内部能力层</text>
+<text x="1840.0" y="65.0" font-family="Noto Sans CJK SC, sans-serif" font-size="14.0" fill="#475569" text-anchor="end">问途 AskWay 0.5.0 系统设计</text>
+<line x1="58.0" y1="127.0" x2="1842.0" y2="127.0" stroke="#CBD5E1" stroke-width="1.0" stroke-linecap="round"/>
+<rect x="70.0" y="184.0" width="540.0" height="145.0" rx="13.0" fill="#EFF6FF" stroke="#185FA5" stroke-width="1.3"/>
+<rect x="70.0" y="184.0" width="7.0" height="145.0" rx="4.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
+<text x="96.0" y="218.0" font-family="Noto Sans CJK SC, sans-serif" font-size="20.0" fill="#185FA5" font-weight="700">Web</text>
+<text x="96.0" y="248.0" font-family="Noto Sans CJK SC, sans-serif" font-size="14.0" fill="#1E293B" font-weight="600">React 18 + Vite 5 · 默认 5173</text>
+<text x="96.0" y="274.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.5" fill="#475569">/api → http://localhost:3000</text>
+<text x="96.0" y="300.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.5" fill="#475569">localStorage / sessionStorage 仅存会话与草稿</text>
+<rect x="680.0" y="184.0" width="540.0" height="145.0" rx="13.0" fill="#EFF6FF" stroke="#185FA5" stroke-width="1.3"/>
+<rect x="680.0" y="184.0" width="7.0" height="145.0" rx="4.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
+<text x="706.0" y="218.0" font-family="Noto Sans CJK SC, sans-serif" font-size="20.0" fill="#185FA5" font-weight="700">Windows Desktop</text>
+<text x="706.0" y="248.0" font-family="Noto Sans CJK SC, sans-serif" font-size="14.0" fill="#1E293B" font-weight="600">Electron 45 · NSIS 安装包</text>
+<text x="706.0" y="274.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.5" fill="#475569">127.0.0.1 随机端口本地 HTTP 代理</text>
+<text x="706.0" y="300.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.5" fill="#475569">按服务 URL 隔离 partition · 无独立业务 DB</text>
+<rect x="1290.0" y="184.0" width="540.0" height="145.0" rx="13.0" fill="#ECFDF5" stroke="#0F6E56" stroke-width="1.3"/>
+<rect x="1290.0" y="184.0" width="7.0" height="145.0" rx="4.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
+<text x="1316.0" y="218.0" font-family="Noto Sans CJK SC, sans-serif" font-size="20.0" fill="#0F6E56" font-weight="700">Android</text>
+<text x="1316.0" y="248.0" font-family="Noto Sans CJK SC, sans-serif" font-size="14.0" fill="#1E293B" font-weight="600">Kotlin + Retrofit/OkHttp</text>
+<text x="1316.0" y="274.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.5" fill="#475569">默认 10.0.2.2:3000 · Room v3 三表</text>
+<text x="1316.0" y="300.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.5" fill="#475569">高德 SDK / 自绘降级 · 服务器+账号作用域</text>
+<path d="M 340.0 329.0 L 340.0 371.0" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M 340.0 329.0 L 340.0 371.0" fill="none" stroke="#64748B" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 950.0 329.0 L 950.0 371.0" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M 950.0 329.0 L 950.0 371.0" fill="none" stroke="#64748B" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 1560.0 329.0 L 1560.0 371.0" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M 1560.0 329.0 L 1560.0 371.0" fill="none" stroke="#64748B" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 340.0 371.0 L 1560.0 371.0" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M 340.0 371.0 L 1560.0 371.0" fill="none" stroke="#64748B" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 950.0 371.0 L 950.0 455.0" fill="none" stroke="#FFFFFF" stroke-width="5.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M 950.0 371.0 L 950.0 455.0" fill="none" stroke="#185FA5" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
+<rect x="753.9" y="400.0" width="392.2" height="20.0" rx="4.0" fill="#FFFFFF" stroke="none" stroke-width="0.0" opacity="0.94"/><text x="950.0" y="414.5" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="600" text-anchor="middle">统一 /api · Bearer JWT · { code, data, message }</text>
+<rect x="55.0" y="393.0" width="1790.0" height="932.0" rx="16.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<rect x="55.0" y="393.0" width="400.0" height="43.0" rx="16.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
+<rect x="431.0" y="393.0" width="24.0" height="43.0" rx="0.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
+<text x="78.0" y="421.0" font-family="Noto Sans CJK SC, sans-serif" font-size="17.0" fill="#FFFFFF" font-weight="700">模块化单体 Express · Node 22</text>
+<text x="1817.0" y="421.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.5" fill="#475569" text-anchor="end">不拆微服务 · 单库事务 · 模块边界清晰</text>
+<rect x="95.0" y="455.0" width="1705.0" height="57.0" rx="10.0" fill="#EFF6FF" stroke="#185FA5" stroke-width="1.2"/>
+<text x="112.0" y="482.0" font-family="Noto Sans CJK SC, sans-serif" font-size="15.0" fill="#185FA5" font-weight="700">HTTP API 装配层</text>
+<text x="1475.0" y="482.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.5" fill="#475569" text-anchor="end">app.ts 挂载 9 个业务路由 · 统一错误响应 / Request-Id</text>
+<rect x="95.0" y="545.0" width="535.0" height="118.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="95.0" y="545.0" width="6.0" height="118.0" rx="3.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
+<text x="115.0" y="574.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#185FA5" font-weight="700">auth</text>
+<text x="170.2" y="574.0" font-family="Noto Sans CJK SC, sans-serif" font-size="14.5" fill="#1E293B" font-weight="600">· 认证与账号</text>
+<text x="115.0" y="602.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.3" fill="#475569">scrypt · JWT HS256 · 账号状态</text>
+<rect x="527.8" y="627.0" width="88.2" height="23.0" rx="10.0" fill="#EFF6FF" stroke="#DBEAFE" stroke-width="1.0"/>
+<text x="571.9" y="643.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="600" text-anchor="middle">/api/auth</text>
+<rect x="680.0" y="545.0" width="535.0" height="118.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="680.0" y="545.0" width="6.0" height="118.0" rx="3.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
+<text x="700.0" y="574.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#185FA5" font-weight="700">condition</text>
+<text x="809.2" y="574.0" font-family="Noto Sans CJK SC, sans-serif" font-size="14.5" fill="#1E293B" font-weight="600">· 条件状态机</text>
+<text x="700.0" y="602.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.3" fill="#475569">DRAFT/CONFIRMED · 合并/冲突/门禁</text>
+<rect x="1073.8" y="627.0" width="127.2" height="23.0" rx="10.0" fill="#EFF6FF" stroke="#DBEAFE" stroke-width="1.0"/>
+<text x="1137.4" y="643.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="600" text-anchor="middle">/api/condition</text>
+<rect x="1265.0" y="545.0" width="535.0" height="118.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="1265.0" y="545.0" width="6.0" height="118.0" rx="3.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
+<text x="1285.0" y="574.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#185FA5" font-weight="700">dialog</text>
+<text x="1361.8" y="574.0" font-family="Noto Sans CJK SC, sans-serif" font-size="14.5" fill="#1E293B" font-weight="600">· 商讨对话</text>
+<text x="1285.0" y="602.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.3" fill="#475569">LLM/规则融合 · 消息持久化</text>
+<rect x="1682.2" y="627.0" width="103.8" height="23.0" rx="10.0" fill="#EFF6FF" stroke="#DBEAFE" stroke-width="1.0"/>
+<text x="1734.1" y="643.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="600" text-anchor="middle">/api/dialog</text>
+<rect x="95.0" y="700.0" width="535.0" height="118.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="95.0" y="700.0" width="6.0" height="118.0" rx="3.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
+<text x="115.0" y="729.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#185FA5" font-weight="700">planner</text>
+<text x="202.6" y="729.0" font-family="Noto Sans CJK SC, sans-serif" font-size="14.5" fill="#1E293B" font-weight="600">· 路线规划</text>
+<text x="115.0" y="757.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.3" fill="#475569">有界候选 · 排序/回溯 · 调整凭证</text>
+<rect x="527.8" y="782.0" width="88.2" height="23.0" rx="10.0" fill="#EFF6FF" stroke="#DBEAFE" stroke-width="1.0"/>
+<text x="571.9" y="798.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="600" text-anchor="middle">/api/plan</text>
+<rect x="680.0" y="700.0" width="535.0" height="118.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="680.0" y="700.0" width="6.0" height="118.0" rx="3.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
+<text x="700.0" y="729.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#185FA5" font-weight="700">tripplan</text>
+<text x="798.4" y="729.0" font-family="Noto Sans CJK SC, sans-serif" font-size="14.5" fill="#1E293B" font-weight="600">· 行程版本</text>
+<text x="700.0" y="757.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.3" fill="#475569">保存/读取 · 幂等/乐观锁/快照</text>
+<rect x="1105.0" y="782.0" width="96.0" height="23.0" rx="10.0" fill="#EFF6FF" stroke="#DBEAFE" stroke-width="1.0"/>
+<text x="1153.0" y="798.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="600" text-anchor="middle">/api/trips</text>
+<rect x="1265.0" y="700.0" width="535.0" height="118.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="1265.0" y="700.0" width="6.0" height="118.0" rx="3.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
+<text x="1285.0" y="729.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#185FA5" font-weight="700">planning</text>
+<text x="1383.4" y="729.0" font-family="Noto Sans CJK SC, sans-serif" font-size="14.5" fill="#1E293B" font-weight="600">· 草稿与旅行</text>
+<text x="1285.0" y="757.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.3" fill="#475569">当前草稿 · 旅行归组 · 对话</text>
+<rect x="1666.6" y="782.0" width="119.4" height="23.0" rx="10.0" fill="#EFF6FF" stroke="#DBEAFE" stroke-width="1.0"/>
+<text x="1726.3" y="798.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="600" text-anchor="middle">/api/planning</text>
+<rect x="95.0" y="855.0" width="535.0" height="118.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="95.0" y="855.0" width="6.0" height="118.0" rx="3.0" fill="#185FA5" stroke="none" stroke-width="0.0"/>
+<text x="115.0" y="884.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#185FA5" font-weight="700">map</text>
+<text x="159.4" y="884.0" font-family="Noto Sans CJK SC, sans-serif" font-size="14.5" fill="#1E293B" font-weight="600">· 地图能力</text>
+<text x="115.0" y="912.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.3" fill="#475569">MapProvider · 在线/本地 · 沿途 POI</text>
+<rect x="535.6" y="937.0" width="80.4" height="23.0" rx="10.0" fill="#EFF6FF" stroke="#DBEAFE" stroke-width="1.0"/>
+<text x="575.8" y="953.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="600" text-anchor="middle">/api/map</text>
+<rect x="680.0" y="855.0" width="535.0" height="118.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="680.0" y="855.0" width="6.0" height="118.0" rx="3.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
+<text x="700.0" y="884.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#0F6E56" font-weight="700">content</text>
+<text x="787.6" y="884.0" font-family="Noto Sans CJK SC, sans-serif" font-size="14.5" fill="#1E293B" font-weight="600">· 内容目录</text>
+<text x="700.0" y="912.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.3" fill="#475569">ATTRACTION · GUIDE_CONTENT</text>
+<rect x="1058.2" y="937.0" width="142.8" height="23.0" rx="10.0" fill="#EFF6FF" stroke="#DBEAFE" stroke-width="1.0"/>
+<text x="1129.6" y="953.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="600" text-anchor="middle">/api/attractions</text>
+<rect x="1265.0" y="855.0" width="535.0" height="118.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="1265.0" y="855.0" width="6.0" height="118.0" rx="3.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
+<text x="1285.0" y="884.0" font-family="Noto Sans CJK SC, sans-serif" font-size="18.0" fill="#0F6E56" font-weight="700">experience</text>
+<text x="1405.0" y="884.0" font-family="Noto Sans CJK SC, sans-serif" font-size="14.5" fill="#1E293B" font-weight="600">· 发现与治理</text>
+<text x="1285.0" y="912.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.3" fill="#475569">精选 · 社区 · 审核 · 账号限制</text>
+<rect x="1666.6" y="937.0" width="119.4" height="23.0" rx="10.0" fill="#EFF6FF" stroke="#DBEAFE" stroke-width="1.0"/>
+<text x="1726.3" y="953.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#185FA5" font-weight="600" text-anchor="middle">/api/discover</text>
+<rect x="95.0" y="1014.0" width="1705.0" height="126.0" rx="12.0" fill="#ECFDF5" stroke="#0F6E56" stroke-width="1.3"/>
+<rect x="95.0" y="1014.0" width="6.0" height="126.0" rx="3.0" fill="#0F6E56" stroke="none" stroke-width="0.0"/>
+<text x="116.0" y="1041.0" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" fill="#0F6E56" font-weight="700">内部能力层</text>
+<text x="116.0" y="1064.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.2" fill="#475569">被业务模块调用，不单独挂载 HTTP 路由</text>
+<rect x="95.0" y="1080.0" width="920.0" height="46.0" rx="8.0" fill="#FFFFFF" stroke="#0F6E56" stroke-width="1.1" stroke-dasharray="6 4"/>
+<text x="109.0" y="1108.0" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" fill="#0F6E56" font-weight="700">model</text>
+<text x="167.5" y="1108.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.2" fill="#1E293B">· OpenAI 兼容 adapter · 降级链 · 进程内熔断</text>
+<text x="1001.0" y="1108.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">供 dialog 调用；无独立 HTTP 端点</text>
+<rect x="1032.0" y="1080.0" width="768.0" height="46.0" rx="8.0" fill="#FFFFFF" stroke="#0F6E56" stroke-width="1.1" stroke-dasharray="6 4"/>
+<text x="1046.0" y="1108.0" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" fill="#0F6E56" font-weight="700">validator</text>
+<text x="1141.7" y="1108.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.2" fill="#1E293B">· 完整行程独立硬约束 / 不确定性校验</text>
+<text x="1786.0" y="1108.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">供 planner、tripplan 调用；无独立 HTTP 端点</text>
+<rect x="95.0" y="1165.0" width="1705.0" height="128.0" rx="12.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="116.0" y="1195.0" font-family="Noto Sans CJK SC, sans-serif" font-size="15.0" fill="#185FA5" font-weight="700">持久化边界</text>
+<text x="116.0" y="1222.0" font-family="Noto Sans CJK SC, sans-serif" font-size="16.0" fill="#1E293B" font-weight="700">SQLite 24 表（13 核心 + 11 体验）</text>
+<text x="505.0" y="1222.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.2" fill="#475569">WAL · foreign_keys=ON · synchronous=NORMAL · user_version=4</text>
+<text x="116.0" y="1250.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.2" fill="#475569">媒体目录 data/media；高德路线几何与供应商专有字段不落库。</text>
+<rect x="1420.0" y="1200.0" width="350.0" height="62.0" rx="9.0" fill="#ECFDF5" stroke="#0F6E56" stroke-width="1.1"/>
+<text x="1440.0" y="1225.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.5" fill="#0F6E56" font-weight="700">三端数据边界</text>
+<text x="1440.0" y="1248.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569">Web / Desktop 无业务 DB · Android Room 3 表</text>
+<text x="58.0" y="1373.0" font-family="Noto Sans CJK SC, sans-serif" font-size="14.0" fill="#1E293B" font-weight="600">模块计数：9 个 HTTP 业务模块 + model、validator 2 个内部能力模块 = 11 个后端模块。</text>
+<text x="1842.0" y="1373.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13.0" fill="#475569" text-anchor="end">问途 AskWay 0.5.0 系统设计</text>
+</svg>

@@ -23,7 +23,7 @@
 
 核查读取了 OSM `/api/0.6/{type}/{id}.json` 的对象名称与类别；节点坐标直接来自该 API。面积实体坐标使用 Nominatim `search?format=jsonv2&q=...` 和 `lookup?format=jsonv2&osm_ids=...`。本次所有相关请求均返回 HTTP 200。Nominatim 返回 ODbL 声明，新增公园选择 `leisure=park` 的面积实体，拒绝同名公交站。搜索“景山公园”误匹配到大镜山和景山社区公园，“石景山公园”误匹配到香港对象，均没有纳入。
 
-前六点还与只读公开文件 `D:/AAA大三上/软件工程/问途立项/dev/askway-server/src/db/data/public-coordinates-2026-10.json` 进行了交叉核对。该文件记录 `PUBLIC_REFERENCE_ONLY` 与 `entranceVerified: false`；旧 `oldSeed` 没有被复用，已有 GCJ02 转换值也没有被混入当前 WGS84 场景。
+前六点还与只读公开文件 `../../../askway-server/src/db/data/public-coordinates-2026-10.json` 进行了交叉核对。该文件记录 `PUBLIC_REFERENCE_ONLY` 与 `entranceVerified: false`；旧 `oldSeed` 没有被复用，已有 GCJ02 转换值也没有被混入当前 WGS84 场景。
 
 ## 逐字段事实
 

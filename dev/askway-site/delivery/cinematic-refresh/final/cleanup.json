@@ -1,6 +1,6 @@
 {
   "cleanedAt": "2026-11-27T15:41:30.473Z",
-  "verifiedRoot": "D:\\AAA大三上\\软件工程\\askway-web\\source\\askway-site",
+  "verifiedRoot": "dev/askway-site",
   "removed": [
     ".agent_tmp/browser-runtime/cinematic-final-desktop",
     ".agent_tmp/browser-runtime/cinematic-final-landscape",

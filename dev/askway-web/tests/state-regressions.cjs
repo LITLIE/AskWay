@@ -1,6 +1,6 @@
 /**
  * AppContext 状态回归：内存转译真实生产源码，使用 Hook/API 替身。
- * useEffect 不执行；验证回调和异步状态隔离，不是浏览器 E2E。
+ * useEffect由测试替身跳过；本组验证回调与异步状态隔离。浏览器交互另行验证。
  * 不覆盖 React 调度、MUI 交互、真实 storage 事件或高德在线加载。
  * 运行：node tests/state-regressions.cjs [可选的 AppContext.tsx 路径]
  */
