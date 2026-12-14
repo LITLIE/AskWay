@@ -32,6 +32,11 @@
 .software-card dl{margin:28px 0;font-size:12px}.software-card dl>div{display:flex;justify-content:space-between;gap:20px;border-top:1px solid #d1dcd3;padding:12px 0}.software-card dt{color:var(--muted)}.software-card dd{margin:0;text-align:right}
 .software-card>.action{width:100%;font-size:13px}.action-pending{background:#e5eae4;border-color:#c6d0c7;color:var(--muted)}
 .software-repository{display:flex;align-items:center;gap:10px;font-size:12px;margin-top:17px;min-height:44px;color:var(--deep)}.software-repository>svg:last-child{margin-left:auto}
+.software-downloads{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid #d1dcd3}
+.software-downloads>li{border-bottom:1px solid #e0e8e1}
+.software-downloads .software-repository{margin-top:0;padding:11px 0}
+.software-downloads .software-repository>svg{flex:none}
+.software-downloads em{display:block;font-style:normal;font-size:11px;line-height:1.7;color:var(--muted);margin-top:3px}
 .software-note{font-size:12px;line-height:1.9;margin-top:13px;color:var(--muted)}
 @media(max-width:899px){.software-section{gap:40px;grid-template-columns:1fr 1.2fr}.software-card{padding:30px 26px}}
 @media(max-width:599px){.software-section{grid-template-columns:1fr;gap:30px;padding-block:0 65px}.software-intro h2{font-size:34px}.software-card{padding:26px 22px}.software-card h3{font-size:25px}}

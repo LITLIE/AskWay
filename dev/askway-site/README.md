@@ -47,7 +47,7 @@ npm run preview
 
 网页展示示例使用合法请求版本，实际例子为城市阳台 → 海滨公园 → 日月贝，180 分钟预算、142 分钟规则估算、38 分钟余量。首页的海滨公园 → 香炉湾 → 日月贝明确属于路线示意。
 
-官网 3.3.0 与应用 0.5.0 分别管理。官网演示使用公开参考资料，公开安装包下载入口尚待发布，`publicDownloadAvailable=false`。未知费用、开放、入口和无障碍信息逐项保留未知状态。
+官网 3.3.0 与应用 0.5.0 分别管理。官网演示使用公开参考资料；`publicDownloadAvailable=true`，下载入口指向 GitHub Releases `v0.5.0` 的 Android 真机包、Windows 安装包与其余附件，配置见 [`src/site.config.mjs`](src/site.config.mjs) 的 `software` 字段。换版本时同步 `version`、`downloadUrl`、`releasesUrl` 与 `downloads[].url`。未知费用、开放、入口和无障碍信息逐项保留未知状态。
 
 ## 验证与交付
 
