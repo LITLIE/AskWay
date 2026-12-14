@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-12",
+  "device": "MuMu Android 12 / API 32, x86_64",
+  "serial": "127.0.0.1:16416",
+  "currentAndroidUser": 0,
+  "remainingUsers": [
+    0
+  ],
+  "transition": {
+    "from": "0.4.2 debug / versionCode 7",
+    "to": "0.5.0 debug / versionCode 8",
+    "installMode": "adb install -r --user 0; no uninstall or data clear",
+    "schemaVersion": 3,
+    "schemaMigrationRequired": false
+  },
+  "database": {
+    "integrityCheckBefore": "ok",
+    "integrityCheckAfter": "ok",
+    "tableRowsBefore": {
+      "android_metadata": 1,
+      "exec_progress": 2,
+      "owned_snapshots": 3,
+      "room_master_table": 1,
+      "trip_state": 1
+    },
+    "tableRowsAfter": {
+      "android_metadata": 1,
+      "exec_progress": 2,
+      "owned_snapshots": 3,
+      "room_master_table": 1,
+      "trip_state": 1
+    },
+    "logicalContentIdenticalBeforeAndAfter": true
+  },
+  "loginAndPreferences": {
+    "accountSessionPresent": true,
+    "accountAndSessionTokenUnchanged": true,
+    "serviceOriginUnchanged": true,
+    "themeBeforeAfter": {
+      "before": "LIGHT",
+      "after": "LIGHT"
+    },
+    "textScaleBeforeAfter": {
+      "before": "STANDARD",
+      "after": "STANDARD"
+    },
+    "originalPreferencesPreserved": true
+  },
+  "visibleAppChecks": {
+    "accountPageShowsSignedInAccount": true,
+    "cachedArrangementCount": 3,
+    "historyDialogShowsThreeArrangements": true,
+    "cachedCurrentArrangementOpened": true
+  },
+  "systemState": {
+    "hardwareKeyboardImeSetting": 1,
+    "systemFontScale": 1.0,
+    "autoRotate": 1,
+    "userRotation": 0
+  },
+  "softKeyboard": {
+    "inputReceivedFocus": true,
+    "imeReportedShownRequest": true,
+    "imeVisibleFrameHeightPx": 0,
+    "keyboardVisibleInScreenshot": false,
+    "status": "not passed on MuMu/Sogou IME"
+  },
+  "privacy": "Evidence contains no account value, token, trip title, shared-preferences value, or database payload.",
+  "passed": true
+}

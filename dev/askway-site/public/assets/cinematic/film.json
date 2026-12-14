@@ -1,0 +1,121 @@
+{
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "changes": "Simulated evening light, procedural waves, moving coastal light, graded photograph montage and portrait reframing. Original synthetic piano and surf on 16-second films.",
+  "master": [
+    "scripts/render-coast-film.mjs",
+    "scripts/coast-film.frag"
+  ],
+  "sources": [
+    {
+      "file": "assets/hero.webp",
+      "title": "Zhuhai Grand Theatre Exterior Southeast2021",
+      "author": "Charlie fong",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Zhuhai_Grand_Theatre_Exterior_Southeast2021.jpg",
+      "changes": "resized and converted to WebP; site applies presentation color and crop"
+    },
+    {
+      "file": "assets/architecture.webp",
+      "title": "Zhuhai Grand Theatre 13",
+      "author": "钉钉",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Zhuhai_Grand_Theatre_13.jpg",
+      "changes": "resized and converted to WebP; site crops for layout"
+    },
+    {
+      "file": "assets/theatre.webp",
+      "title": "Zhuhai Grand Theatre 23",
+      "author": "钉钉",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Zhuhai_Grand_Theatre_23.jpg",
+      "changes": "resized and converted to WebP; 3.2 story applies responsive crop, restrained saturation/brightness, shade and reversible CSS framing; original file retained"
+    }
+  ],
+  "files": [
+    {
+      "file": "assets/cinematic/coast.webp",
+      "width": 1600,
+      "height": 900,
+      "bytes": 197820,
+      "sha256": "e4396b9d289d97bf44c6efd0edacac0c08ba5be4f2bc8ef74ae5b1d74e6f2f89",
+      "sources": [
+        "hero.webp"
+      ]
+    },
+    {
+      "file": "assets/cinematic/coast.mp4",
+      "width": 1600,
+      "height": 900,
+      "bytes": 2257343,
+      "sha256": "15fa08022a679957398c992c7992aaff7a253f8b6c072851b2d9e30984d027af",
+      "fps": 24,
+      "duration": 8,
+      "sources": [
+        "hero.webp"
+      ]
+    },
+    {
+      "file": "assets/cinematic/askway.mp4",
+      "width": 1600,
+      "height": 900,
+      "bytes": 7509431,
+      "sha256": "585cb43702e0d924af1697f331065094a15b4f9edf3952d8432e740d12bc8fb9",
+      "fps": 24,
+      "duration": 16,
+      "sources": [
+        "hero.webp",
+        "architecture.webp",
+        "theatre.webp"
+      ]
+    },
+    {
+      "file": "assets/cinematic/coast-portrait.webp",
+      "width": 720,
+      "height": 1280,
+      "bytes": 104102,
+      "sha256": "8d2d3f71176d6709e490744d37ccac004773da2e488123127713c4e998e8a4a6",
+      "sources": [
+        "hero.webp"
+      ]
+    },
+    {
+      "file": "assets/cinematic/coast-portrait.mp4",
+      "width": 720,
+      "height": 1280,
+      "bytes": 1120161,
+      "sha256": "cb0e2979c1839ca07967f361e783a7d654b694e33aa4388e998623e82afa64d4",
+      "fps": 24,
+      "duration": 8,
+      "sources": [
+        "hero.webp"
+      ]
+    },
+    {
+      "file": "assets/cinematic/askway-portrait.mp4",
+      "width": 720,
+      "height": 1280,
+      "bytes": 4610577,
+      "sha256": "2d46d5e04b17f96e5fc214e421799fdebea1ed3a13f68a86228cf662f17d2264",
+      "fps": 24,
+      "duration": 16,
+      "sources": [
+        "hero.webp",
+        "architecture.webp",
+        "theatre.webp"
+      ]
+    },
+    {
+      "file": "assets/cinematic/shell.mp4",
+      "width": 540,
+      "height": 720,
+      "bytes": 964788,
+      "sha256": "448846eb641fa672c22e1939e0880c1f648829294e26abaef88b533d307d06d6",
+      "fps": 24,
+      "duration": 3,
+      "sources": [
+        "architecture.webp"
+      ]
+    }
+  ]
+}

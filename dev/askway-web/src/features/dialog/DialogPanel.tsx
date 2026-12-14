@@ -67,7 +67,7 @@ function Bubble({ msg }: { msg: ChatMessage }) {
  * DialogPanel —— 左侧对话流：自然语言输入 → 抽取条件 → 回显与追问。
  */
 export default function DialogPanel() {
-  const { token, user, condition, messages, sendMessage, cancelDialog, refreshCondition, busy, sending, openAuth } = useAppContext();
+  const { token, user, condition, messages, messagesHaveEarlier, loadingEarlierMessages, loadEarlierMessages, sendMessage, cancelDialog, refreshCondition, busy, sending, openAuth } = useAppContext();
   const [text, setText] = useState('');
   const inputOwner=useRef<string|null>(null);
   const [readyScope,setReadyScope]=useState('');
@@ -75,6 +75,7 @@ export default function DialogPanel() {
   const storageKey='askway.planning.input.'+(user?.userId??'guest');
   const updateText=(value:string)=>{setText(value);if(user&&inputOwner.current===user.userId){try{sessionStorage.setItem(storageKey,value)}catch{}}};
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const preservedScrollOffset = useRef<number | null>(null);
   const composing = useRef(false);
   const submitted = useRef(false);
   const currentToken = useRef(token);
@@ -91,8 +92,20 @@ export default function DialogPanel() {
 
   useEffect(() => {
     const list=bottomRef.current?.parentElement;
-    if(list)list.scrollTo({top:list.scrollHeight,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    if (!list) return;
+    if (preservedScrollOffset.current !== null) {
+      list.scrollTop = list.scrollHeight - preservedScrollOffset.current;
+      preservedScrollOffset.current = null;
+      return;
+    }
+    list.scrollTo({top:list.scrollHeight,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   }, [messages.length, sending]);
+
+  const loadEarlier = () => {
+    const list = bottomRef.current?.parentElement;
+    if (list) preservedScrollOffset.current = list.scrollHeight - list.scrollTop;
+    void loadEarlierMessages();
+  };
 
   const disabled = useMemo(() => !token || busy, [token, busy]);
 
@@ -139,6 +152,11 @@ export default function DialogPanel() {
       )}
 
       <Box sx={{ flexGrow: 1, minHeight: 0, overflowY: 'auto', p: 2 }}>
+        {messagesHaveEarlier && <Box sx={{ display: 'flex', justifyContent: 'center', mb: 1.5 }}>
+          <Button size="small" disabled={busy || loadingEarlierMessages} onClick={loadEarlier}>
+            {loadingEarlierMessages ? '正在加载…' : '加载更早的对话'}
+          </Button>
+        </Box>}
         {messages.length === 0 ? (
           <Box sx={{ color: 'text.secondary', textAlign: 'center', mt: 4 }}>
             <SmartToyIcon sx={{ fontSize: 44, opacity: 0.4 }} />

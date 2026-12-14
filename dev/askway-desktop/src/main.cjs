@@ -50,7 +50,7 @@ async function openExternal(value) {
 }
 function openSettings() {
   if (settingsWindow && !settingsWindow.isDestroyed()) { settingsWindow.show(); settingsWindow.focus(); return; }
-  settingsWindow = new BrowserWindow({ width:650,height:700,minWidth:500,minHeight:560,title:'问途 · 服务连接',backgroundColor:'#f7f6f1',icon:path.join(__dirname,'icon.png'),show:!smoke&&!hiddenVerification,autoHideMenuBar:true,
+  settingsWindow = new BrowserWindow({ width:650,height:700,minWidth:500,minHeight:560,title:'问途 · 服务连接',backgroundColor:'#faf9f6',icon:path.join(__dirname,'icon.png'),show:!smoke&&!hiddenVerification,autoHideMenuBar:true,
     webPreferences:{ preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,partition:'settings' } });
   secureWindow(settingsWindow, null);
   settingsWindow.on('closed', () => { settingsWindow = null; });
@@ -64,7 +64,7 @@ async function openProduct() {
     const result = await dialog.showMessageBox(mainWindow, { type:'question', title:'使用当前位置', message:'允许问途在当前窗口使用你的位置？', detail:'用于地图定位与设置路线点。可随时在应用中停止定位。', buttons:['暂不允许','允许'], defaultId:0,cancelId:0 });
     callback(result.response === 1);
   });
-  const window = new BrowserWindow({ width:1440,height:960,minWidth:860,minHeight:620,title:'问途 AskWay',backgroundColor:'#f7f6f1',icon:path.join(__dirname,'icon.png'),show:!smoke&&!hiddenVerification,
+  const window = new BrowserWindow({ width:1440,height:960,minWidth:860,minHeight:620,title:'问途 AskWay',backgroundColor:'#faf9f6',icon:path.join(__dirname,'icon.png'),show:!smoke&&!hiddenVerification,
     webPreferences:{ preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,partition } });
   mainWindow = window;
   secureWindow(window, origin);

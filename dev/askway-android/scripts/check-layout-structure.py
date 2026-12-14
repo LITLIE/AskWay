@@ -8,6 +8,33 @@ all_xml = list(root_dir.rglob("*.xml"))
 for path in all_xml:
     ET.parse(path)
 
+# Layout-level accessibility contracts. These assertions check declared
+# minimum sizes and hierarchy; they do not measure the rendered Android view.
+manifest = ET.parse(root_dir / "AndroidManifest.xml").getroot()
+main_activity = next(node for node in manifest.iter() if node.get(android + "name") == ".MainActivity")
+assert "adjustResize" in main_activity.get(android + "windowSoftInputMode", ""), "planning composer must remain reachable above the IME"
+main_layout = ET.parse(root_dir / "res/layout/activity_main.xml").getroot()
+assert main_layout.get(android + "fitsSystemWindows") == "true", "app chrome must respect status/navigation insets"
+navigation = next(node for node in main_layout.iter() if node.tag.endswith("BottomNavigationView"))
+assert navigation.get(android + "minHeight") == "64dp", "bottom navigation needs a stable touch region"
+
+theme = ET.parse(root_dir / "res/values/themes.xml").getroot()
+theme_style = next(node for node in theme.iter("style") if node.get("name") == "Theme.AskWay")
+theme_items = {node.get("name"): node.text for node in theme_style.findall("item")}
+assert theme_items.get("materialButtonStyle") == "@style/AskWay.Button"
+button_style = next(node for node in theme.iter("style") if node.get("name") == "AskWay.Button")
+button_min = next(node.text for node in button_style.findall("item") if node.get("name") == "android:minHeight")
+assert button_min == "48dp", "default Material buttons must keep a 48dp touch target"
+
+for path in (root_dir / "res/layout").glob("*.xml"):
+    for node in ET.parse(path).getroot().iter("Button"):
+        height = node.get(android + "minHeight", "0dp")
+        assert height.endswith("dp") and int(height.removesuffix("dp")) >= 48, (path.name, node.get(android + "id"), "platform Button needs an explicit 48dp target")
+
+day_bars = ET.parse(root_dir / "res/values/system_ui.xml").getroot()
+night_bars = ET.parse(root_dir / "res/values-night/system_ui.xml").getroot()
+assert day_bars.find("bool").text == "true" and night_bars.find("bool").text == "false", "system bar icon contrast must follow the theme"
+
 checks = {
     "fragment_trip_detail.xml": ("rv_steps", ("btn_track", "btn_play_pause", "btn_stop", "btn_manual_select", "btn_manual_arrive", "btn_navigate", "btn_warnings", "btn_primary", "btn_guide_text", "btn_route_details", "btn_all_steps", "btn_refresh_route", "btn_location_settings", "btn_location_service")),
 }
@@ -73,6 +100,25 @@ assert planning_ids["et_message"].get(android + "saveEnabled") == "false", "inpu
 for control in ("btn_generate", "btn_save", "btn_adopt", "btn_undo", "btn_confirm_save", "btn_retry", "planning_map"):
     assert control in planning_ids
 print("fragment_planning.xml: draft scroll and fixed composer; generation/comparison/review/retry controls present")
+
+touch_targets = {
+    "item_activity.xml": ("tv_meta", "btn_arrived", "btn_completed", "btn_play"),
+    "item_planning_stop.xml": ("tv_stop_transport", "btn_stop_edit"),
+}
+for name, controls in touch_targets.items():
+    root = ET.parse(root_dir / "res/layout" / name).getroot()
+    ids = {node.get(android + "id", "").removeprefix("@+id/"): node for node in root.iter()}
+    for control in controls:
+        node = ids[control]
+        height = node.get(android + "minHeight", "0dp")
+        if node.tag.endswith("MaterialButton") and not height.endswith("dp"):
+            height = button_min
+        assert height.endswith("dp") and int(height.removesuffix("dp")) >= 48, (name, control, "touch target below 48dp")
+    print(f"{name}: interactive route controls declare at least 48dp touch targets")
+
+planning_code = (root_dir / "java/com/askway/app/planning/PlanningFragment.kt").read_text(encoding="utf-8")
+assert planning_code.count("minHeight=dp(48);gravity=Gravity.CENTER_VERTICAL") >= 2, "generated route-leg text actions need 48dp targets"
+assert "row.tvStopTransport.minHeight = dp(48)" in planning_code
 
 nav = ET.parse(root_dir / "res/menu/main_navigation.xml").getroot()
 assert [node.get(android + "title") for node in nav] == ["发现", "社区", "问途", "行程", "我的"]

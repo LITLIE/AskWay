@@ -1,0 +1,274 @@
+{
+  "build": {
+    "siteVersion": "3.3.0",
+    "catalogVersion": "zhuhai-public-reference-2026-11-24-v1",
+    "mode": "curated",
+    "scene": "coastal-realism-v3",
+    "presentation": "coastal-film",
+    "builtAt": "2026-12-13T14:35:46.567Z",
+    "base": "/"
+  },
+  "homeDocumentSha256": "f6609540e64e43fee440454c08855194779062b06a2d29acc6857703f59f6579",
+  "verifiedPublicationFiles": 61,
+  "node": "v22.23.1",
+  "chromium": "151.0.7922.34",
+  "unitTestsPassed": 130,
+  "browserChecksPassed": 97,
+  "browserSuites": [
+    {
+      "suite": "tests/cinematic/browser.mjs",
+      "passed": 19
+    },
+    {
+      "suite": "tests/cinematic/continuity-browser.mjs",
+      "passed": 10
+    },
+    {
+      "suite": "tests/experience/visual-refresh-browser.mjs",
+      "passed": 5
+    },
+    {
+      "suite": "tests/experience/static-site.mjs",
+      "passed": 5
+    },
+    {
+      "suite": "tests/browser.mjs",
+      "passed": 18
+    },
+    {
+      "suite": "tests/regressions.mjs",
+      "passed": 11
+    },
+    {
+      "suite": "tests/experience/workbench-regressions.mjs",
+      "passed": 7
+    },
+    {
+      "suite": "tests/experience/scene-browser.mjs",
+      "passed": 13
+    },
+    {
+      "suite": "tests/experience/realism-browser.mjs",
+      "passed": 5
+    },
+    {
+      "suite": "tests/download.mjs",
+      "passed": 4
+    }
+  ],
+  "filmBrowser": {
+    "suite": "tests/cinematic/film-browser.mjs",
+    "passed": true,
+    "checks": [
+      "Media hashes, MP4 fast start, HTTP byte ranges",
+      "Landscape and portrait playback, pause, resume, captions, focus and keyboard dismissal",
+      "Route selection, forward and reverse seeking",
+      "Reduced motion, data saver, autoplay denial and missing media"
+    ]
+  },
+  "media": {
+    "fullFfmpegDecodes": 5,
+    "verifiedLoopRestartWidths": [
+      1180,
+      390
+    ],
+    "filmFramesReviewedSeconds": [
+      6.6,
+      10.4,
+      14
+    ]
+  },
+  "axe": {
+    "version": "4.14.1",
+    "states": 14,
+    "violations": 0,
+    "horizontalOverflow": 0,
+    "incompleteRules": [
+      "color-contrast"
+    ],
+    "statesWithIncompleteChecks": 8
+  },
+  "lighthouse": {
+    "version": "13.6.0",
+    "mode": "Local HTTP, mobile 390 x 844, DPR 1, simulated network, 4x CPU slowdown",
+    "beforeMapOptimization": {
+      "homeDocumentSha256": "554fd67d30c292c352814d0badf7a3b2060ecab371efe678c89da4a1ebc6f490",
+      "byRoute": {
+        "/": {
+          "median": {
+            "performance": 98,
+            "lcpMs": 1951.432,
+            "cls": 0,
+            "tbtMs": 0
+          },
+          "runs": [
+            {
+              "measuredAt": "2026-12-13T14:03:41.064Z",
+              "performance": 98,
+              "lcpMs": 1951.208,
+              "cls": 0,
+              "tbtMs": 0
+            },
+            {
+              "measuredAt": "2026-12-13T14:06:12.646Z",
+              "performance": 98,
+              "lcpMs": 1951.478,
+              "cls": 0,
+              "tbtMs": 0
+            },
+            {
+              "measuredAt": "2026-12-13T14:13:25.147Z",
+              "performance": 98,
+              "lcpMs": 1951.432,
+              "cls": 0,
+              "tbtMs": 0
+            }
+          ]
+        },
+        "/experience/": {
+          "median": {
+            "performance": 71,
+            "lcpMs": 4651.22,
+            "cls": 0,
+            "tbtMs": 102.5
+          },
+          "runs": [
+            {
+              "measuredAt": "2026-12-13T14:03:49.131Z",
+              "performance": 71,
+              "lcpMs": 4659.868,
+              "cls": 0,
+              "tbtMs": 103.5
+            },
+            {
+              "measuredAt": "2026-12-13T14:06:20.810Z",
+              "performance": 95,
+              "lcpMs": 2400.832,
+              "cls": 0,
+              "tbtMs": 2.5
+            },
+            {
+              "measuredAt": "2026-12-13T14:13:33.371Z",
+              "performance": 71,
+              "lcpMs": 4651.22,
+              "cls": 0,
+              "tbtMs": 102.5
+            }
+          ]
+        }
+      }
+    },
+    "final": {
+      "homeDocumentSha256": "f6609540e64e43fee440454c08855194779062b06a2d29acc6857703f59f6579",
+      "byRoute": {
+        "/": {
+          "median": {
+            "performance": 98,
+            "lcpMs": 1951.694,
+            "cls": 0,
+            "tbtMs": 0
+          },
+          "runs": [
+            {
+              "measuredAt": "2026-12-13T14:36:45.272Z",
+              "performance": 97,
+              "lcpMs": 1951.576,
+              "cls": 0,
+              "tbtMs": 38.5
+            },
+            {
+              "measuredAt": "2026-12-13T14:37:04.416Z",
+              "performance": 98,
+              "lcpMs": 1951.694,
+              "cls": 0,
+              "tbtMs": 0
+            },
+            {
+              "measuredAt": "2026-12-13T14:37:23.534Z",
+              "performance": 98,
+              "lcpMs": 1951.728,
+              "cls": 0,
+              "tbtMs": 0
+            }
+          ]
+        },
+        "/experience/": {
+          "median": {
+            "performance": 96,
+            "lcpMs": 2251.179,
+            "cls": 0,
+            "tbtMs": 3
+          },
+          "runs": [
+            {
+              "measuredAt": "2026-12-13T14:36:53.461Z",
+              "performance": 96,
+              "lcpMs": 2251.179,
+              "cls": 0,
+              "tbtMs": 2.5
+            },
+            {
+              "measuredAt": "2026-12-13T14:37:12.550Z",
+              "performance": 73,
+              "lcpMs": 4369.123,
+              "cls": 0,
+              "tbtMs": 126.5
+            },
+            {
+              "measuredAt": "2026-12-13T14:37:31.578Z",
+              "performance": 96,
+              "lcpMs": 2250.801,
+              "cls": 0,
+              "tbtMs": 3
+            }
+          ]
+        }
+      }
+    }
+  },
+  "heroViewports": [
+    [
+      1440,
+      900
+    ],
+    [
+      1280,
+      720
+    ],
+    [
+      900,
+      700
+    ],
+    [
+      844,
+      390
+    ],
+    [
+      768,
+      1024
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      320,
+      568
+    ]
+  ],
+  "screenshots": [
+    "desktop.jpg",
+    "mobile.jpg",
+    "desktop-route.jpg",
+    "desktop-theatre.jpg",
+    "desktop-product.jpg",
+    "mobile-route.jpg",
+    "mobile-theatre.jpg",
+    "mobile-product.jpg"
+  ],
+  "limitations": [
+    "Simulated Chromium viewports. Physical phones and Safari were not tested.",
+    "Photographic and gradient backgrounds require manual contrast review.",
+    "Lighthouse reports laboratory timings. The slowest final experience run had an LCP of 4369.123 ms."
+  ]
+}

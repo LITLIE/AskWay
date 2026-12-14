@@ -219,6 +219,26 @@ const cases=[
   const app=communityApp(),storage=memoryStorage(),h=component('src/features/community/CommunityPage.tsx',app,{storage});h.render();button(h,'写游记 / 提问').props.onClick();h.render();field(h,'标题').props.onChange({target:{value:'甲的私人草稿'}});h.render();assert.equal(JSON.parse(storage.getItem('askway.community.draft.A')).draft.title,'甲的私人草稿');
   app.token='B-token';app.user={userId:'B'};h.render();assert.equal(storage.getItem('askway.community.draft.B'),null);button(h,'写游记 / 提问').props.onClick();h.render();assert.equal(field(h,'标题').props.value,'');
  }],
+ ['removing an unlinked community image calls the owner-scoped delete endpoint',async()=>{
+  const app=communityApp(),deleted=[];let reader;class Reader{constructor(){reader=this}readAsDataURL(){}}
+  const api={post:async()=>({id:'media-remove',mimeType:'image/png',bytes:12}),del:async path=>{deleted.push(path);return{deleted:true}}};
+  const h=component('src/features/community/CommunityPage.tsx',app,{api,FileReader:Reader});h.render();button(h,'写游记 / 提问').props.onClick();h.render();
+  nodes(h.tree()).find(n=>n.type==='input'&&n.props.type==='file').props.onChange({target:{files:[{name:'draft.png',type:'image/png',size:12}],value:'local'}});reader.result='data:image/png;base64,AAAA';reader.onload();await tick();h.render();
+  button(h,'移除此图').props.onClick();await tick();h.render();assert.deepEqual(deleted,['/api/community/media/media-remove']);assert.doesNotMatch(texts(h.tree()),/media-remove/);
+ }],
+ ['discarding a new community draft deletes its remaining unlinked images',async()=>{
+  const app=communityApp(),deleted=[];let reader;class Reader{constructor(){reader=this}readAsDataURL(){}}
+  const api={post:async()=>({id:'media-discard',mimeType:'image/png',bytes:12}),del:async path=>{deleted.push(path);return{deleted:true}}};
+  const h=component('src/features/community/CommunityPage.tsx',app,{api,FileReader:Reader});h.render();button(h,'写游记 / 提问').props.onClick();h.render();
+  nodes(h.tree()).find(n=>n.type==='input'&&n.props.type==='file').props.onChange({target:{files:[{name:'draft.png',type:'image/png',size:12}],value:'local'}});reader.result='data:image/png;base64,AAAA';reader.onload();await tick();h.render();
+  button(h,'取消草稿').props.onClick();h.render();button(h,'确认取消').props.onClick();await tick();h.render();assert.deepEqual(deleted,['/api/community/media/media-discard']);assert.match(texts(h.tree()),/草稿已放弃/);
+ }],
+ ['community unanswered filter requests only questions and cards identify places',async()=>{
+  const app=communityApp(),calls=[];const row={id:'post-1',author:{nickname:'作者'},title:'出行问题',body:'正文',type:'QUESTION',topic:'交通',attractionIds:['ZS-1','ZS-2','ZS-3'],media:[],status:'PUBLISHED',likeCount:1,commentCount:0};
+  const h=component('src/features/community/CommunityPage.tsx',app,{contentApi:{posts:async params=>{calls.push(params);return{items:[row],total:1}}}});h.render();h.runTimers();await tick();h.render();
+  assert.match(texts(h.tree()),/ZS-1/);assert.match(texts(h.tree()),/ZS-2/);assert.doesNotMatch(texts(h.tree()),/ZS-3/);assert.match(texts(h.tree()),/暂无回复/);
+  const unanswered=all(h.tree(),'FormControlLabel').find(n=>n.props.label==='暂无公开回复');assert.ok(unanswered);unanswered.props.control.props.onChange(null,true);h.render();h.runTimers();await tick();assert.equal(calls.at(-1).unanswered,'1');assert.equal(calls.at(-1).type,'QUESTION');
+ }],
  ['an account switch while FileReader is pending cancels the upload before sending any media',async()=>{
   const app=communityApp();let reader,posts=0;class Reader{constructor(){reader=this}readAsDataURL(){}}
   const api={post:async()=>{posts++;return{id:'media',mimeType:'image/png',bytes:1}},get:async()=>({items:[],total:0})};const h=component('src/features/community/CommunityPage.tsx',app,{api,FileReader:Reader});h.render();button(h,'写游记 / 提问').props.onClick();h.render();

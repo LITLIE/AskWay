@@ -29,6 +29,8 @@ export function migrateExperience(db: Database.Database): void {
     );
     CREATE INDEX IF NOT EXISTS idx_community_post_status ON COMMUNITY_POST(status,created_at);
     CREATE INDEX IF NOT EXISTS idx_community_post_owner ON COMMUNITY_POST(user_id,created_at);
+    CREATE INDEX IF NOT EXISTS idx_community_post_status_page ON COMMUNITY_POST(status,created_at DESC,id);
+    CREATE INDEX IF NOT EXISTS idx_community_post_owner_page ON COMMUNITY_POST(user_id,created_at DESC,id);
     CREATE TABLE IF NOT EXISTS COMMUNITY_COMMENT (
       id TEXT PRIMARY KEY,post_id TEXT NOT NULL REFERENCES COMMUNITY_POST(id),user_id TEXT NOT NULL REFERENCES USER(user_id),
       parent_id TEXT REFERENCES COMMUNITY_COMMENT(id),body TEXT NOT NULL,
@@ -36,6 +38,7 @@ export function migrateExperience(db: Database.Database): void {
       moderation_note TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL,updated_at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_comment_post ON COMMUNITY_COMMENT(post_id,created_at);
+    CREATE INDEX IF NOT EXISTS idx_comment_post_published ON COMMUNITY_COMMENT(post_id,status);
     CREATE TABLE IF NOT EXISTS COMMUNITY_LIKE (
       user_id TEXT NOT NULL REFERENCES USER(user_id),post_id TEXT NOT NULL REFERENCES COMMUNITY_POST(id),created_at TEXT NOT NULL,
       PRIMARY KEY(user_id,post_id)

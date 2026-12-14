@@ -3,20 +3,24 @@ import { getDb } from '../../db/index.js';
 import { AppError, ErrorCode } from '../../shared/errors.js';
 import type { PlanningMessage } from '../../shared/types.js';
 import { buildView, createPreference, getPreference, type ConditionView } from '../condition/service.js';
-import { currentJourney, ensureCurrentJourney, readDraftMessages } from './store.js';
+import { currentJourney, ensureCurrentJourney, readDraftMessages, type DraftMessagePage } from './store.js';
 
 export interface PlanningDraft {
   journeyId: string;
   title: string;
   condition: ConditionView;
   messages: PlanningMessage[];
+  messagesTotal: number;
+  messagesHasMore: boolean;
+  messagesBefore?: number;
 }
 
-export function getPlanningDraft(userId: string): PlanningDraft {
+export function getPlanningDraft(userId: string, options: { limit?: number; before?: number } = {}): PlanningDraft {
   const preference = getPreference(userId);
   const journey = ensureCurrentJourney(userId, preference.prefId);
+  const page: DraftMessagePage = readDraftMessages(userId, journey.journeyId, preference.prefId, options);
   return { journeyId: journey.journeyId, title: journey.title, condition: buildView(preference),
-    messages: readDraftMessages(userId, journey.journeyId, preference.prefId) };
+    messages: page.items, messagesTotal: page.total, messagesHasMore: page.hasMore, ...(page.before !== undefined ? { messagesBefore: page.before } : {}) };
 }
 
 /** The route uses the same per-account operation lock as dialogs, proposals and saves. */

@@ -11,6 +11,7 @@ import type { Attraction } from '../../shared/types.js';
 import { logger } from '../../shared/logger.js';
 import { modelService, type PartialPreferenceFields } from '../model/adapter.js';
 import { extractByRules } from './rules-engine.js';
+import type { PlanningMessage, Preference } from '../../shared/types.js';
 
 /** 抽取来源。 */
 export type ExtractSource = 'model' | 'rules' | 'hybrid';
@@ -23,6 +24,13 @@ export interface ExtractResult {
   source: ExtractSource;
   /** 实际命中的模型名（source!=='rules' 时给出；用于可观测性）。 */
   modelUsed?: string;
+}
+
+export interface ExtractContext {
+  /** Server-owned current preference; never supplied by the client. */
+  preference: Preference;
+  /** Server-owned recent messages for this user's current journey. */
+  recentMessages: PlanningMessage[];
 }
 
 /**
@@ -44,12 +52,12 @@ function mergeFields(
  * @param attractions 全部景点
  * @returns 抽取结果（含来源标记与实际模型名）
  */
-export async function extract(text: string, attractions: Attraction[]): Promise<ExtractResult> {
+export async function extract(text: string, attractions: Attraction[], context?: ExtractContext): Promise<ExtractResult> {
   const ruleFields = extractByRules(text, attractions);
 
   if (modelService.isAvailable()) {
     try {
-      const { fields: modelFields, modelUsed } = await modelService.extractWithMeta(text);
+      const { fields: modelFields, modelUsed } = await modelService.extractWithMeta(text, context);
       const merged = mergeFields(modelFields, ruleFields);
       // Negative evidence also belongs to the common contract: a model cannot
       // reintroduce facts which the scoped rules deliberately excluded.

@@ -1,0 +1,13 @@
+import React from 'react';
+import { createRoot, hydrateRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import App from './App';
+import './styles/site.css';
+import './styles/visual-refresh.css';
+import './features/cinematic/cinematic.css';
+import './styles/cinematic-pages.css';
+import './styles/cinematic-common.css';
+const container=document.getElementById('root')!;
+const content=<React.StrictMode><BrowserRouter basename={import.meta.env.BASE_URL}><App/></BrowserRouter></React.StrictMode>;
+if(container.hasChildNodes())hydrateRoot(container,content);
+else createRoot(container).render(content);

@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-12",
+  "version": "0.5.0",
+  "package": {
+    "platform": "Windows x64 NSIS",
+    "electronVersion": "45.5.0",
+    "electronBuilderVersion": "26.18.0",
+    "webBuiltFromCurrentWorkspace": true,
+    "dependenciesInstalled": false,
+    "installerExecuted": true
+  },
+  "installer": {
+    "file": "askway-desktop/dist/AskWay-0.5.0-Windows-x64-Setup.exe",
+    "bytes": 121755950,
+    "sha256": "cb062c7d77d29519fe79662d04f8509781849b7dc7e5fbf478d751a43daee154",
+    "authenticode": "NotSigned"
+  },
+  "unpackedApplication": {
+    "file": "askway-desktop/dist/win-unpacked/问途 AskWay.exe",
+    "authenticode": "NotSigned",
+    "asarFileCount": 22,
+    "currentWebAssetsPresent": true,
+    "sensitiveFileNameScan": {
+      "checked": true,
+      "suspiciousMatches": []
+    }
+  },
+  "electronWindowChecks": {
+    "visibleWindow": true,
+    "flowChecksPerScale": 14,
+    "pageErrorsPerScale": 0,
+    "scaleFactors": [
+      {
+        "deviceScaleFactor": 1,
+        "windowBounds": [
+          [
+            1450,
+            900
+          ],
+          [
+            980,
+            700
+          ],
+          [
+            860,
+            620
+          ]
+        ],
+        "rendererViewports": [
+          [
+            1428,
+            818
+          ],
+          [
+            958,
+            618
+          ],
+          [
+            838,
+            538
+          ]
+        ],
+        "passed": true
+      },
+      {
+        "deviceScaleFactor": 1.25,
+        "windowBounds": [
+          [
+            1451,
+            901
+          ],
+          [
+            980,
+            701
+          ],
+          [
+            860,
+            621
+          ]
+        ],
+        "rendererViewports": [
+          [
+            1434,
+            830
+          ],
+          [
+            963,
+            630
+          ],
+          [
+            843,
+            550
+          ]
+        ],
+        "passed": true
+      },
+      {
+        "deviceScaleFactor": 1.5,
+        "windowBounds": [
+          [
+            1451,
+            901
+          ],
+          [
+            981,
+            701
+          ],
+          [
+            861,
+            622
+          ]
+        ],
+        "rendererViewports": [
+          [
+            1436,
+            838
+          ],
+          [
+            966,
+            638
+          ],
+          [
+            846,
+            558
+          ]
+        ],
+        "passed": true
+      }
+    ],
+    "flowCoverage": [
+      "secure product window and desktop bridge",
+      "registration and login",
+      "route generation and map timeline",
+      "save route and reconnect services",
+      "session isolation across services",
+      "unsafe external link refusal",
+      "disconnected service response"
+    ],
+    "scaleLimit": "Electron Chromium device scale factors were exercised in the visible app. Windows system display scaling settings were not changed or verified."
+  },
+  "limitations": [
+    "No clean Windows machine or isolated Windows account was available; the current-user install was tested on the existing Windows profile.",
+    "Windows operating-system DPI settings were not changed or verified; Electron renderer scale factors were exercised in the visible app.",
+    "The installer and application executables are unsigned."
+  ],
+  "installationAndUninstallation": {
+    "verified": true,
+    "installExitCode": 0,
+    "installedAsarMatchesCurrentCandidate": true,
+    "desktopShortcutCreated": true,
+    "startMenuShortcutCreated": true,
+    "installRegistryCreated": true,
+    "uninstallRegistryCreated": true,
+    "installedProductFunctionalChecks": 11,
+    "pageErrors": 0,
+    "sameVersionOverwriteExitCode": 0,
+    "loginServicePreferencesAndSavedTripPreserved": true,
+    "disconnectAndRecoveryPassed": true,
+    "normalUninstallExitCode": 0,
+    "shortcutsAndRegistryRemoved": true,
+    "preexistingDefaultUserDataUnchanged": true,
+    "isolatedRuntimeDataRetained": true,
+    "preexistingUpdaterCacheRestored": true,
+    "evidence": "windows-current/result.json",
+    "checkedAt": "2026-12-12",
+    "uninstallFinalStateCheckedAfterCleanup": true
+  }
+}

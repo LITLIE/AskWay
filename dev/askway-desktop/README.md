@@ -53,7 +53,7 @@ node --test tests/*.test.cjs
 
 ## 验收与报告
 
-构建、便携运行、实际安装、升级、卸载和物理设备检查分别记录，不相互替代。每次验证绑定对应安装包SHA；最新包的大小、校验值、已执行范围和残留状态统一见主工程[桌面验证报告](../docs/product-experience-2026-11-29/desktop/README.md)以及交付目录的 `windows-artifacts.json`。本说明不将历史包结果当作任何新包已通过。
+构建、便携运行、实际安装、升级、卸载和物理设备检查分别记录，不相互替代。当前 AskWay 0.5.0 Windows 候选的大小、SHA-256、签名状态和 Electron 实窗矩阵见主工程[发布加固核验记录](../docs/release-hardening-2026-12-10/verification.md)及 [Windows 候选清单](../docs/release-hardening-2026-12-10/windows-artifacts-2026-12-12.json)。每份记录只适用于其中列出的具体安装包；本机实窗回归不代替安装器首次安装、升级与卸载。
 
 实际桌面兼容检查：`node scripts/verify-electron.mjs`。它启动隔离后端和实际 Electron，测试注册、缩放、连接配置、服务切换隔离与断线；测试目录写入工作区并保留报告。跨机器可通过 `ASKWAY_PLAYWRIGHT_MODULE` 指定已有Playwright，不下载浏览器。
 

@@ -33,6 +33,17 @@ function strList(key: string, fallback: string[]): string[] {
     .filter((s) => s.length > 0);
 }
 
+/** Reject catch-all proxy trust because it lets a direct caller choose its limiter IP. */
+function trustedProxyIps(): string[] {
+  const entries = strList('TRUSTED_PROXY_IPS', []);
+  const unsafe = entries.filter((entry) => {
+    const value = entry.toLowerCase();
+    return value === '*' || ['loopback', 'linklocal', 'uniquelocal'].includes(value) || /\/(?:0|00)$/.test(value);
+  });
+  if (unsafe.length) throw new Error('TRUSTED_PROXY_IPS 必须列出明确代理 IP/CIDR，不能使用通配符、特殊网段别名或 /0');
+  return entries;
+}
+
 /** 地图 Provider 类型。 */
 export type MapProviderKind = 'local' | 'amap';
 
@@ -48,11 +59,15 @@ function mapProviderKind(): MapProviderKind {
 /**
  * 全局应用配置（单例）。
  */
+const nodeEnv = str('NODE_ENV', 'development');
+
 export const appConfig = {
   /** 服务端口（U6 假设：3000）。 */
   port: int('PORT', 3000),
   /** 运行环境。 */
-  nodeEnv: str('NODE_ENV', 'development'),
+  nodeEnv,
+  /** Bind production API to loopback by default; development preserves LAN access. */
+  host: str('HOST', nodeEnv === 'production' ? '127.0.0.1' : '0.0.0.0'),
   /** 地图 Provider 选择（G7：无 Key 走 local）。 */
   mapProvider: mapProviderKind(),
   /** 高德 Web 服务 API Key（仅服务端）。 */
@@ -88,7 +103,10 @@ export const appConfig = {
   mediaPath: str('MEDIA_PATH', 'data/media'),
   /** 允许的跨域来源。 */
   corsOrigin: str('CORS_ORIGIN', 'http://localhost:5173'),
+  /** Explicit reverse-proxy IPs/CIDRs trusted by Express; empty means X-Forwarded-For is ignored. */
+  trustedProxyIps: trustedProxyIps(),
   authRateMax: Math.max(1, int('AUTH_RATE_MAX', 30)),
+  authMeRateMax: Math.max(1, int('AUTH_ME_RATE_MAX', 120)),
 } as const;
 
 // Fail before starting a production server with a forgeable shared secret.

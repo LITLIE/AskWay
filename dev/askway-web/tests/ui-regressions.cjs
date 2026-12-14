@@ -358,6 +358,22 @@ const cases = [
     const tree = h.render({ summary: { totalMinutes: 60, totalFee: 0, walkMeters: 800, spotCount: 1, travelModes: ['WALK'], feeComplete: false }, estimated: true });
     const raw = JSON.stringify(tree); assert.match(raw, /估计费用/); assert.doesNotMatch(raw, /已知费用至少/);
   }],
+  ['registration applies server-compatible input rules and preserves a clear submit state', async () => {
+    let registered;
+    const app = { authOpen: true, busy: false, error: null, closeAuth() {}, clearError() {}, doLogin: async () => {}, doRegister: async (...args) => { registered = args; } };
+    const h = harness('src/components/AuthDialog.tsx', app);
+    let tree = h.render(); all(tree, 'Tabs')[0].props.onChange(null, 'register'); tree = h.render();
+    const fields = all(tree, 'TextField'); fields[0].props.onChange({ target: { value: ' user-one ' } });
+    fields[1].props.onChange({ target: { value: 'strong-passphrase-17' } }); fields[2].props.onChange({ target: { value: '  旅行者  ' } });
+    tree = h.render(); const submit = all(tree, 'Button').find(item => texts(item) === '注册并登录');
+    assert.equal(submit.props.disabled, false); submit.props.onClick(); await Promise.resolve();
+    assert.deepEqual(registered, ['user-one', 'strong-passphrase-17', '旅行者']);
+    all(tree, 'TextField')[1].props.onChange({ target: { value: 'pppppppp' } }); tree = h.render();
+    assert.equal(all(tree, 'Button').find(item => texts(item) === '注册并登录').props.disabled, false);
+    all(tree, 'Button').find(item => texts(item) === '注册并登录').props.onClick();
+    tree = h.render();
+    assert.match(String(all(tree, 'TextField')[1].props.helperText), /不易猜测且非重复字符/);
+  }],
 ];
 module.exports = { harness, all, texts, nodes };
 if (require.main === module) (async () => { let failed = 0; for (const [name, test] of cases) { try { await test(); process.stdout.write('PASS ' + name + '\n'); } catch (err) { failed++; process.stdout.write('FAIL ' + name + ': ' + err.stack + '\n'); } } process.stdout.write(`${cases.length - failed}/${cases.length} passed\n`); process.exitCode = failed ? 1 : 0; })();

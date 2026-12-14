@@ -100,7 +100,7 @@ export async function register(account: string, password: string, nickname: stri
   const db = getDb();
   const exists = db.prepare('SELECT user_id FROM USER WHERE account = ?').get(account);
   if (exists) {
-    throw new AppError(ErrorCode.VALIDATION_FAILED, `账号已存在：${account}`);
+    throw new AppError(ErrorCode.VALIDATION_FAILED, '账号已存在');
   }
 
   const now = new Date().toISOString();
@@ -117,7 +117,7 @@ export async function register(account: string, password: string, nickname: stri
      VALUES (?, ?, ?, ?, ?, ?, ?)`
   ).run(userId, account, hash, salt, nickname, now, now);
 
-  logger.info(`新用户注册：${account}`);
+  logger.info({ userId }, '新用户注册');
   return { token: signToken(userId), user: { userId, account, nickname, createdAt: now } };
 }
 

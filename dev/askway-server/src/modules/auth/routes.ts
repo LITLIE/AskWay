@@ -13,12 +13,15 @@ import { registerSchema, loginSchema, validate } from '../../shared/validation.j
 import { AppError, ErrorCode } from '../../shared/errors.js';
 import { requireAuth } from './middleware.js';
 import { getUserById, login, register } from './service.js';
+import { appConfig } from '../../config.js';
+import { rateLimit } from '../../shared/resource-limits.js';
 
 /** 认证路由。 */
 export const authRouter = Router();
 
 authRouter.post(
   '/register',
+  rateLimit(appConfig.authRateMax),
   asyncHandler(async (req, res) => {
     const body = validate(registerSchema, req.body);
     const session = await register(body.account, body.password, body.nickname);
@@ -28,6 +31,7 @@ authRouter.post(
 
 authRouter.post(
   '/login',
+  rateLimit(appConfig.authRateMax),
   asyncHandler(async (req, res) => {
     const body = validate(loginSchema, req.body);
     const session = await login(body.account, body.password);
@@ -37,6 +41,8 @@ authRouter.post(
 
 authRouter.get(
   '/me',
+  // Keep this before requireAuth so invalid-token floods are counted too; the key is trusted req.ip.
+  rateLimit(appConfig.authMeRateMax),
   requireAuth,
   asyncHandler(async (req, res) => {
     const userId = req.userId;

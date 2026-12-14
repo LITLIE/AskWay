@@ -25,7 +25,7 @@ import { buildExtractedEcho, buildQuestions, buildUnmatchedQuestions, FIELD_LABE
 import type { PartialPreferenceFields } from '../model/adapter.js';
 import { applyPlaceIntent } from './intent-edits.js';
 import { extractByRules } from './rules-engine.js';
-import { appendDialogMessages } from '../planning/store.js';
+import { appendDialogMessages, currentJourney, readRecentDialogContext } from '../planning/store.js';
 
 /** 对话回复。 */
 export interface DialogReply {
@@ -58,8 +58,10 @@ export interface DialogReply {
  */
 export async function handleMessage(userId: string, text: string): Promise<DialogReply> {
   const base = getPreference(userId);
+  const journey = currentJourney(userId);
+  const recentMessages = journey ? readRecentDialogContext(userId, journey.journeyId, journey.prefId) : [];
   const attractions = listAttractions();
-  const { fields, source, modelUsed } = await extract(text, attractions);
+  const { fields, source, modelUsed } = await extract(text, attractions, { preference: base, recentMessages });
 
   return getDb().transaction(() => {
   const current = getPreference(userId);

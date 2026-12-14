@@ -218,3 +218,6 @@ Thumbs.db
 /dev/交付/AskWay-0.5.0-product-experience/icon-a/
 /dev/交付/AskWay-0.5.0-product-experience/pre-icon-host-candidate/
 /dev/交付/AskWay-0.5.0-product-experience/state-recovery/
+
+# Machine-specific local Caddy verification config
+dev/docs/release-hardening-2026-12-10/caddy/Caddyfile.local

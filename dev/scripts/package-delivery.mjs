@@ -78,8 +78,11 @@ for (const variant of ['debug', 'release']) {
   const entries = run(aapt, ['list', element.outputFile], outputDir).split(/\r?\n/);
   const abis = [...new Set(entries.map(entry => /^lib\/([^/]+)\//.exec(entry)?.[1]).filter(Boolean))].sort();
   const audioFiles = entries.filter(entry => /^assets\/audio\/[^/]+\.mp3$/i.test(entry)).sort();
-  if (!abis.includes('arm64-v8a') || audioFiles.length !== 20) {
-    throw new Error(`${variant} APK is missing expected ARM64 libraries or the 20 bundled MP3 files.`);
+  const architectureOk = variant === 'debug'
+    ? abis.length === 0
+    : ['arm64-v8a', 'armeabi-v7a'].every(abi => abis.includes(abi));
+  if (!architectureOk || audioFiles.length !== 20) {
+    throw new Error(`${variant} APK architecture differs from its delivery target or does not contain all 20 bundled MP3 files.`);
   }
   const bytes = readFileSync(source);
   checked.push({
@@ -87,6 +90,7 @@ for (const variant of ['debug', 'release']) {
     applicationId: embeddedPackage[1], versionName: element.versionName, versionCode: element.versionCode,
     minSdk, targetSdk, abis, audioFileCount: audioFiles.length, bytes: bytes.length,
     sha256: createHash('sha256').update(bytes).digest('hex'),
+    deliveryTarget: variant === 'debug' ? 'MuMu/x86_64 emulator (native libraries stripped)' : 'ARM64 and ARMv7 Android devices',
     certificateSha256: certificateSha256.toLowerCase(), certificateSha1: certificateSha1.toLowerCase(),
     signatureVerified: true,
   });
@@ -106,9 +110,18 @@ for (const artifact of checked) {
 const manifest = {
   schemaVersion: 1, checkedAt: new Date().toISOString(),
   deviceTested: false,
-  note: 'Signatures and embedded metadata verified on the computer. Redmi device installation and runtime behavior remain to be checked.',
+  note: 'APK signatures and embedded metadata are verified on the computer. MuMu debug installation evidence is documented in docs/release-hardening-2026-12-10/verification.md; the ARM release APK is not device-tested. Static Room schema comparison is documented in docs/release-hardening-2026-12-10/android/room-schema-comparison-2026-12-12.json; device install upgrade and cached-data persistence remain unverified.',
   artifacts: checked.map(({ source, ...artifact }) => artifact),
 };
 writeFileSync(insideWorkspace(resolve(delivery, 'artifacts.json')), `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
 writeFileSync(insideWorkspace(resolve(delivery, 'SHA256SUMS.txt')), checked.map(a => `${a.sha256}  ${a.file}`).join('\n') + '\n', 'utf8');
+writeFileSync(insideWorkspace(resolve(delivery, 'README.md')), [
+  '# AskWay 0.5.0 Android candidates',
+  '',
+  'Both APKs use application ID `com.askway.app`, version code 8, minSdk 24 and targetSdk 34. `artifacts.json` records embedded metadata, verified signing certificates, ABI targets, file sizes and SHA-256 values; `SHA256SUMS.txt` contains the file checksums.',
+  '',
+  '- `AskWay-0.5.0-debug.apk` targets the MuMu/x86_64 emulator. Its native libraries are deliberately stripped and its map uses the emulator fallback path. It was installed on the Android 12 MuMu instance for the UI checks listed in `docs/release-hardening-2026-12-10/verification.md`.',
+  '- `AskWay-0.5.0-release.apk` contains ARM64 and ARMv7 native libraries for Android devices. Its signature and embedded metadata were verified on the build host; it has not been installed on an ARM device. Static APK comparison shows the 0.4.2 and 0.5.0 Room schemas match, but package-upgrade and cached-data persistence have not been device-tested.',
+  '',
+].join('\n'), 'utf8');
 console.log(JSON.stringify({ delivery, artifacts: manifest.artifacts }, null, 2));

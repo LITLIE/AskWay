@@ -71,6 +71,9 @@ interface AppContextValue {
   conditionError: string | null;
   versionsError: string | null;
   messages: ChatMessage[];
+  messagesHaveEarlier: boolean;
+  loadingEarlierMessages: boolean;
+  loadEarlierMessages: () => Promise<boolean>;
   // —— 规划 ——
   itinerary: Itinerary | null;
   /** Memory-only query attempt scope; automatic adoption preserves it across receipt changes. */
@@ -195,6 +198,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [conditionError, setConditionError] = useState<string | null>(null);
   const [versionsError, setVersionsError] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messagesHaveEarlier, setMessagesHaveEarlier] = useState(false);
+  const [loadingEarlierMessages, setLoadingEarlierMessages] = useState(false);
   const [itinerary, setItinerary] = useState<Itinerary | null>(null);
   const [routeRepairSessionKey,setRouteRepairSessionKey] = useState<string | null>(null);
   const [lastChanges, setLastChanges] = useState<string[] | null>(null);
@@ -227,6 +232,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   /** 景点 ID → 名称（含缓存）。 */
   const attractionMapRef = useRef<Map<string, Attraction>>(new Map());
   const sessionEpoch = useRef(0);
+  const draftRead = useRef(0);
+  const currentJourneyId = useRef<string | null>(null);
+  const draftMessagesBefore = useRef<number | undefined>(undefined);
   const pendingRequests = useRef(0);
   const dialogRequest = useRef<{ epoch: number; controller: AbortController } | null>(null);
   const conditionRevision = useRef(0);
@@ -257,6 +265,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   /** 换号或退出时同时作废在途请求，防止旧账号的异步结果写回。 */
   const resetSession = useCallback((nextToken: string | null = null) => {
     sessionEpoch.current += 1;
+    draftRead.current += 1;
+    currentJourneyId.current = null;
+    draftMessagesBefore.current = undefined;
     conditionRevision.current += 1;
     currentCondition.current = null;
     planConditionKey.current = null;
@@ -286,6 +297,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setConditionError(null);
     setVersionsError(null);
     setMessages([]);
+    setMessagesHaveEarlier(false);
+    setLoadingEarlierMessages(false);
     setItinerary(null);
     setRouteRepairSessionKey(null);attemptedRepairBatches.current.clear();autoRepairProposal.current=null;autoRepairUndo.current=null;
     setLastChanges(null);
@@ -450,6 +463,61 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const refreshCondition = useCallback(async () => (await readCondition()) !== null, [readCondition]);
 
+  /** Load the current server-owned journey, condition and newest bounded message page together. */
+  const loadPlanningDraft = useCallback(async (): Promise<boolean> => {
+    const epoch = sessionEpoch.current, revision = conditionRevision.current, request = ++draftRead.current;
+    const current = () => isCurrentSession(epoch) && revision === conditionRevision.current && request === draftRead.current;
+    const operationEpoch = beginRequest();
+    try {
+      const draft = await apiEndpoints.getPlanningDraft({ limit: 50 });
+      if (!current()) return false;
+      currentJourneyId.current = draft.journeyId;
+      draftMessagesBefore.current = draft.messagesBefore;
+      setMessages(draft.messages.map(message => ({ id: message.id, role: message.role, text: message.text, at: message.createdAt })));
+      setMessagesHaveEarlier(draft.messagesHasMore);
+      setLoadingEarlierMessages(false);
+      acceptCondition(draft.condition);
+      return true;
+    } catch (err) {
+      if (current()) {
+        handleError(err);
+        if (isCurrentSession(epoch)) setConditionError('当前旅行草稿加载失败，请重试。');
+      }
+      return false;
+    } finally {
+      finishRequest(operationEpoch);
+    }
+  }, [beginRequest, finishRequest, isCurrentSession, acceptCondition, handleError]);
+
+  const loadEarlierMessages = useCallback(async (): Promise<boolean> => {
+    const journeyId = currentJourneyId.current, before = draftMessagesBefore.current;
+    if (!journeyId || before === undefined || !messagesHaveEarlier || loadingEarlierMessages) return false;
+    const epoch = sessionEpoch.current, request = ++draftRead.current;
+    const current = () => isCurrentSession(epoch) && request === draftRead.current && currentJourneyId.current === journeyId;
+    const operationEpoch = beginRequest();
+    setLoadingEarlierMessages(true);
+    try {
+      const page = await apiEndpoints.getPlanningDraft({ limit: 50, before });
+      if (!current() || page.journeyId !== journeyId) return false;
+      setMessages(previous => {
+        const seen = new Set(page.messages.map(message => message.id));
+        return [
+          ...page.messages.map(message => ({ id: message.id, role: message.role, text: message.text, at: message.createdAt })),
+          ...previous.filter(message => !seen.has(message.id)),
+        ];
+      });
+      draftMessagesBefore.current = page.messagesBefore;
+      setMessagesHaveEarlier(page.messagesHasMore);
+      return true;
+    } catch (err) {
+      if (current()) handleError(err);
+      return false;
+    } finally {
+      if (current()) setLoadingEarlierMessages(false);
+      finishRequest(operationEpoch);
+    }
+  }, [messagesHaveEarlier, loadingEarlierMessages, beginRequest, finishRequest, isCurrentSession, handleError]);
+
   /** 初始化：健康检查 + 字典 + （登录后）条件/最新行程。 */
   const bootstrap = useCallback(async () => {
     const epoch = sessionEpoch.current;
@@ -464,7 +532,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (isCurrentSession(epoch) && isAuthError(err)) handleAuthFailure();
       return;
     }
-    await refreshCondition();
+    if (!await loadPlanningDraft()) return;
     if (!isCurrentSession(epoch)) return;
     try {
       const latest = await apiEndpoints.getLatestTrip();
@@ -481,7 +549,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       if (isCurrentSession(epoch) && isAuthError(err)) handleAuthFailure();
     }
-  }, [refreshHealth, loadAttractions, refreshCondition, handleAuthFailure, isCurrentSession]);
+  }, [refreshHealth, loadAttractions, loadPlanningDraft, handleAuthFailure, isCurrentSession]);
 
   // 首次挂载自动引导
   useEffect(() => {
@@ -503,7 +571,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setAuthOpen(false);
       setNotice('登录成功');
       setNoticeSeverity('success');
-      await refreshCondition();
+      if (!await loadPlanningDraft()) return;
       if (!isCurrentSession(epoch)) return;
       try {
         const latest = await apiEndpoints.getLatestTrip();
@@ -521,7 +589,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (isCurrentSession(epoch) && isAuthError(err)) handleAuthFailure();
       }
     },
-    [run, refreshCondition, resetSession, isCurrentSession, handleAuthFailure]
+    [run, loadPlanningDraft, resetSession, isCurrentSession, handleAuthFailure]
   );
 
   /** 注册。 */
@@ -538,9 +606,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setAuthOpen(false);
       setNotice('注册成功，已自动登录');
       setNoticeSeverity('success');
-      await refreshCondition();
+      await loadPlanningDraft();
     },
-    [run, refreshCondition, resetSession, isCurrentSession]
+    [run, loadPlanningDraft, resetSession, isCurrentSession]
   );
 
   /** 登出：清空全部业务状态。 */
@@ -659,7 +727,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if(newJourneyInFlight.current?.epoch===sessionEpoch.current||busy||sending||adoptionUncertain||undoUncertain||saveUncertain||adjustmentPreview||saveReview){setError('请先完成或取消当前操作，再开始新的旅行。');return false;}
     const request={epoch:sessionEpoch.current};newJourneyInFlight.current=request;
     try{const response=await run(()=>apiEndpoints.newPlanningDraft(pref.prefId));if(!response||!isCurrentSession(request.epoch))return false;
-      invalidatePlan();acceptCondition(response.condition);setMessages([]);try{sessionStorage.removeItem('askway.planning.input.'+pref.userId)}catch{}setNotice('已开始新的旅行，之前保存的旅行仍在“行程”中。');setNoticeSeverity('success');return true;
+      draftRead.current += 1;setLoadingEarlierMessages(false);
+      invalidatePlan();currentJourneyId.current=response.journeyId;draftMessagesBefore.current=response.messagesBefore;setMessages(response.messages.map(message=>({id:message.id,role:message.role,text:message.text,at:message.createdAt})));setMessagesHaveEarlier(response.messagesHasMore);acceptCondition(response.condition);try{sessionStorage.removeItem('askway.planning.input.'+pref.userId)}catch{}setNotice('已开始新的旅行，之前保存的旅行仍在“行程”中。');setNoticeSeverity('success');return true;
     }finally{if(newJourneyInFlight.current===request)newJourneyInFlight.current=null;}
   },[busy,sending,adoptionUncertain,undoUncertain,saveUncertain,adjustmentPreview,saveReview,run,isCurrentSession,invalidatePlan,acceptCondition]);
 
@@ -1122,6 +1191,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       conditionError,
       versionsError,
       messages,
+      messagesHaveEarlier,
+      loadingEarlierMessages,
+      loadEarlierMessages,
       itinerary,
       routeRepairSessionKey,
       routeRepairRequiresReview,
@@ -1201,6 +1273,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       conditionError,
       versionsError,
       messages,
+      messagesHaveEarlier,
+      loadingEarlierMessages,
+      loadEarlierMessages,
       itinerary,
       routeRepairSessionKey,
       routeRepairRequiresReview,

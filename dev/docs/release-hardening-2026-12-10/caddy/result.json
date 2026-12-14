@@ -1,0 +1,62 @@
+{
+  "checkedAt": "2026-12-12T06:50:11.172Z",
+  "mode": "Real Caddy HTTP reverse proxy; loopback TCP clients use distinct source IP addresses",
+  "scope": "Local single-process topology; public DNS, TLS, firewall and external-host deployment are not covered",
+  "checks": [
+    {
+      "name": "deployment Caddyfile adapted and validated",
+      "source": "D:\\AAA大三上\\软件工程\\askway-deploy\\Caddyfile",
+      "alterations": "HTTP/loopback test ports and workspace file paths; proxy header behavior is unchanged"
+    },
+    {
+      "name": "production bootstrap starts with default loopback host"
+    },
+    {
+      "name": "production API refuses connections on each non-loopback local address",
+      "addresses": [
+        "169.254.180.253",
+        "192.168.121.1",
+        "192.168.156.1",
+        "10.8.134.134",
+        "172.28.160.1"
+      ]
+    },
+    {
+      "name": "real Caddy serves the API, SPA fallback and canonical redirect"
+    },
+    {
+      "name": "distinct TCP source IPs have independent registration windows through Caddy",
+      "clientA": "127.0.0.2",
+      "clientB": "127.0.0.3",
+      "limit": 3,
+      "statusAfterLimit": 429,
+      "retryAfter": "60"
+    },
+    {
+      "name": "forged forwarding headers cannot evade an exhausted Caddy client window",
+      "statuses": [
+        429,
+        429,
+        429
+      ]
+    },
+    {
+      "name": "login and me use independent budgets, and invalid-token me requests are limited per client",
+      "loginLimit": 3,
+      "meLimit": 2
+    },
+    {
+      "name": "direct callers outside the trusted proxy IP cannot rotate their limiter identity with X-Forwarded-For",
+      "source": "127.0.0.8"
+    }
+  ],
+  "passed": true,
+  "caddyVersion": "v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=",
+  "ports": {
+    "api": 61906,
+    "proxy": 61907,
+    "redirect": 61908
+  },
+  "scratch": "D:\\AAA大三上\\软件工程\\.agent_tmp\\caddy-proxy-verification\\run-N5Ao4N",
+  "processesStopped": true
+}

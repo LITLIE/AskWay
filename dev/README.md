@@ -1,3 +1,5 @@
+> **2026-12-14 官网统一管理**：品牌官网 3.3.0 位于 [askway-site/](askway-site/README.md)，与业务 Web 规划端 `askway-web/` 独立构建。提交 `askway-site/` 到 `main` 后，GitHub Actions 自动发布至 [litlie.zh.kg](https://litlie.zh.kg)。应用 0.5.0 的近期改进和验证见 [发布加固记录](docs/release-hardening-2026-12-10/verification.md)。
+
 > **2026-11-30 产品体验改造 0.5.0**：发现、社区与管理、跨端路线采用、Windows客户端和图标A已实现。当前交付及逐项验收范围见 [本轮报告](docs/product-experience-2026-11-29/REPORT.md) 与 [交付说明](交付/AskWay-0.5.0-product-experience/README.md)。以下G5文字保留原时点，不代表0.5.0当前状态。
 
 > **Git接续入口（2026-11-20）**：[HANDOFF.md](../HANDOFF.md)。当前G1–G5已收口，验收包为019，状态与范围以接续说明为准。以下“关闭前的历史记录”内版本和未完成表述仅对应原时点。

@@ -1,0 +1,774 @@
+{
+  "checkedAt": "2026-12-10T14:38:05.264Z",
+  "mode": "real headless Chromium, local rules/maps, disposable account",
+  "checks": [
+    {
+      "name": "isolated browser server ports",
+      "webPort": 63162,
+      "apiPort": 63161
+    },
+    {
+      "name": "guest reads three real editorial articles"
+    },
+    {
+      "name": "real UI registration"
+    },
+    {
+      "name": "article bookmark updates via server"
+    },
+    {
+      "name": "browsing and cancelling preview leave all draft fields unchanged"
+    },
+    {
+      "name": "explicit apply preserves personal constraints and requires confirmation"
+    },
+    {
+      "name": "editorial route generates through existing planning workflow"
+    },
+    {
+      "name": "generated route saves to shared server"
+    },
+    {
+      "name": "sharing starts with no selected private itinerary points"
+    },
+    {
+      "name": "upload and privacy preview create one pending post invisible to visitors"
+    },
+    {
+      "name": "published post supports likes favorites and pending comments"
+    },
+    {
+      "name": "theme and large text persist without clearing session"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "discover",
+      "width": 360,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "community",
+      "width": 360,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "me",
+      "width": 360,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "trips",
+      "width": 360,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "plan",
+      "width": 360,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "discover",
+      "width": 390,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "community",
+      "width": 390,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "me",
+      "width": 390,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "trips",
+      "width": 390,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "plan",
+      "width": 390,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "discover",
+      "width": 768,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "community",
+      "width": 768,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "me",
+      "width": 768,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "trips",
+      "width": 768,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "plan",
+      "width": 768,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "discover",
+      "width": 1280,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "community",
+      "width": 1280,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "me",
+      "width": 1280,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "trips",
+      "width": 1280,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "plan",
+      "width": 1280,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "discover",
+      "width": 1440,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "community",
+      "width": 1440,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "me",
+      "width": 1440,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "trips",
+      "width": 1440,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "plan",
+      "width": 1440,
+      "appearance": "light",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "discover",
+      "width": 360,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "community",
+      "width": 360,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "me",
+      "width": 360,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "trips",
+      "width": 360,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "plan",
+      "width": 360,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "discover",
+      "width": 390,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "community",
+      "width": 390,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "me",
+      "width": 390,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "trips",
+      "width": 390,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "plan",
+      "width": 390,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "discover",
+      "width": 768,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "community",
+      "width": 768,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "me",
+      "width": 768,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "trips",
+      "width": 768,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "plan",
+      "width": 768,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "discover",
+      "width": 1280,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "community",
+      "width": 1280,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "me",
+      "width": 1280,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "trips",
+      "width": 1280,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "plan",
+      "width": 1280,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "discover",
+      "width": 1440,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "community",
+      "width": 1440,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "me",
+      "width": 1440,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "trips",
+      "width": 1440,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "plan",
+      "width": 1440,
+      "appearance": "light",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "discover",
+      "width": 360,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "community",
+      "width": 360,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "me",
+      "width": 360,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "trips",
+      "width": 360,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "plan",
+      "width": 360,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "discover",
+      "width": 390,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "community",
+      "width": 390,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "me",
+      "width": 390,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "trips",
+      "width": 390,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "plan",
+      "width": 390,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "discover",
+      "width": 768,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "community",
+      "width": 768,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "me",
+      "width": 768,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "trips",
+      "width": 768,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "plan",
+      "width": 768,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "discover",
+      "width": 1280,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "community",
+      "width": 1280,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "me",
+      "width": 1280,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "trips",
+      "width": 1280,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "plan",
+      "width": 1280,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "discover",
+      "width": 1440,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "community",
+      "width": 1440,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "me",
+      "width": 1440,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "trips",
+      "width": 1440,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "plan",
+      "width": 1440,
+      "appearance": "dark",
+      "fontSize": "standard"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "discover",
+      "width": 360,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "community",
+      "width": 360,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "me",
+      "width": 360,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "trips",
+      "width": 360,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "plan",
+      "width": 360,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "mobile planning composer remains above fixed navigation"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "discover",
+      "width": 390,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "community",
+      "width": 390,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "me",
+      "width": 390,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "trips",
+      "width": 390,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "plan",
+      "width": 390,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "discover",
+      "width": 768,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "community",
+      "width": 768,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "me",
+      "width": 768,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "trips",
+      "width": 768,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "plan",
+      "width": 768,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "discover",
+      "width": 1280,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "community",
+      "width": 1280,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "me",
+      "width": 1280,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "trips",
+      "width": 1280,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "plan",
+      "width": 1280,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "discover",
+      "width": 1440,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "community",
+      "width": 1440,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "me",
+      "width": 1440,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "trips",
+      "width": 1440,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "responsive theme and typography matrix",
+      "route": "plan",
+      "width": 1440,
+      "appearance": "dark",
+      "fontSize": "large"
+    },
+    {
+      "name": "small viewport authentication error stays visible after keyboard resize"
+    },
+    {
+      "name": "ordinary account cannot enter admin"
+    },
+    {
+      "name": "administrator publishes comment through protected UI"
+    },
+    {
+      "name": "saved trip sharing starts empty and previews only actively selected public fields"
+    },
+    {
+      "name": "unsubmitted planning input survives navigation"
+    },
+    {
+      "name": "new journey explicit confirmation preserves saved trips and clears only the current draft"
+    }
+  ],
+  "screenshots": [
+    "desktop-discover.png",
+    "desktop-plan.png",
+    "community-detail.png",
+    "mobile-dark-large.png",
+    "admin-editorial.png"
+  ],
+  "pageErrors": [],
+  "passed": true
+}

@@ -71,3 +71,11 @@
 源码、构建、缓存、测试账号/库和截图均写D工作区；安装和MuMu仅在用户专项授权范围内操作。正常卸载已移除此前主程序、两快捷方式与两HKCU登记；最终4be2c5c9包正常卸载同样通过，主exe/两个快捷方式/两HKCU均不存在，配置保留。已创建的旧VM备份保留，用户后续要求不要备份后没有再创建。
 
 自动审批曾以 `blocked by policy` 拒绝两类额外清理，未绕过：工作区内Android HTTP合成测试目录；Windows卸载后的安装器缓存及卸载器尾文件。最终Windows缓存为121,754,127字节，工作区卸载器尾文件139,065字节；未再次尝试被拒清理。详见[最终安装与收尾](desktop/installed-latest/README.md)。
+
+## 2026-12-12 发布加固复验
+
+以下结果为本报告完成后的新增候选验收，保留上文作为当时记录。MuMu 用户 0 的 AskWay 已从 0.4.2 debug 覆盖恢复到 0.5.0 debug；数据库五张表逐行保持一致，原账号会话偏好和 3 份本机行程仍可读取。为迁移检查建立的用户 10 已停止并删除，当前 MuMu 仅有用户 0。软键盘再次复测仍没有绘制。
+
+当前 Windows 0.5.0 安装器已完成 per-user 安装、同版本覆盖和正常卸载；11 项已安装应用流程通过，卸载后默认用户数据保持一致，原 updater 缓存恢复为原 hash 和时间戳。对应证据见 [MuMu 数据保留记录](../release-hardening-2026-12-10/android/DEVICE-UPGRADE-2026-12-12.md)、[Windows 当前候选验收](../release-hardening-2026-12-10/windows-current/ACCEPTANCE.md)和[验证 JSON](../release-hardening-2026-12-10/windows-artifacts-2026-12-12.json)。
+
+这次复验不覆盖 ARM release 设备安装、物理 GPS/室外路线、软键盘实际显示、干净 Windows、Windows 系统 DPI、代码签名或公网部署。

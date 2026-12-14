@@ -431,6 +431,21 @@ export interface ChatMessage {
   /** 展示样式提示。 */
   tone?: 'normal' | 'error' | 'conflict' | 'success';
 }
+export interface PlanningMessageRecord {
+  id: string;
+  role: 'user' | 'assistant';
+  text: string;
+  createdAt: string;
+}
+export interface PlanningDraft {
+  journeyId: string;
+  title: string;
+  condition: ConditionView;
+  messages: PlanningMessageRecord[];
+  messagesTotal: number;
+  messagesHasMore: boolean;
+  messagesBefore?: number;
+}
 /** Keyword results are session memory; only a selected fact may be projected into RouteStop. */
 export interface MapPoi {
   id: string; name: string; type: string; coord: Coord; address: string; tel: string; rating: string; openTime: string;

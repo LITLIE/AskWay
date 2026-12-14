@@ -26,6 +26,7 @@ function createHarness() {
   let token = null, cursor = 0, context;
   const slots = [];
   const states = new Map();
+  const draftPages = new Map();
   const condition = () => states.get(token) || { preference: { status: 'CONFIRMED', userId: token, mustVisit: [], avoidVisit: [] }, conflicts: [], missing: [] };
   const origin = { name: '合成起点', attractionId: 'spot-1', coord: { lat: 22.26, lng: 113.57 } };
   const destination = { name: '合成终点', attractionId: 'spot-2', coord: { lat: 22.27, lng: 113.57 } };
@@ -41,6 +42,11 @@ function createHarness() {
   const api = {
     login: async (account) => ({ token: account }), register: async (account) => ({ token: account }),
     getMe: async () => ({ userId: token, nickname: token }), getCondition: async () => condition(),
+    getPlanningDraft: async options => {
+      const configured = draftPages.get(token);
+      if (configured) return configured(options);
+      return { journeyId: `J-${token}`, title: '新的旅行', condition: condition(), messages: [], messagesTotal: 0, messagesHasMore: false };
+    },
     getLatestTrip: async () => { throw new ApiError(1004, 'no trips'); }, listTrips: async () => ({ items: [] }),
     generateItinerary: async () => plan,
     editDialogField: async () => { const view = { ...condition(), preference: { ...condition().preference, status: 'DRAFT' } }; states.set(token, view); return { ...view, messages: [] }; },
@@ -87,10 +93,39 @@ function createHarness() {
     throw new Error(`Unexpected import ${name}`);
   }, Date, Math, Map, Set, Error, Promise, AbortController, setTimeout, clearTimeout, window: { addEventListener() {}, removeEventListener() {} } }, { filename: source });
   const render = () => { cursor = 0; module.exports.AppProvider({ children: null }); return context.value; };
-  return { api, client, plan, render, login: async (name = 'A') => { await render().doLogin(name, 'password'); return render(); } };
+  return { api, client, plan, render, draftPages, login: async (name = 'A') => { await render().doLogin(name, 'password'); return render(); } };
 }
 
 const cases = [
+  ['login restores the server-owned draft and older messages prepend within the same journey', async () => {
+    const h = createHarness();
+    const latest = { id: 'm-latest', role: 'user', text: 'latest server message', createdAt: '2026-12-10T00:00:02Z' };
+    const older = { id: 'm-older', role: 'assistant', text: 'older server message', createdAt: '2026-12-10T00:00:01Z' };
+    const draftCondition = { preference: { prefId: 'P-A', userId: 'A', status: 'CONFIRMED', origin: 'server origin', mustVisit: [], avoidVisit: [] }, missing: [], conflicts: [] };
+    h.draftPages.set('A', async options => options.before === undefined
+      ? { journeyId: 'J-A', title: '旅行 A', condition: draftCondition, messages: [latest], messagesTotal: 2, messagesHasMore: true, messagesBefore: 22 }
+      : { journeyId: 'J-A', title: '旅行 A', condition: draftCondition, messages: [older], messagesTotal: 2, messagesHasMore: false });
+    await h.login('A');
+    assert.equal(h.render().condition.preference.origin, 'server origin');
+    assert.equal(JSON.stringify(h.render().messages.map(message => message.id)), '["m-latest"]');
+    assert.equal(h.render().messagesHaveEarlier, true);
+    assert.equal(await h.render().loadEarlierMessages(), true);
+    assert.equal(JSON.stringify(h.render().messages.map(message => message.id)), '["m-older","m-latest"]');
+    assert.equal(h.render().messagesHaveEarlier, false);
+  }],
+  ['late planning draft response from the previous account cannot replace the current account', async () => {
+    const h = createHarness(), old = deferred(), started = deferred();
+    h.draftPages.set('A', async () => { started.resolve(); return old.promise; });
+    const oldLogin = h.render().doLogin('A', 'password');
+    await started.promise;
+    h.draftPages.delete('A');
+    await h.render().doLogin('B', 'password');
+    old.resolve({ journeyId: 'J-A', title: 'A', condition: { preference: { userId: 'A', status: 'CONFIRMED', mustVisit: [], avoidVisit: [] }, missing: [], conflicts: [] },
+      messages: [{ id: 'a-message', role: 'user', text: 'private A', createdAt: '2026-12-10T00:00:00Z' }], messagesTotal: 1, messagesHasMore: false });
+    await oldLogin;
+    assert.equal(h.render().token, 'B');
+    assert.equal(h.render().messages.some(message => message.text === 'private A'), false);
+  }],
   ['a manual adoption keeps its undo token when other legs finish supplementation and undo stays restored',async()=>{
     const h=createHarness();await h.login();await h.render().generate();const originalPref=h.render().condition.preference;
     const manualPlan={...h.plan,legs:h.plan.legs.map(leg=>leg.seq===2?{...leg,routeId:'manual-scheme-2',userSelected:true,seconds:600}:leg)};

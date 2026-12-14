@@ -5,6 +5,7 @@ import { appConfig } from '../../config.js';
 import { getDb } from '../../db/index.js';
 import { AppError, ErrorCode } from '../../shared/errors.js';
 import { admin, invalid, missing, conflict, mediaDto, now, uid, type Row } from './service.js';
+import { unlinkCommittedMediaFile } from './media-lifecycle.js';
 
 const MAX_BYTES=4*1024*1024;
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../..');
@@ -133,9 +134,14 @@ export function readableMedia(id:string,userId?:string){
   return {path,mimeType:row.mime_type,bytes:row.bytes};
 }
 export function deleteMedia(userId:string,id:string){
-  const row=getDb().prepare('SELECT * FROM COMMUNITY_MEDIA WHERE id=?').get(id) as Row|undefined;if(!row)missing();
-  if(row.user_id!==userId)throw new AppError(ErrorCode.FORBIDDEN,'只能删除自己上传的图片');
-  if(getDb().prepare('SELECT 1 FROM COMMUNITY_POST_MEDIA WHERE media_id=?').get(id))conflict('图片仍关联帖子，请先在帖子中移除');
-  const path=resolve(mediaRoot(),row.filename);if(dirname(path)!==mediaRoot())invalid('图片路径无效');
-  if(existsSync(path))unlinkSync(path);getDb().prepare('DELETE FROM COMMUNITY_MEDIA WHERE id=?').run(id);return {deleted:true};
+  const path = getDb().transaction(()=>{
+    const row=getDb().prepare('SELECT * FROM COMMUNITY_MEDIA WHERE id=?').get(id) as Row|undefined;if(!row)missing();
+    if(row.user_id!==userId)throw new AppError(ErrorCode.FORBIDDEN,'只能删除自己上传的图片');
+    if(getDb().prepare('SELECT 1 FROM COMMUNITY_POST_MEDIA WHERE media_id=?').get(id))conflict('图片仍关联帖子，请先在帖子中移除');
+    const filePath=resolve(mediaRoot(),row.filename);if(dirname(filePath)!==mediaRoot())invalid('图片路径无效');
+    getDb().prepare('DELETE FROM COMMUNITY_MEDIA WHERE id=?').run(id);
+    return filePath;
+  }).immediate();
+  unlinkCommittedMediaFile(id,path);
+  return {deleted:true};
 }

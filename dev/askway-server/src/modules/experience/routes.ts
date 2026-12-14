@@ -15,7 +15,8 @@ const stop=z.object({attractionId:text(1,128),stayMinutes:z.number().int().min(0
 const stops=z.array(stop).min(2).max(7);
 const querySchema=z.object({page:z.coerce.number().int().min(1).default(1),pageSize:z.coerce.number().int().min(1).max(50).default(20),
   keyword:text(0,100).optional(),theme:text(0,40).optional(),topic:text(0,40).optional(),type:z.enum(['STORY','QUESTION']).optional(),
-  favorites:z.enum(['1','0']).transform(v=>v==='1').optional(),mine:z.enum(['1','0']).transform(v=>v==='1').optional(),status:text(0,20).optional()});
+  favorites:z.enum(['1','0']).transform(v=>v==='1').optional(),mine:z.enum(['1','0']).transform(v=>v==='1').optional(),
+  unanswered:z.enum(['1','0']).transform(v=>v==='1').optional(),status:text(0,20).optional()});
 const postSchema=z.object({title:text(1,120),body:text(1,8000),type:z.enum(['STORY','QUESTION']),topic:text(1,40),
   attractionIds:z.array(text(1,128)).max(7).default([]),mediaIds:z.array(text(1,128)).max(6).default([]),clientRequestId:text(1,128).optional()}).strict();
 const articleSchema=z.object({title:text(1,120),summary:text(1,300),body:text(1,16000),city:text(1,40),theme:text(1,40),
@@ -53,7 +54,7 @@ communityRouter.get('/media/:id',asyncHandler(async(req,res)=>{
   res.type(media.mimeType);res.sendFile(media.path);
 }));
 communityRouter.delete('/media/:id',requireAuth,asyncHandler(async(req,res)=>res.success(deleteMedia(id(req),req.params.id!))));
-communityRouter.get('/posts',asyncHandler(async(req,res)=>{const query=q(req);res.success(list(service.listPosts(req.userId,query),query));}));
+communityRouter.get('/posts',asyncHandler(async(req,res)=>{const query=q(req);res.success(service.listPosts(req.userId,query));}));
 communityRouter.post('/posts',requireAuth,rateLimit(20,3600_000),asyncHandler(async(req,res)=>res.success(service.savePost(id(req),undefined,validate(postSchema,req.body)),'已提交审核，可在我的发布中查看')));
 communityRouter.get('/posts/:id',asyncHandler(async(req,res)=>res.success(service.postDto(service.postRow(req.params.id!,req.userId),req.userId))));
 communityRouter.patch('/posts/:id',requireAuth,asyncHandler(async(req,res)=>res.success(service.savePost(id(req),req.params.id!,validate(postSchema.omit({clientRequestId:true}),req.body)),'修改已提交审核')));
@@ -72,7 +73,7 @@ adminRouter.get('/overview',asyncHandler(async(req,res)=>res.success(service.ove
 adminRouter.get('/discover',asyncHandler(async(req,res)=>{const query=q(req);res.success(list(service.listArticles(id(req),query,true),query));}));
 adminRouter.post('/discover',asyncHandler(async(req,res)=>res.success(service.saveArticle(id(req),undefined,validate(articleSchema,req.body)))));
 adminRouter.patch('/discover/:id',asyncHandler(async(req,res)=>res.success(service.saveArticle(id(req),req.params.id!,validate(articleSchema.extend({expectedVersion:z.number().int().positive()}),req.body)))));
-adminRouter.get('/posts',asyncHandler(async(req,res)=>{const query=q(req);res.success(list(service.listPosts(id(req),query,true),query));}));
+adminRouter.get('/posts',asyncHandler(async(req,res)=>{const query=q(req);res.success(service.listPosts(id(req),query,true));}));
 adminRouter.get('/posts/:id',asyncHandler(async(req,res)=>res.success(service.postDto(service.postRow(req.params.id!,id(req),true),id(req)))));
 adminRouter.patch('/posts/:id',asyncHandler(async(req,res)=>{const body=validate(moderation,req.body);res.success(service.moderate(id(req),'POST',req.params.id!,body.status,body.note,body.expectedUpdatedAt));}));
 adminRouter.get('/comments',asyncHandler(async(req,res)=>{const query=q(req);res.success(list(service.listComments(undefined,id(req),query,true),query));}));

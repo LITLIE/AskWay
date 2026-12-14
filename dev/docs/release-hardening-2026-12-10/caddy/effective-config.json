@@ -1,0 +1,227 @@
+{
+	"admin": {
+		"disabled": true,
+		"config": {
+			"persist": false
+		}
+	},
+	"logging": {
+		"logs": {
+			"default": {
+				"exclude": [
+					"http.log.access.log0"
+				]
+			},
+			"log0": {
+				"writer": {
+					"filename": "D:/AAA大三上/软件工程/问途立项/dev/docs/release-hardening-2026-12-10/caddy/access.log",
+					"output": "file",
+					"roll_keep": 5,
+					"roll_size_mb": 20
+				},
+				"encoder": {
+					"format": "console"
+				},
+				"include": [
+					"http.log.access.log0"
+				]
+			}
+		}
+	},
+	"apps": {
+		"http": {
+			"servers": {
+				"srv0": {
+					"listen": [
+						"127.0.0.1:61907"
+					],
+					"routes": [
+						{
+							"match": [
+								{
+									"host": [
+										"127.0.0.1"
+									]
+								}
+							],
+							"handle": [
+								{
+									"handler": "subroute",
+									"routes": [
+										{
+											"handle": [
+												{
+													"handler": "headers",
+													"response": {
+														"deferred": true,
+														"delete": [
+															"Server"
+														],
+														"set": {
+															"Referrer-Policy": [
+																"strict-origin-when-cross-origin"
+															],
+															"Strict-Transport-Security": [
+																"max-age=31536000; includeSubDomains"
+															],
+															"X-Content-Type-Options": [
+																"nosniff"
+															]
+														}
+													}
+												},
+												{
+													"encodings": {
+														"gzip": {},
+														"zstd": {}
+													},
+													"handler": "encode",
+													"prefer": [
+														"gzip",
+														"zstd"
+													]
+												}
+											]
+										},
+										{
+											"group": "group2",
+											"handle": [
+												{
+													"handler": "subroute",
+													"routes": [
+														{
+															"handle": [
+																{
+																	"handler": "reverse_proxy",
+																	"upstreams": [
+																		{
+																			"dial": "127.0.0.1:61906"
+																		}
+																	]
+																}
+															]
+														}
+													]
+												}
+											],
+											"match": [
+												{
+													"path": [
+														"/api/*"
+													]
+												}
+											]
+										},
+										{
+											"group": "group2",
+											"handle": [
+												{
+													"handler": "subroute",
+													"routes": [
+														{
+															"handle": [
+																{
+																	"handler": "vars",
+																	"root": "D:/AAA大三上/软件工程/.agent_tmp/caddy-proxy-verification/run-N5Ao4N/static"
+																}
+															]
+														},
+														{
+															"handle": [
+																{
+																	"handler": "rewrite",
+																	"uri": "{http.matchers.file.relative}"
+																}
+															],
+															"match": [
+																{
+																	"file": {
+																		"try_files": [
+																			"{http.request.uri.path}",
+																			"/index.html"
+																		]
+																	}
+																}
+															]
+														},
+														{
+															"handle": [
+																{
+																	"handler": "file_server",
+																	"hide": [
+																		"D:\\AAA大三上\\软件工程\\.agent_tmp\\caddy-proxy-verification\\run-N5Ao4N\\Caddyfile"
+																	]
+																}
+															]
+														}
+													]
+												}
+											]
+										}
+									]
+								}
+							],
+							"terminal": true
+						}
+					],
+					"automatic_https": {
+						"disable": true,
+						"skip": [
+							"127.0.0.1"
+						]
+					},
+					"logs": {
+						"logger_names": {
+							"127.0.0.1": [
+								"log0"
+							]
+						}
+					}
+				},
+				"srv1": {
+					"listen": [
+						"127.0.0.1:61908"
+					],
+					"routes": [
+						{
+							"match": [
+								{
+									"host": [
+										"127.0.0.1"
+									]
+								}
+							],
+							"handle": [
+								{
+									"handler": "subroute",
+									"routes": [
+										{
+											"handle": [
+												{
+													"handler": "static_response",
+													"headers": {
+														"Location": [
+															"http://127.0.0.1:61907{http.request.uri}"
+														]
+													},
+													"status_code": 301
+												}
+											]
+										}
+									]
+								}
+							],
+							"terminal": true
+						}
+					],
+					"automatic_https": {
+						"disable": true,
+						"skip": [
+							"127.0.0.1"
+						]
+					}
+				}
+			}
+		}
+	}
+}

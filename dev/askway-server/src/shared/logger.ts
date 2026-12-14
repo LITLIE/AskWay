@@ -26,6 +26,7 @@ export function logConfigSummary(): void {
       env: appConfig.nodeEnv,
       mapProvider: appConfig.mapProvider,
       dbPath: appConfig.dbPath,
+      trustedProxyCount: appConfig.trustedProxyIps.length,
       llmConfigured: appConfig.llmApiKey !== '',
       amapConfigured: appConfig.amapWebKey !== '',
     },

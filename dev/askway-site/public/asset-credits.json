@@ -1,0 +1,114 @@
+{
+  "film": {
+    "title": "问途 · 海岸之间",
+    "manifest": "assets/cinematic/film.json",
+    "license": "CC BY-SA 4.0",
+    "description": "Charlie fong、钉钉的珠海大剧院摄影经调色、重构图与动态光影合成，配乐与海浪声由程序合成。"
+  },
+  "images": [
+    {
+      "file": "assets/cinematic/hero-mobile.webp",
+      "title": "Dedicated mobile composition of Zhuhai Grand Theatre Exterior Southeast2021",
+      "author": "Charlie fong",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Zhuhai_Grand_Theatre_Exterior_Southeast2021.jpg",
+      "changes": "dedicated portrait crop, sky-edge extension and navy presentation fade; editable source scripts/export-cinematic-posters.py, detailed hashes assets/cinematic/manifest.json"
+    },
+    {
+      "file": "assets/hero.webp",
+      "title": "Zhuhai Grand Theatre Exterior Southeast2021",
+      "author": "Charlie fong",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Zhuhai_Grand_Theatre_Exterior_Southeast2021.jpg",
+      "changes": "resized and converted to WebP; site applies presentation color and crop"
+    },
+    {
+      "file": "assets/architecture.webp",
+      "title": "Zhuhai Grand Theatre 13",
+      "author": "钉钉",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Zhuhai_Grand_Theatre_13.jpg",
+      "changes": "resized and converted to WebP; site crops for layout"
+    },
+    {
+      "file": "assets/theatre.webp",
+      "title": "Zhuhai Grand Theatre 23",
+      "author": "钉钉",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Zhuhai_Grand_Theatre_23.jpg",
+      "changes": "resized and converted to WebP; 3.2 story applies responsive crop, restrained saturation/brightness, shade and reversible CSS framing; original file retained"
+    },
+    {
+      "file": "assets/coast.webp",
+      "title": "Zhuhai-seen-from-Yeli-0725",
+      "author": "Vmenkov",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Zhuhai-seen-from-Yeli-0725.jpg",
+      "changes": "resized and converted to WebP; site applies presentation crop"
+    }
+  ],
+  "font": {
+    "file": "assets/heading.ttf",
+    "name": "Noto Serif SC, subset weight 500",
+    "license": "SIL Open Font License 1.1",
+    "source": "https://github.com/google/fonts/tree/main/ofl/notoserifsc",
+    "licenseFile": "assets/FONT-LICENSE.txt"
+  },
+  "brandAndDiagrams": "AskWay site-specific vector artwork",
+  "icons": {
+    "name": "Lucide",
+    "license": "ISC",
+    "source": "https://lucide.dev"
+  },
+  "scene": {
+    "notes": "自制参考建筑与海岸；非测绘和导航资料；使用已记录的 CC0 环境/岩砂材质及原创程序建筑纹理",
+    "license": "自制几何随官网源码交付",
+    "author": "AskWay site",
+    "name": "问途写实风格海岸场景示意",
+    "version": "coastal-visual-refresh-v4"
+  },
+  "renderer": {
+    "license": "MIT",
+    "source": "https://threejs.org/",
+    "name": "Three.js",
+    "version": "0.170.0",
+    "licenseFile": "assets/THREE-LICENSE.txt",
+    "author": "three.js authors"
+  },
+  "places": {
+    "license": "ODbL-1.0",
+    "publicCatalog": "data/catalog.json",
+    "source": "https://www.openstreetmap.org/copyright",
+    "attribution": "© OpenStreetMap contributors"
+  },
+  "libraryLicenses": "assets/THIRD-PARTY-LICENSES.txt",
+  "realism": {
+    "version": "coastal-visual-refresh-v4",
+    "materials": "assets/realism/sources.json",
+    "illustrations": "assets/realism/illustrations.json",
+    "notes": "Original Three.js scene renders; reference architecture/terrain, not photography or navigation. CC0 textures and IBL are credited per source.",
+    "proceduralTextures": {
+      "author": "AskWay site",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "src/features/experience/scene/architecturalTextures.ts",
+      "files": [
+        "shell-normal.webp",
+        "shell-roughness.webp",
+        "paving-normal.webp",
+        "paving-roughness.webp",
+        "asphalt-normal.webp",
+        "asphalt-roughness.webp"
+      ],
+      "changes": "Original analytic height fields, tangent-space OpenGL normals and linear roughness; lossless 1024px WebP baked with Pillow 12.3.0. No photographic input."
+    },
+    "capture": {
+      "generatedAt": "2026-11-27",
+      "baselineCommit": "262872ae7f6baac08ab7b6efe30765ef5e1e79a3",
+      "resolution": "1920x1080",
+      "renderer": "Three.js / Edge SwiftShader",
+      "processing": "Pillow 12.3.0 WebP quality90 method6",
+      "evidence": "delivery/visual-refresh/scene/illustration-renders.json"
+    }
+  }
+}

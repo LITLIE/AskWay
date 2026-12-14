@@ -20,6 +20,9 @@
 *.jpg binary
 *.jpeg binary
 *.gif binary
+*.webp binary
+*.mp4 binary
+*.ttf binary
 *.ico binary
 *.pdf binary
 *.zip binary

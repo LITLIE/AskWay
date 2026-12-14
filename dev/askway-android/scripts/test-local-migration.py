@@ -35,6 +35,41 @@ class LocalMigrationTest(unittest.TestCase):
         self.assertIn("completed", columns)
         self.assertEqual(self.db.execute("SELECT arrived,completed,played FROM exec_progress").fetchall(), [(1,0,1)])
 
+    def test_version2_to3_preserves_scoped_rows_and_defaults_completion_to_false(self):
+        db = sqlite3.connect(":memory:")
+        try:
+            db.execute("CREATE TABLE exec_progress (scopeKey TEXT NOT NULL, versionId TEXT NOT NULL, activityId TEXT NOT NULL, arrived INTEGER NOT NULL, played INTEGER NOT NULL, playedAt INTEGER NOT NULL, cooldownUntil INTEGER NOT NULL, updatedAt INTEGER NOT NULL, PRIMARY KEY(scopeKey,versionId,activityId))")
+            db.execute("INSERT INTO exec_progress VALUES ('server-user-a','v7','stop-1',1,1,50,100,50)")
+            db.execute("INSERT INTO exec_progress VALUES ('server-user-b','v7','stop-1',0,0,0,0,0)")
+            with db:
+                for statement in migration("version2To3"):
+                    db.execute(statement)
+            self.assertEqual(
+                db.execute("SELECT scopeKey,versionId,activityId,arrived,played,playedAt,cooldownUntil,updatedAt,completed FROM exec_progress ORDER BY scopeKey").fetchall(),
+                [
+                    ("server-user-a", "v7", "stop-1", 1, 1, 50, 100, 50, 0),
+                    ("server-user-b", "v7", "stop-1", 0, 0, 0, 0, 0, 0),
+                ],
+            )
+        finally:
+            db.close()
+
+    def test_migrated_tables_match_room_entity_column_and_primary_key_contracts(self):
+        expected = {
+            "exec_progress": ["scopeKey", "versionId", "activityId", "arrived", "played", "playedAt", "cooldownUntil", "updatedAt", "completed"],
+            "owned_snapshots": ["scopeKey", "versionId", "payload"],
+            "trip_state": ["scopeKey", "executionVersionId", "latestVersionId"],
+        }
+        primary_keys = {
+            "exec_progress": {"scopeKey": 1, "versionId": 2, "activityId": 3},
+            "owned_snapshots": {"scopeKey": 1, "versionId": 2},
+            "trip_state": {"scopeKey": 1},
+        }
+        for table, names in expected.items():
+            info = self.db.execute(f"PRAGMA table_info({table})").fetchall()
+            self.assertEqual([column[1] for column in info], names)
+            self.assertEqual({column[1]: column[5] for column in info if column[5]}, primary_keys[table])
+
     def test_legacy_progress_is_preserved_without_guessing_owner(self):
         self.assertEqual(
             self.db.execute("SELECT scopeKey,versionId,activityId,arrived,played,playedAt,cooldownUntil,updatedAt FROM exec_progress").fetchall(),

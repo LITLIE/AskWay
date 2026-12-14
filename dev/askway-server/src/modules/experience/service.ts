@@ -4,7 +4,9 @@ import { getAttraction, listAttractions } from '../content/service.js';
 import { getPreference, updatePreference } from '../condition/service.js';
 import { normalizeRouteStops } from '../../shared/route-stops.js';
 import { AppError, ErrorCode } from '../../shared/errors.js';
+import { logger } from '../../shared/logger.js';
 import { accountAccess, assertAdmin } from './access.js';
+import { deleteUnreferencedMedia } from './media-lifecycle.js';
 import type { RouteStop } from '../../shared/types.js';
 
 export type Row = Record<string, any>;
@@ -114,11 +116,21 @@ export function postDto(row:Row,userId?:string){
 export function listPosts(userId?:string,query:Row={},manage=false){
   if(manage)assertAdmin(userId);
   if((query.mine||query.favorites)&&!userId)throw new AppError(ErrorCode.UNAUTHORIZED,'请登录后查看自己的内容');
-  const rows=getDb().prepare("SELECT p.*,u.nickname FROM COMMUNITY_POST p JOIN USER u ON p.user_id=u.user_id WHERE p.status<>'DELETED' ORDER BY p.created_at DESC,p.id").all() as Row[];
-  return rows.filter(row=>(manage?(!query.status||row.status===query.status):query.mine?row.user_id===userId:row.status==='PUBLISHED')
-    &&(!query.type||row.type===query.type)&&(!query.topic||row.topic===query.topic)
-    &&(!query.keyword||`${row.title} ${row.body} ${row.topic}`.toLocaleLowerCase().includes(query.keyword.toLocaleLowerCase()))
-    &&(!query.favorites||favorite(userId,'POST',row.id))).map(row=>postDto(row,userId));
+  const clauses:string[]=[],params:unknown[]=[];
+  if(manage){clauses.push("p.status<>'DELETED'");if(query.status){clauses.push('p.status=?');params.push(query.status);}}
+  else if(query.mine){clauses.push("p.status<>'DELETED'",'p.user_id=?');params.push(userId);}
+  else clauses.push("p.status='PUBLISHED'");
+  if(query.type){clauses.push('p.type=?');params.push(query.type);}
+  if(query.topic){clauses.push('p.topic=?');params.push(query.topic);}
+  if(query.keyword){clauses.push("instr(lower(p.title || ' ' || p.body || ' ' || p.topic),lower(?))>0");params.push(query.keyword);}
+  if(query.favorites){clauses.push("EXISTS(SELECT 1 FROM CONTENT_FAVORITE f WHERE f.user_id=? AND f.target_type='POST' AND f.target_id=p.id)");params.push(userId);}
+  if(query.unanswered){clauses.push("p.type='QUESTION' AND NOT EXISTS(SELECT 1 FROM COMMUNITY_COMMENT c WHERE c.post_id=p.id AND c.status='PUBLISHED')");}
+  const where=clauses.length?`WHERE ${clauses.join(' AND ')}`:'';
+  const db=getDb(),page=query.page??1,pageSize=query.pageSize??20,offset=(page-1)*pageSize;
+  const total=(db.prepare(`SELECT COUNT(*) AS n FROM COMMUNITY_POST p JOIN USER u ON p.user_id=u.user_id ${where}`).get(...params) as Row).n as number;
+  const rows=db.prepare(`SELECT p.*,u.nickname FROM COMMUNITY_POST p JOIN USER u ON p.user_id=u.user_id ${where}
+    ORDER BY p.created_at DESC,p.id LIMIT ? OFFSET ?`).all(...params,pageSize,offset) as Row[];
+  return {total,items:rows.map(row=>postDto(row,userId)),page,pageSize};
 }
 function validatePostContent(userId:string,input:Row):void{
   for(const id of input.attractionIds)if(!getAttraction(id))invalid('关联景点不存在');
@@ -129,9 +141,10 @@ function validatePostContent(userId:string,input:Row):void{
   }
 }
 export function savePost(userId:string,id:string|undefined,input:Row){
-  return getDb().transaction(()=>{
+  const result=getDb().transaction(()=>{
     const priorPost=id?postRow(id,userId):undefined;
     if(priorPost)owner(priorPost,userId);
+    const oldMediaIds=priorPost?(getDb().prepare('SELECT media_id AS id FROM COMMUNITY_POST_MEDIA WHERE post_id=?').all(id) as Row[]).map(row=>row.id as string):[];
     if(!id&&input.clientRequestId){
       const prior=getDb().prepare('SELECT id FROM COMMUNITY_POST WHERE user_id=? AND client_request_id=?').get(userId,input.clientRequestId) as Row|undefined;
       if(prior){
@@ -139,7 +152,7 @@ export function savePost(userId:string,id:string|undefined,input:Row){
         if(existing.title!==input.title||existing.body!==input.body||existing.type!==input.type||existing.topic!==input.topic||
           JSON.stringify(existing.attractionIds)!==JSON.stringify(input.attractionIds)||JSON.stringify(existing.media.map(m=>m.id))!==JSON.stringify(input.mediaIds))
           conflict('此发布操作已成功或内容已修改，请查看我的发布后重新编辑');
-        return existing;
+        return {post:existing,oldMediaIds:[] as string[],newMediaIds:input.mediaIds as string[]};
       }
     }
     validatePostContent(userId,input);
@@ -150,8 +163,17 @@ export function savePost(userId:string,id:string|undefined,input:Row){
       .run(id,userId,input.type,input.title,input.body,input.topic,JSON.stringify(input.attractionIds),input.clientRequestId??null,at,at);}
     getDb().prepare('DELETE FROM COMMUNITY_POST_MEDIA WHERE post_id=?').run(id);
     input.mediaIds.forEach((mediaId:string,i:number)=>getDb().prepare('INSERT INTO COMMUNITY_POST_MEDIA VALUES(?,?,?)').run(id,mediaId,i));
-    return postDto(postRow(id,userId),userId);
+    return {post:postDto(postRow(id,userId),userId),oldMediaIds,newMediaIds:input.mediaIds as string[]};
   }).immediate();
+  // The post and relation changes are committed before deleting files. A deletion
+  // failure must not roll back the edit or leave the post pointing at missing media.
+  const retained=new Set(result.newMediaIds);
+  for(const mediaId of result.oldMediaIds){
+    if(retained.has(mediaId))continue;
+    try{deleteUnreferencedMedia(userId,mediaId);}
+    catch(error){logger.warn(`社区图片清理失败（media=${mediaId}）：${error instanceof Error?error.message:String(error)}`);}
+  }
+  return result.post;
 }
 export function deletePost(userId:string,id:string){
   owner(postRow(id,userId),userId);

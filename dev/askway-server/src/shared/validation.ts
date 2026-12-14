@@ -14,15 +14,24 @@ export const paginationSchema = z.object({
 });
 
 /** 注册请求体。 */
+const weakRegistrationPasswords = new Set([
+  'password', 'password1', 'qwertyuiop', '12345678', '123456789', '1234567890',
+  '87654321', 'abcdefgh', 'abcdefghi', 'letmein', 'iloveyou', 'admin123', 'welcome123',
+]);
+const registrationPasswordSchema = z.string().min(8).max(128).refine((password) => {
+  const normalized = password.toLowerCase();
+  return password.trim().length > 0 && !weakRegistrationPasswords.has(normalized) && !/^(.)\1+$/su.test(password);
+}, '密码不能是常见弱口令、全空白或重复字符');
+
 export const registerSchema = z.object({
-  account: z.string().min(3).max(64),
-  password: z.string().min(6).max(128),
-  nickname: z.string().min(1).max(32),
+  account: z.string().trim().min(3).max(64),
+  password: registrationPasswordSchema,
+  nickname: z.string().trim().min(1).max(32),
 });
 
 /** 登录请求体。 */
 export const loginSchema = z.object({
-  account: z.string().min(3).max(64),
+  account: z.string().trim().min(3).max(64),
   password: z.string().min(6).max(128),
 });
 

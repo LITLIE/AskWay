@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-12",
+  "candidate": {
+    "version": "0.5.0",
+    "platform": "Windows x64 NSIS",
+    "bytes": 121755950,
+    "sha256": "cb062c7d77d29519fe79662d04f8509781849b7dc7e5fbf478d751a43daee154",
+    "authenticode": "NotSigned",
+    "installedAppAsarMatchesCandidate": true,
+    "installationExitCode": 0,
+    "shortcutAndUninstallRegistrationCreated": true
+  },
+  "installedProductFlow": {
+    "passed": true,
+    "checkCount": 11,
+    "checks": [
+      "installed executable opens connection setup and stores validated service",
+      "register and login through installed product UI",
+      "installed app generates a route with map and timeline",
+      "generated route saved through installed product UI",
+      "theme and large text saved through installed UI",
+      "same-version installer upgrade exits zero and preserves connection file",
+      "upgraded installed app restores login, same service, dark theme, and large text",
+      "upgraded installed app reads the previously saved trip",
+      "installed app has approved A icon asset",
+      "installed app reports a recoverable disconnected service response",
+      "installed app reconnects after backend restart without losing the session"
+    ],
+    "pageErrors": [],
+    "sameVersionOverwriteExitCode": 0,
+    "upgradePreservedConnectionConfig": true,
+    "upgradePreservedLoginSession": true,
+    "appearance": "dark",
+    "textSize": "large",
+    "generatedRouteSavedAndReadableAfterUpgrade": true,
+    "disconnectedServiceReturnedAndRecovered": true,
+    "installedIconVerified": true,
+    "isolatedAppData": true
+  },
+  "normalUninstall": {
+    "exitCode": 0,
+    "mainExecutableRemoved": true,
+    "desktopShortcutRemoved": true,
+    "startMenuShortcutRemoved": true,
+    "installRegistryRemoved": true,
+    "uninstallRegistryRemoved": true,
+    "isolatedAppDataRetained": true,
+    "isolatedAppDataFilesBefore": 128,
+    "isolatedAppDataFilesAfter": 128,
+    "preexistingDefaultUserDataUnchanged": true,
+    "preexistingDefaultUserDataFileCount": 137,
+    "originalUpdaterCacheRestored": true,
+    "updaterCacheBytes": 121754127,
+    "updaterCacheSha256": "4be2c5c987becd4de332b5b7a19f6a468fa43f22b10f67e2864fadd8cb7f05e8",
+    "updaterCacheLastWriteTimeUtc": "2026-11-30T03:14:16.154838Z",
+    "unrelatedHistoricalUninstallerPreserved": true,
+    "noApplicationFilesRemainInInstallTarget": true,
+    "cleanupMaySettleAfterProcessExit": true,
+    "finalRemovalVerifiedAfterCleanup": true
+  },
+  "limitations": [
+    "No clean Windows machine or isolated Windows account was available; this is a per-user install on the existing Windows profile.",
+    "Windows operating-system DPI settings were not changed or tested; Electron scale-factor checks are recorded separately.",
+    "The installer and application are unsigned."
+  ]
+}

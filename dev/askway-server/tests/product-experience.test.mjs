@@ -106,7 +106,9 @@ test('likes and favorites are idempotent with real per-account counts',async()=>
 test('comments and replies are moderated, constrained to their thread, and author-protected',async()=>{
   const p=await post();await publish(p);const c=await data(`/community/posts/${p.id}/comments`,alice,{body:'合成评论'});
   assert.equal(c.status,'PENDING');assert.equal((await data(`/community/posts/${p.id}/comments`)).total,0);
+  assert.equal((await data(`/community/posts?unanswered=1&topic=${encodeURIComponent(p.topic)}`)).items.some(row=>row.id===p.id),true,'pending comments are not public answers');
   await data(`/admin/comments/${c.id}`,admin,{status:'PUBLISHED',note:''},'PATCH');
+  assert.equal((await data(`/community/posts?unanswered=1&topic=${encodeURIComponent(p.topic)}`)).items.some(row=>row.id===p.id),false,'a published comment removes the post from unanswered results');
   const reply=await data(`/community/posts/${p.id}/comments`,bob,{body:'合成回复',parentId:c.id});assert.equal(reply.parentId,c.id);
   const other=await post();await publish(other);assert.equal((await req(`/community/posts/${other.id}/comments`,bob,{body:'错误跨帖回复',parentId:c.id})).status,400);
   assert.equal((await req(`/community/comments/${c.id}`,bob,{body:'越权修改'},'PATCH')).status,403);
@@ -146,6 +148,62 @@ test('media type, size, ownership, image count and unreferenced deletion are enf
   assert.equal((await req('/community/posts',alice,postInput({mediaIds:Array(7).fill(media.id)}))).status,400);
   assert.equal((await req(`/community/media/${media.id}`,bob,undefined,'DELETE')).status,403);
   await data(`/community/media/${media.id}`,alice,undefined,'DELETE');assert.equal(existsSync(resolve(run,'media',media.id+'.png')),false);
+});
+test('failed media delete commit keeps both the database row and the uploaded file',async()=>{
+  const media=await upload();
+  assert.equal(getDb().pragma('foreign_keys',{simple:true}),1);
+  getDb().exec(`CREATE TABLE MEDIA_DELETE_COMMIT_GUARD (
+    media_id TEXT NOT NULL,
+    FOREIGN KEY(media_id) REFERENCES COMMUNITY_MEDIA(id) DEFERRABLE INITIALLY DEFERRED
+  )`);
+  getDb().prepare('INSERT INTO MEDIA_DELETE_COMMIT_GUARD(media_id) VALUES(?)').run(media.id);
+  try {
+    assert.equal((await req(`/community/media/${media.id}`,alice,undefined,'DELETE')).status,500);
+    assert.ok(getDb().prepare('SELECT 1 FROM COMMUNITY_MEDIA WHERE id=?').get(media.id));
+    assert.equal(existsSync(resolve(run,'media',media.id+'.png')),true);
+  } finally {
+    getDb().exec('DELETE FROM MEDIA_DELETE_COMMIT_GUARD; DROP TABLE MEDIA_DELETE_COMMIT_GUARD');
+  }
+  await data(`/community/media/${media.id}`,alice,undefined,'DELETE');
+  assert.equal(existsSync(resolve(run,'media',media.id+'.png')),false);
+});
+test('post edits release removed uploads only after the relation transaction succeeds and retain shared uploads',async()=>{
+  const session=await register('media-edit-qa','password123','合成媒体编辑');
+  const old=await upload(session),shared=await upload(session),next=await upload(session);
+  const first=await post(session,{mediaIds:[old.id,shared.id]}),second=await post(session,{mediaIds:[shared.id]});
+  await data(`/community/posts/${first.id}`,session,postInput({mediaIds:[shared.id,next.id]}),'PATCH');
+  assert.equal(existsSync(resolve(run,'media',old.id+'.png')),false);
+  assert.equal(existsSync(resolve(run,'media',shared.id+'.png')),true);
+  assert.equal((await req(`/community/media/${shared.id}`,session,undefined,'DELETE')).status,409);
+  assert.deepEqual((await data(`/community/posts/${first.id}`,session)).media.map(item=>item.id),[shared.id,next.id]);
+  await data(`/community/posts/${second.id}`,session,postInput(),'PATCH');
+  assert.equal(existsSync(resolve(run,'media',shared.id+'.png')),true,'another post still references this upload');
+  await data(`/community/posts/${first.id}`,session,postInput(),'PATCH');
+  assert.equal(existsSync(resolve(run,'media',shared.id+'.png')),false);
+});
+test('failed post edit rolls back media links and does not remove the prior file',async()=>{
+  const session=await register('media-rollback-qa','password123','合成媒体事务');
+  const original=await upload(session),replacement=await upload(session),p=await post(session,{mediaIds:[original.id]});
+  getDb().exec(`CREATE TRIGGER reject_media_replacement BEFORE INSERT ON COMMUNITY_POST_MEDIA WHEN NEW.media_id='${replacement.id}' BEGIN SELECT RAISE(ABORT,'synthetic failure'); END`);
+  try {
+    assert.equal((await req(`/community/posts/${p.id}`,session,postInput({mediaIds:[replacement.id]}),'PATCH')).status,500);
+  } finally { getDb().exec('DROP TRIGGER reject_media_replacement'); }
+  assert.equal(existsSync(resolve(run,'media',original.id+'.png')),true);
+  assert.deepEqual((getDb().prepare('SELECT media_id AS id FROM COMMUNITY_POST_MEDIA WHERE post_id=?').all(p.id)).map(row=>row.id),[original.id]);
+});
+test('post filters use SQL paging while preserving the filtered total',async()=>{
+  const session=await register('post-page-qa','password123','合成分页');
+  const insert=getDb().prepare(`INSERT INTO COMMUNITY_POST
+    (id,user_id,type,title,body,topic,attraction_ids,status,moderation_note,client_request_id,created_at,updated_at)
+    VALUES(?,?,'QUESTION',?,'分页内容','分页合成','[]','PENDING','',NULL,?,?)`);
+  for(let i=0;i<23;i++){const at=new Date(Date.now()+i).toISOString();insert.run(`PAGE-${i}`,session.user.userId,`问题 ${i}`,at,at);}
+  const first=data('/community/posts?mine=1&topic='+encodeURIComponent('分页合成')+'&page=1&pageSize=10',session);
+  const second=data('/community/posts?mine=1&topic='+encodeURIComponent('分页合成')+'&page=2&pageSize=10',session);
+  const third=data('/community/posts?mine=1&topic='+encodeURIComponent('分页合成')+'&page=3&pageSize=10',session);
+  const [a,b,c]=await Promise.all([first,second,third]);
+  assert.equal(a.total,23);assert.equal(b.total,23);assert.equal(c.total,23);
+  assert.deepEqual([a.items.length,b.items.length,c.items.length],[10,10,3]);
+  assert.equal(new Set([...a.items,...b.items,...c.items].map(row=>row.id)).size,23);
 });
 test('editor publishing uses optimistic version checks and never changes attraction verification',async()=>{
   const article=(await data('/admin/discover',admin)).items[0];const input={title:article.title,summary:article.summary,body:article.body,city:article.city,theme:article.theme,tags:article.tags,coverKey:article.coverKey,sourceRefs:article.sourceRefs,stops:article.stops.map(({attractionId,stayMinutes})=>({attractionId,stayMinutes})),status:'HIDDEN',expectedVersion:article.version};

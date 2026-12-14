@@ -38,6 +38,9 @@ import { getBreakerSnapshot, getModelChain } from './modules/model/adapter.js';
  */
 export function createApp(): Express {
   const app = express();
+  // Only explicitly configured proxy peers may contribute X-Forwarded-For.
+  // An empty list keeps Express's direct socket address as the client identity.
+  app.set('trust proxy', appConfig.trustedProxyIps);
 
   app.use(cors({ origin: appConfig.corsOrigin, credentials: true }));
   app.post('/api/community/media', requireAuth, rateLimit(30, 3600_000), express.json({ limit: '6mb' }));
@@ -72,7 +75,7 @@ export function createApp(): Express {
   });
 
   // ---- 模块路由（T02） ----
-  app.use('/api/auth', rateLimit(appConfig.authRateMax), authRouter);
+  app.use('/api/auth', authRouter);
   app.use('/api/condition', conditionRouter);
   app.use('/api', contentRouter); // /api/attractions, /api/guides
   app.use('/api/map', mapRouter);
@@ -121,9 +124,9 @@ function bootstrap(): void {
   initDatabase();
   const app = createApp();
   logConfigSummary();
-  const server = app.listen(appConfig.port, () => {
-    logger.info(`AskWay 后端已启动 → http://localhost:${appConfig.port}`);
-    logger.info(`健康检查 → http://localhost:${appConfig.port}/api/health`);
+  const server = app.listen(appConfig.port, appConfig.host, () => {
+    logger.info(`AskWay 后端已启动 → http://${appConfig.host}:${appConfig.port}`);
+    logger.info(`健康检查 → http://${appConfig.host}:${appConfig.port}/api/health`);
     logger.info(`MapProvider = ${appConfig.mapProvider}`);
   });
 

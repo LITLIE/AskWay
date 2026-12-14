@@ -1,0 +1,53 @@
+{
+  "checkedAt": "2026-12-12",
+  "method": "Android SDK apkanalyzer dex code on AppDatabase_Impl; read-only inspection of packaged DEX bytecode",
+  "database": {
+    "roomDelegateVersion": 3,
+    "identityHash": "77ef6cdb32a3ecddb273885b80b9e4a5",
+    "legacyIdentityHash": "44982cbbf1c6d8892093b31a4ed70f04"
+  },
+  "artifacts": [
+    {
+      "file": "交付/AskWay-0.4.2/AskWay-0.4.2-debug.apk",
+      "applicationId": "com.askway.app",
+      "versionName": "0.4.2",
+      "versionCode": 7,
+      "sha256": "f35aaa03db2cb55cc2b2c4b489e4262a756e3a5ba705c6736afbac3b39947f03",
+      "certificateSha256": "57cbc3ce1650a8a3f99f7e3c3f70c7d97e05bdb744d62bf6fbf19874305cbcd1",
+      "roomDelegateVersion": 3,
+      "identityHash": "77ef6cdb32a3ecddb273885b80b9e4a5",
+      "legacyIdentityHash": "44982cbbf1c6d8892093b31a4ed70f04"
+    },
+    {
+      "file": "交付/AskWay-0.5.0/AskWay-0.5.0-debug.apk",
+      "applicationId": "com.askway.app",
+      "versionName": "0.5.0",
+      "versionCode": 8,
+      "sha256": "abcf6859eccd9c7d10a919ce619c14e51ca3d55e389d0ab958bd3e4c5f9debe6",
+      "certificateSha256": "57cbc3ce1650a8a3f99f7e3c3f70c7d97e05bdb744d62bf6fbf19874305cbcd1",
+      "roomDelegateVersion": 3,
+      "identityHash": "77ef6cdb32a3ecddb273885b80b9e4a5",
+      "legacyIdentityHash": "44982cbbf1c6d8892093b31a4ed70f04"
+    },
+    {
+      "file": "交付/AskWay-0.5.0/AskWay-0.5.0-release.apk",
+      "applicationId": "com.askway.app",
+      "versionName": "0.5.0",
+      "versionCode": 8,
+      "sha256": "0cba5ec81685dd9edd1664d18e74aa3e3a4d9de712ef20e1eb4a206d0f1373bd",
+      "certificateSha256": "5b03d36b76e83db2b8e4b504d2d1ad0d4cac8d7b222d31f963b07634e8afda91",
+      "roomDelegateVersion": 3,
+      "identityHash": "77ef6cdb32a3ecddb273885b80b9e4a5",
+      "legacyIdentityHash": "44982cbbf1c6d8892093b31a4ed70f04"
+    }
+  ],
+  "comparison": {
+    "applicationIdMatches": true,
+    "debugCertificateMatches": true,
+    "roomVersionMatches": true,
+    "roomIdentityHashesMatch": true,
+    "schemaMigrationRequiredBetweenDebugApks": false,
+    "deviceUpgradePersistenceVerified": false
+  },
+  "scope": "Proves the packaged Room schema version and identity hashes are unchanged between candidates. Does not inspect or modify any device database, or prove cached-row persistence after package update and relaunch."
+}

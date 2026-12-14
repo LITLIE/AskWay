@@ -810,6 +810,7 @@ class PlanningFragment : Fragment() {
                 if (item.waitMinutes > 0) " · 等待开放 ${item.waitMinutes} 分钟" else ""
             val seconds = leg?.seconds ?: item.legRouteTime
             row.tvStopTransport.text = "${leg?.from?.name?.let { "从$it · " }.orEmpty()}${mode(leg?.mode ?: item.legMode)}约 ${(seconds + 59) / 60} 分钟\n${if (leg?.source == "amap" || item.legSource == "amap") "在线交通参考" else "自有估算"}\n${leg?.let { RouteDetails.geometryStatus(it) }.orEmpty()} · 点击查看此段"
+            row.tvStopTransport.minHeight = dp(48)
             row.tvStopTransport.setOnClickListener { leg?.let { showRouteLeg(it,enabled) } }
             row.btnStopEdit.text = if (enabled) "调整此站 · 查看安排原因" else "查看安排原因"
             row.btnStopEdit.contentDescription = "${name}，${row.btnStopEdit.text}"
@@ -839,12 +840,13 @@ class PlanningFragment : Fragment() {
             plan.activities.filter { (it.stageIndex ?: 0) == index }.sortedBy { it.seq }.forEach(::renderActivity)
             plan.legs.filter { it.stageIndex == index }.forEach { leg ->
                 binding.activitiesContainer.addView(text("${leg.from.name} → ${leg.to.name}\n${mode(leg.mode)} · ${RouteDetails.geometryStatus(leg)} · 点击查看此段").apply {
+                    minHeight=dp(48);gravity=Gravity.CENTER_VERTICAL
                     setPadding(0,dp(8),0,0); setOnClickListener { showRouteLeg(leg,enabled) }
                 })
             }
         } else plan.activities.sortedBy { it.seq }.forEach(::renderActivity)
         plan.legs.lastOrNull()?.takeIf { plan.routeStops == null && it.to.attractionId == plan.destination?.attractionId }?.let { leg ->
-            binding.activitiesContainer.addView(text("前往终点 · ${leg.to.name}\n${mode(leg.mode)}约 ${(leg.seconds + 59) / 60} 分钟 · ${if (leg.source == "amap") "在线交通参考" else "自有估算"}\n${RouteDetails.geometryStatus(leg)} · 点击查看末段").apply { setPadding(0, dp(12), 0, 0); setOnClickListener { showRouteLeg(leg,enabled) } })
+            binding.activitiesContainer.addView(text("前往终点 · ${leg.to.name}\n${mode(leg.mode)}约 ${(leg.seconds + 59) / 60} 分钟 · ${if (leg.source == "amap") "在线交通参考" else "自有估算"}\n${RouteDetails.geometryStatus(leg)} · 点击查看末段").apply { minHeight=dp(48);gravity=Gravity.CENTER_VERTICAL;setPadding(0, dp(12), 0, 0); setOnClickListener { showRouteLeg(leg,enabled) } })
         }
     }
     private fun replace(from: String, plan: ItineraryDto) {

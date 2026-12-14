@@ -26,6 +26,7 @@ import type {
   MapPoiResponse,
   AlongRouteContext, AlongRoutePoiResult, AlongRouteRefreshIntent,
   WaypointSuggestionSet, WaypointSuggestionSelection,
+  PlanningDraft,
 } from './types';
 
 // ============ 认证 ============
@@ -93,6 +94,13 @@ export function listGuides(): Promise<ListResult<GuideContent>> {
 // ============ 条件 ============
 export function getCondition(): Promise<ConditionView> {
   return api.get<ConditionView>('/api/condition');
+}
+
+export function getPlanningDraft(options: { limit?: number; before?: number } = {}): Promise<PlanningDraft> {
+  const query = new URLSearchParams();
+  if (options.limit !== undefined) query.set('limit', String(options.limit));
+  if (options.before !== undefined) query.set('before', String(options.before));
+  return api.get<PlanningDraft>(`/api/planning/draft${query.size ? `?${query}` : ''}`);
 }
 
 export function patchCondition(patch: Record<string, unknown>): Promise<ConditionView> {
@@ -182,4 +190,4 @@ export function queryAlongRoutePois(context: Pick<AlongRouteContext,'contextId'|
 
 export function applyEditorialRoute(id:string,payload:{expectedPrefId:string;expectedUpdatedAt:string;clientRequestId:string;stops:{attractionId:string;stayMinutes:number}[]}):Promise<ConditionView>{return api.post('/api/discover/'+encodeURIComponent(id)+'/apply',payload);}
 
-export function newPlanningDraft(expectedPrefId:string):Promise<{condition:ConditionView;messages:{id:string;role:'user'|'assistant';text:string;createdAt:string}[]}>{return api.post('/api/planning/new',{expectedPrefId});}
+export function newPlanningDraft(expectedPrefId:string):Promise<PlanningDraft>{return api.post('/api/planning/new',{expectedPrefId});}

@@ -47,6 +47,7 @@ export default function GlobalFeedback() {
         autoHideDuration={6000}
         onClose={clearError}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+        sx={{ bottom: { xs: 'calc(84px + env(safe-area-inset-bottom, 0px))', md: 24 } }}
       >
         <Alert severity="error" variant="filled" onClose={clearError} sx={{ maxWidth: 640 }}>
           {error}
@@ -58,6 +59,7 @@ export default function GlobalFeedback() {
         autoHideDuration={3500}
         onClose={clearNotice}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        sx={{ bottom: { xs: 'calc(148px + env(safe-area-inset-bottom, 0px))', md: 24 }, right: { xs: 8, md: 24 } }}
       >
         <Alert severity={noticeSeverity} variant="filled" onClose={clearNotice}>
           {notice}

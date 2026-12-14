@@ -4,6 +4,13 @@ import { AppError, ErrorCode } from '../../shared/errors.js';
 import type { PlanningMessage, Preference } from '../../shared/types.js';
 
 export interface CurrentJourney { journeyId: string; title: string; prefId: string }
+export interface DraftMessagePage {
+  items: PlanningMessage[];
+  total: number;
+  hasMore: boolean;
+  /** Cursor for the next older page; absent when there are no older messages. */
+  before?: number;
+}
 export function currentJourney(userId: string): CurrentJourney | undefined {
   return getDb().prepare(`SELECT j.journey_id AS journeyId,j.title,j.pref_id AS prefId
     FROM PLANNING_DRAFT d JOIN JOURNEY_GROUP j ON j.journey_id=d.journey_id AND j.user_id=d.user_id
@@ -51,7 +58,51 @@ export function appendDialogMessages(userId: string, capturedPrefId: string, tex
   for (const reply of replies) insert.run(`M-${randomUUID()}`, userId, journey.journeyId, capturedPrefId, 'assistant', reply, now);
 }
 
-export function readDraftMessages(userId: string, journeyId: string, prefId: string): PlanningMessage[] {
-  return getDb().prepare(`SELECT message_id AS id,role,text,created_at AS createdAt FROM PLANNING_MESSAGE
-    WHERE user_id=? AND journey_id=? AND pref_id=? ORDER BY message_order`).all(userId, journeyId, prefId) as PlanningMessage[];
+/**
+ * Read a bounded page of messages for the UI. The default is the newest 50
+ * messages, returned in chronological order. Older pages use the opaque
+ * message_order cursor and remain scoped by all three server-owned identities.
+ */
+export function readDraftMessages(
+  userId: string,
+  journeyId: string,
+  prefId: string,
+  options: { limit?: number; before?: number } = {},
+): DraftMessagePage {
+  const limit = Math.max(1, Math.min(50, Math.trunc(options.limit ?? 50)));
+  const before = options.before !== undefined && Number.isInteger(options.before) && options.before > 0
+    ? options.before : undefined;
+  const db = getDb();
+  const total = (db.prepare(`SELECT COUNT(*) AS count FROM PLANNING_MESSAGE
+    WHERE user_id=? AND journey_id=? AND pref_id=?`).get(userId, journeyId, prefId) as { count: number }).count;
+  const rows = before === undefined
+    ? db.prepare(`SELECT message_order AS messageOrder,message_id AS id,role,text,created_at AS createdAt
+      FROM PLANNING_MESSAGE WHERE user_id=? AND journey_id=? AND pref_id=?
+      ORDER BY message_order DESC LIMIT ?`).all(userId, journeyId, prefId, limit)
+    : db.prepare(`SELECT message_order AS messageOrder,message_id AS id,role,text,created_at AS createdAt
+      FROM PLANNING_MESSAGE WHERE user_id=? AND journey_id=? AND pref_id=? AND message_order < ?
+      ORDER BY message_order DESC LIMIT ?`).all(userId, journeyId, prefId, before, limit);
+  const ordered = rows.reverse() as Array<PlanningMessage & { messageOrder: number }>;
+  const oldest = ordered[0]?.messageOrder;
+  return {
+    items: ordered.map(({ messageOrder: _order, ...message }) => message),
+    total,
+    hasMore: oldest !== undefined && db.prepare(`SELECT 1 FROM PLANNING_MESSAGE
+      WHERE user_id=? AND journey_id=? AND pref_id=? AND message_order < ? LIMIT 1`)
+      .get(userId, journeyId, prefId, oldest) !== undefined,
+    ...(oldest !== undefined ? { before: oldest } : {}),
+  };
+}
+
+/**
+ * Context for the extractor is deliberately separate from the UI page reader.
+ * It returns at most six recent messages and never accepts a client supplied
+ * user or journey identity.
+ */
+export function readRecentDialogContext(userId: string, journeyId: string, prefId: string): PlanningMessage[] {
+  const db = getDb();
+  const rows = db.prepare(`SELECT message_id AS id,role,text,created_at AS createdAt
+    FROM PLANNING_MESSAGE WHERE user_id=? AND journey_id=? AND pref_id=?
+    ORDER BY message_order DESC LIMIT 6`).all(userId, journeyId, prefId) as PlanningMessage[];
+  return rows.reverse();
 }
